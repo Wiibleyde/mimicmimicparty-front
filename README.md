@@ -1,4 +1,4 @@
-# MimicMimicParty — Front
+# MimicMimicParty - Front
 
 Client web de MimicMimicParty (React + Vite + TypeScript).
 

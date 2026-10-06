@@ -33,7 +33,7 @@ function App() {
       <p>
         WebSocket : {STATUS_LABELS[status]}
         {status === "open" && latency !== null && ` (${latency} ms)`}
-        {clientId && ` — client ${clientId}`}
+        {clientId && ` - client ${clientId}`}
       </p>
       <form onSubmit={handleSubmit}>
         <input value={text} onChange={(event) => setText(event.target.value)} />
