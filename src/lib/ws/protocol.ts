@@ -1,0 +1,30 @@
+export type ClientMessage =
+  | { type: "ping"; payload: { ts: number } }
+  | { type: "echo"; payload: { text: string } };
+
+export type ServerMessage =
+  | { type: "welcome"; payload: { clientId: string } }
+  | { type: "pong"; payload: { ts: number } }
+  | { type: "echo"; payload: { text: string } }
+  | { type: "error"; payload: { code: ErrorCode; message: string } };
+
+export type ErrorCode = "INVALID_JSON" | "INVALID_MESSAGE";
+
+const SERVER_MESSAGE_TYPES = new Set<string>(["welcome", "pong", "echo", "error"]);
+
+export function parseServerMessage(raw: unknown): ServerMessage | null {
+  if (typeof raw !== "string") return null;
+  try {
+    const data: unknown = JSON.parse(raw);
+    if (
+      typeof data === "object" &&
+      data !== null &&
+      "type" in data &&
+      typeof data.type === "string" &&
+      SERVER_MESSAGE_TYPES.has(data.type)
+    ) {
+      return data as ServerMessage;
+    }
+  } catch {}
+  return null;
+}
