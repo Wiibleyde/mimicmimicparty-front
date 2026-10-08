@@ -14,7 +14,7 @@ function App() {
   const [messages, setMessages] = useState<string[]>([]);
   const [text, setText] = useState("");
 
-  const { status, latency, send } = useWebSocket(WS_URL, {
+  const { status, latencyMs, send } = useWebSocket(WS_URL, {
     onMessage: (message) => {
       if (message.type === "welcome") setClientId(message.payload.clientId);
       if (message.type === "echo") setMessages((prev) => [...prev, message.payload.text]);
@@ -32,7 +32,7 @@ function App() {
       <h1>MimicMimicParty</h1>
       <p>
         WebSocket : {STATUS_LABELS[status]}
-        {status === "open" && latency !== null && ` (${latency} ms)`}
+        {status === "open" && latencyMs !== null && ` (${latencyMs} ms)`}
         {clientId && ` - client ${clientId}`}
       </p>
       <form onSubmit={handleSubmit}>

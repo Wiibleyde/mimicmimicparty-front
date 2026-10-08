@@ -5,37 +5,31 @@ export type ConnectionStatus = "connecting" | "open" | "reconnecting";
 
 export type UseWebSocketOptions = {
   onMessage?: (message: ServerMessage) => void;
-  /** Intervalle entre deux pings applicatifs (ms). */
-  heartbeatInterval?: number;
-  /** Délai max d'attente d'un pong avant de considérer la connexion morte (ms). */
-  heartbeatTimeout?: number;
-  /** Délai de reconnexion initial, doublé à chaque échec (ms). */
-  reconnectBaseDelay?: number;
-  /** Délai de reconnexion maximal (ms). */
-  reconnectMaxDelay?: number;
+  heartbeatIntervalMs?: number;
+  heartbeatTimeoutMs?: number;
+  reconnectBaseDelayMs?: number;
+  reconnectMaxDelayMs?: number;
 };
 
 export type UseWebSocketResult = {
   status: ConnectionStatus;
-  /** Latence mesurée au dernier ping/pong (ms). */
-  latency: number | null;
+  latencyMs: number | null;
   /** Envoie un message. Retourne `false` si la connexion n'est pas ouverte. */
   send: (message: ClientMessage) => boolean;
 };
 
 export function useWebSocket(url: string, options: UseWebSocketOptions = {}): UseWebSocketResult {
   const {
-    heartbeatInterval = 10_000,
-    heartbeatTimeout = 5_000,
-    reconnectBaseDelay = 500,
-    reconnectMaxDelay = 30_000,
+    heartbeatIntervalMs = 10_000,
+    heartbeatTimeoutMs = 5_000,
+    reconnectBaseDelayMs = 500,
+    reconnectMaxDelayMs = 30_000,
   } = options;
 
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
-  const [latency, setLatency] = useState<number | null>(null);
+  const [latencyMs, setLatencyMs] = useState<number | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
 
-  // Le callback le plus récent, sans relancer la connexion à chaque rendu.
   const onMessageRef = useRef(options.onMessage);
   useEffect(() => {
     onMessageRef.current = options.onMessage;
@@ -61,21 +55,20 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
       const sendPing = () => {
         if (ws.readyState !== WebSocket.OPEN || pongTimer) return;
         ws.send(JSON.stringify({ type: "ping", payload: { ts: Date.now() } }));
-        // Pas de pong à temps : connexion considérée morte. On n'attend pas la fin du
-        // handshake de fermeture (qui peut traîner sur un réseau coupé) pour se reconnecter.
+        // Pas d'attente du handshake de fermeture, qui peut traîner sur un réseau coupé.
         pongTimer = setTimeout(() => {
           ws.onclose = null;
           ws.onmessage = null;
           ws.close();
           handleClose();
-        }, heartbeatTimeout);
+        }, heartbeatTimeoutMs);
       };
 
       ws.onopen = () => {
         attempt = 0;
         setStatus("open");
         sendPing();
-        heartbeatTimer = setInterval(sendPing, heartbeatInterval);
+        heartbeatTimer = setInterval(sendPing, heartbeatIntervalMs);
       };
 
       ws.onmessage = (event) => {
@@ -84,7 +77,7 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
         if (message.type === "pong") {
           clearTimeout(pongTimer);
           pongTimer = undefined;
-          setLatency(Date.now() - message.payload.ts);
+          setLatencyMs(Date.now() - message.payload.ts);
         }
         onMessageRef.current?.(message);
       };
@@ -94,8 +87,8 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
         if (socketRef.current === ws) socketRef.current = null;
         if (disposed) return;
         setStatus("reconnecting");
-        // Backoff exponentiel avec jitter pour éviter que tous les clients se reconnectent en même temps.
-        const delay = Math.min(reconnectMaxDelay, reconnectBaseDelay * 2 ** attempt);
+        // Jitter pour éviter que tous les clients se reconnectent en même temps.
+        const delay = Math.min(reconnectMaxDelayMs, reconnectBaseDelayMs * 2 ** attempt);
         attempt += 1;
         reconnectTimer = setTimeout(connect, delay / 2 + Math.random() * (delay / 2));
       };
@@ -113,7 +106,7 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
       socketRef.current?.close();
       socketRef.current = null;
     };
-  }, [url, heartbeatInterval, heartbeatTimeout, reconnectBaseDelay, reconnectMaxDelay]);
+  }, [url, heartbeatIntervalMs, heartbeatTimeoutMs, reconnectBaseDelayMs, reconnectMaxDelayMs]);
 
   const send = useCallback((message: ClientMessage) => {
     const ws = socketRef.current;
@@ -122,5 +115,5 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
     return true;
   }, []);
 
-  return { status, latency, send };
+  return { status, latencyMs, send };
 }
