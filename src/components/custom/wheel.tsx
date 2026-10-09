@@ -1,5 +1,5 @@
 // Wheel.tsx
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 const INK = "#1B1035";
 const DEFAULT_COLORS = ["#2EC4F1", "#7BE07A", "#FF3D7F", "#FFD23F"];
@@ -71,7 +71,7 @@ export function Wheel({
         if (e.propertyName !== "transform" || !spinning.current) return;
         spinning.current = false;
         // le pointeur est en haut : la case gagnante est celle qui se trouve à -angle
-        const normalized = (((-angle % 360) + 360) % 360);
+        const normalized = ((-angle % 360) + 360) % 360;
         const index = Math.floor(normalized / step) % count;
         onFinish?.(index, labels[index] ?? "");
     };
@@ -101,6 +101,8 @@ export function Wheel({
             >
                 {Array.from({ length: count }, (_, i) => (
                     <path
+                    
+                        // biome-ignore lint/suspicious/noArrayIndexKey: <only index available>
                         key={i}
                         d={slicePath(i * step, (i + 1) * step)}
                         fill={colorOf(i)}
@@ -119,6 +121,7 @@ export function Wheel({
                     const fontSize = Math.min(14, arc * 0.45, TEXT_LEN / (label.length * 0.6 || 1));
                     return (
                         <text
+                            // biome-ignore lint/suspicious/noArrayIndexKey: <only index available>
                             key={i}
                             x={x}
                             y={y}

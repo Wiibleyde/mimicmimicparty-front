@@ -47,6 +47,10 @@ function App() {
           <li key={index}>{message}</li>
         ))}
       </ul>
+      <img src="/blob/ready.svg" alt="ready" width={200} height={200} />
+      <img src="/blob/lost.svg" alt="ready" width={200} height={200} />
+      <img src="/blob/win.svg" alt="ready" width={200} height={200} />
+      <img src="/blob/saboted.svg" alt="saboted" width={200} height={200} />
     </main>
   );
 }
