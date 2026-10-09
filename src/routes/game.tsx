@@ -8,16 +8,17 @@ export const Route = createFileRoute("/game")({
 
 function GamePage() {
     return (
-        <PageLayout headerButtons={[
-            <Button variant="default" size="sm" key="join">
-                Rejoindre une partie
-            </Button>,
-            <Button variant="default" size="sm" key="create">
-                Créer une partie
-            </Button>
-        ]}
+        <PageLayout
+            headerButtons={[
+                <Button variant="default" size="sm" key="join">
+                    Rejoindre une partie
+                </Button>,
+                <Button variant="default" size="sm" key="create">
+                    Créer une partie
+                </Button>,
+            ]}
         >
             test
         </PageLayout>
-    )
+    );
 }
