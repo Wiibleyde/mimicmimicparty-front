@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/figtree";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/dm-sans";
 
 @custom-variant dark (&:is(.dark *));
 :root {
@@ -77,6 +79,8 @@ body {
   --animate-marquee: marquee 5s linear infinite;
   --animate-marquee2: marquee2 5s linear infinite;
   --font-sans: "Figtree Variable", sans-serif;
+  --font-grotesque: "Bricolage Grotesque Variable", sans-serif;
+  --font-dm-sans: "DM Sans Variable", sans-serif;
   --color-chart-active-dot: var(--chart-active-dot);
   --shadow: var(--shadow);
   --color-sidebar-ring: var(--sidebar-ring);

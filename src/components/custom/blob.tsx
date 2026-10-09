@@ -12,9 +12,11 @@ const Blob = ({
     height = 200,
 }: BlobProps) => {
     return (
-        <div className="flex flex-col gap-3">
+        <div className="w-auto h-auto flex flex-col gap-3 items-center justify-center">
             <img src={`/blob/${status}.svg`} alt={status} width={width} height={height} />
-            <p className="text-center text-lg font-bold">{text}</p>
+            <p className="text-2xl font-grotesque font-bold">
+                {text}
+            </p>
         </div>
     )
 }
