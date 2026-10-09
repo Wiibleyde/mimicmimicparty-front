@@ -2,15 +2,23 @@
 
 Client web React 19 + Vite + TypeScript, géré avec Bun. Voir `README.md` pour le démarrage et les scripts.
 
+## Commandes
+
+- `bun dev` : serveur de développement Vite.
+- `bun run build` : `tsc -b` puis build de production. **Doit passer avant toute proposition de changement.**
+- `bun run check` / `bun run check:fix` : lint + format + tri des imports via Biome (lecture seule / avec correction). **Doit passer avant tout commit.**
+- Pas de suite de tests configurée dans ce repo pour le moment.
+
 ## Architecture
 
-- `src/hooks/` : hooks React (ex. `useWebSocket` pour la connexion temps réel).
+- Routing par fichiers avec TanStack Router : les routes vivent dans `src/routes/` (`__root.tsx` pour le layout racine, `index.tsx` pour `/`). L'arbre `src/routeTree.gen.ts` est **généré automatiquement** par le plugin Vite `@tanstack/router-plugin` (configuré dans `vite.config.ts`) : ne jamais l'éditer à la main.
+- Alias d'import `@/` -> `src/` (défini dans `tsconfig.app.json` et `vite.config.ts`).
+- `src/components/ui/` : composants installés via la CLI shadcn à partir de [neobrutalism.dev](https://www.neobrutalism.dev/docs) (voir `README.md`). Code généré, **exclu** du typecheck strict (`tsconfig.app.json`) et du lint Biome (`biome.json`) : ne pas le modifier à la main, repasser par la CLI.
+- `src/components/custom/` : composants métier propres au projet. Les pages utilisent `PageLayout`/`Header` pour la structure commune (logo, boutons d'en-tête) ; composants réutilisables ex. `room-code-input.tsx` (saisie du code de salle), `form-error-banner.tsx`, `mic-test.tsx` (test micro, piloté par le hook `useMicLevel`, ne demande la permission que sur action explicite de l'utilisateur).
+- `src/hooks/` : hooks React (ex. `useWebSocket` pour la connexion temps réel, `useMicLevel` pour le niveau du micro).
 - `src/lib/ws/protocol.ts` : types des messages WebSocket. **Doit rester synchronisé** avec `src/ws/protocol.ts` du repo back : toute modification du protocole se fait dans les deux repos.
 - Configuration via variables `VITE_*` (voir `.env.example`).
-
-## Vérifications
-
-Avant de proposer un changement, `bun run check` et `bun run build` doivent passer.
+- CI GitHub Actions (`.github/workflows/ci.yml`) : exécute `biome ci .` et `bun run build` sur chaque PR et sur `main`.
 
 ## Commentaires
 
