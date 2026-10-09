@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import PageLayout from "@/components/custom/pagelayout";
+import Score from "@/components/custom/score";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/game")({
@@ -17,8 +18,9 @@ function GamePage() {
                     Créer une partie
                 </Button>,
             ]}
+            className="w-full h-full"
         >
-            test
+            <Score />
         </PageLayout>
     );
 }
