@@ -37,6 +37,24 @@ Le client se connecte au serveur WebSocket du back via `VITE_WS_URL`
 | `bun run check`     | Lint + format + tri des imports (sans écrire) |
 | `bun run check:fix` | Idem, en appliquant les corrections           |
 
+## Ajouter un composant Neobrutalism
+
+Les composants de [neobrutalism.dev](https://www.neobrutalism.dev/docs) sont installés via la CLI shadcn (`components.json`). Le code est copié dans le projet, il n'y a pas de dépendance à ajouter.
+
+1. Repérer le composant dans la [liste des composants](https://www.neobrutalism.dev/docs) (ex. `card`).
+2. L'installer :
+
+   ```bash
+   bunx --bun shadcn@latest add https://neobrutalism.dev/r/card.json
+   ```
+
+3. Le fichier est créé dans `src/components/ui/` (alias `@/components/ui`). Si la CLI propose d'écraser un fichier existant (ex. `button.tsx`), vérifier le diff avant d'accepter.
+4. L'importer :
+
+   ```tsx
+   import { Card } from "@/components/ui/card";
+   ```
+
 ## Lint & format
 
 Le lint et le formatage sont gérés par [Biome](https://biomejs.dev) (`biome.json`).
