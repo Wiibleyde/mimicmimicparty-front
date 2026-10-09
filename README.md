@@ -44,3 +44,10 @@ Le lint et le formatage sont gérés par [Biome](https://biomejs.dev) (`biome.js
 ## CI
 
 GitHub Actions (`.github/workflows/ci.yml`) exécute `biome ci` et `bun run build` sur chaque pull request et sur `main`.
+
+## Documentation
+
+Le code n'est pas commenté. Ce qui doit être documenté l'est en Markdown :
+
+- `docs/features/` : une page par fonctionnalité ;
+- `docs/adr/` : Architecture Decision Records (`NNNN-titre-court.md`).
