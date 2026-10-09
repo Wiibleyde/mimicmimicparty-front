@@ -40,3 +40,7 @@ Le client se connecte au serveur WebSocket du back via `VITE_WS_URL`
 ## Lint & format
 
 Le lint et le formatage sont gérés par [Biome](https://biomejs.dev) (`biome.json`).
+
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) exécute `biome ci` et `bun run build` sur chaque pull request et sur `main`.
