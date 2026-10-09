@@ -13,7 +13,7 @@ const Header = ({ buttons }: HeaderProps) => {
                     Mimic Party x2
                 </Link>
             </div>
-            <div className="flex flex-row gap-3">{buttons}</div>
+            <div className="flex flex-row gap-3 items-center">{buttons}</div>
         </nav>
     );
 };

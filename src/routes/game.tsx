@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import PageLayout from "@/components/custom/pagelayout";
 import Score from "@/components/custom/score";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/game")({
@@ -11,11 +12,14 @@ function GamePage() {
     return (
         <PageLayout
             headerButtons={[
-                <Button variant="default" size="sm" key="join">
-                    Rejoindre une partie
-                </Button>,
-                <Button variant="default" size="sm" key="create">
-                    Créer une partie
+                <Badge key="round" className="bg-secondary-background">
+                    Manche 2 / 5
+                </Badge>,
+                <Badge key="round" className="bg-chart-3">
+                    Ecoute 1 / 3
+                </Badge>,
+                <Button variant="noShadow" size="sm" key="join" className="bg-secondary-background">
+                    Quitter
                 </Button>,
             ]}
             className="w-full h-full"

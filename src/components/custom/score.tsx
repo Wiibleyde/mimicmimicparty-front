@@ -29,7 +29,7 @@ const Score = () => {
             </CardHeader>
             <CardContent className="flex flex-col gap-2.5">
                 {players.map((player) => (
-                    <Player key={player.name} name={player.name} score={player.score} />
+                    <Player key={player.name} name={player.name} score={player.score} color="bg-main" />
                 ))}
             </CardContent>
         </Card>

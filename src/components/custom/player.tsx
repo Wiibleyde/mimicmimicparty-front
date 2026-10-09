@@ -1,16 +1,30 @@
+import { Avatar } from "../ui/avatar";
+import { Badge } from "../ui/badge";
 import { Card } from "../ui/card";
 
 interface PlayerProps {
     name: string;
     score: number;
+    color: string;
 }
 
 const Player = ({
     name,
-    score
+    score,
+    color
 }: PlayerProps) => {
     return (
-        <Card className="shadow-none!">
+        <Card className="shadow-none! px-2.5 py-2 flex flex-row items-center justify-between">
+            <Avatar className={`w-9 h-9 ${color} flex items-center justify-center`}>
+                {name.charAt(0).toUpperCase()}
+            </Avatar>
+            <div className="ml-2">
+                <p className="text-sm font-medium">{name}</p>
+                <p className="text-xs text-muted-foreground">Score: {score}</p>
+            </div>
+            <Badge className="ml-auto bg-chart-3">
+                Ecoute
+            </Badge>
 
         </Card>
     )
