@@ -101,7 +101,6 @@ export function Wheel({
             >
                 {Array.from({ length: count }, (_, i) => (
                     <path
-                    
                         // biome-ignore lint/suspicious/noArrayIndexKey: <only index available>
                         key={i}
                         d={slicePath(i * step, (i + 1) * step)}

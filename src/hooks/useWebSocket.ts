@@ -4,116 +4,116 @@ import { type ClientMessage, parseServerMessage, type ServerMessage } from "../l
 export type ConnectionStatus = "connecting" | "open" | "reconnecting";
 
 export type UseWebSocketOptions = {
-  onMessage?: (message: ServerMessage) => void;
-  heartbeatIntervalMs?: number;
-  heartbeatTimeoutMs?: number;
-  reconnectBaseDelayMs?: number;
-  reconnectMaxDelayMs?: number;
+    onMessage?: (message: ServerMessage) => void;
+    heartbeatIntervalMs?: number;
+    heartbeatTimeoutMs?: number;
+    reconnectBaseDelayMs?: number;
+    reconnectMaxDelayMs?: number;
 };
 
 export type UseWebSocketResult = {
-  status: ConnectionStatus;
-  latencyMs: number | null;
-  /** Envoie un message. Retourne `false` si la connexion n'est pas ouverte. */
-  send: (message: ClientMessage) => boolean;
+    status: ConnectionStatus;
+    latencyMs: number | null;
+    /** Envoie un message. Retourne `false` si la connexion n'est pas ouverte. */
+    send: (message: ClientMessage) => boolean;
 };
 
 export function useWebSocket(url: string, options: UseWebSocketOptions = {}): UseWebSocketResult {
-  const {
-    heartbeatIntervalMs = 10_000,
-    heartbeatTimeoutMs = 5_000,
-    reconnectBaseDelayMs = 500,
-    reconnectMaxDelayMs = 30_000,
-  } = options;
+    const {
+        heartbeatIntervalMs = 10_000,
+        heartbeatTimeoutMs = 5_000,
+        reconnectBaseDelayMs = 500,
+        reconnectMaxDelayMs = 30_000,
+    } = options;
 
-  const [status, setStatus] = useState<ConnectionStatus>("connecting");
-  const [latencyMs, setLatencyMs] = useState<number | null>(null);
-  const socketRef = useRef<WebSocket | null>(null);
+    const [status, setStatus] = useState<ConnectionStatus>("connecting");
+    const [latencyMs, setLatencyMs] = useState<number | null>(null);
+    const socketRef = useRef<WebSocket | null>(null);
 
-  const onMessageRef = useRef(options.onMessage);
-  useEffect(() => {
-    onMessageRef.current = options.onMessage;
-  });
+    const onMessageRef = useRef(options.onMessage);
+    useEffect(() => {
+        onMessageRef.current = options.onMessage;
+    });
 
-  useEffect(() => {
-    let disposed = false;
-    let attempt = 0;
-    let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
-    let heartbeatTimer: ReturnType<typeof setInterval> | undefined;
-    let pongTimer: ReturnType<typeof setTimeout> | undefined;
+    useEffect(() => {
+        let disposed = false;
+        let attempt = 0;
+        let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
+        let heartbeatTimer: ReturnType<typeof setInterval> | undefined;
+        let pongTimer: ReturnType<typeof setTimeout> | undefined;
 
-    const stopHeartbeat = () => {
-      clearInterval(heartbeatTimer);
-      clearTimeout(pongTimer);
-      pongTimer = undefined;
-    };
+        const stopHeartbeat = () => {
+            clearInterval(heartbeatTimer);
+            clearTimeout(pongTimer);
+            pongTimer = undefined;
+        };
 
-    const connect = () => {
-      const ws = new WebSocket(url);
-      socketRef.current = ws;
+        const connect = () => {
+            const ws = new WebSocket(url);
+            socketRef.current = ws;
 
-      const sendPing = () => {
-        if (ws.readyState !== WebSocket.OPEN || pongTimer) return;
-        ws.send(JSON.stringify({ type: "ping", payload: { ts: Date.now() } }));
-        // Pas d'attente du handshake de fermeture, qui peut traîner sur un réseau coupé.
-        pongTimer = setTimeout(() => {
-          ws.onclose = null;
-          ws.onmessage = null;
-          ws.close();
-          handleClose();
-        }, heartbeatTimeoutMs);
-      };
+            const sendPing = () => {
+                if (ws.readyState !== WebSocket.OPEN || pongTimer) return;
+                ws.send(JSON.stringify({ type: "ping", payload: { ts: Date.now() } }));
+                // Pas d'attente du handshake de fermeture, qui peut traîner sur un réseau coupé.
+                pongTimer = setTimeout(() => {
+                    ws.onclose = null;
+                    ws.onmessage = null;
+                    ws.close();
+                    handleClose();
+                }, heartbeatTimeoutMs);
+            };
 
-      ws.onopen = () => {
-        attempt = 0;
-        setStatus("open");
-        sendPing();
-        heartbeatTimer = setInterval(sendPing, heartbeatIntervalMs);
-      };
+            ws.onopen = () => {
+                attempt = 0;
+                setStatus("open");
+                sendPing();
+                heartbeatTimer = setInterval(sendPing, heartbeatIntervalMs);
+            };
 
-      ws.onmessage = (event) => {
-        const message = parseServerMessage(event.data);
-        if (!message) return;
-        if (message.type === "pong") {
-          clearTimeout(pongTimer);
-          pongTimer = undefined;
-          setLatencyMs(Date.now() - message.payload.ts);
-        }
-        onMessageRef.current?.(message);
-      };
+            ws.onmessage = (event) => {
+                const message = parseServerMessage(event.data);
+                if (!message) return;
+                if (message.type === "pong") {
+                    clearTimeout(pongTimer);
+                    pongTimer = undefined;
+                    setLatencyMs(Date.now() - message.payload.ts);
+                }
+                onMessageRef.current?.(message);
+            };
 
-      const handleClose = () => {
-        stopHeartbeat();
-        if (socketRef.current === ws) socketRef.current = null;
-        if (disposed) return;
-        setStatus("reconnecting");
-        // Jitter pour éviter que tous les clients se reconnectent en même temps.
-        const delay = Math.min(reconnectMaxDelayMs, reconnectBaseDelayMs * 2 ** attempt);
-        attempt += 1;
-        reconnectTimer = setTimeout(connect, delay / 2 + Math.random() * (delay / 2));
-      };
+            const handleClose = () => {
+                stopHeartbeat();
+                if (socketRef.current === ws) socketRef.current = null;
+                if (disposed) return;
+                setStatus("reconnecting");
+                // Jitter pour éviter que tous les clients se reconnectent en même temps.
+                const delay = Math.min(reconnectMaxDelayMs, reconnectBaseDelayMs * 2 ** attempt);
+                attempt += 1;
+                reconnectTimer = setTimeout(connect, delay / 2 + Math.random() * (delay / 2));
+            };
 
-      ws.onclose = handleClose;
-    };
+            ws.onclose = handleClose;
+        };
 
-    setStatus("connecting");
-    connect();
+        setStatus("connecting");
+        connect();
 
-    return () => {
-      disposed = true;
-      clearTimeout(reconnectTimer);
-      stopHeartbeat();
-      socketRef.current?.close();
-      socketRef.current = null;
-    };
-  }, [url, heartbeatIntervalMs, heartbeatTimeoutMs, reconnectBaseDelayMs, reconnectMaxDelayMs]);
+        return () => {
+            disposed = true;
+            clearTimeout(reconnectTimer);
+            stopHeartbeat();
+            socketRef.current?.close();
+            socketRef.current = null;
+        };
+    }, [url, heartbeatIntervalMs, heartbeatTimeoutMs, reconnectBaseDelayMs, reconnectMaxDelayMs]);
 
-  const send = useCallback((message: ClientMessage) => {
-    const ws = socketRef.current;
-    if (!ws || ws.readyState !== WebSocket.OPEN) return false;
-    ws.send(JSON.stringify(message));
-    return true;
-  }, []);
+    const send = useCallback((message: ClientMessage) => {
+        const ws = socketRef.current;
+        if (!ws || ws.readyState !== WebSocket.OPEN) return false;
+        ws.send(JSON.stringify(message));
+        return true;
+    }, []);
 
-  return { status, latencyMs, send };
+    return { status, latencyMs, send };
 }
