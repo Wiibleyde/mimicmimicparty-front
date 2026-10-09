@@ -1,5 +1,6 @@
+import { createFileRoute } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
-import { useWebSocket } from "./hooks/useWebSocket.ts";
+import { useWebSocket } from "@/hooks/useWebSocket";
 
 const WS_URL = import.meta.env.VITE_WS_URL ?? "ws://localhost:3000/ws";
 
@@ -9,7 +10,11 @@ const STATUS_LABELS = {
     reconnecting: "Reconnexion…",
 } as const;
 
-function App() {
+export const Route = createFileRoute("/")({
+    component: HomePage,
+});
+
+function HomePage() {
     const [clientId, setClientId] = useState<string | null>(null);
     const [messages, setMessages] = useState<string[]>([]);
     const [text, setText] = useState("");
@@ -50,5 +55,3 @@ function App() {
         </main>
     );
 }
-
-export default App;
