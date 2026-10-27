@@ -91,6 +91,10 @@ docker build --build-arg VITE_WS_URL=wss://example.com/ws --build-arg VITE_API_U
 docker run --rm -p 8080:8080 mimicmimicparty-front
 ```
 
+### Déploiement
+
+Le déploiement en production (GHCR, Watchtower) est décrit dans `docs/features/deploiement.md`.
+
 ## Lint & format
 
 Le lint et le formatage sont gérés par [Biome](https://biomejs.dev) (`biome.json`).
