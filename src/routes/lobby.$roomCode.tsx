@@ -10,6 +10,7 @@ import LobbySoundPackSummary from "@/components/custom/lobby-sound-pack-summary"
 import PageLayout from "@/components/custom/pagelayout";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { getStoredReady, setStoredReady } from "@/lib/lobby-ready";
 import { paths } from "@/lib/paths";
 
 type LobbySearch = {
@@ -46,17 +47,26 @@ export const Route = createFileRoute("/lobby/$roomCode")({
 function LobbyPage() {
     const { roomCode } = Route.useParams();
     const { pseudo, color, playerId, hostId } = Route.useSearch();
-    const [ready, setReady] = useState(false);
+    const you = playerId ?? "you";
+    const [ready, setReady] = useState(() => getStoredReady(roomCode, you));
 
     const nickname = pseudo ?? "Toi";
     const playerColor = color ?? "chart-1";
     const isHost = !hostId || !playerId || hostId === playerId;
+
+    const toggleReady = () => {
+        setReady((value) => {
+            const next = !value;
+            setStoredReady(roomCode, you, next);
+            return next;
+        });
+    };
     const inviteLink = `${window.location.origin}${paths.joinRoom}?code=${roomCode}`;
 
     const players: LobbyPlayer[] = isHost
         ? [
               {
-                  id: playerId ?? "you",
+                  id: you,
                   nickname,
                   color: playerColor,
                   subline: "Toi · hôte",
@@ -78,7 +88,7 @@ function LobbyPage() {
                   },
               },
               {
-                  id: playerId ?? "you",
+                  id: you,
                   nickname,
                   color: playerColor,
                   subline: "Toi",
@@ -134,7 +144,7 @@ function LobbyPage() {
                         </Button>
                     </>
                 ) : (
-                    <ReadyPanel ready={ready} onToggle={() => setReady((value) => !value)} />
+                    <ReadyPanel ready={ready} onToggle={toggleReady} />
                 )}
             </div>
         </PageLayout>
@@ -155,7 +165,7 @@ function ReadyPanel({ ready, onToggle }: ReadyPanelProps) {
                         <div
                             // biome-ignore lint/suspicious/noArrayIndexKey: barres décoratives statiques
                             key={index}
-                            className="w-1.5 shrink-0 origin-center animate-sound-wave rounded-[3px] bg-muted-foreground"
+                            className="w-1.5 shrink-0 origin-center animate-sound-wave rounded-[3px] bg-main"
                             style={{ height, animationDelay: `${index * 0.12}s` }}
                         />
                     ))}
