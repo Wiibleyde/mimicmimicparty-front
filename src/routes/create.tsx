@@ -39,6 +39,7 @@ function CreateRoomPage() {
                 params: { roomCode: data.code },
                 search: {
                     pseudo: trimmedPseudo,
+                    color,
                     token: data.token,
                     playerId: data.playerId,
                     hostId: data.hostId,

@@ -60,6 +60,7 @@ function JoinPage() {
                 params: { roomCode: data.code },
                 search: {
                     pseudo: pseudo.trim(),
+                    color,
                     token: data.token,
                     playerId: data.playerId,
                     hostId: data.hostId,

@@ -6,9 +6,10 @@ const COPIED_LABEL_DURATION_MS = 1500;
 type CopyButtonProps = {
     value: string;
     label: string;
+    className?: string;
 };
 
-const CopyButton = ({ value, label }: CopyButtonProps) => {
+const CopyButton = ({ value, label, className }: CopyButtonProps) => {
     const [copied, setCopied] = useState(false);
 
     const handleCopy = async () => {
@@ -22,7 +23,13 @@ const CopyButton = ({ value, label }: CopyButtonProps) => {
     };
 
     return (
-        <Button type="button" variant="neutral" size="sm" onClick={handleCopy}>
+        <Button
+            type="button"
+            variant="neutral"
+            size="sm"
+            className={className}
+            onClick={handleCopy}
+        >
             {copied ? "Copié !" : label}
         </Button>
     );

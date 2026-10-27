@@ -1,10 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import CopyButton from "@/components/custom/copy-button";
+import type { PlayerColorId } from "@/components/custom/color-picker";
+import LobbyGameModePanel from "@/components/custom/lobby-game-mode-panel";
+import LobbyInvitePanel from "@/components/custom/lobby-invite-panel";
+import LobbyPlayersPanel from "@/components/custom/lobby-players-panel";
+import LobbySoundPackPanel from "@/components/custom/lobby-sound-pack-panel";
 import PageLayout from "@/components/custom/pagelayout";
-import { buttonVariants } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { paths } from "@/lib/paths";
 
 type LobbySearch = {
     pseudo?: string;
+    color?: PlayerColorId;
     token?: string;
     playerId?: string;
     hostId?: string;
@@ -13,9 +20,17 @@ type LobbySearch = {
 const asString = (value: unknown): string | undefined =>
     typeof value === "string" ? value : undefined;
 
+const PLAYER_COLOR_IDS: PlayerColorId[] = ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"];
+
+const asColor = (value: unknown): PlayerColorId | undefined =>
+    typeof value === "string" && (PLAYER_COLOR_IDS as string[]).includes(value)
+        ? (value as PlayerColorId)
+        : undefined;
+
 export const Route = createFileRoute("/lobby/$roomCode")({
     validateSearch: (search: Record<string, unknown>): LobbySearch => ({
         pseudo: asString(search.pseudo),
+        color: asColor(search.color),
         token: asString(search.token),
         playerId: asString(search.playerId),
         hostId: asString(search.hostId),
@@ -25,32 +40,45 @@ export const Route = createFileRoute("/lobby/$roomCode")({
 
 function LobbyPage() {
     const { roomCode } = Route.useParams();
-    const { pseudo } = Route.useSearch();
+    const { pseudo, color } = Route.useSearch();
+
+    const hostNickname = pseudo ?? "Toi";
+    const hostColor = color ?? "chart-1";
+    const inviteLink = `${window.location.origin}${paths.joinRoom}?code=${roomCode}`;
 
     return (
         <PageLayout
             headerButtons={[
+                <Badge key="room-code" variant="neutral">
+                    Salle {roomCode}
+                </Badge>,
                 <Link
-                    key="back"
-                    to="/join"
+                    key="leave"
+                    to="/"
                     className={buttonVariants({ variant: "neutral", size: "sm" })}
                 >
-                    ← Retour
+                    Quitter
                 </Link>,
             ]}
-            className="flex w-full flex-1 flex-col items-center justify-center gap-4 px-5 text-center"
+            className="flex w-full flex-1 items-start gap-7 px-5 md:px-12"
         >
-            <p className="font-grotesque text-2xl font-bold text-foreground">Lobby de la salle</p>
-            <div className="flex items-center gap-3">
-                <p className="font-grotesque text-5xl font-bold tracking-[-0.48px] text-foreground">
-                    {roomCode}
-                </p>
-                <CopyButton value={roomCode} label="Copier le code" />
+            <LobbyPlayersPanel hostNickname={hostNickname} hostColor={hostColor} />
+
+            <div className="flex min-w-0 flex-1 flex-col gap-5">
+                <LobbyGameModePanel />
+                <LobbySoundPackPanel />
             </div>
-            <p className="text-base text-muted-foreground">
-                {pseudo && `Bienvenue ${pseudo}, `}partage ce code avec tes amis. Le reste du lobby
-                (joueurs, mode de jeu, pack de sons) arrive avec le ticket D-6.
-            </p>
+
+            <div className="flex h-full w-85 shrink-0 flex-col gap-5">
+                <LobbyInvitePanel roomCode={roomCode} inviteLink={inviteLink} />
+                <div className="min-h-px flex-1" />
+                <p className="text-sm text-muted-foreground">
+                    Aucun autre joueur pour l'instant. Tu peux lancer quand tu veux, même seul·e.
+                </p>
+                <Button type="button" size="lg" className="w-full text-base">
+                    Lancer la partie
+                </Button>
+            </div>
         </PageLayout>
     );
 }
