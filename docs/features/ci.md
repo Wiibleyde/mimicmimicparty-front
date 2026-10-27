@@ -9,6 +9,7 @@ Workflow : `.github/workflows/ci.yml`, déclenché sur chaque pull request et su
 | `bun-version` | `Dockerfile` et `Dockerfile.dev` utilisent la même version de Bun que `.bun-version`          |
 | `lint`        | `biome ci`                                                                                    |
 | `build`       | `bun run build` (typecheck et build de production)                                            |
+| `test`        | Tests unitaires Vitest (`bun run test`)                                                       |
 | `audit`       | `bun audit` : aucune vulnérabilité `high` ou `critical` dans les dépendances                  |
 | `trivy`       | Scan Trivy du dépôt : dépendances (`bun.lock`), secrets et mauvaises configurations          |
 | `docker`      | L'image de production se construit, nginx la sert, le fallback SPA répond et un asset inconnu renvoie 404, puis scan Trivy de l'image |

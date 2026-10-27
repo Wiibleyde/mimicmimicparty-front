@@ -27,15 +27,18 @@ Le client se connecte au serveur WebSocket du back via `VITE_WS_URL`
 
 ## Scripts
 
-| Commande            | Description                                   |
-| ------------------- | --------------------------------------------- |
-| `bun dev`           | Serveur de développement Vite                 |
-| `bun run build`     | Vérification des types + build de production  |
-| `bun run preview`   | Prévisualise le build de production           |
-| `bun run lint`      | Lint avec Biome                               |
-| `bun run format`    | Formate le code avec Biome                    |
-| `bun run check`     | Lint + format + tri des imports (sans écrire) |
-| `bun run check:fix` | Idem, en appliquant les corrections           |
+| Commande             | Description                                   |
+| -------------------- | --------------------------------------------- |
+| `bun dev`            | Serveur de développement Vite                 |
+| `bun run build`      | Vérification des types + build de production  |
+| `bun run preview`    | Prévisualise le build de production           |
+| `bun run test`       | Lance les tests unitaires (Vitest)            |
+| `bun run test:watch` | Tests en mode watch                           |
+| `bun run lint`       | Lint avec Biome                               |
+| `bun run format`     | Formate le code avec Biome                    |
+| `bun run check`      | Lint + format + tri des imports (sans écrire) |
+| `bun run check:fix`  | Idem, en appliquant les corrections           |
+| `bun run audit`      | Audit des dépendances (high et critical)      |
 
 ## Ajouter un composant Neobrutalism
 
