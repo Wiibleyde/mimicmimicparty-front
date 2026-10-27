@@ -49,13 +49,22 @@ Sans ces variables, le job `publish` échoue avant le build avec un message qui 
 
 ## Smoke test
 
-Après le push sur GHCR, la dernière étape du job `publish` lance `scripts/smoke-test.sh`. Elle interroge `PRODUCTION_URL/version.json` toutes les 10 secondes jusqu'à ce qu'il renvoie la version publiée, puis vérifie que `/` et `/join` répondent 200. Délai maximal : 600 secondes, à garder supérieur à `WATCHTOWER_INTERVAL` ([deploiement.md](deploiement.md)) pour laisser à Watchtower le temps de déployer. Passé ce délai, l'étape échoue et le workflow est en erreur.
+Après le push sur GHCR, la dernière étape du job `publish` lance `scripts/smoke-test.sh`. Elle interroge `PRODUCTION_URL/version.json` toutes les 10 secondes jusqu'à ce qu'il renvoie la version publiée, puis vérifie que `/` et `/join` répondent 200. Délai maximal : 600 secondes, à garder supérieur à `WATCHTOWER_INTERVAL` ([deploiement.md](deploiement.md)) pour laisser à Watchtower le temps de déployer. Passé ce délai, l'étape échoue et le workflow est en erreur, puis le rollback s'enclenche.
 
 Pour rejouer le test à la main :
 
 ```bash
 SMOKE_INTERVAL=2 ./scripts/smoke-test.sh https://<domaine> X.Y.Z 60
 ```
+
+## Rollback automatique
+
+Avant de pousser la nouvelle image, le job `publish` note le digest de l'image actuellement sur `latest`. Si le smoke test échoue, l'étape suivante repointe `latest` sur ce digest (`docker buildx imagetools create`) et Watchtower redéploie l'ancienne version au passage suivant. Le workflow reste en erreur pour signaler la release ratée.
+
+- Premier déploiement (aucune image sur `latest`) : pas de rollback, le workflow l'indique dans l'erreur.
+- Seul `latest` est repointé : les tags `X.Y.Z` et `X.Y` de la version ratée restent dans GHCR. Corriger sur `dev` et publier une nouvelle version.
+- Le rollback n'agit que sur le registry : si le serveur n'a pas encore recréé le conteneur, il restera sur l'ancienne image. Si le smoke test a échoué parce que Watchtower est arrêté ou que `PRODUCTION_URL` est fausse, `latest` revient quand même en arrière : vérifier ces deux points avant de relancer une release.
+- Les migrations ne concernent pas le front : un retour arrière ne se heurte à aucun état persistant, sauf si le back a changé de protocole entre-temps (voir `src/lib/ws/protocol.ts`).
 
 ## Protection de branches
 
