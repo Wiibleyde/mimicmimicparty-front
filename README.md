@@ -55,6 +55,38 @@ Les composants de [neobrutalism.dev](https://www.neobrutalism.dev/docs) sont ins
    import { Card } from "@/components/ui/card";
    ```
 
+## Docker
+
+Deux Dockerfile : `Dockerfile.dev` (développement) et `Dockerfile` (production).
+
+### Développement
+
+`Dockerfile.dev` lance le serveur Vite avec Bun. Le code est monté en volume pour le hot reload ; le volume anonyme sur `node_modules` conserve les dépendances installées dans l'image.
+
+```bash
+docker compose up --build
+```
+
+`compose.yaml` construit `Dockerfile.dev`, expose http://localhost:5173 et lit `VITE_WS_URL` depuis `.env` (par défaut `ws://localhost:3000/ws`).
+
+Sans Compose :
+
+```bash
+docker build -f Dockerfile.dev -t mimicmimicparty-front:dev .
+docker run --rm -p 5173:5173 -v "$PWD":/app -v /app/node_modules --env-file .env mimicmimicparty-front:dev
+```
+
+### Production
+
+L'image construit l'application avec Bun puis la sert avec nginx (port 8080, utilisateur non root, fallback SPA sur `index.html`).
+
+`VITE_WS_URL` est injectée à la compilation par Vite : elle doit être passée en `--build-arg` et ne peut pas être changée au lancement du conteneur.
+
+```bash
+docker build --build-arg VITE_WS_URL=wss://example.com/ws -t mimicmimicparty-front .
+docker run --rm -p 8080:8080 mimicmimicparty-front
+```
+
 ## Lint & format
 
 Le lint et le formatage sont gérés par [Biome](https://biomejs.dev) (`biome.json`).
