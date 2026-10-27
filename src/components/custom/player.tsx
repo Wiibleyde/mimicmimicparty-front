@@ -1,3 +1,4 @@
+import { cn } from "@/lib/cn";
 import { Avatar } from "../ui/avatar";
 import { Badge } from "../ui/badge";
 import { Card } from "../ui/card";
@@ -6,11 +7,24 @@ interface PlayerProps {
     name: string;
     score: number;
     color: string;
+    badge?: React.ReactNode;
+    highlighted?: boolean;
 }
 
-const Player = ({ name, score, color }: PlayerProps) => {
+const Player = ({
+    name,
+    score,
+    color,
+    badge = <Badge className="bg-chart-3">Ecoute</Badge>,
+    highlighted = false,
+}: PlayerProps) => {
     return (
-        <Card className="shadow-none! flex flex-col items-center gap-1 rounded-2xl px-1.5 py-2 lg:flex-row lg:justify-between lg:gap-(--card-spacing) lg:px-2.5">
+        <Card
+            className={cn(
+                "shadow-none! flex flex-col items-center gap-1 rounded-2xl px-1.5 py-2 lg:flex-row lg:justify-between lg:gap-(--card-spacing) lg:px-2.5",
+                highlighted && "bg-background",
+            )}
+        >
             <Avatar className={`h-8 w-8 lg:h-9 lg:w-9 ${color} flex items-center justify-center`}>
                 {name.charAt(0).toUpperCase()}
             </Avatar>
@@ -23,7 +37,7 @@ const Player = ({ name, score, color }: PlayerProps) => {
                     <span className="max-lg:hidden"> pts</span>
                 </p>
             </div>
-            <Badge className="ml-auto bg-chart-3 max-lg:hidden">Ecoute</Badge>
+            <div className="ml-auto max-lg:hidden">{badge}</div>
         </Card>
     );
 };
