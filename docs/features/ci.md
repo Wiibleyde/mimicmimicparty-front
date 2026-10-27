@@ -9,6 +9,7 @@ Workflow : `.github/workflows/ci.yml`, déclenché sur chaque pull request et su
 | `bun-version` | `Dockerfile` et `Dockerfile.dev` utilisent la même version de Bun que `.bun-version`          |
 | `lint`        | `biome ci`                                                                                    |
 | `build`       | `bun run build` (typecheck et build de production)                                            |
+| `audit`       | `bun audit` : aucune vulnérabilité `high` ou `critical` dans les dépendances                  |
 | `trivy`       | Scan Trivy du dépôt : dépendances (`bun.lock`), secrets et mauvaises configurations          |
 | `docker`      | L'image de production se construit, nginx la sert, le fallback SPA répond et un asset inconnu renvoie 404, puis scan Trivy de l'image |
 
@@ -56,3 +57,15 @@ En local :
 docker run --rm -v "$PWD":/src:ro aquasec/trivy fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --skip-dirs node_modules,dist --skip-files Dockerfile.dev --ignorefile /src/.trivyignore.yaml /src
 docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy image --severity HIGH,CRITICAL --ignore-unfixed mimic-front:ci
 ```
+
+## Audit des dépendances
+
+`bun run audit` lance `bun audit --audit-level=high`. Il échoue sur toute vulnérabilité `high` ou `critical` d'une dépendance, directe ou transitive.
+
+`GHSA-mrhx-c7xc-m3w5` (zod, dépassement mémoire) est ignoré : le CLI `shadcn` impose `zod@^3.24.1`, une version sans correctif sur la branche 3, et il n'est utilisé qu'au développement. Retirer l'option `--ignore` du script `audit` dès qu'une version de `shadcn` autorise zod 4.
+
+`bun audit fix` applique les correctifs compatibles avec les plages déclarées.
+
+## Dependabot
+
+`.github/dependabot.yml` ouvre chaque semaine des PR de mise à jour pour les dépendances Bun, les GitHub Actions (workflows et action `setup`) et les images Docker. L'image `oven/bun` est exclue : la version de Bun se monte à la main, dans `.bun-version`, `Dockerfile` et `Dockerfile.dev` en même temps.
