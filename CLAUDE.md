@@ -18,7 +18,7 @@ Client web React 19 + Vite + TypeScript, géré avec Bun. Voir `README.md` pour 
 - `src/hooks/` : hooks React (ex. `useWebSocket` pour la connexion temps réel, `useMicLevel` pour le niveau du micro).
 - `src/lib/ws/protocol.ts` : types des messages WebSocket. **Doit rester synchronisé** avec `src/ws/protocol.ts` du repo back : toute modification du protocole se fait dans les deux repos.
 - Configuration via variables `VITE_*` (voir `.env.example`).
-- CI GitHub Actions (`.github/workflows/ci.yml`) : exécute `biome ci .`, `bun run build` et `scripts/check-bun-version.sh` (versions de Bun alignées sur `.bun-version`) sur chaque PR et sur `main`. Voir `docs/features/ci.md`.
+- CI GitHub Actions (`.github/workflows/ci.yml`) : exécute `biome ci .`, `bun run build` et `scripts/check-bun-version.sh` (versions de Bun alignées sur `.bun-version`) sur chaque PR et sur `dev`. Voir `docs/features/ci.md`.
 
 ## Commentaires
 
@@ -51,7 +51,7 @@ Crée le dossier s'il n'existe pas. Mets à jour la doc concernée dans la même
 
 ## Git
 
-- Branches : `feature/SCRUM-XX-description-courte`.
+- Branches : `feature/SCRUM-XX-description-courte`. Les PR ciblent `dev` ; `main` ne reçoit que les releases (workflow Release, voir `docs/features/release.md`).
 - Commits au format Conventional Commits avec le ticket Jira : `feat: add X (SCRUM-XX)`.
 - Titre de PR : `[SCRUM-XX] Description`.
 - Pas de ligne `Co-Authored-By` ni de mention "Generated with" dans les commits et PR.

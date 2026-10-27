@@ -97,7 +97,7 @@ Le lint et le formatage sont gérés par [Biome](https://biomejs.dev) (`biome.js
 
 ## CI
 
-GitHub Actions (`.github/workflows/ci.yml`) exécute `biome ci`, `bun run build` et la vérification de la version de Bun sur chaque pull request et sur `main`. Détail des jobs dans `docs/features/ci.md`.
+GitHub Actions (`.github/workflows/ci.yml`) exécute `biome ci`, `bun run build` et la vérification de la version de Bun sur chaque pull request et sur `dev`. La publication d'une version passe par le workflow `Release` (`docs/features/release.md`). Détail des jobs dans `docs/features/ci.md`.
 
 ## Documentation
 
