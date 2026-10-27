@@ -4,7 +4,7 @@ Client web de MimicMimicParty (React + Vite + TypeScript).
 
 ## Prérequis
 
-- [Bun](https://bun.sh) ≥ 1.4
+- [Bun](https://bun.sh), version de `.bun-version`
 
 ## Démarrage
 
@@ -93,7 +93,7 @@ Le lint et le formatage sont gérés par [Biome](https://biomejs.dev) (`biome.js
 
 ## CI
 
-GitHub Actions (`.github/workflows/ci.yml`) exécute `biome ci` et `bun run build` sur chaque pull request et sur `main`.
+GitHub Actions (`.github/workflows/ci.yml`) exécute `biome ci`, `bun run build` et la vérification de la version de Bun sur chaque pull request et sur `main`. Détail des jobs dans `docs/features/ci.md`.
 
 ## Documentation
 

@@ -18,7 +18,7 @@ Client web React 19 + Vite + TypeScript, géré avec Bun. Voir `README.md` pour 
 - `src/hooks/` : hooks React (ex. `useWebSocket` pour la connexion temps réel, `useMicLevel` pour le niveau du micro).
 - `src/lib/ws/protocol.ts` : types des messages WebSocket. **Doit rester synchronisé** avec `src/ws/protocol.ts` du repo back : toute modification du protocole se fait dans les deux repos.
 - Configuration via variables `VITE_*` (voir `.env.example`).
-- CI GitHub Actions (`.github/workflows/ci.yml`) : exécute `biome ci .` et `bun run build` sur chaque PR et sur `main`.
+- CI GitHub Actions (`.github/workflows/ci.yml`) : exécute `biome ci .`, `bun run build` et `scripts/check-bun-version.sh` (versions de Bun alignées sur `.bun-version`) sur chaque PR et sur `main`. Voir `docs/features/ci.md`.
 
 ## Commentaires
 
