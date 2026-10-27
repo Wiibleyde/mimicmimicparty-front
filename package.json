@@ -10,6 +10,7 @@
         "preview": "vite preview",
         "test": "vitest run",
         "test:watch": "vitest",
+        "test:e2e": "playwright test",
         "format": "biome format --write .",
         "check": "biome check .",
         "check:fix": "biome check --write .",
@@ -40,6 +41,7 @@
     },
     "devDependencies": {
         "@biomejs/biome": "2.5.15",
+        "@playwright/test": "^1.64.1",
         "@tanstack/router-plugin": "^1.168.42",
         "@testing-library/jest-dom": "^7.0.1",
         "@testing-library/react": "^16.3.3",

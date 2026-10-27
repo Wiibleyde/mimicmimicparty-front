@@ -16,6 +16,25 @@ Configuration : `vitest.config.ts` (environnement jsdom, alias `@/`). `src/test/
 - Le `WebSocket` du navigateur est remplacé par une classe factice (voir `src/hooks/useWebSocket.test.ts`) et les timers par `vi.useFakeTimers()`.
 - `src/components/ui/` est du code généré par shadcn : on teste les composants de `src/components/custom/` qui l'utilisent, pas `ui/`.
 
+## Tests de bout en bout (Playwright)
+
+- `bun run test:e2e` : construit l'application, lance `bun run preview` sur le port 4173 puis exécute `e2e/*.spec.ts` dans Chromium. Un serveur déjà lancé sur ce port est réutilisé hors CI.
+- Première utilisation : `bunx playwright install chromium`.
+- Le back n'est pas lancé : les appels HTTP (`POST /rooms/{code}/join`) sont interceptés avec `page.route` et répondent avec les corps d'erreur ou de succès du back.
+- Les sélecteurs passent par le rôle accessible (`getByRole`, `getByLabel`). Les CTA de l'accueil sont des liens rendus avec le rôle `button` (Base UI).
+- En CI, le rapport (`playwright-report`) et les traces (`test-results`) sont conservés en artefact quand un test échoue.
+
+Si Chromium ne démarre pas en local (librairies système absentes, par exemple sous NixOS), lancer les tests dans l'image officielle, contre un `bun run preview --port 4173` démarré sur l'hôte :
+
+```bash
+docker run --rm --network host --ipc=host -v "$PWD":/work -w /work \
+  mcr.microsoft.com/playwright:v1.64.1-noble npx playwright test
+```
+
+La version de l'image doit correspondre à celle de `@playwright/test`.
+
 ## Couverture actuelle
 
-Fonctions utilitaires (`format-time`, `parseServerMessage`), hook `useWebSocket` (connexion, heartbeat, reconnexion, nettoyage) et `RoomCodeInput`.
+Fonctions utilitaires (`format-time`, `parseServerMessage`), hook `useWebSocket` (connexion, heartbeat, reconnexion, nettoyage) et `RoomCodeInput`. En e2e : parcours accueil vers `/join`, `/create`, validation du formulaire de `/join`, succès, code introuvable et serveur injoignable.
+
+`e2e/join.spec.ts` contient un test `fixme` : le lien d'invitation `/join?code=12345` ne préremplit pas le code, car le routeur convertit `12345` en nombre et `validateSearch` n'accepte que les chaînes.
