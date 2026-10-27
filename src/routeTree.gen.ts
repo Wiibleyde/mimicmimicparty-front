@@ -10,11 +10,20 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CreateRouteImport } from './routes/create'
 import { Route as GameRouteImport } from './routes/game'
+import { Route as HowToPlayRouteImport } from './routes/how-to-play'
+import { Route as JoinRouteImport } from './routes/join'
+import { Route as LobbyRoomCodeRouteImport } from './routes/lobby.$roomCode'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CreateRoute = CreateRouteImport.update({
+  id: '/create',
+  path: '/create',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GameRoute = GameRouteImport.update({
@@ -22,31 +31,70 @@ const GameRoute = GameRouteImport.update({
   path: '/game',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HowToPlayRoute = HowToPlayRouteImport.update({
+  id: '/how-to-play',
+  path: '/how-to-play',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JoinRoute = JoinRouteImport.update({
+  id: '/join',
+  path: '/join',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LobbyRoomCodeRoute = LobbyRoomCodeRouteImport.update({
+  id: '/lobby/$roomCode',
+  path: '/lobby/$roomCode',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/create': typeof CreateRoute
   '/game': typeof GameRoute
+  '/how-to-play': typeof HowToPlayRoute
+  '/join': typeof JoinRoute
+  '/lobby/$roomCode': typeof LobbyRoomCodeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/create': typeof CreateRoute
   '/game': typeof GameRoute
+  '/how-to-play': typeof HowToPlayRoute
+  '/join': typeof JoinRoute
+  '/lobby/$roomCode': typeof LobbyRoomCodeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/create': typeof CreateRoute
   '/game': typeof GameRoute
+  '/how-to-play': typeof HowToPlayRoute
+  '/join': typeof JoinRoute
+  '/lobby/$roomCode': typeof LobbyRoomCodeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/game'
+  fullPaths:
+    '/' | '/create' | '/game' | '/how-to-play' | '/join' | '/lobby/$roomCode'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/game'
-  id: '__root__' | '/' | '/game'
+  to: '/' | '/create' | '/game' | '/how-to-play' | '/join' | '/lobby/$roomCode'
+  id:
+    | '__root__'
+    | '/'
+    | '/create'
+    | '/game'
+    | '/how-to-play'
+    | '/join'
+    | '/lobby/$roomCode'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CreateRoute: typeof CreateRoute
   GameRoute: typeof GameRoute
+  HowToPlayRoute: typeof HowToPlayRoute
+  JoinRoute: typeof JoinRoute
+  LobbyRoomCodeRoute: typeof LobbyRoomCodeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -58,6 +106,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/create': {
+      id: '/create'
+      path: '/create'
+      fullPath: '/create'
+      preLoaderRoute: typeof CreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/game': {
       id: '/game'
       path: '/game'
@@ -65,12 +120,37 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GameRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/how-to-play': {
+      id: '/how-to-play'
+      path: '/how-to-play'
+      fullPath: '/how-to-play'
+      preLoaderRoute: typeof HowToPlayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/join': {
+      id: '/join'
+      path: '/join'
+      fullPath: '/join'
+      preLoaderRoute: typeof JoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lobby/$roomCode': {
+      id: '/lobby/$roomCode'
+      path: '/lobby/$roomCode'
+      fullPath: '/lobby/$roomCode'
+      preLoaderRoute: typeof LobbyRoomCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CreateRoute: CreateRoute,
   GameRoute: GameRoute,
+  HowToPlayRoute: HowToPlayRoute,
+  JoinRoute: JoinRoute,
+  LobbyRoomCodeRoute: LobbyRoomCodeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
