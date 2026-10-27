@@ -46,6 +46,7 @@ export const Route = createFileRoute("/lobby/$roomCode")({
 function LobbyPage() {
     const { roomCode } = Route.useParams();
     const { pseudo, color, playerId, hostId } = Route.useSearch();
+    const [ready, setReady] = useState(false);
 
     const nickname = pseudo ?? "Toi";
     const playerColor = color ?? "chart-1";
@@ -81,7 +82,9 @@ function LobbyPage() {
                   nickname,
                   color: playerColor,
                   subline: "Toi",
-                  badge: { label: "Toi", className: "bg-background text-foreground" },
+                  badge: ready
+                      ? { label: "Prêt·e", className: "bg-chart-4 text-main-foreground" }
+                      : { label: "Toi", className: "bg-background text-foreground" },
               },
           ];
 
@@ -131,16 +134,19 @@ function LobbyPage() {
                         </Button>
                     </>
                 ) : (
-                    <ReadyPanel />
+                    <ReadyPanel ready={ready} onToggle={() => setReady((value) => !value)} />
                 )}
             </div>
         </PageLayout>
     );
 }
 
-function ReadyPanel() {
-    const [ready, setReady] = useState(false);
+type ReadyPanelProps = {
+    ready: boolean;
+    onToggle: () => void;
+};
 
+function ReadyPanel({ ready, onToggle }: ReadyPanelProps) {
     return (
         <>
             <div className="flex w-full items-center gap-2.5">
@@ -163,7 +169,7 @@ function ReadyPanel() {
                 size="lg"
                 variant={ready ? "neutral" : "default"}
                 className="w-full text-base"
-                onClick={() => setReady((value) => !value)}
+                onClick={onToggle}
             >
                 {ready ? "Plus prêt·e" : "Je suis prête"}
             </Button>
