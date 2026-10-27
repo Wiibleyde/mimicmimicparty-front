@@ -17,6 +17,7 @@ Client web React 19 + Vite + TypeScript, géré avec Bun. Voir `README.md` pour 
 - `src/components/custom/` : composants métier propres au projet. Les pages utilisent `PageLayout`/`Header` pour la structure commune (logo, boutons d'en-tête) ; composants réutilisables ex. `room-code-input.tsx` (saisie du code de salle), `form-error-banner.tsx`, `mic-test.tsx` (test micro, piloté par le hook `useMicLevel`, ne demande la permission que sur action explicite de l'utilisateur).
 - `src/hooks/` : hooks React (ex. `useWebSocket` pour la connexion temps réel, `useMicrophone` pour la permission et le flux micro, `useMicLevel` pour le niveau du micro).
 - `src/lib/ws/protocol.ts` : types des messages WebSocket. **Doit rester synchronisé** avec `src/ws/protocol.ts` du repo back : toute modification du protocole se fait dans les deux repos.
+- `src/lib/sentry.ts` : init Sentry (désactivé sans `VITE_SENTRY_DSN`) et `errorReporter`, seul point d'envoi des erreurs. Les erreurs de route passent par `defaultErrorComponent` (`route-error.tsx`), voir `docs/features/sentry.md`.
 - Configuration via variables `VITE_*` (voir `.env.example`).
 - CI GitHub Actions (`.github/workflows/ci.yml`) : exécute `biome ci .`, `bun run build` et `scripts/check-bun-version.sh` (versions de Bun alignées sur `.bun-version`) sur chaque PR et sur `dev`. Voir `docs/features/ci.md`.
 

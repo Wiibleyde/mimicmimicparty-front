@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { errorReporter } from "../lib/sentry";
 import { type ClientMessage, parseServerMessage, type ServerMessage } from "../lib/ws/protocol";
+
+const REPORT_UNREACHABLE_AFTER_ATTEMPTS = 5;
 
 export type ConnectionStatus = "connecting" | "open" | "reconnecting";
 
@@ -73,7 +76,10 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
 
             ws.onmessage = (event) => {
                 const message = parseServerMessage(event.data);
-                if (!message) return;
+                if (!message) {
+                    errorReporter.warn("Invalid WebSocket message from server");
+                    return;
+                }
                 if (message.type === "pong") {
                     clearTimeout(pongTimer);
                     pongTimer = undefined;
@@ -90,6 +96,11 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
                 // Jitter pour éviter que tous les clients se reconnectent en même temps.
                 const delay = Math.min(reconnectMaxDelayMs, reconnectBaseDelayMs * 2 ** attempt);
                 attempt += 1;
+                if (attempt === REPORT_UNREACHABLE_AFTER_ATTEMPTS) {
+                    errorReporter.warn("WebSocket server unreachable", {
+                        attempts: String(attempt),
+                    });
+                }
                 reconnectTimer = setTimeout(connect, delay / 2 + Math.random() * (delay / 2));
             };
 
