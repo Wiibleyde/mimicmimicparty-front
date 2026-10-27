@@ -1,9 +1,9 @@
 // components/game/voice-chat.tsx
-import { cva, type VariantProps } from "class-variance-authority"
-import { Mic } from "lucide-react"
+import { cva, type VariantProps } from "class-variance-authority";
+import { Mic } from "lucide-react";
 
-import { cn } from "@/lib/utils"
-import { Card } from "../ui/card"
+import { cn } from "@/lib/utils";
+import { Card } from "../ui/card";
 
 const voiceChatVariants = cva(
     "flex-row items-center gap-2.5 px-3 py-2.5 text-foreground shadow-none!",
@@ -17,28 +17,24 @@ const voiceChatVariants = cva(
         defaultVariants: {
             state: "enabled",
         },
-    }
-)
+    },
+);
 
 const DEFAULT_DESCRIPTION = {
     enabled: "Ouvert à tous. Il se coupe pendant chaque prise.",
     disabled: "Coupé : tout le monde t'écoute.",
-} as const
+} as const;
 
-type VoiceChatState = NonNullable<VariantProps<typeof voiceChatVariants>["state"]>
+type VoiceChatState = NonNullable<VariantProps<typeof voiceChatVariants>["state"]>;
 
 interface VoiceChatProps {
-    enabled: boolean
-    description?: string
-    className?: string
+    enabled: boolean;
+    description?: string;
+    className?: string;
 }
 
-const VoiceChat = ({
-    enabled,
-    description,
-    className
-}: VoiceChatProps) => {
-    const state: VoiceChatState = enabled ? "enabled" : "disabled"
+const VoiceChat = ({ enabled, description, className }: VoiceChatProps) => {
+    const state: VoiceChatState = enabled ? "enabled" : "disabled";
 
     return (
         <Card className={cn(voiceChatVariants({ state }), className)}>
@@ -52,7 +48,7 @@ const VoiceChat = ({
                 </span>
             </div>
         </Card>
-    )
-}
+    );
+};
 
-export default VoiceChat
+export default VoiceChat;

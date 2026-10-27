@@ -22,7 +22,7 @@ const players = [
         name: "Joueur 3",
         score: 30,
     },
-]
+];
 
 const chatEnabled = true;
 const audio = {
@@ -31,23 +31,21 @@ const audio = {
     currentTime: 2,
     replays: 2,
     waveform: [
-        6, 102, 23, 28, 18, 60, 74, 73, 89, 32, 28, 10, 75, 17, 111, 41, 64, 19,
-        25, 60, 58, 104, 34, 70, 7, 33, 21, 99, 55, 85, 49, 19, 30, 37, 100, 26,
-        101, 10, 25, 15, 70, 61, 88, 77, 41, 22, 16, 76, 14, 114, 23, 65, 13, 32,
-        52, 74, 94, 50, 63, 10, 37, 8, 105, 36,
+        6, 102, 23, 28, 18, 60, 74, 73, 89, 32, 28, 10, 75, 17, 111, 41, 64, 19, 25, 60, 58, 104,
+        34, 70, 7, 33, 21, 99, 55, 85, 49, 19, 30, 37, 100, 26, 101, 10, 25, 15, 70, 61, 88, 77, 41,
+        22, 16, 76, 14, 114, 23, 65, 13, 32, 52, 74, 94, 50, 63, 10, 37, 8, 105, 36,
     ],
-}
+};
 
 const gameState = {
     currentMatch: 2,
     totalMatch: 5,
     currentListen: 1,
-    totalListen: 3
-}
+    totalListen: 3,
+};
 
 function GamePage() {
-
-    const navigate = useNavigate()
+    const navigate = useNavigate();
 
     return (
         <PageLayout
@@ -58,7 +56,13 @@ function GamePage() {
                 <Badge key="listen" className="bg-chart-3">
                     Ecoute {gameState.currentListen} / {gameState.totalListen}
                 </Badge>,
-                <Button variant="noShadow" size="sm" key="join" className="bg-secondary-background cursor-pointer" onClick={() => navigate({ to: "/" })}>
+                <Button
+                    variant="noShadow"
+                    size="sm"
+                    key="join"
+                    className="bg-secondary-background cursor-pointer"
+                    onClick={() => navigate({ to: "/" })}
+                >
                     Quitter
                 </Button>,
             ]}

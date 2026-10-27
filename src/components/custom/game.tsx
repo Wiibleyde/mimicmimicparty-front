@@ -1,13 +1,13 @@
-import { Badge } from "../ui/badge"
-import { Card, CardContent } from "../ui/card"
-import { Waveform } from "./waveform"
+import { Badge } from "../ui/badge";
+import { Card, CardContent } from "../ui/card";
+import { Waveform } from "./waveform";
 
 interface GameProps {
     players: {
-        name: string
-        score: number
-    }[]
-    audio: Audio
+        name: string;
+        score: number;
+    }[];
+    audio: Audio;
 }
 
 interface Audio {
@@ -18,11 +18,8 @@ interface Audio {
     duration: number;
 }
 
-const Game = ({
-    players,
-    audio
-}: GameProps) => {
-    const progress = audio.duration > 0 ? audio.currentTime / audio.duration : 0
+const Game = ({ players, audio }: GameProps) => {
+    const progress = audio.duration > 0 ? audio.currentTime / audio.duration : 0;
 
     return (
         <Card className="w-2/3 bg-white shadow-none!">
@@ -39,23 +36,19 @@ const Game = ({
                     <p className="text-xl text-foreground font-mono font-bold">
                         {audio.currentTime} / {audio.duration}
                     </p>
-                    <Badge className="bg-chart-3">
-                        Le son passe {audio.replays} fois
-                    </Badge>
+                    <Badge className="bg-chart-3">Le son passe {audio.replays} fois</Badge>
                 </div>
                 <div className="flex flex-row gap-3">
                     <p className="uppercase text-muted-foreground font-mono text-sm">
                         Ordre de passage
                     </p>
                     {players.map((player) => (
-                        <Badge key={player.name}>
-                            {player.name}
-                        </Badge>
+                        <Badge key={player.name}>{player.name}</Badge>
                     ))}
                 </div>
             </CardContent>
         </Card>
-    )
-}
+    );
+};
 
-export default Game
+export default Game;
