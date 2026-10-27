@@ -1,57 +1,120 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import FormErrorBanner from "@/components/custom/form-error-banner";
+import GameStartedScreen from "@/components/custom/game-started-screen";
 import MicTest from "@/components/custom/mic-test";
 import PageLayout from "@/components/custom/pagelayout";
 import RoomCodeInput from "@/components/custom/room-code-input";
+import RoomFullScreen from "@/components/custom/room-full-screen";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { joinRoom } from "@/lib/api/rooms";
+import { cn } from "@/lib/utils";
 
 const ROOM_CODE_LENGTH = 5;
 
-async function checkRoomCode(_code: string): Promise<boolean> {
-    // Pas encore de message WS pour verifier une salle cote back : toute tentative est invalide.
-    return false;
-}
+type JoinSearch = {
+    code?: string;
+};
+
+type BannerError = {
+    title: string;
+    description: string;
+};
+
+type ScreenError = "ROOM_FULL" | "GAME_STARTED";
 
 export const Route = createFileRoute("/join")({
+    validateSearch: (search: Record<string, unknown>): JoinSearch => ({
+        code:
+            typeof search.code === "string" && /^\d{1,5}$/.test(search.code)
+                ? search.code
+                : undefined,
+    }),
     component: JoinPage,
 });
 
 function JoinPage() {
     const navigate = useNavigate();
+    const { code } = Route.useSearch();
     const [pseudo, setPseudo] = useState("");
-    const [roomCode, setRoomCode] = useState("");
-    const [error, setError] = useState(false);
-    const [isChecking, setIsChecking] = useState(false);
+    const [roomCode, setRoomCode] = useState(code ?? "");
+    const [bannerError, setBannerError] = useState<BannerError | null>(null);
+    const [codeInvalid, setCodeInvalid] = useState(false);
+    const [pseudoError, setPseudoError] = useState<string | null>(null);
+    const [screenError, setScreenError] = useState<ScreenError | null>(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const canSubmit = pseudo.trim().length > 0 && roomCode.length === ROOM_CODE_LENGTH;
 
     const handleRoomCodeChange = (value: string) => {
         setRoomCode(value);
-        setError(false);
+        setBannerError(null);
+        setCodeInvalid(false);
+    };
+
+    const handlePseudoChange = (value: string) => {
+        setPseudo(value);
+        setPseudoError(null);
     };
 
     const handleSubmit = async (event: FormEvent) => {
         event.preventDefault();
-        if (!canSubmit || isChecking) return;
+        if (!canSubmit || isSubmitting) return;
 
-        setIsChecking(true);
-        const isValid = await checkRoomCode(roomCode);
-        setIsChecking(false);
+        setIsSubmitting(true);
+        setBannerError(null);
+        setPseudoError(null);
+        setCodeInvalid(false);
+        const result = await joinRoom(roomCode, pseudo.trim());
+        setIsSubmitting(false);
 
-        if (!isValid) {
-            setError(true);
+        if (result.ok) {
+            navigate({
+                to: "/lobby/$roomCode",
+                params: { roomCode: result.data.code },
+                search: {
+                    pseudo: pseudo.trim(),
+                    token: result.data.token,
+                    playerId: result.data.playerId,
+                    hostId: result.data.hostId,
+                },
+            });
             return;
         }
 
-        navigate({
-            to: "/lobby/$roomCode",
-            params: { roomCode },
-            search: { pseudo: pseudo.trim() },
-        });
+        switch (result.error.code) {
+            case "ROOM_NOT_FOUND":
+                setBannerError({
+                    title: "Code introuvable",
+                    description:
+                        "Aucune salle avec ce code. Vérifie les chiffres, ou demande un nouveau lien à l'hôte.",
+                });
+                setCodeInvalid(true);
+                break;
+            case "NICKNAME_TAKEN":
+                setPseudoError(result.error.message);
+                break;
+            case "ROOM_FULL":
+                setScreenError("ROOM_FULL");
+                break;
+            case "GAME_STARTED":
+                setScreenError("GAME_STARTED");
+                break;
+            case "NETWORK_ERROR":
+                setBannerError({
+                    title: "Connexion impossible",
+                    description: "Le serveur ne répond pas. Vérifie ta connexion et réessaie.",
+                });
+                break;
+            default:
+                setBannerError({ title: "Erreur", description: result.error.message });
+        }
     };
+
+    if (screenError === "ROOM_FULL") return <RoomFullScreen />;
+    if (screenError === "GAME_STARTED") return <GameStartedScreen />;
 
     return (
         <PageLayout
@@ -75,7 +138,7 @@ function JoinPage() {
                         Rejoindre une salle
                     </h1>
                     <p className="text-base text-muted-foreground">
-                        Entre le code à 5 caractères que l'hôte t'a donné.
+                        Entre le code à 5 chiffres que l'hôte t'a donné.
                     </p>
                 </div>
 
@@ -87,14 +150,14 @@ function JoinPage() {
                         id="room-code"
                         value={roomCode}
                         onChange={handleRoomCodeChange}
-                        error={error}
+                        error={codeInvalid}
                     />
                 </div>
 
-                {error && (
+                {bannerError && (
                     <FormErrorBanner
-                        title="Code introuvable"
-                        description="Aucune salle avec ce code. Vérifie les lettres (O et 0 se ressemblent), ou demande un nouveau lien à l'hôte."
+                        title={bannerError.title}
+                        description={bannerError.description}
                     />
                 )}
 
@@ -105,9 +168,11 @@ function JoinPage() {
                     <Input
                         id="pseudo"
                         value={pseudo}
-                        onChange={(event) => setPseudo(event.target.value)}
+                        onChange={(event) => handlePseudoChange(event.target.value)}
                         placeholder="Ton pseudo"
+                        className={cn(pseudoError && "border-[3px] border-main")}
                     />
+                    {pseudoError && <p className="text-sm font-medium text-main">{pseudoError}</p>}
                 </div>
 
                 <MicTest />
@@ -115,13 +180,13 @@ function JoinPage() {
                 <div className="min-h-px flex-1 md:hidden" />
 
                 <p className="text-sm text-muted-foreground">
-                    Le code est insensible à la casse. Une salle accueille 5 joueurs maximum.
+                    Une salle accueille 8 joueurs maximum.
                 </p>
 
                 <Button
                     type="submit"
                     className="w-full text-base"
-                    disabled={!canSubmit || isChecking}
+                    disabled={!canSubmit || isSubmitting}
                 >
                     Rejoindre
                 </Button>
