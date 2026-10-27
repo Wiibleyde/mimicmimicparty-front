@@ -2,11 +2,10 @@
 
 ## Flux (D-5, SCRUM-346)
 
-`/lobby/$roomCode` affiche la vue hôte du lobby (maquette Figma D-5) : liste des joueurs, mode de
-jeu, pack de sons, panneau d'invitation et bouton "Lancer la partie". C'est une intégration visuelle
-pure, sans branchement temps réel : pas de connexion WebSocket, pas de synchronisation entre
-joueurs. Le ticket de branchement (WS `players_updated`, `start_game`, etc.) reste à faire
-séparément, sur le même modèle que D-2/D-3 (SCRUM-68/71).
+`/lobby/$roomCode` affiche la vue hôte du lobby (maquette Figma D-5, desktop) : liste des joueurs,
+mode de jeu, pack de sons, panneau d'invitation et bouton "Lancer la partie". En dessous du
+breakpoint `lg`, les 3 colonnes s'empilent (inspiré de la maquette mobile M-5, pas reproduit au
+pixel près) : largeurs fixes (`w-90`/`w-85`) uniquement à partir de `lg:`, le reste en `w-full`.
 
 Seule la vue hôte (D-5) est implémentée. La vue invité (D-6, avec "Choisi par {hôte}" sur le mode
 de jeu et "Je suis prête" à la place de "Lancer la partie") n'existe pas encore : le composant ne

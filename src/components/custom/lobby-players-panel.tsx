@@ -16,7 +16,7 @@ const LobbyPlayersPanel = ({ hostNickname, hostColor }: LobbyPlayersPanelProps) 
     const emptySlots = ROOM_CAPACITY - 1;
 
     return (
-        <div className="flex h-full w-90 shrink-0 flex-col gap-2.5 rounded-base border-2 border-border bg-secondary-background p-5 shadow-shadow">
+        <div className="flex w-full shrink-0 flex-col gap-2.5 rounded-base border-2 border-border bg-secondary-background p-5 shadow-shadow lg:h-full lg:w-90">
             <div className="flex w-full items-center justify-between text-foreground">
                 <p className="font-grotesque text-2xl font-bold">Joueurs</p>
                 <p className="font-mono text-xl font-bold">1 / {ROOM_CAPACITY}</p>

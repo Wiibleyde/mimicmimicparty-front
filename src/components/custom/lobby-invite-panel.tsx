@@ -8,7 +8,7 @@ type LobbyInvitePanelProps = {
 
 const LobbyInvitePanel = ({ roomCode, inviteLink }: LobbyInvitePanelProps) => {
     return (
-        <div className="flex w-85 shrink-0 flex-col gap-3.5 rounded-base border-2 border-border bg-secondary-background p-5 shadow-shadow">
+        <div className="flex w-full shrink-0 flex-col gap-3.5 rounded-base border-2 border-border bg-secondary-background p-5 shadow-shadow lg:w-85">
             <p className="font-grotesque text-2xl font-bold text-foreground">Inviter des amis</p>
             <p className="font-mono text-xs uppercase tracking-[1.44px] text-muted-foreground">
                 Code de la salle
