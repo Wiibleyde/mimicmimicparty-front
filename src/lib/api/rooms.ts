@@ -11,7 +11,7 @@ export type RoomAdmission = {
     token: string;
 };
 
-export type JoinRoomErrorCode =
+export type RoomErrorCode =
     | "INVALID_REQUEST"
     | "ROOM_NOT_FOUND"
     | "GAME_STARTED"
@@ -19,35 +19,43 @@ export type JoinRoomErrorCode =
     | "NICKNAME_TAKEN"
     | "NETWORK_ERROR";
 
-export class JoinRoomError extends Error {
+export class RoomError extends Error {
     code: string;
 
     constructor(code: string, message: string) {
         super(message);
-        this.name = "JoinRoomError";
+        this.name = "RoomError";
         this.code = code;
     }
 }
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
-export async function joinRoom(code: string, nickname: string): Promise<RoomAdmission> {
+async function postRoomAdmission(path: string, nickname: string): Promise<RoomAdmission> {
     let response: Response;
     try {
-        response = await fetch(`${API_URL}/rooms/${code}/join`, {
+        response = await fetch(`${API_URL}${path}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ nickname }),
         });
     } catch {
-        throw new JoinRoomError("NETWORK_ERROR", "Impossible de joindre le serveur.");
+        throw new RoomError("NETWORK_ERROR", "Impossible de joindre le serveur.");
     }
 
     const body = await response.json();
 
     if (!response.ok) {
-        throw new JoinRoomError(body.error.code, body.error.message);
+        throw new RoomError(body.error.code, body.error.message);
     }
 
     return body as RoomAdmission;
+}
+
+export function joinRoom(code: string, nickname: string): Promise<RoomAdmission> {
+    return postRoomAdmission(`/rooms/${code}/join`, nickname);
+}
+
+export function createRoom(nickname: string): Promise<RoomAdmission> {
+    return postRoomAdmission("/rooms/create", nickname);
 }

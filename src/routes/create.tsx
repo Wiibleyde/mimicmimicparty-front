@@ -1,28 +1,74 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMutation } from "@tanstack/react-query";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useId, useState } from "react";
 import ColorPicker, { type PlayerColorId } from "@/components/custom/color-picker";
+import FormErrorBanner from "@/components/custom/form-error-banner";
 import MicTest from "@/components/custom/mic-test";
 import PageLayout from "@/components/custom/pagelayout";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { createRoom, RoomError } from "@/lib/api/rooms";
 
 const PSEUDO_MAX_LENGTH = 16;
+
+type BannerError = {
+    title: string;
+    description: string;
+};
 
 export const Route = createFileRoute("/create")({
     component: CreateRoomPage,
 });
 
 function CreateRoomPage() {
+    const navigate = useNavigate();
     const colorLabelId = useId();
     const [pseudo, setPseudo] = useState("");
     const [color, setColor] = useState<PlayerColorId>("chart-1");
+    const [bannerError, setBannerError] = useState<BannerError | null>(null);
 
     const trimmedPseudo = pseudo.trim();
     const canSubmit = trimmedPseudo.length > 0;
 
+    const createMutation = useMutation({
+        mutationFn: (nickname: string) => createRoom(nickname),
+        onSuccess: (data) => {
+            navigate({
+                to: "/lobby/$roomCode",
+                params: { roomCode: data.code },
+                search: {
+                    pseudo: trimmedPseudo,
+                    token: data.token,
+                    playerId: data.playerId,
+                    hostId: data.hostId,
+                },
+            });
+        },
+        onError: (error) => {
+            if (error instanceof RoomError && error.code === "NETWORK_ERROR") {
+                setBannerError({
+                    title: "Connexion impossible",
+                    description: "Le serveur ne répond pas. Vérifie ta connexion et réessaie.",
+                });
+                return;
+            }
+            setBannerError({
+                title: "Erreur",
+                description:
+                    error instanceof RoomError
+                        ? error.message
+                        : "Une erreur inattendue est survenue.",
+            });
+        },
+    });
+
     const handleSubmit = (event: FormEvent) => {
         event.preventDefault();
+        if (!canSubmit || createMutation.isPending) return;
+
+        setBannerError(null);
+        createMutation.mutate(trimmedPseudo);
     };
 
     return (
@@ -79,11 +125,22 @@ function CreateRoomPage() {
                     />
                 </div>
 
+                {bannerError && (
+                    <FormErrorBanner
+                        title={bannerError.title}
+                        description={bannerError.description}
+                    />
+                )}
+
                 <MicTest />
 
                 <div className="min-h-px flex-1 md:hidden" />
 
-                <Button type="submit" className="w-full text-base" disabled={!canSubmit}>
+                <Button
+                    type="submit"
+                    className="w-full text-base"
+                    disabled={!canSubmit || createMutation.isPending}
+                >
                     Créer la salle
                 </Button>
             </form>
