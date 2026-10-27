@@ -53,7 +53,7 @@ function JoinPage() {
 
     const joinMutation = useMutation({
         mutationFn: ({ code, nickname }: { code: string; nickname: string }) =>
-            joinRoom(code, nickname),
+            joinRoom(code, nickname, color),
         onSuccess: (data) => {
             navigate({
                 to: "/lobby/$roomCode",

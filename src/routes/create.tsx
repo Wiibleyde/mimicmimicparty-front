@@ -32,7 +32,7 @@ function CreateRoomPage() {
     const canSubmit = trimmedPseudo.length > 0;
 
     const createMutation = useMutation({
-        mutationFn: (nickname: string) => createRoom(nickname),
+        mutationFn: (nickname: string) => createRoom(nickname, color),
         onSuccess: (data) => {
             navigate({
                 to: "/lobby/$roomCode",

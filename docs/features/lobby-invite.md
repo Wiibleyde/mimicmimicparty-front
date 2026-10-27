@@ -20,10 +20,8 @@ qu'un joueur rejoint ou quitte la salle.
   message WS de statut "prêt" diffusé aux autres joueurs, donc ton propre badge "Prêt·e" ne
   s'affiche que dans ton propre onglet.
 
-## Limites connues
+## Limite connue
 
-- Le pseudo de l'hôte est réel dès que `players_updated` arrive (il vient de la liste WS), mais
-  reste "L'hôte" générique le temps que la connexion s'établisse.
-- Aucune couleur n'est diffusée pour les autres joueurs (front-only, voir `creer-salle.md`) : elle
-  est dérivée d'un hash de leur `id` (`colorForId` dans `lobby.$roomCode.tsx`), pas de leur vrai
-  choix de `ColorPicker`.
+Le pseudo et la couleur de l'hôte sont réels dès que `players_updated` arrive (ils viennent de la
+liste WS, couleur transmise par le back depuis SCRUM-383), mais restent "L'hôte"/`chart-1`
+génériques le temps que la connexion s'établisse.

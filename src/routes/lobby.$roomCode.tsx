@@ -39,12 +39,6 @@ const asColor = (value: unknown): PlayerColorId | undefined =>
         ? (value as PlayerColorId)
         : undefined;
 
-const colorForId = (id: string): PlayerColorId => {
-    let hash = 0;
-    for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) | 0;
-    return PLAYER_COLOR_IDS[Math.abs(hash) % PLAYER_COLOR_IDS.length];
-};
-
 const WAIT_INDICATOR_BAR_HEIGHTS = [6, 20, 9, 9, 8, 14];
 
 const WS_URL = import.meta.env.VITE_WS_URL ?? "ws://localhost:3000/ws";
@@ -89,7 +83,7 @@ function LobbyPage() {
               return {
                   id: player.id,
                   nickname: isSelf ? nickname : player.nickname,
-                  color: isSelf ? playerColor : colorForId(player.id),
+                  color: player.color,
                   subline: isPlayerHost ? (isSelf ? "Toi · hôte" : "Hôte") : isSelf ? "Toi" : "",
                   badge: isPlayerHost
                       ? { label: "Hôte", className: "bg-chart-2 text-main-foreground" }

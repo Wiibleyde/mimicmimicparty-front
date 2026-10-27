@@ -1,3 +1,5 @@
+import type { PlayerColorId } from "@/components/custom/color-picker";
+
 export type ClientMessage =
     | { type: "ping"; payload: { ts: number } }
     | { type: "echo"; payload: { text: string } };
@@ -5,6 +7,7 @@ export type ClientMessage =
 export type RoomPlayer = {
     id: string;
     nickname: string;
+    color: PlayerColorId;
 };
 
 export type ServerMessage =
