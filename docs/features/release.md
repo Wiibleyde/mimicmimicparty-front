@@ -13,11 +13,26 @@ Onglet Actions, workflow `Release`, `Run workflow` sur `dev`, puis choisir `patc
 1. monte la version de `package.json` et commite `chore(release): vX.Y.Z` sur `dev` ;
 2. merge `dev` dans `main` avec `--no-ff` et pose le tag `vX.Y.Z` ;
 3. pousse `dev`, `main` et le tag (push atomique : tout ou rien) ;
-4. relance la CI complète sur le tag.
+4. relance la CI complète sur le tag, puis publie l'image sur GHCR.
 
 Le workflow refuse de démarrer ailleurs que sur `dev`.
 
-La CI est appelée par le workflow (`workflow_call`, entrée `version`) parce qu'un push fait avec le `GITHUB_TOKEN` ne déclenche pas d'autre workflow. Chaque job de `ci.yml` récupère alors le tag `vX.Y.Z` au lieu de la branche. Si la CI échoue, le tag existe : corriger sur `dev` et publier une nouvelle version.
+La CI est appelée par le workflow (`workflow_call`, entrée `version`) parce qu'un push fait avec le `GITHUB_TOKEN` ne déclenche pas d'autre workflow. Chaque job de `ci.yml` récupère alors le tag `vX.Y.Z` au lieu de la branche. Si la CI échoue, le tag existe sans image : corriger sur `dev` et publier une nouvelle version.
+
+## Image publiée
+
+Le job `publish` de `ci.yml` n'existe que sur un appel avec `version`, et attend que tous les autres jobs réussissent. Il construit `Dockerfile` et pousse sur `ghcr.io/<organisation>/<dépôt>` avec les tags `X.Y.Z`, `X.Y` et `latest`. Choix détaillés dans l'[ADR 0001](../adr/0001-image-de-production-et-registry.md).
+
+Variables de l'environment GitHub `production` (Settings, Environments), toutes obligatoires :
+
+| Variable        | Rôle                                                  |
+| --------------- | ----------------------------------------------------- |
+| `VITE_WS_URL`   | URL du WebSocket du back (`wss://.../ws`)             |
+| `VITE_API_URL`  | URL de l'API HTTP du back (`https://...`)             |
+
+Elles sont figées dans le bundle au build : changer l'une d'elles demande une nouvelle release. L'image contient aussi `/version.json` (`{"version":"X.Y.Z"}`), qui indique la version en ligne.
+
+Le job `publish` déclare `environment: production` : si cet environment exige des relecteurs, la publication attend leur approbation.
 
 ## Protection de branches
 

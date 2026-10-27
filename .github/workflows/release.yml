@@ -52,3 +52,4 @@ jobs:
       version: ${{ needs.release.outputs.version }}
     permissions:
       contents: read
+      packages: write
