@@ -9,18 +9,21 @@ const GAME_MODES = [
         description:
             "5 manches, une roue à chaque fin de manche : points, multiplicateurs et un sabotage.",
         meta: "~10 min · 2 à 8 joueurs",
+        disabled: false,
     },
     {
         id: "chaos",
         label: "Chaos",
         description: "Deux sabotages par roue, et ils se cumulent. Pour les groupes sans dignité.",
         meta: "~10 min · 2 à 8 joueurs",
+        disabled: true,
     },
     {
         id: "training",
         label: "Entraînement",
         description: "Sans roue ni sabotage. Pour chauffer ta voix seul·e avant de jouer.",
         meta: "Libre · 1 joueur",
+        disabled: true,
     },
 ] as const;
 
@@ -38,18 +41,29 @@ const LobbyGameModePanel = () => {
                     <button
                         key={mode.id}
                         type="button"
+                        disabled={mode.disabled}
                         onClick={() => setSelected(mode.id)}
                         className={cn(
                             "flex w-full flex-col gap-1.5 rounded-base border-2 border-border px-4.5 py-3.5 text-left",
-                            isSelected ? "bg-chart-2 shadow-shadow" : "bg-secondary-background",
+                            mode.disabled
+                                ? "cursor-not-allowed bg-secondary-background opacity-50"
+                                : isSelected
+                                  ? "bg-chart-2 shadow-shadow"
+                                  : "bg-secondary-background",
                         )}
                     >
                         <div className="flex w-full items-center justify-between">
                             <p className="font-grotesque text-2xl font-bold text-foreground">
                                 {mode.label}
                             </p>
-                            {isSelected && (
-                                <Badge className="bg-secondary-background">Sélectionné</Badge>
+                            {mode.disabled ? (
+                                <Badge className="bg-background text-muted-foreground">
+                                    Bientôt
+                                </Badge>
+                            ) : (
+                                isSelected && (
+                                    <Badge className="bg-secondary-background">Sélectionné</Badge>
+                                )
                             )}
                         </div>
                         <p className="text-sm text-foreground">{mode.description}</p>

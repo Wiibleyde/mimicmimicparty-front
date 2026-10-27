@@ -19,9 +19,11 @@ distingue pas hôte/invité, faute de session WebSocket pour savoir qui regarde 
   la capacité (`ROOM_CAPACITY = 8`, cf. `rooms.md` du repo back — la maquette Figma montre 5, pas
   à jour avec le back) s'affiche en places vides "En attente d'un joueur…". Aucun autre joueur
   n'est connu sans WebSocket branché.
-- **Mode de jeu** / **Pack de sons** : contenu statique de la maquette (Classique/Chaos/
-  Entraînement, Animaux/Machines/Voix/Aléatoire), sélection en état local (`useState`), non
-  persistée. Il n'existe pas encore d'endpoint pour choisir/lire le mode ou le pack d'une salle.
+- **Mode de jeu** / **Pack de sons** : seuls "Classique" (mode) et "Aléatoire" (pack) sont
+  réellement prévus côté back pour l'instant ; les autres (Chaos, Entraînement, Animaux, Machines,
+  Voix) sont affichés désactivés avec un badge "Bientôt", non sélectionnables. Sélection en état
+  local (`useState`), non persistée : il n'existe pas encore d'endpoint pour choisir/lire le mode
+  ou le pack d'une salle.
 - **Inviter des amis** : code de la salle (réel, depuis l'URL) et lien d'invitation construit en
   `${origin}/join?code={roomCode}` — compatible avec le pré-remplissage déjà géré par `/join`.
   Copie via `copy-button.tsx`.
