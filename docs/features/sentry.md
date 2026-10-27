@@ -2,6 +2,12 @@
 
 Les erreurs du front remontent dans [Sentry](https://sentry.io) via `@sentry/react`. Le back a son propre projet Sentry (voir `docs/features/sentry.md` du repo back).
 
+## À quoi sert Sentry
+
+Sentry est un service en ligne qui collecte les erreurs de l'application. Quand le jeu plante chez un joueur, il reçoit l'erreur, sa stack trace (la ligne de code fautive, grâce aux source maps) et son contexte : page, navigateur, version déployée. Il regroupe les erreurs identiques, compte leurs occurrences et prévient l'équipe par e-mail à la première occurrence d'une nouvelle erreur.
+
+Sans lui, une erreur dans le navigateur d'un joueur reste invisible tant qu'il ne la signale pas.
+
 ## Initialisation
 
 `src/lib/sentry.ts` exporte `initSentry(router)`, appelé dans `src/main.tsx` avant le rendu. Il branche l'intégration TanStack Router : les transactions portent le nom de la route (`/lobby/$roomCode`) plutôt que l'URL.
