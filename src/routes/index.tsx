@@ -1,8 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import PageLayout from "@/components/custom/pagelayout";
 import { SoundToImitateCard } from "@/components/custom/sound-to-imitate-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { paths } from "@/lib/paths";
 
 export const Route = createFileRoute("/")({
     component: HomePage,
@@ -13,7 +14,14 @@ function HomePage() {
         <PageLayout
             className="flex w-[92%] flex-1 flex-col items-stretch gap-5 py-5 lg:flex-row lg:items-center lg:gap-16 lg:py-8"
             headerButtons={[
-                <Button variant="neutral" size="sm" key="how-to-play" aria-label="Comment jouer ?">
+                <Button
+                    variant="neutral"
+                    size="sm"
+                    key="how-to-play"
+                    aria-label="Comment jouer ?"
+                    nativeButton={false}
+                    render={<Link to={paths.howToPlay} />}
+                >
                     <span className="lg:hidden">?</span>
                     <span className="hidden lg:inline">Comment jouer ?</span>
                 </Button>,
@@ -39,8 +47,15 @@ function HomePage() {
                     l'intérêt.
                 </p>
                 <div className="mt-auto flex w-full flex-col gap-4 lg:mt-0 lg:w-auto lg:flex-row">
-                    <Button size="lg">Créer une salle</Button>
-                    <Button variant="neutral" size="lg">
+                    <Button size="lg" nativeButton={false} render={<Link to={paths.createRoom} />}>
+                        Créer une salle
+                    </Button>
+                    <Button
+                        variant="neutral"
+                        size="lg"
+                        nativeButton={false}
+                        render={<Link to={paths.joinRoom} />}
+                    >
                         Rejoindre avec un code
                     </Button>
                 </div>
