@@ -3,9 +3,10 @@
 ## Flux (D-3)
 
 Écran `/join` (maquette Figma D-3) : le joueur saisit le code de salle (5 chiffres, saisie case
-par case avec avance auto, collage et retour arrière gérés nativement par `input-otp`) et son
-pseudo, puis teste son micro. Le code de salle pré-remplit depuis le paramètre de recherche
-`code` de l'URL (lien d'invitation `/join?code=12345`).
+par case avec avance auto, collage et retour arrière gérés nativement par `input-otp`), son
+pseudo et une couleur (`ColorPicker`, même composant que `/create`), puis teste son micro. Le
+code de salle pré-remplit depuis le paramètre de recherche `code` de l'URL (lien d'invitation
+`/join?code=12345`).
 
 Le bloc micro (`src/components/custom/mic-test.tsx`, `src/hooks/use-mic-level.ts`) ne demande
 l'accès au micro que sur clic explicite ("Tester") : rien ne se déclenche au chargement de la page.
@@ -44,6 +45,9 @@ unique, expire en 30 s côté back).
   indique qu'il appartient à l'écran de création de salle, pas à `/join`.
 - `/lobby/$roomCode` reste un placeholder : il reçoit déjà `token`/`playerId`/`hostId` en
   paramètres de recherche mais ne les utilise pas encore (ticket D-6).
+- La couleur choisie (`ColorPicker`) n'est pas envoyée au back : `POST /rooms/{code}/join`
+  n'accepte que `{ nickname }`. Front uniquement en attendant un ticket côté back pour la
+  prendre en charge.
 
 ## Composants réutilisables
 

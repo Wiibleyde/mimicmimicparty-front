@@ -2,9 +2,11 @@
 
 ## Flux (D-2)
 
-Écran `/create` : le joueur saisit son pseudo et choisit une couleur (`ColorPicker`), puis teste
-son micro. La couleur est un choix purement front pour l'instant : l'API `POST /rooms/create` du
-back n'accepte que `{ nickname }` (voir `rooms.md`), elle n'est donc pas envoyée au serveur.
+Écran `/create` : le joueur saisit son pseudo et choisit une couleur (`ColorPicker`, même
+composant sur `/join`), puis teste son micro. La couleur est un choix purement front pour
+l'instant : l'API `POST /rooms/create` du back n'accepte que `{ nickname }` (voir `rooms.md`),
+elle n'est donc pas envoyée au serveur, en attendant un ticket côté back pour la prendre en
+charge.
 
 À la soumission, `src/lib/api/rooms.ts` appelle `createRoom(nickname)` via `useMutation` (voir
 [ADR 0001](../adr/0001-tanstack-query-pour-les-appels-http.md)). Sur succès, le joueur est
