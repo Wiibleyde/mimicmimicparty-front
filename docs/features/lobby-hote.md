@@ -37,12 +37,9 @@ Le token WebSocket est à usage unique (consommé à la première connexion, cf.
 rechargement de la page retente une connexion avec le même token, qui échoue côté back
 (`INVALID_TOKEN`) : pas de reconnexion possible sans revenir par `/create` ou `/join`.
 
-## Modifier son profil
-
-Cliquer sur son propre avatar dans la liste des joueurs ouvre `edit-profile-dialog.tsx` (pseudo +
-`ColorPicker`). L'enregistrement ne met à jour que l'affichage local (état React de
-`lobby.$roomCode.tsx`) : il n'existe pas d'endpoint back pour changer son pseudo/sa couleur une
-fois dans la salle, donc les autres joueurs ne voient pas le changement.
+Le pseudo et la couleur ne sont pas modifiables une fois dans la salle (pas d'endpoint back pour
+ça) : `nickname`/`color` dans `players` viennent directement de `players_updated`, la source de
+vérité unique.
 
 ## Composants réutilisables
 

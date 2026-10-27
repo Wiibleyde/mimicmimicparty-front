@@ -14,14 +14,12 @@ export type LobbyPlayer = {
 
 type LobbyPlayersPanelProps = {
     players: LobbyPlayer[];
-    editablePlayerId?: string;
-    onEditPlayer?: () => void;
 };
 
 const colorClassName = (color: PlayerColorId) =>
     PLAYER_COLORS.find((c) => c.id === color)?.className ?? "bg-chart-1";
 
-const LobbyPlayersPanel = ({ players, editablePlayerId, onEditPlayer }: LobbyPlayersPanelProps) => {
+const LobbyPlayersPanel = ({ players }: LobbyPlayersPanelProps) => {
     const emptySlots = Math.max(ROOM_CAPACITY - players.length, 0);
 
     return (
@@ -39,28 +37,14 @@ const LobbyPlayersPanel = ({ players, editablePlayerId, onEditPlayer }: LobbyPla
                         key={player.id}
                         className="flex w-full shrink-0 items-center gap-3 rounded-base border-2 border-border bg-secondary-background px-3 py-2.5"
                     >
-                        {player.id === editablePlayerId && onEditPlayer ? (
-                            <button
-                                type="button"
-                                onClick={onEditPlayer}
-                                aria-label="Modifier ton pseudo et ta couleur"
-                                className={cn(
-                                    "flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-border font-bold text-base text-foreground",
-                                    colorClassName(player.color),
-                                )}
-                            >
-                                {player.nickname.charAt(0).toUpperCase()}
-                            </button>
-                        ) : (
-                            <div
-                                className={cn(
-                                    "flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-border font-bold text-base text-foreground",
-                                    colorClassName(player.color),
-                                )}
-                            >
-                                {player.nickname.charAt(0).toUpperCase()}
-                            </div>
-                        )}
+                        <div
+                            className={cn(
+                                "flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-border font-bold text-base text-foreground",
+                                colorClassName(player.color),
+                            )}
+                        >
+                            {player.nickname.charAt(0).toUpperCase()}
+                        </div>
                         <div className="flex min-w-0 flex-1 flex-col">
                             <p className="font-bold text-base text-foreground">{player.nickname}</p>
                             <p className="text-sm text-muted-foreground">{player.subline}</p>

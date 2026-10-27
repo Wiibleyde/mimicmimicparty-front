@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import type { PlayerColorId } from "@/components/custom/color-picker";
-import EditProfileDialog from "@/components/custom/edit-profile-dialog";
 import LobbyGameModePanel from "@/components/custom/lobby-game-mode-panel";
 import LobbyGameModeSummary from "@/components/custom/lobby-game-mode-summary";
 import LobbyInvitePanel from "@/components/custom/lobby-invite-panel";
@@ -61,9 +60,8 @@ function LobbyPage() {
     const you = playerId ?? "you";
     const [ready, setReady] = useState(() => getStoredReady(roomCode, you));
     const [roomState, setRoomState] = useState<RoomState | null>(null);
-    const [nickname, setNickname] = useState(pseudo ?? "Toi");
-    const [playerColor, setPlayerColor] = useState<PlayerColorId>(color ?? "chart-1");
-    const [editOpen, setEditOpen] = useState(false);
+    const nickname = pseudo ?? "Toi";
+    const playerColor = color ?? "chart-1";
 
     const currentHostId = roomState?.hostId ?? hostId;
     const isHost = !currentHostId || !playerId || currentHostId === playerId;
@@ -84,8 +82,8 @@ function LobbyPage() {
               const isPlayerHost = player.id === roomState.hostId;
               return {
                   id: player.id,
-                  nickname: isSelf ? nickname : player.nickname,
-                  color: isSelf ? playerColor : player.color,
+                  nickname: player.nickname,
+                  color: player.color,
                   subline: isPlayerHost ? (isSelf ? "Toi · hôte" : "Hôte") : isSelf ? "Toi" : "",
                   badge: isPlayerHost
                       ? { label: "Hôte", className: "bg-chart-2 text-main-foreground" }
@@ -143,16 +141,6 @@ function LobbyPage() {
     return (
         <>
             {token && <LobbyRealtimeSync token={token} onPlayersUpdated={setRoomState} />}
-            <EditProfileDialog
-                open={editOpen}
-                onOpenChange={setEditOpen}
-                nickname={nickname}
-                color={playerColor}
-                onSave={(nextNickname, nextColor) => {
-                    setNickname(nextNickname);
-                    setPlayerColor(nextColor);
-                }}
-            />
             <PageLayout
                 headerButtons={[
                     <Badge key="room-code" variant="neutral">
@@ -168,11 +156,7 @@ function LobbyPage() {
                 ]}
                 className="flex w-full flex-1 items-start gap-7 px-5 md:px-12"
             >
-                <LobbyPlayersPanel
-                    players={players}
-                    editablePlayerId={you}
-                    onEditPlayer={() => setEditOpen(true)}
-                />
+                <LobbyPlayersPanel players={players} />
 
                 <div className="flex min-w-0 flex-1 flex-col gap-5">
                     {isHost ? (
