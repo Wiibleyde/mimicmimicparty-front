@@ -2,7 +2,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { cn } from "@/lib/utils";
 
 const ROOM_CODE_LENGTH = 5;
-const ROOM_CODE_PATTERN = "^[A-Za-z0-9]*$";
+const ROOM_CODE_PATTERN = "^[0-9]*$";
 
 type RoomCodeInputProps = {
     id?: string;
@@ -16,10 +16,11 @@ const RoomCodeInput = ({ id, value, onChange, error = false, disabled }: RoomCod
     return (
         <InputOTP
             id={id}
+            inputMode="numeric"
             maxLength={ROOM_CODE_LENGTH}
             pattern={ROOM_CODE_PATTERN}
             value={value}
-            onChange={(next) => onChange(next.toUpperCase())}
+            onChange={onChange}
             disabled={disabled}
         >
             <InputOTPGroup className="gap-2 md:gap-2.5">

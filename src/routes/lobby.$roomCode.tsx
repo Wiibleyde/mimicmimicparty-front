@@ -4,11 +4,20 @@ import { buttonVariants } from "@/components/ui/button";
 
 type LobbySearch = {
     pseudo?: string;
+    token?: string;
+    playerId?: string;
+    hostId?: string;
 };
+
+const asString = (value: unknown): string | undefined =>
+    typeof value === "string" ? value : undefined;
 
 export const Route = createFileRoute("/lobby/$roomCode")({
     validateSearch: (search: Record<string, unknown>): LobbySearch => ({
-        pseudo: typeof search.pseudo === "string" ? search.pseudo : undefined,
+        pseudo: asString(search.pseudo),
+        token: asString(search.token),
+        playerId: asString(search.playerId),
+        hostId: asString(search.hostId),
     }),
     component: LobbyPage,
 });
