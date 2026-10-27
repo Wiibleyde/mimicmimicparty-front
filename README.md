@@ -57,6 +57,21 @@ Les composants de [neobrutalism.dev](https://www.neobrutalism.dev/docs) sont ins
 
 ## Docker
 
+Deux Dockerfile : `Dockerfile.dev` (développement) et `Dockerfile` (production).
+
+### Développement
+
+`Dockerfile.dev` lance le serveur Vite avec Bun. Le code est monté en volume pour le hot reload ; le volume anonyme sur `node_modules` conserve les dépendances installées dans l'image.
+
+```bash
+docker build -f Dockerfile.dev -t mimicmimicparty-front:dev .
+docker run --rm -p 5173:5173 -v "$PWD":/app -v /app/node_modules --env-file .env mimicmimicparty-front:dev
+```
+
+L'application est servie sur http://localhost:5173.
+
+### Production
+
 L'image construit l'application avec Bun puis la sert avec nginx (port 8080, utilisateur non root, fallback SPA sur `index.html`).
 
 `VITE_WS_URL` est injectée à la compilation par Vite : elle doit être passée en `--build-arg` et ne peut pas être changée au lancement du conteneur.
