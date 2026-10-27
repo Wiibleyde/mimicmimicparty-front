@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import Game from "@/components/custom/game";
 import PageLayout from "@/components/custom/pagelayout";
 import Score from "@/components/custom/score";
 import { Badge } from "@/components/ui/badge";
@@ -22,9 +23,10 @@ function GamePage() {
                     Quitter
                 </Button>,
             ]}
-            className="w-full h-full"
+            className="w-full h-full flex flex-1 gap-7"
         >
             <Score />
+            <Game />
         </PageLayout>
     );
 }
