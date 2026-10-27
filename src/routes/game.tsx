@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import Game from "@/components/custom/game";
 import PageLayout from "@/components/custom/pagelayout";
 import Score from "@/components/custom/score";
+import VoiceChat from "@/components/custom/voicechat";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -66,10 +67,11 @@ function GamePage() {
                     Quitter
                 </Button>,
             ]}
-            className="w-full h-full flex flex-1 gap-7"
+            className="w-full flex flex-1 flex-col gap-4 lg:flex-row lg:gap-7"
         >
             <Score chatEnabled={chatEnabled} players={players} />
             <Game players={players} audio={audio} />
+            <VoiceChat enabled={chatEnabled} compact className="lg:hidden" />
         </PageLayout>
     );
 }

@@ -1,5 +1,6 @@
-// waveform.tsx
 import { cn } from "@/lib/utils";
+
+const MAX_BAR_HEIGHT = 114;
 
 type WaveformProps = {
     bars: number[];
@@ -12,7 +13,10 @@ export function Waveform({ bars, progress, className }: WaveformProps) {
 
     return (
         <div
-            className={cn("flex h-28.5 items-center gap-1", className)}
+            className={cn(
+                "flex h-21 w-full items-center justify-center gap-0.5 lg:h-28.5 lg:gap-1",
+                className,
+            )}
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={100}
@@ -21,9 +25,9 @@ export function Waveform({ bars, progress, className }: WaveformProps) {
             {bars.map((h, i) => (
                 <span
                     key={h}
-                    style={{ height: h }}
+                    style={{ height: `${(h / MAX_BAR_HEIGHT) * 100}%` }}
                     className={cn(
-                        "w-1.75 shrink-0 rounded-[3.5px]",
+                        "max-w-1.75 min-w-0 flex-1 rounded-[3.5px]",
                         i < played ? "bg-main" : "bg-muted-foreground opacity-35",
                     )}
                 />
