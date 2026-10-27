@@ -155,8 +155,8 @@ function ReadyPanel({ ready, onToggle }: ReadyPanelProps) {
                         <div
                             // biome-ignore lint/suspicious/noArrayIndexKey: barres décoratives statiques
                             key={index}
-                            className="w-1.5 shrink-0 rounded-[3px] bg-muted-foreground"
-                            style={{ height }}
+                            className="w-1.5 shrink-0 origin-center animate-sound-wave rounded-[3px] bg-muted-foreground"
+                            style={{ height, animationDelay: `${index * 0.12}s` }}
                         />
                     ))}
                 </div>
