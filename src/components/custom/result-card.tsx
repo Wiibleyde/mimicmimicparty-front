@@ -36,8 +36,8 @@ const ResultCard = ({
     takeLabel,
 }: ResultCardProps) => {
     return (
-        <Card className="w-full flex-1 bg-white lg:w-2/3 lg:flex-none lg:shadow-none!">
-            <CardContent className="flex h-full w-full flex-col items-center justify-center gap-8 px-5 lg:flex-row lg:gap-10 lg:px-10">
+        <Card className="@container w-full flex-1 bg-white lg:w-2/3 lg:flex-none lg:shadow-none!">
+            <CardContent className="flex h-full w-full flex-col items-center justify-center gap-8 px-5 lg:px-10 @min-[700px]:flex-row @min-[700px]:gap-10">
                 <div className="flex w-52.75 shrink-0 flex-col items-center gap-2">
                     <img
                         src="/blob/win.svg"
@@ -57,7 +57,7 @@ const ResultCard = ({
                     </p>
                     <Badge className="bg-chart-2">{verdict}</Badge>
                 </div>
-                <div className="flex w-full max-w-130 flex-col gap-4.5">
+                <div className="@container/detail flex w-full max-w-130 min-w-0 flex-col gap-4.5">
                     <h2 className="font-grotesque text-2xl font-bold text-foreground">
                         Détail de la note
                     </h2>
@@ -134,25 +134,32 @@ const ComparisonRow = ({ label, track, color }: ComparisonRowProps) => {
             : peaks.length;
 
     return (
-        <div className="flex items-center gap-3">
-            <span className="w-35 shrink-0 text-sm font-medium text-foreground">{label}</span>
-            <div className="flex h-9.25 items-center gap-1" aria-hidden="true">
-                {peaks.map((peak, i) => (
-                    <span
-                        // biome-ignore lint/suspicious/noArrayIndexKey: <static decorative bars>
-                        key={i}
-                        className={cn(
-                            "w-1.25 shrink-0 rounded-[3px]",
-                            color,
-                            i >= played && "opacity-35",
-                        )}
-                        style={{ height: `${Math.max(peak, MIN_BAR_RATIO) * 100}%` }}
-                    />
-                ))}
-            </div>
-            <span className="w-12 shrink-0 font-mono text-xs font-bold text-muted-foreground">
-                {formatTime(started ? player.currentTime : player.duration)}
+        <div className="flex flex-col gap-1 @min-[520px]/detail:flex-row @min-[520px]/detail:items-center @min-[520px]/detail:gap-3">
+            <span className="text-sm font-medium text-foreground @min-[520px]/detail:w-35 @min-[520px]/detail:shrink-0">
+                {label}
             </span>
+            <div className="flex min-w-0 items-center gap-3 @min-[520px]/detail:contents">
+                <div
+                    className="flex h-9.25 min-w-0 flex-1 items-center justify-between @min-[520px]/detail:flex-none @min-[520px]/detail:justify-start @min-[520px]/detail:gap-1"
+                    aria-hidden="true"
+                >
+                    {peaks.map((peak, i) => (
+                        <span
+                            // biome-ignore lint/suspicious/noArrayIndexKey: <static decorative bars>
+                            key={i}
+                            className={cn(
+                                "w-1.25 min-w-0 shrink rounded-[3px] @min-[520px]/detail:shrink-0",
+                                color,
+                                i >= played && "opacity-35",
+                            )}
+                            style={{ height: `${Math.max(peak, MIN_BAR_RATIO) * 100}%` }}
+                        />
+                    ))}
+                </div>
+                <span className="w-12 shrink-0 font-mono text-xs font-bold text-muted-foreground">
+                    {formatTime(started ? player.currentTime : player.duration)}
+                </span>
+            </div>
         </div>
     );
 };

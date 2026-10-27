@@ -19,13 +19,13 @@ interface ScoreProps {
 const Score = ({ chatEnabled, chatDescription, players }: ScoreProps) => {
     return (
         <Card className="flex self-stretch bg-white shadow-none max-lg:border-0 max-lg:bg-transparent max-lg:py-0 lg:w-1/3">
-            <CardHeader className="flex flex-row justify-between items-center max-lg:hidden">
+            <CardHeader className="flex flex-row justify-between items-center max-lg:hidden lg:px-5">
                 <h2 className="text-2xl font-bold text-foreground">Scores</h2>
                 <p className="text-[12px] font-bold text-muted-foreground">
                     {players.length} joueurs
                 </p>
             </CardHeader>
-            <CardContent className="grid flex-1 grid-cols-3 gap-2 max-lg:px-0 lg:flex lg:flex-col lg:gap-2.5">
+            <CardContent className="grid flex-1 grid-cols-3 gap-2 max-lg:px-0 lg:px-5 lg:flex lg:flex-col lg:gap-2.5">
                 {players.map((player) => (
                     <Player
                         key={player.name}
@@ -37,7 +37,7 @@ const Score = ({ chatEnabled, chatDescription, players }: ScoreProps) => {
                     />
                 ))}
             </CardContent>
-            <CardFooter className="max-lg:hidden">
+            <CardFooter className="max-lg:hidden lg:px-5">
                 <VoiceChat enabled={chatEnabled} description={chatDescription} />
             </CardFooter>
         </Card>
