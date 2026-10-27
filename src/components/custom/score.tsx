@@ -38,7 +38,7 @@ const Score = ({ chatEnabled, chatDescription, players }: ScoreProps) => {
                 ))}
             </CardContent>
             <CardFooter className="max-lg:hidden lg:px-5">
-                <VoiceChat enabled={chatEnabled} description={chatDescription} />
+                <VoiceChat enabled={chatEnabled} description={chatDescription} className="w-full" />
             </CardFooter>
         </Card>
     );
