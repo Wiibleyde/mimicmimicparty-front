@@ -10,7 +10,7 @@ import RoomFullScreen from "@/components/custom/room-full-screen";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { JoinRoomError, joinRoom } from "@/lib/api/rooms";
+import { joinRoom, RoomError } from "@/lib/api/rooms";
 import { cn } from "@/lib/utils";
 
 const ROOM_CODE_LENGTH = 5;
@@ -64,11 +64,9 @@ function JoinPage() {
             });
         },
         onError: (error) => {
-            const code = error instanceof JoinRoomError ? error.code : "UNKNOWN";
+            const code = error instanceof RoomError ? error.code : "UNKNOWN";
             const message =
-                error instanceof JoinRoomError
-                    ? error.message
-                    : "Une erreur inattendue est survenue.";
+                error instanceof RoomError ? error.message : "Une erreur inattendue est survenue.";
 
             switch (code) {
                 case "ROOM_NOT_FOUND":
