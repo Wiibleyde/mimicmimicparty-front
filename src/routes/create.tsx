@@ -8,6 +8,7 @@ import PageLayout from "@/components/custom/pagelayout";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { MicLevelStatus } from "@/hooks/use-mic-level";
 import { createRoom, RoomError } from "@/lib/api/rooms";
 
 const PSEUDO_MAX_LENGTH = 16;
@@ -27,9 +28,11 @@ function CreateRoomPage() {
     const [pseudo, setPseudo] = useState("");
     const [color, setColor] = useState<PlayerColorId>("chart-1");
     const [bannerError, setBannerError] = useState<BannerError | null>(null);
+    const [micStatus, setMicStatus] = useState<MicLevelStatus>("idle");
 
     const trimmedPseudo = pseudo.trim();
-    const canSubmit = trimmedPseudo.length > 0;
+    const micTested = micStatus === "granted";
+    const canSubmit = trimmedPseudo.length > 0 && micTested;
 
     const createMutation = useMutation({
         mutationFn: (nickname: string) => createRoom(nickname, color),
@@ -133,7 +136,14 @@ function CreateRoomPage() {
                     />
                 )}
 
-                <MicTest />
+                <div className="flex flex-col gap-2">
+                    <MicTest onStatusChange={setMicStatus} />
+                    {!micTested && (
+                        <p className="text-sm text-muted-foreground">
+                            Teste ton micro pour pouvoir créer la salle.
+                        </p>
+                    )}
+                </div>
 
                 <div className="min-h-px flex-1 md:hidden" />
 

@@ -11,6 +11,7 @@ import RoomFullScreen from "@/components/custom/room-full-screen";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { MicLevelStatus } from "@/hooks/use-mic-level";
 import { joinRoom, RoomError } from "@/lib/api/rooms";
 import { cn } from "@/lib/utils";
 
@@ -48,8 +49,10 @@ function JoinPage() {
     const [codeInvalid, setCodeInvalid] = useState(false);
     const [pseudoError, setPseudoError] = useState<string | null>(null);
     const [screenError, setScreenError] = useState<ScreenError | null>(null);
+    const [micStatus, setMicStatus] = useState<MicLevelStatus>("idle");
 
-    const canSubmit = pseudo.trim().length > 0 && roomCode.length === ROOM_CODE_LENGTH;
+    const micTested = micStatus === "granted";
+    const canSubmit = pseudo.trim().length > 0 && roomCode.length === ROOM_CODE_LENGTH && micTested;
 
     const joinMutation = useMutation({
         mutationFn: ({ code, nickname }: { code: string; nickname: string }) =>
@@ -197,7 +200,14 @@ function JoinPage() {
                     />
                 </div>
 
-                <MicTest />
+                <div className="flex flex-col gap-2">
+                    <MicTest onStatusChange={setMicStatus} />
+                    {!micTested && (
+                        <p className="text-sm text-muted-foreground">
+                            Teste ton micro pour pouvoir rejoindre la salle.
+                        </p>
+                    )}
+                </div>
 
                 <div className="min-h-px flex-1 md:hidden" />
 

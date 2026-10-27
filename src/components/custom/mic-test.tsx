@@ -1,5 +1,6 @@
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { useMicLevel } from "@/hooks/use-mic-level";
+import { type MicLevelStatus, useMicLevel } from "@/hooks/use-mic-level";
 
 const BAR_COUNT = 10;
 const MIN_BAR_HEIGHT_PX = 4;
@@ -13,9 +14,17 @@ const STATUS_TITLE: Record<string, string> = {
     unsupported: "Micro indisponible",
 };
 
-const MicTest = () => {
+type MicTestProps = {
+    onStatusChange?: (status: MicLevelStatus) => void;
+};
+
+const MicTest = ({ onStatusChange }: MicTestProps) => {
     const { status, levels, start, stop } = useMicLevel(BAR_COUNT);
     const isGranted = status === "granted";
+
+    useEffect(() => {
+        onStatusChange?.(status);
+    }, [status, onStatusChange]);
 
     return (
         <div className="flex w-full items-center gap-2.5 rounded-base border-2 border-border bg-secondary-background px-3 py-2.5 md:gap-3 md:px-[14px] md:py-3">

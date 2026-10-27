@@ -2,8 +2,10 @@
 
 ## Flux (D-2)
 
-Écran `/create` : le joueur saisit son pseudo et choisit une couleur (`ColorPicker`, même
-composant sur `/join`), puis teste son micro. La couleur est envoyée au back depuis SCRUM-383
+Écran `/create` : le joueur saisit son pseudo, choisit une couleur (`ColorPicker`, même composant
+sur `/join`) et teste son micro — le test est obligatoire, le bouton "Créer la salle" reste
+désactivé tant que `MicTest` n'est pas passé en statut `granted` (`onStatusChange` remonte le
+statut de `useMicLevel` au formulaire). La couleur est envoyée au back depuis SCRUM-383
 (`{ nickname, color }`, voir `rooms.md`) : elle est renvoyée dans `players` par le back (réponse
 `201` et `players_updated` en WebSocket), donc visible par tous les joueurs du lobby.
 

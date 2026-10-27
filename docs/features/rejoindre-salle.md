@@ -12,7 +12,9 @@ Le bloc micro (`src/components/custom/mic-test.tsx`, `src/hooks/use-mic-level.ts
 l'accès au micro que sur clic explicite ("Tester") : rien ne se déclenche au chargement de la page.
 Une fois autorisé, il affiche le niveau audio en direct via la Web Audio API (`AnalyserNode`) et
 permet de couper le micro ("Couper"), qui relâche le flux et l'`AudioContext`. Si la permission est
-refusée ou l'API indisponible, le bloc affiche un état neutre sans visualiseur.
+refusée ou l'API indisponible, le bloc affiche un état neutre sans visualiseur. Le test est
+obligatoire pour rejoindre : `MicTest` remonte son statut via `onStatusChange`, et le bouton
+"Rejoindre" reste désactivé tant qu'il n'est pas `granted` (même mécanisme sur `/create`).
 
 À la soumission, `src/lib/api/rooms.ts` appelle `POST {VITE_API_URL}/rooms/{code}/join` avec le
 pseudo et la couleur choisie (voir `rooms.md` du repo back). Les erreurs serveur sont réparties
