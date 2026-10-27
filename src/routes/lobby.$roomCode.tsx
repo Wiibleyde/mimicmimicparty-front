@@ -87,14 +87,17 @@ function LobbyPage() {
                   subline: isPlayerHost ? (isSelf ? "Toi · hôte" : "Hôte") : isSelf ? "Toi" : "",
                   badge: isPlayerHost
                       ? { label: "Hôte", className: "bg-chart-2 text-main-foreground" }
-                      : isSelf && ready
-                        ? {
-                              label: "Prêt·e",
-                              className: "bg-chart-4 text-main-foreground",
-                          }
-                        : isSelf
-                          ? { label: "Toi", className: "bg-background text-foreground" }
-                          : undefined,
+                      : isSelf
+                        ? ready
+                            ? {
+                                  label: "Prêt·e",
+                                  className: "bg-chart-4 text-main-foreground",
+                              }
+                            : { label: "Toi", className: "bg-background text-foreground" }
+                        : {
+                              label: "Pas encore prêt·e",
+                              className: "bg-background text-muted-foreground",
+                          },
               };
           })
         : isHost

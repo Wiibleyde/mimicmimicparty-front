@@ -17,8 +17,10 @@ qu'un joueur rejoint ou quitte la salle.
 - **Bas de page** : indicateur animé "En attente que l'hôte lance la partie…" et bouton "Je suis
   prête" à la place de "Lancer la partie". L'état prêt/pas prêt reste local (`useState` +
   `sessionStorage` via `lib/lobby-ready.ts`, survit à un rechargement d'onglet) : il n'y a pas de
-  message WS de statut "prêt" diffusé aux autres joueurs, donc ton propre badge "Prêt·e" ne
-  s'affiche que dans ton propre onglet.
+  message WS de statut "prêt" côté lobby (le `ready` du protocole concerne le chargement d'un
+  round une fois la partie lancée, voir `round-loading.md` du repo back), donc ton propre badge
+  "Prêt·e" ne s'affiche que dans ton propre onglet. Tous les autres joueurs affichent "Pas encore
+  prêt·e" par défaut, faute de donnée réelle.
 
 ## Limite connue
 
