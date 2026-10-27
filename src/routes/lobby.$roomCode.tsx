@@ -1,9 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import type { PlayerColorId } from "@/components/custom/color-picker";
 import LobbyGameModePanel from "@/components/custom/lobby-game-mode-panel";
+import LobbyGameModeSummary from "@/components/custom/lobby-game-mode-summary";
 import LobbyInvitePanel from "@/components/custom/lobby-invite-panel";
-import LobbyPlayersPanel from "@/components/custom/lobby-players-panel";
+import LobbyPlayersPanel, { type LobbyPlayer } from "@/components/custom/lobby-players-panel";
 import LobbySoundPackPanel from "@/components/custom/lobby-sound-pack-panel";
+import LobbySoundPackSummary from "@/components/custom/lobby-sound-pack-summary";
 import PageLayout from "@/components/custom/pagelayout";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -27,6 +30,8 @@ const asColor = (value: unknown): PlayerColorId | undefined =>
         ? (value as PlayerColorId)
         : undefined;
 
+const WAIT_INDICATOR_BAR_HEIGHTS = [6, 20, 9, 9, 8, 14];
+
 export const Route = createFileRoute("/lobby/$roomCode")({
     validateSearch: (search: Record<string, unknown>): LobbySearch => ({
         pseudo: asString(search.pseudo),
@@ -40,11 +45,45 @@ export const Route = createFileRoute("/lobby/$roomCode")({
 
 function LobbyPage() {
     const { roomCode } = Route.useParams();
-    const { pseudo, color } = Route.useSearch();
+    const { pseudo, color, playerId, hostId } = Route.useSearch();
 
-    const hostNickname = pseudo ?? "Toi";
-    const hostColor = color ?? "chart-1";
+    const nickname = pseudo ?? "Toi";
+    const playerColor = color ?? "chart-1";
+    const isHost = !hostId || !playerId || hostId === playerId;
     const inviteLink = `${window.location.origin}${paths.joinRoom}?code=${roomCode}`;
+
+    const players: LobbyPlayer[] = isHost
+        ? [
+              {
+                  id: playerId ?? "you",
+                  nickname,
+                  color: playerColor,
+                  subline: "Toi · hôte",
+                  badge: {
+                      label: "Hôte",
+                      className: "bg-chart-2 text-main-foreground",
+                  },
+              },
+          ]
+        : [
+              {
+                  id: hostId ?? "host",
+                  nickname: "L'hôte",
+                  color: "chart-1",
+                  subline: "Hôte",
+                  badge: {
+                      label: "Hôte",
+                      className: "bg-chart-2 text-main-foreground",
+                  },
+              },
+              {
+                  id: playerId ?? "you",
+                  nickname,
+                  color: playerColor,
+                  subline: "Toi",
+                  badge: { label: "Toi", className: "bg-background text-foreground" },
+              },
+          ];
 
     return (
         <PageLayout
@@ -62,23 +101,72 @@ function LobbyPage() {
             ]}
             className="flex w-full flex-1 items-start gap-7 px-5 md:px-12"
         >
-            <LobbyPlayersPanel hostNickname={hostNickname} hostColor={hostColor} />
+            <LobbyPlayersPanel players={players} />
 
             <div className="flex min-w-0 flex-1 flex-col gap-5">
-                <LobbyGameModePanel />
-                <LobbySoundPackPanel />
+                {isHost ? (
+                    <>
+                        <LobbyGameModePanel />
+                        <LobbySoundPackPanel />
+                    </>
+                ) : (
+                    <>
+                        <LobbyGameModeSummary hostLabel="l'hôte" />
+                        <LobbySoundPackSummary />
+                    </>
+                )}
             </div>
 
             <div className="flex h-full w-85 shrink-0 flex-col gap-5">
                 <LobbyInvitePanel roomCode={roomCode} inviteLink={inviteLink} />
                 <div className="min-h-px flex-1" />
-                <p className="text-sm text-muted-foreground">
-                    Aucun autre joueur pour l'instant. Tu peux lancer quand tu veux, même seul·e.
-                </p>
-                <Button type="button" size="lg" className="w-full text-base">
-                    Lancer la partie
-                </Button>
+                {isHost ? (
+                    <>
+                        <p className="text-sm text-muted-foreground">
+                            Aucun autre joueur pour l'instant. Tu peux lancer quand tu veux, même
+                            seul·e.
+                        </p>
+                        <Button type="button" size="lg" className="w-full text-base">
+                            Lancer la partie
+                        </Button>
+                    </>
+                ) : (
+                    <ReadyPanel />
+                )}
             </div>
         </PageLayout>
+    );
+}
+
+function ReadyPanel() {
+    const [ready, setReady] = useState(false);
+
+    return (
+        <>
+            <div className="flex w-full items-center gap-2.5">
+                <div className="flex items-center gap-1" aria-hidden="true">
+                    {WAIT_INDICATOR_BAR_HEIGHTS.map((height, index) => (
+                        <div
+                            // biome-ignore lint/suspicious/noArrayIndexKey: barres décoratives statiques
+                            key={index}
+                            className="w-1.5 shrink-0 rounded-[3px] bg-muted-foreground"
+                            style={{ height }}
+                        />
+                    ))}
+                </div>
+                <p className="flex-1 text-sm text-muted-foreground">
+                    En attente que l'hôte lance la partie…
+                </p>
+            </div>
+            <Button
+                type="button"
+                size="lg"
+                variant={ready ? "neutral" : "default"}
+                className="w-full text-base"
+                onClick={() => setReady((value) => !value)}
+            >
+                {ready ? "Plus prêt·e" : "Je suis prête"}
+            </Button>
+        </>
     );
 }
