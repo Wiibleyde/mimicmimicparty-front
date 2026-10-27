@@ -10,7 +10,10 @@ COPY . .
 RUN bun run build
 
 FROM nginxinc/nginx-unprivileged:alpine AS runtime
+USER root
+RUN apk upgrade --no-cache
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
+USER nginx
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO /dev/null http://127.0.0.1:8080/ || exit 1

@@ -9,7 +9,8 @@ Workflow : `.github/workflows/ci.yml`, déclenché sur chaque pull request et su
 | `bun-version` | `Dockerfile` et `Dockerfile.dev` utilisent la même version de Bun que `.bun-version`          |
 | `lint`        | `biome ci`                                                                                    |
 | `build`       | `bun run build` (typecheck et build de production)                                            |
-| `docker`      | L'image de production se construit, nginx la sert, le fallback SPA répond et un asset inconnu renvoie 404 |
+| `trivy`       | Scan Trivy du dépôt : dépendances (`bun.lock`), secrets et mauvaises configurations          |
+| `docker`      | L'image de production se construit, nginx la sert, le fallback SPA répond et un asset inconnu renvoie 404, puis scan Trivy de l'image |
 
 ## Version de Bun
 
@@ -33,3 +34,25 @@ docker build -t mimic-front:ci .
 ```
 
 `CHECK_PORT` change le port local utilisé par le script (8080 par défaut).
+
+## Trivy
+
+Les scans (dépôt et image) échouent sur les vulnérabilités `HIGH` et `CRITICAL` qui ont un correctif. `Dockerfile.dev` est exclu du scan du dépôt (il tourne en root, uniquement en local). Chaque scan écrit son rapport JSON (`trivy-fs.json`, `trivy-image.json`) en artefact du run, y compris quand le scan échoue.
+
+Les exceptions se déclarent dans `.trivyignore.yaml`, avec une justification et une date d'expiration :
+
+```yaml
+vulnerabilities:
+  - id: CVE-AAAA-NNNN
+    statement: paquet utilisé uniquement au build, absent de l'image
+    expired_at: 2027-01-31
+```
+
+L'étape finale du `Dockerfile` lance `apk upgrade` : l'image de base `nginx-unprivileged:alpine` peut embarquer des paquets Alpine déjà corrigés en amont, ce qui ferait échouer le scan de l'image.
+
+En local :
+
+```bash
+docker run --rm -v "$PWD":/src:ro aquasec/trivy fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --skip-dirs node_modules,dist --skip-files Dockerfile.dev --ignorefile /src/.trivyignore.yaml /src
+docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy image --severity HIGH,CRITICAL --ignore-unfixed mimic-front:ci
+```
