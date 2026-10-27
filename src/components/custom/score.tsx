@@ -2,24 +2,18 @@ import { Card, CardContent, CardFooter, CardHeader } from "../ui/card"
 import Player from "./player"
 import VoiceChat from "./voicechat"
 
-const players = [
-    {
-        name: "Joueur 1",
-        score: 10,
-    },
-    {
-        name: "Joueur 2",
-        score: 20,
-    },
-    {
-        name: "Joueur 3",
-        score: 30,
-    },
-]
+interface ScoreProps {
+    players: {
+        name: string
+        score: number
+    }[]
+    chatEnabled: boolean
+}
 
-const chatEnabled = true;
-
-const Score = () => {
+const Score = ({
+    chatEnabled,
+    players
+}: ScoreProps) => {
     return (
         <Card className="w-1/3 self-stretch flex bg-white shadow-none">
             <CardHeader className="flex flex-row justify-between items-center">
@@ -27,7 +21,7 @@ const Score = () => {
                     Scores
                 </h2>
                 <p className="text-[12px] font-bold text-muted-foreground">
-                    3 joueurs
+                    {players.length} joueurs
                 </p>
             </CardHeader>
             <CardContent className="flex flex-1 flex-col gap-2.5">
