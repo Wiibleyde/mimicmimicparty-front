@@ -10,6 +10,11 @@ import { Label } from "@/components/ui/label";
 
 const ROOM_CODE_LENGTH = 5;
 
+async function checkRoomCode(_code: string): Promise<boolean> {
+    // Pas encore de message WS pour verifier une salle cote back : toute tentative est invalide.
+    return false;
+}
+
 export const Route = createFileRoute("/join")({
     component: JoinPage,
 });
@@ -19,6 +24,7 @@ function JoinPage() {
     const [pseudo, setPseudo] = useState("");
     const [roomCode, setRoomCode] = useState("");
     const [error, setError] = useState(false);
+    const [isChecking, setIsChecking] = useState(false);
 
     const canSubmit = pseudo.trim().length > 0 && roomCode.length === ROOM_CODE_LENGTH;
 
@@ -27,9 +33,18 @@ function JoinPage() {
         setError(false);
     };
 
-    const handleSubmit = (event: FormEvent) => {
+    const handleSubmit = async (event: FormEvent) => {
         event.preventDefault();
-        if (!canSubmit) return;
+        if (!canSubmit || isChecking) return;
+
+        setIsChecking(true);
+        const isValid = await checkRoomCode(roomCode);
+        setIsChecking(false);
+
+        if (!isValid) {
+            setError(true);
+            return;
+        }
 
         navigate({
             to: "/lobby/$roomCode",
@@ -103,7 +118,11 @@ function JoinPage() {
                     Le code est insensible à la casse. Une salle accueille 5 joueurs maximum.
                 </p>
 
-                <Button type="submit" className="w-full text-base" disabled={!canSubmit}>
+                <Button
+                    type="submit"
+                    className="w-full text-base"
+                    disabled={!canSubmit || isChecking}
+                >
                     Rejoindre
                 </Button>
             </form>
