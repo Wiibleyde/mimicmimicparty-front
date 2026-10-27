@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useId, useState } from "react";
+import ColorPicker, { type PlayerColorId } from "@/components/custom/color-picker";
 import FormErrorBanner from "@/components/custom/form-error-banner";
 import GameStartedScreen from "@/components/custom/game-started-screen";
 import MicTest from "@/components/custom/mic-test";
@@ -38,8 +39,10 @@ export const Route = createFileRoute("/join")({
 
 function JoinPage() {
     const navigate = useNavigate();
+    const colorLabelId = useId();
     const { code } = Route.useSearch();
     const [pseudo, setPseudo] = useState("");
+    const [color, setColor] = useState<PlayerColorId>("chart-1");
     const [roomCode, setRoomCode] = useState(code ?? "");
     const [bannerError, setBannerError] = useState<BannerError | null>(null);
     const [codeInvalid, setCodeInvalid] = useState(false);
@@ -179,6 +182,18 @@ function JoinPage() {
                         className={cn(pseudoError && "border-[3px] border-main")}
                     />
                     {pseudoError && <p className="text-sm font-medium text-main">{pseudoError}</p>}
+                </div>
+
+                <div className="flex flex-col gap-2">
+                    <span id={colorLabelId} className="font-sans text-base font-bold">
+                        Ta couleur
+                    </span>
+                    <ColorPicker
+                        value={color}
+                        onChange={setColor}
+                        initial={pseudo.trim().charAt(0).toUpperCase()}
+                        aria-labelledby={colorLabelId}
+                    />
                 </div>
 
                 <MicTest />
