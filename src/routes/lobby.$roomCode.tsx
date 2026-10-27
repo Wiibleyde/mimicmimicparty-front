@@ -10,9 +10,11 @@ import LobbySoundPackSummary from "@/components/custom/lobby-sound-pack-summary"
 import PageLayout from "@/components/custom/pagelayout";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { useWebSocket } from "@/hooks/useWebSocket";
 import { getStoredReady, setStoredReady } from "@/lib/lobby-ready";
 import { paths } from "@/lib/paths";
 import { cn } from "@/lib/utils";
+import type { RoomPlayer } from "@/lib/ws/protocol";
 
 type LobbySearch = {
     pseudo?: string;
@@ -20,6 +22,11 @@ type LobbySearch = {
     token?: string;
     playerId?: string;
     hostId?: string;
+};
+
+type RoomState = {
+    hostId: string;
+    players: RoomPlayer[];
 };
 
 const asString = (value: unknown): string | undefined =>
@@ -32,7 +39,15 @@ const asColor = (value: unknown): PlayerColorId | undefined =>
         ? (value as PlayerColorId)
         : undefined;
 
+const colorForId = (id: string): PlayerColorId => {
+    let hash = 0;
+    for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) | 0;
+    return PLAYER_COLOR_IDS[Math.abs(hash) % PLAYER_COLOR_IDS.length];
+};
+
 const WAIT_INDICATOR_BAR_HEIGHTS = [6, 20, 9, 9, 8, 14];
+
+const WS_URL = import.meta.env.VITE_WS_URL ?? "ws://localhost:3000/ws";
 
 export const Route = createFileRoute("/lobby/$roomCode")({
     validateSearch: (search: Record<string, unknown>): LobbySearch => ({
@@ -47,13 +62,16 @@ export const Route = createFileRoute("/lobby/$roomCode")({
 
 function LobbyPage() {
     const { roomCode } = Route.useParams();
-    const { pseudo, color, playerId, hostId } = Route.useSearch();
+    const { pseudo, color, playerId, hostId, token } = Route.useSearch();
     const you = playerId ?? "you";
     const [ready, setReady] = useState(() => getStoredReady(roomCode, you));
+    const [roomState, setRoomState] = useState<RoomState | null>(null);
 
     const nickname = pseudo ?? "Toi";
     const playerColor = color ?? "chart-1";
-    const isHost = !hostId || !playerId || hostId === playerId;
+    const currentHostId = roomState?.hostId ?? hostId;
+    const isHost = !currentHostId || !playerId || currentHostId === playerId;
+    const otherPlayersCount = roomState ? roomState.players.length - 1 : 0;
 
     const toggleReady = () => {
         setReady((value) => {
@@ -64,92 +82,134 @@ function LobbyPage() {
     };
     const inviteLink = `${window.location.origin}${paths.joinRoom}?code=${roomCode}`;
 
-    const players: LobbyPlayer[] = isHost
-        ? [
-              {
-                  id: you,
-                  nickname,
-                  color: playerColor,
-                  subline: "Toi · hôte",
-                  badge: {
-                      label: "Hôte",
-                      className: "bg-chart-2 text-main-foreground",
-                  },
-              },
-          ]
-        : [
-              {
-                  id: hostId ?? "host",
-                  nickname: "L'hôte",
-                  color: "chart-1",
-                  subline: "Hôte",
-                  badge: {
-                      label: "Hôte",
-                      className: "bg-chart-2 text-main-foreground",
-                  },
-              },
-              {
-                  id: you,
-                  nickname,
-                  color: playerColor,
-                  subline: "Toi",
-                  badge: ready
-                      ? { label: "Prêt·e", className: "bg-chart-4 text-main-foreground" }
-                      : { label: "Toi", className: "bg-background text-foreground" },
-              },
-          ];
+    const players: LobbyPlayer[] = roomState
+        ? roomState.players.map((player) => {
+              const isSelf = player.id === you;
+              const isPlayerHost = player.id === roomState.hostId;
+              return {
+                  id: player.id,
+                  nickname: isSelf ? nickname : player.nickname,
+                  color: isSelf ? playerColor : colorForId(player.id),
+                  subline: isPlayerHost ? (isSelf ? "Toi · hôte" : "Hôte") : isSelf ? "Toi" : "",
+                  badge: isPlayerHost
+                      ? { label: "Hôte", className: "bg-chart-2 text-main-foreground" }
+                      : isSelf && ready
+                        ? {
+                              label: "Prêt·e",
+                              className: "bg-chart-4 text-main-foreground",
+                          }
+                        : isSelf
+                          ? { label: "Toi", className: "bg-background text-foreground" }
+                          : undefined,
+              };
+          })
+        : isHost
+          ? [
+                {
+                    id: you,
+                    nickname,
+                    color: playerColor,
+                    subline: "Toi · hôte",
+                    badge: {
+                        label: "Hôte",
+                        className: "bg-chart-2 text-main-foreground",
+                    },
+                },
+            ]
+          : [
+                {
+                    id: currentHostId ?? "host",
+                    nickname: "L'hôte",
+                    color: "chart-1",
+                    subline: "Hôte",
+                    badge: {
+                        label: "Hôte",
+                        className: "bg-chart-2 text-main-foreground",
+                    },
+                },
+                {
+                    id: you,
+                    nickname,
+                    color: playerColor,
+                    subline: "Toi",
+                    badge: ready
+                        ? {
+                              label: "Prêt·e",
+                              className: "bg-chart-4 text-main-foreground",
+                          }
+                        : { label: "Toi", className: "bg-background text-foreground" },
+                },
+            ];
 
     return (
-        <PageLayout
-            headerButtons={[
-                <Badge key="room-code" variant="neutral">
-                    Salle {roomCode}
-                </Badge>,
-                <Link
-                    key="leave"
-                    to="/"
-                    className={buttonVariants({ variant: "neutral", size: "sm" })}
-                >
-                    Quitter
-                </Link>,
-            ]}
-            className="flex w-full flex-1 items-start gap-7 px-5 md:px-12"
-        >
-            <LobbyPlayersPanel players={players} />
+        <>
+            {token && <LobbyRealtimeSync token={token} onPlayersUpdated={setRoomState} />}
+            <PageLayout
+                headerButtons={[
+                    <Badge key="room-code" variant="neutral">
+                        Salle {roomCode}
+                    </Badge>,
+                    <Link
+                        key="leave"
+                        to="/"
+                        className={buttonVariants({ variant: "neutral", size: "sm" })}
+                    >
+                        Quitter
+                    </Link>,
+                ]}
+                className="flex w-full flex-1 items-start gap-7 px-5 md:px-12"
+            >
+                <LobbyPlayersPanel players={players} />
 
-            <div className="flex min-w-0 flex-1 flex-col gap-5">
-                {isHost ? (
-                    <>
-                        <LobbyGameModePanel />
-                        <LobbySoundPackPanel />
-                    </>
-                ) : (
-                    <>
-                        <LobbyGameModeSummary hostLabel="l'hôte" />
-                        <LobbySoundPackSummary />
-                    </>
-                )}
-            </div>
+                <div className="flex min-w-0 flex-1 flex-col gap-5">
+                    {isHost ? (
+                        <>
+                            <LobbyGameModePanel />
+                            <LobbySoundPackPanel />
+                        </>
+                    ) : (
+                        <>
+                            <LobbyGameModeSummary hostLabel="l'hôte" />
+                            <LobbySoundPackSummary />
+                        </>
+                    )}
+                </div>
 
-            <div className="flex h-full w-85 shrink-0 flex-col gap-5">
-                <LobbyInvitePanel roomCode={roomCode} inviteLink={inviteLink} />
-                <div className="min-h-px flex-1" />
-                {isHost ? (
-                    <>
-                        <p className="text-sm text-muted-foreground">
-                            Aucun autre joueur pour l'instant. Tu peux lancer quand tu veux, même
-                            seul·e.
-                        </p>
-                        <Button type="button" size="lg" className="w-full text-base">
-                            Lancer la partie
-                        </Button>
-                    </>
-                ) : (
-                    <ReadyPanel ready={ready} onToggle={toggleReady} />
-                )}
-            </div>
-        </PageLayout>
+                <div className="flex h-full w-85 shrink-0 flex-col gap-5">
+                    <LobbyInvitePanel roomCode={roomCode} inviteLink={inviteLink} />
+                    <div className="min-h-px flex-1" />
+                    {isHost ? (
+                        <>
+                            <p className="text-sm text-muted-foreground">
+                                {otherPlayersCount > 0
+                                    ? `${otherPlayersCount} joueur${otherPlayersCount > 1 ? "s" : ""} dans la salle. Tu peux lancer quand tu veux.`
+                                    : "Aucun autre joueur pour l'instant. Tu peux lancer quand tu veux, même seul·e."}
+                            </p>
+                            <Button type="button" size="lg" className="w-full text-base">
+                                Lancer la partie
+                            </Button>
+                        </>
+                    ) : (
+                        <ReadyPanel ready={ready} onToggle={toggleReady} />
+                    )}
+                </div>
+            </PageLayout>
+        </>
     );
+}
+
+type LobbyRealtimeSyncProps = {
+    token: string;
+    onPlayersUpdated: (state: RoomState) => void;
+};
+
+function LobbyRealtimeSync({ token, onPlayersUpdated }: LobbyRealtimeSyncProps) {
+    useWebSocket(`${WS_URL}?token=${token}`, {
+        onMessage: (message) => {
+            if (message.type === "players_updated") onPlayersUpdated(message.payload);
+        },
+    });
+    return null;
 }
 
 type ReadyPanelProps = {

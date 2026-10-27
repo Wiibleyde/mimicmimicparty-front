@@ -2,15 +2,30 @@ export type ClientMessage =
     | { type: "ping"; payload: { ts: number } }
     | { type: "echo"; payload: { text: string } };
 
+export type RoomPlayer = {
+    id: string;
+    nickname: string;
+};
+
 export type ServerMessage =
     | { type: "welcome"; payload: { clientId: string } }
     | { type: "pong"; payload: { ts: number } }
     | { type: "echo"; payload: { text: string } }
-    | { type: "error"; payload: { code: ErrorCode; message: string } };
+    | { type: "error"; payload: { code: ErrorCode; message: string } }
+    | {
+          type: "players_updated";
+          payload: { hostId: string; players: RoomPlayer[] };
+      };
 
 export type ErrorCode = "INVALID_JSON" | "INVALID_MESSAGE";
 
-const SERVER_MESSAGE_TYPES = new Set<string>(["welcome", "pong", "echo", "error"]);
+const SERVER_MESSAGE_TYPES = new Set<string>([
+    "welcome",
+    "pong",
+    "echo",
+    "error",
+    "players_updated",
+]);
 
 export function parseServerMessage(raw: unknown): ServerMessage | null {
     if (typeof raw !== "string") return null;
