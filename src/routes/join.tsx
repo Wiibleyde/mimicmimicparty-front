@@ -1,3 +1,4 @@
+import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import FormErrorBanner from "@/components/custom/form-error-banner";
@@ -9,7 +10,7 @@ import RoomFullScreen from "@/components/custom/room-full-screen";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { joinRoom } from "@/lib/api/rooms";
+import { JoinRoomError, joinRoom } from "@/lib/api/rooms";
 import { cn } from "@/lib/utils";
 
 const ROOM_CODE_LENGTH = 5;
@@ -44,9 +45,60 @@ function JoinPage() {
     const [codeInvalid, setCodeInvalid] = useState(false);
     const [pseudoError, setPseudoError] = useState<string | null>(null);
     const [screenError, setScreenError] = useState<ScreenError | null>(null);
-    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const canSubmit = pseudo.trim().length > 0 && roomCode.length === ROOM_CODE_LENGTH;
+
+    const joinMutation = useMutation({
+        mutationFn: ({ code, nickname }: { code: string; nickname: string }) =>
+            joinRoom(code, nickname),
+        onSuccess: (data) => {
+            navigate({
+                to: "/lobby/$roomCode",
+                params: { roomCode: data.code },
+                search: {
+                    pseudo: pseudo.trim(),
+                    token: data.token,
+                    playerId: data.playerId,
+                    hostId: data.hostId,
+                },
+            });
+        },
+        onError: (error) => {
+            const code = error instanceof JoinRoomError ? error.code : "UNKNOWN";
+            const message =
+                error instanceof JoinRoomError
+                    ? error.message
+                    : "Une erreur inattendue est survenue.";
+
+            switch (code) {
+                case "ROOM_NOT_FOUND":
+                    setBannerError({
+                        title: "Code introuvable",
+                        description:
+                            "Aucune salle avec ce code. Vérifie les chiffres, ou demande un nouveau lien à l'hôte.",
+                    });
+                    setCodeInvalid(true);
+                    break;
+                case "NICKNAME_TAKEN":
+                    setPseudoError(message);
+                    break;
+                case "ROOM_FULL":
+                    setScreenError("ROOM_FULL");
+                    break;
+                case "GAME_STARTED":
+                    setScreenError("GAME_STARTED");
+                    break;
+                case "NETWORK_ERROR":
+                    setBannerError({
+                        title: "Connexion impossible",
+                        description: "Le serveur ne répond pas. Vérifie ta connexion et réessaie.",
+                    });
+                    break;
+                default:
+                    setBannerError({ title: "Erreur", description: message });
+            }
+        },
+    });
 
     const handleRoomCodeChange = (value: string) => {
         setRoomCode(value);
@@ -59,58 +111,14 @@ function JoinPage() {
         setPseudoError(null);
     };
 
-    const handleSubmit = async (event: FormEvent) => {
+    const handleSubmit = (event: FormEvent) => {
         event.preventDefault();
-        if (!canSubmit || isSubmitting) return;
+        if (!canSubmit || joinMutation.isPending) return;
 
-        setIsSubmitting(true);
         setBannerError(null);
         setPseudoError(null);
         setCodeInvalid(false);
-        const result = await joinRoom(roomCode, pseudo.trim());
-        setIsSubmitting(false);
-
-        if (result.ok) {
-            navigate({
-                to: "/lobby/$roomCode",
-                params: { roomCode: result.data.code },
-                search: {
-                    pseudo: pseudo.trim(),
-                    token: result.data.token,
-                    playerId: result.data.playerId,
-                    hostId: result.data.hostId,
-                },
-            });
-            return;
-        }
-
-        switch (result.error.code) {
-            case "ROOM_NOT_FOUND":
-                setBannerError({
-                    title: "Code introuvable",
-                    description:
-                        "Aucune salle avec ce code. Vérifie les chiffres, ou demande un nouveau lien à l'hôte.",
-                });
-                setCodeInvalid(true);
-                break;
-            case "NICKNAME_TAKEN":
-                setPseudoError(result.error.message);
-                break;
-            case "ROOM_FULL":
-                setScreenError("ROOM_FULL");
-                break;
-            case "GAME_STARTED":
-                setScreenError("GAME_STARTED");
-                break;
-            case "NETWORK_ERROR":
-                setBannerError({
-                    title: "Connexion impossible",
-                    description: "Le serveur ne répond pas. Vérifie ta connexion et réessaie.",
-                });
-                break;
-            default:
-                setBannerError({ title: "Erreur", description: result.error.message });
-        }
+        joinMutation.mutate({ code: roomCode, nickname: pseudo.trim() });
     };
 
     if (screenError === "ROOM_FULL") return <RoomFullScreen />;
@@ -186,7 +194,7 @@ function JoinPage() {
                 <Button
                     type="submit"
                     className="w-full text-base"
-                    disabled={!canSubmit || isSubmitting}
+                    disabled={!canSubmit || joinMutation.isPending}
                 >
                     Rejoindre
                 </Button>
