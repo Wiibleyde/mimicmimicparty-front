@@ -155,7 +155,7 @@ jobs:
     if: inputs.version
     needs: [bun-version, lint, build, test, e2e, audit, trivy, docker]
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     environment: production
     permissions:
       contents: read
@@ -168,8 +168,9 @@ jobs:
         env:
           VITE_WS_URL: ${{ vars.VITE_WS_URL }}
           VITE_API_URL: ${{ vars.VITE_API_URL }}
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
         run: |
-          for name in VITE_WS_URL VITE_API_URL; do
+          for name in VITE_WS_URL VITE_API_URL PRODUCTION_URL; do
             if [[ -z "${!name}" ]]; then
               echo "La variable $name n'est pas définie dans l'environment production" >&2
               exit 1
@@ -200,3 +201,8 @@ jobs:
             VITE_API_URL=${{ vars.VITE_API_URL }}
             APP_VERSION=${{ inputs.version }}
           cache-from: type=gha
+      - name: Smoke test de la production
+        env:
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+          VERSION: ${{ inputs.version }}
+        run: ./scripts/smoke-test.sh "$PRODUCTION_URL" "$VERSION" 600

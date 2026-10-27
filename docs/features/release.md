@@ -25,12 +25,15 @@ Le job `publish` de `ci.yml` n'existe que sur un appel avec `version`, et attend
 
 Variables de l'environment GitHub `production` (Settings, Environments), toutes obligatoires :
 
-| Variable        | Rôle                                                  |
-| --------------- | ----------------------------------------------------- |
-| `VITE_WS_URL`   | URL du WebSocket du back (`wss://.../ws`)             |
-| `VITE_API_URL`  | URL de l'API HTTP du back (`https://...`)             |
+| Variable         | Rôle                                                                       |
+| ---------------- | -------------------------------------------------------------------------- |
+| `VITE_WS_URL`    | URL du WebSocket du back (`wss://.../ws`)                                  |
+| `VITE_API_URL`   | URL de l'API HTTP du back (`https://...`)                                  |
+| `PRODUCTION_URL` | URL publique du front en production (`https://...`), lue par le smoke test |
 
-Elles sont figées dans le bundle au build : changer l'une d'elles demande une nouvelle release. L'image contient aussi `/version.json` (`{"version":"X.Y.Z"}`), qui indique la version en ligne.
+`PRODUCTION_URL` n'est pas embarquée dans le bundle : elle sert uniquement au smoke test.
+
+`VITE_WS_URL` et `VITE_API_URL` sont figées dans le bundle au build : changer l'une d'elles demande une nouvelle release. L'image contient aussi `/version.json` (`{"version":"X.Y.Z"}`), qui indique la version en ligne.
 
 Le job `publish` déclare `environment: production` : si cet environment exige des relecteurs, la publication attend leur approbation.
 
@@ -40,9 +43,19 @@ Réglage GitHub, à faire une fois par un administrateur du dépôt (Settings, E
 
 1. **Required reviewers** : ajouter au moins un relecteur. Chaque release attend son approbation avant le build et le push, et un workflow lancé par un relecteur ne s'auto-approuve pas si `Prevent self-review` est coché.
 2. **Deployment branches and tags** : limiter à la branche `dev`. Le workflow `Release` est lancé depuis `dev` et la CI qu'il appelle s'exécute dans ce même contexte : le tag n'est que la référence récupérée par `checkout`, pas celle du run.
-3. **Environment variables** : créer `VITE_WS_URL` et `VITE_API_URL` (variables, pas des secrets : leur valeur est visible dans le bundle publié).
+3. **Environment variables** : créer `VITE_WS_URL`, `VITE_API_URL` et `PRODUCTION_URL` (variables, pas des secrets : les deux premières sont visibles dans le bundle publié).
 
 Sans ces variables, le job `publish` échoue avant le build avec un message qui nomme la variable manquante. Sans relecteur requis, la publication part sans validation.
+
+## Smoke test
+
+Après le push sur GHCR, la dernière étape du job `publish` lance `scripts/smoke-test.sh`. Elle interroge `PRODUCTION_URL/version.json` toutes les 10 secondes jusqu'à ce qu'il renvoie la version publiée, puis vérifie que `/` et `/join` répondent 200. Délai maximal : 600 secondes, à garder supérieur à `WATCHTOWER_INTERVAL` ([deploiement.md](deploiement.md)) pour laisser à Watchtower le temps de déployer. Passé ce délai, l'étape échoue et le workflow est en erreur.
+
+Pour rejouer le test à la main :
+
+```bash
+SMOKE_INTERVAL=2 ./scripts/smoke-test.sh https://<domaine> X.Y.Z 60
+```
 
 ## Protection de branches
 
