@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { getStoredReady, setStoredReady } from "@/lib/lobby-ready";
 import { paths } from "@/lib/paths";
+import { cn } from "@/lib/utils";
 
 type LobbySearch = {
     pseudo?: string;
@@ -177,8 +178,7 @@ function ReadyPanel({ ready, onToggle }: ReadyPanelProps) {
             <Button
                 type="button"
                 size="lg"
-                variant={ready ? "neutral" : "default"}
-                className="w-full text-base"
+                className={cn("w-full text-base", ready && "bg-chart-4 text-main-foreground")}
                 onClick={onToggle}
             >
                 {ready ? "Plus prêt·e" : "Je suis prête"}
