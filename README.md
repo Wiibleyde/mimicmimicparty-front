@@ -55,6 +55,17 @@ Les composants de [neobrutalism.dev](https://www.neobrutalism.dev/docs) sont ins
    import { Card } from "@/components/ui/card";
    ```
 
+## Docker
+
+L'image construit l'application avec Bun puis la sert avec nginx (port 8080, utilisateur non root, fallback SPA sur `index.html`).
+
+`VITE_WS_URL` est injectée à la compilation par Vite : elle doit être passée en `--build-arg` et ne peut pas être changée au lancement du conteneur.
+
+```bash
+docker build --build-arg VITE_WS_URL=wss://example.com/ws -t mimicmimicparty-front .
+docker run --rm -p 8080:8080 mimicmimicparty-front
+```
+
 ## Lint & format
 
 Le lint et le formatage sont gérés par [Biome](https://biomejs.dev) (`biome.json`).
