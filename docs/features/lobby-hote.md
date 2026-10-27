@@ -2,8 +2,10 @@
 
 ## Flux (D-5, SCRUM-346)
 
-`/lobby/$roomCode` affiche la vue hôte du lobby (maquette Figma D-5) : liste des joueurs, mode de
-jeu, pack de sons, panneau d'invitation et bouton "Lancer la partie".
+`/lobby/$roomCode` affiche la vue hôte du lobby (maquette Figma D-5, desktop) : liste des joueurs,
+mode de jeu, pack de sons, panneau d'invitation et bouton "Lancer la partie". En dessous du
+breakpoint `lg`, les 3 colonnes s'empilent (inspiré de la maquette mobile M-5, pas reproduit au
+pixel près) : largeurs fixes (`w-90`/`w-85`) uniquement à partir de `lg:`, le reste en `w-full`.
 
 `/lobby/$roomCode` distingue hôte (D-5) et invité (D-6, voir `lobby-invite.md`) :
 `isHost = hostId === playerId`, où `hostId` vient en priorité du dernier `players_updated` reçu en

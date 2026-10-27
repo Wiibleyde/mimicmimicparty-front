@@ -154,11 +154,11 @@ function LobbyPage() {
                         Quitter
                     </Link>,
                 ]}
-                className="flex w-full flex-1 items-start gap-7 px-5 md:px-12"
+                className="flex w-full flex-1 flex-col gap-5 px-5 lg:flex-row lg:items-start lg:gap-7 lg:px-12"
             >
                 <LobbyPlayersPanel players={players} />
 
-                <div className="flex min-w-0 flex-1 flex-col gap-5">
+                <div className="flex w-full min-w-0 flex-col gap-5 lg:flex-1">
                     {isHost ? (
                         <>
                             <LobbyGameModePanel />
@@ -172,9 +172,9 @@ function LobbyPage() {
                     )}
                 </div>
 
-                <div className="flex h-full w-85 shrink-0 flex-col gap-5">
+                <div className="flex w-full shrink-0 flex-col gap-5 lg:h-full lg:w-85">
                     <LobbyInvitePanel roomCode={roomCode} inviteLink={inviteLink} />
-                    <div className="min-h-px flex-1" />
+                    <div className="hidden lg:block lg:min-h-px lg:flex-1" />
                     {isHost ? (
                         <>
                             <p className="text-sm text-muted-foreground">
