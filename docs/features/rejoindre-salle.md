@@ -43,8 +43,8 @@ unique, expire en 30 s côté back).
   succès.
 - Le nœud Figma E-4 ("Micro refusé") n'est pas implémenté ici : son bouton ("Créer la salle")
   indique qu'il appartient à l'écran de création de salle, pas à `/join`.
-- `/lobby/$roomCode` reste un placeholder : il reçoit déjà `token`/`playerId`/`hostId` en
-  paramètres de recherche mais ne les utilise pas encore (ticket D-6).
+- `/lobby/$roomCode` (vue hôte D-5, voir `lobby-hote.md`) utilise déjà `pseudo`/`color`, mais pas
+  encore `token`/`playerId`/`hostId` : pas de connexion WebSocket branchée sur cette page.
 - La couleur choisie (`ColorPicker`) n'est pas envoyée au back : `POST /rooms/{code}/join`
   n'accepte que `{ nickname }`. Front uniquement en attendant un ticket côté back pour la
   prendre en charge.
