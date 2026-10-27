@@ -17,8 +17,11 @@ sont `INVALID_REQUEST` (pseudo invalide) et une erreur réseau, affichées dans 
 
 ## Code copiable
 
-`/lobby/$roomCode` (vue hôte, D-5) affiche le code de la salle et un lien d'invitation copiables
-dans son panneau "Inviter des amis". Voir `lobby-hote.md` pour le détail de cette page.
+`/lobby/$roomCode` affiche le code de la salle en grand avec un bouton copier
+(`src/components/custom/copy-button.tsx`, `navigator.clipboard`, retour visuel "Copié !" pendant
+1,5 s). Le reste du panneau d'invitation (lien, joueurs, mode de jeu...) vu dans la maquette Figma
+du lobby complet (nodes "Hôte parti" / "Connexion perdue") appartient au ticket D-6, pas encore
+construit.
 
 ## Composants réutilisables
 
