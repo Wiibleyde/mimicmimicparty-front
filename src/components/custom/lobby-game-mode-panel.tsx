@@ -8,13 +8,13 @@ const GAME_MODES = [
         label: "Classique",
         description:
             "5 manches, une roue à chaque fin de manche : points, multiplicateurs et un sabotage.",
-        meta: "~10 min · 1 à 5 joueurs",
+        meta: "~10 min · 2 à 8 joueurs",
     },
     {
         id: "chaos",
         label: "Chaos",
         description: "Deux sabotages par roue, et ils se cumulent. Pour les groupes sans dignité.",
-        meta: "~10 min · 2 à 5 joueurs",
+        meta: "~10 min · 2 à 8 joueurs",
     },
     {
         id: "training",
