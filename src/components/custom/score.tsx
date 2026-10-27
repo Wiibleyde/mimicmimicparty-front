@@ -1,0 +1,39 @@
+import { Card, CardContent, CardFooter, CardHeader } from "../ui/card";
+import Player from "./player";
+import VoiceChat from "./voicechat";
+
+interface ScoreProps {
+    players: {
+        name: string;
+        score: number;
+    }[];
+    chatEnabled: boolean;
+}
+
+const Score = ({ chatEnabled, players }: ScoreProps) => {
+    return (
+        <Card className="flex self-stretch bg-white shadow-none max-lg:border-0 max-lg:bg-transparent max-lg:py-0 lg:w-1/3">
+            <CardHeader className="flex flex-row justify-between items-center max-lg:hidden">
+                <h2 className="text-2xl font-bold text-foreground">Scores</h2>
+                <p className="text-[12px] font-bold text-muted-foreground">
+                    {players.length} joueurs
+                </p>
+            </CardHeader>
+            <CardContent className="grid flex-1 grid-cols-3 gap-2 max-lg:px-0 lg:flex lg:flex-col lg:gap-2.5">
+                {players.map((player) => (
+                    <Player
+                        key={player.name}
+                        name={player.name}
+                        score={player.score}
+                        color="bg-main"
+                    />
+                ))}
+            </CardContent>
+            <CardFooter className="max-lg:hidden">
+                <VoiceChat enabled={chatEnabled} />
+            </CardFooter>
+        </Card>
+    );
+};
+
+export default Score;

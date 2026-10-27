@@ -1,0 +1,37 @@
+import { cn } from "@/lib/utils";
+
+const MAX_BAR_HEIGHT = 114;
+
+type WaveformProps = {
+    bars: number[];
+    progress: number;
+    className?: string;
+};
+
+export function Waveform({ bars, progress, className }: WaveformProps) {
+    const played = Math.round(Math.min(Math.max(progress, 0), 1) * bars.length);
+
+    return (
+        <div
+            className={cn(
+                "flex h-21 w-full items-center justify-center gap-0.5 lg:h-28.5 lg:gap-1",
+                className,
+            )}
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(progress * 100)}
+        >
+            {bars.map((h, i) => (
+                <span
+                    key={h}
+                    style={{ height: `${(h / MAX_BAR_HEIGHT) * 100}%` }}
+                    className={cn(
+                        "max-w-1.75 min-w-0 flex-1 rounded-[3.5px]",
+                        i < played ? "bg-main" : "bg-muted-foreground opacity-35",
+                    )}
+                />
+            ))}
+        </div>
+    );
+}
