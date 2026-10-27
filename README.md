@@ -64,11 +64,17 @@ Deux Dockerfile : `Dockerfile.dev` (développement) et `Dockerfile` (production)
 `Dockerfile.dev` lance le serveur Vite avec Bun. Le code est monté en volume pour le hot reload ; le volume anonyme sur `node_modules` conserve les dépendances installées dans l'image.
 
 ```bash
+docker compose up --build
+```
+
+`compose.yaml` construit `Dockerfile.dev`, expose http://localhost:5173 et lit `VITE_WS_URL` depuis `.env` (par défaut `ws://localhost:3000/ws`).
+
+Sans Compose :
+
+```bash
 docker build -f Dockerfile.dev -t mimicmimicparty-front:dev .
 docker run --rm -p 5173:5173 -v "$PWD":/app -v /app/node_modules --env-file .env mimicmimicparty-front:dev
 ```
-
-L'application est servie sur http://localhost:5173.
 
 ### Production
 
