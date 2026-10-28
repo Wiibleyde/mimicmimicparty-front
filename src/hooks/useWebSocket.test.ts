@@ -1,0 +1,145 @@
+import { act, renderHook } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useWebSocket } from "./useWebSocket";
+
+class FakeWebSocket {
+    static readonly CONNECTING = 0;
+    static readonly OPEN = 1;
+    static readonly CLOSED = 3;
+    static instances: FakeWebSocket[] = [];
+
+    readonly url: string;
+    readyState = FakeWebSocket.CONNECTING;
+    sent: string[] = [];
+    onopen: (() => void) | null = null;
+    onmessage: ((event: { data: unknown }) => void) | null = null;
+    onclose: (() => void) | null = null;
+
+    constructor(url: string) {
+        this.url = url;
+        FakeWebSocket.instances.push(this);
+    }
+
+    send(data: string) {
+        this.sent.push(data);
+    }
+
+    close() {
+        this.readyState = FakeWebSocket.CLOSED;
+        this.onclose?.();
+    }
+
+    open() {
+        this.readyState = FakeWebSocket.OPEN;
+        this.onopen?.();
+    }
+
+    receive(message: unknown) {
+        this.onmessage?.({ data: JSON.stringify(message) });
+    }
+}
+
+const latestSocket = () => {
+    const socket = FakeWebSocket.instances.at(-1);
+    if (!socket) throw new Error("no socket created");
+    return socket;
+};
+
+describe("useWebSocket", () => {
+    beforeEach(() => {
+        FakeWebSocket.instances = [];
+        vi.useFakeTimers();
+        vi.stubGlobal("WebSocket", FakeWebSocket);
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+    });
+
+    it("starts connecting and becomes open once the socket opens", () => {
+        const { result } = renderHook(() => useWebSocket("ws://test/ws"));
+        expect(result.current.status).toBe("connecting");
+        expect(latestSocket().url).toBe("ws://test/ws");
+
+        act(() => latestSocket().open());
+        expect(result.current.status).toBe("open");
+    });
+
+    it("sends a message only while the connection is open", () => {
+        const { result } = renderHook(() => useWebSocket("ws://test/ws"));
+        const message = { type: "echo", payload: { text: "hi" } } as const;
+
+        expect(result.current.send(message)).toBe(false);
+
+        act(() => latestSocket().open());
+        expect(result.current.send(message)).toBe(true);
+        expect(latestSocket().sent).toContain(JSON.stringify(message));
+    });
+
+    it("forwards parsed server messages and ignores invalid ones", () => {
+        const onMessage = vi.fn();
+        renderHook(() => useWebSocket("ws://test/ws", { onMessage }));
+        act(() => latestSocket().open());
+
+        act(() => latestSocket().receive({ type: "welcome", payload: { clientId: "a" } }));
+        act(() => latestSocket().receive({ type: "nope" }));
+
+        expect(onMessage).toHaveBeenCalledTimes(1);
+        expect(onMessage).toHaveBeenCalledWith({ type: "welcome", payload: { clientId: "a" } });
+    });
+
+    it("measures latency from the pong timestamp", () => {
+        const { result } = renderHook(() => useWebSocket("ws://test/ws"));
+        act(() => latestSocket().open());
+
+        const ping = JSON.parse(latestSocket().sent[0]);
+        act(() => {
+            vi.advanceTimersByTime(40);
+            latestSocket().receive({ type: "pong", payload: { ts: ping.payload.ts } });
+        });
+
+        expect(result.current.latencyMs).toBe(40);
+    });
+
+    it("reconnects with a new socket after the connection closes", () => {
+        const { result } = renderHook(() =>
+            useWebSocket("ws://test/ws", { reconnectBaseDelayMs: 100, reconnectMaxDelayMs: 100 }),
+        );
+        act(() => latestSocket().open());
+
+        act(() => latestSocket().close());
+        expect(result.current.status).toBe("reconnecting");
+        expect(FakeWebSocket.instances).toHaveLength(1);
+
+        act(() => {
+            vi.advanceTimersByTime(100);
+        });
+        expect(FakeWebSocket.instances).toHaveLength(2);
+    });
+
+    it("drops a connection that does not answer the heartbeat", () => {
+        const { result } = renderHook(() =>
+            useWebSocket("ws://test/ws", { heartbeatTimeoutMs: 1_000 }),
+        );
+        act(() => latestSocket().open());
+
+        act(() => {
+            vi.advanceTimersByTime(1_000);
+        });
+        expect(result.current.status).toBe("reconnecting");
+    });
+
+    it("closes the socket and stops reconnecting on unmount", () => {
+        const { unmount } = renderHook(() => useWebSocket("ws://test/ws"));
+        act(() => latestSocket().open());
+
+        unmount();
+        act(() => {
+            vi.advanceTimersByTime(60_000);
+        });
+
+        expect(latestSocket().readyState).toBe(FakeWebSocket.CLOSED);
+        expect(FakeWebSocket.instances).toHaveLength(1);
+    });
+});
