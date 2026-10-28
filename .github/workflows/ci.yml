@@ -36,6 +36,30 @@ jobs:
       - uses: ./.github/actions/setup
       - run: bun run build
 
+  trivy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          scan-type: fs
+          scanners: vuln,secret,misconfig
+          format: json
+          output: trivy-fs.json
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: 1
+          skip-dirs: node_modules,dist
+          skip-files: Dockerfile.dev
+          trivyignores: .trivyignore.yaml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trivy-fs
+          path: trivy-fs.json
+          if-no-files-found: ignore
+
   docker:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -52,3 +76,19 @@ jobs:
           cache-to: type=gha,mode=max
       - name: Démarrer l'image et vérifier nginx
         run: ./scripts/check-image.sh mimic-front:ci
+      # v0.36.0, épinglé par SHA
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: mimic-front:ci
+          format: json
+          output: trivy-image.json
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: 1
+          trivyignores: .trivyignore.yaml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trivy-image
+          path: trivy-image.json
+          if-no-files-found: ignore
