@@ -1,6 +1,6 @@
 # CI
 
-Workflow : `.github/workflows/ci.yml`, déclenché sur chaque pull request et sur `main`. Un nouveau push annule le run en cours de la même branche. Les jobs tournent en parallèle, avec les permissions `contents: read` par défaut.
+Workflow : `.github/workflows/ci.yml`, déclenché sur chaque pull request et sur `dev`, et appelé par le workflow `Release` (voir [release.md](release.md)). Un nouveau push annule le run en cours de la même branche. Les jobs tournent en parallèle, avec les permissions `contents: read` par défaut.
 
 ## Jobs
 
