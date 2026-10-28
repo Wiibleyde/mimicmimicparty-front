@@ -10,6 +10,7 @@ Workflow : `.github/workflows/ci.yml`, déclenché sur chaque pull request et su
 | `lint`        | `biome ci`                                                                                    |
 | `build`       | `bun run build` (typecheck et build de production)                                            |
 | `test`        | Tests unitaires Vitest (`bun run test`)                                                       |
+| `e2e`         | Tests de bout en bout Playwright (`bun run test:e2e`), rapport en artefact en cas d'échec     |
 | `audit`       | `bun audit` : aucune vulnérabilité `high` ou `critical` dans les dépendances                  |
 | `trivy`       | Scan Trivy du dépôt : dépendances (`bun.lock`), secrets et mauvaises configurations          |
 | `docker`      | L'image de production se construit, nginx la sert, le fallback SPA répond et un asset inconnu renvoie 404, puis scan Trivy de l'image |

@@ -7,7 +7,7 @@ Client web React 19 + Vite + TypeScript, géré avec Bun. Voir `README.md` pour 
 - `bun dev` : serveur de développement Vite.
 - `bun run build` : `tsc -b` puis build de production. **Doit passer avant toute proposition de changement.**
 - `bun run check` / `bun run check:fix` : lint + format + tri des imports via Biome (lecture seule / avec correction). **Doit passer avant tout commit.**
-- `bun run test` : tests unitaires Vitest. **Doit passer avant tout commit.** Conventions dans `docs/features/tests.md`.
+- `bun run test` : tests unitaires Vitest. **Doit passer avant tout commit.** `bun run test:e2e` : tests de bout en bout Playwright (CI). Conventions dans `docs/features/tests.md`.
 
 ## Architecture
 
