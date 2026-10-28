@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-image="${1:?usage: check-image.sh <image>}"
+image="${1:?usage: check-image.sh <image> <api-url> <version>}"
+apiUrl="${2:?usage: check-image.sh <image> <api-url> <version>}"
+version="${3:?usage: check-image.sh <image> <api-url> <version>}"
 container="mimic-front-check-$$"
 port="${CHECK_PORT:-8080}"
 
@@ -21,5 +23,16 @@ fi
 status=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$port/assets/inexistant.js")
 if [[ "$status" != "404" ]]; then
   echo "Un asset inexistant répond $status au lieu de 404" >&2
+  exit 1
+fi
+
+body=$(curl -s "http://localhost:$port/version.json")
+if [[ "$body" != "{\"version\":\"$version\"}" ]]; then
+  echo "/version.json renvoie $body au lieu de la version $version" >&2
+  exit 1
+fi
+
+if ! docker exec "$container" grep -rqF "$apiUrl" /usr/share/nginx/html/assets; then
+  echo "VITE_API_URL ($apiUrl) est absente du build" >&2
   exit 1
 fi

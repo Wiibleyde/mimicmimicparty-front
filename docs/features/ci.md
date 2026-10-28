@@ -13,7 +13,8 @@ Workflow : `.github/workflows/ci.yml`, déclenché sur chaque pull request et su
 | `e2e`         | Tests de bout en bout Playwright (`bun run test:e2e`), rapport en artefact en cas d'échec     |
 | `audit`       | `bun audit` : aucune vulnérabilité `high` ou `critical` dans les dépendances                  |
 | `trivy`       | Scan Trivy du dépôt : dépendances (`bun.lock`), secrets et mauvaises configurations          |
-| `docker`      | L'image de production se construit, nginx la sert, le fallback SPA répond et un asset inconnu renvoie 404, puis scan Trivy de l'image |
+| `docker`      | L'image de production se construit, nginx la sert, le fallback SPA répond, un asset inconnu renvoie 404, `/version.json` et `VITE_API_URL` sont dans l'image, puis scan Trivy de l'image |
+| `publish`     | Release uniquement : publie l'image sur GHCR après approbation de l'environment `production` (voir [release.md](release.md)) |
 
 ## Version de Bun
 
@@ -27,13 +28,13 @@ L'action `.github/actions/setup` (Bun, cache des paquets, `bun install --frozen-
 
 ## Image de production
 
-Le job `docker` construit `Dockerfile` sans le publier (cache GitHub Actions `type=gha`), puis lance `scripts/check-image.sh` : nginx répond sur `/`, une route du routeur (`/join`) renvoie `index.html`, un asset inexistant renvoie 404.
+Le job `docker` construit `Dockerfile` sans le publier (cache GitHub Actions `type=gha`), puis lance `scripts/check-image.sh` : nginx répond sur `/`, une route du routeur (`/join`) renvoie `index.html`, un asset inexistant renvoie 404, `/version.json` renvoie la version passée en `APP_VERSION` et l'URL de l'API passée en `VITE_API_URL` est présente dans le bundle.
 
 En local :
 
 ```bash
-docker build -t mimic-front:ci .
-./scripts/check-image.sh mimic-front:ci
+docker build --build-arg VITE_API_URL=https://api.example.test --build-arg APP_VERSION=ci -t mimic-front:ci .
+./scripts/check-image.sh mimic-front:ci https://api.example.test ci
 ```
 
 `CHECK_PORT` change le port local utilisé par le script (8080 par défaut).

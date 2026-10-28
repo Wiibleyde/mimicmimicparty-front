@@ -84,10 +84,10 @@ docker run --rm -p 5173:5173 -v "$PWD":/app -v /app/node_modules --env-file .env
 
 L'image construit l'application avec Bun puis la sert avec nginx (port 8080, utilisateur non root, fallback SPA sur `index.html`).
 
-`VITE_WS_URL` est injectée à la compilation par Vite : elle doit être passée en `--build-arg` et ne peut pas être changée au lancement du conteneur.
+`VITE_WS_URL` et `VITE_API_URL` sont injectées à la compilation par Vite : elles doivent être passées en `--build-arg` et ne peuvent pas être changées au lancement du conteneur. `APP_VERSION` (facultatif, `dev` par défaut) alimente `/version.json`.
 
 ```bash
-docker build --build-arg VITE_WS_URL=wss://example.com/ws -t mimicmimicparty-front .
+docker build --build-arg VITE_WS_URL=wss://example.com/ws --build-arg VITE_API_URL=https://example.com -t mimicmimicparty-front .
 docker run --rm -p 8080:8080 mimicmimicparty-front
 ```
 
