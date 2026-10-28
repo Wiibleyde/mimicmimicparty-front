@@ -34,6 +34,16 @@ Elles sont figées dans le bundle au build : changer l'une d'elles demande une n
 
 Le job `publish` déclare `environment: production` : si cet environment exige des relecteurs, la publication attend leur approbation.
 
+### Configurer l'environment `production`
+
+Réglage GitHub, à faire une fois par un administrateur du dépôt (Settings, Environments, New environment, `production`) :
+
+1. **Required reviewers** : ajouter au moins un relecteur. Chaque release attend son approbation avant le build et le push, et un workflow lancé par un relecteur ne s'auto-approuve pas si `Prevent self-review` est coché.
+2. **Deployment branches and tags** : limiter à la branche `dev`. Le workflow `Release` est lancé depuis `dev` et la CI qu'il appelle s'exécute dans ce même contexte : le tag n'est que la référence récupérée par `checkout`, pas celle du run.
+3. **Environment variables** : créer `VITE_WS_URL` et `VITE_API_URL` (variables, pas des secrets : leur valeur est visible dans le bundle publié).
+
+Sans ces variables, le job `publish` échoue avant le build avec un message qui nomme la variable manquante. Sans relecteur requis, la publication part sans validation.
+
 ## Protection de branches
 
 Le workflow pousse directement sur `dev` et `main` avec le `GITHUB_TOKEN`. Si ces branches exigent une PR, `github-actions[bot]` doit être autorisé à contourner la règle, sinon le push échoue.
