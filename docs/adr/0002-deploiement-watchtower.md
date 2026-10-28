@@ -27,4 +27,4 @@ Le front est déployé sur un serveur Docker unique, comme le back. Le développ
 - Chaque release publiée sur `latest` est en ligne au plus `WATCHTOWER_INTERVAL` secondes plus tard, sans action manuelle. Il n'y a pas de validation sur le serveur : l'approbation de l'environment `production` dans GitHub fait office de garde-fou.
 - Watchtower ne sait pas revenir en arrière : le retour arrière passe par le tag `latest` de GHCR (voir [deploiement.md](../features/deploiement.md)).
 - Watchtower a accès au socket Docker du serveur, donc des droits équivalents à root sur la machine. Son image est épinglée et mise à jour par Dependabot.
-- Une version dont le conteneur ne démarre pas reste en ligne tant que `latest` n'est pas repointé : d'où le smoke test et le rollback automatique prévus à la suite.
+- Une version dont le conteneur ne démarre pas reste en ligne tant que `latest` n'est pas repointé : d'où le smoke test et le rollback automatique du workflow Release, qui repointent `latest` sur le digest précédent ([release.md](../features/release.md)).

@@ -76,5 +76,5 @@ docker compose -f docker-compose.prod.yml up -d front
 ## Limites
 
 - Délai entre la publication et la mise en ligne : jusqu'à `WATCHTOWER_INTERVAL` secondes.
-- Aucune vérification après déploiement : une image qui démarre mal reste en ligne jusqu'au retour arrière.
+- La vérification après déploiement et le rollback automatique sont faits par le workflow Release (voir [release.md](release.md)) : ils dépendent de `PRODUCTION_URL` et d'un `WATCHTOWER_INTERVAL` inférieur au délai du smoke test.
 - Les paquets GHCR privés exigent un `docker login` sur le serveur ; un jeton expiré bloque les mises à jour sans erreur côté front (voir les logs de Watchtower).
