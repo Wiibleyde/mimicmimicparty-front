@@ -14,7 +14,7 @@ Workflow : `.github/workflows/ci.yml`, déclenché sur chaque pull request et su
 | `audit`       | `bun audit` : aucune vulnérabilité `high` ou `critical` dans les dépendances                  |
 | `trivy`       | Scan Trivy du dépôt : dépendances (`bun.lock`), secrets et mauvaises configurations          |
 | `docker`      | L'image de production se construit, nginx la sert, le fallback SPA répond, un asset inconnu renvoie 404, `/version.json` et `VITE_API_URL` sont dans l'image, puis scan Trivy de l'image |
-| `publish`     | Release uniquement : publie l'image sur GHCR après approbation de l'environment `production` (voir [release.md](release.md)) |
+| `publish`     | Release uniquement : publie l'image sur GHCR, après approbation si l'environment `production` en exige une (voir [release.md](release.md)) |
 
 ## Version de Bun
 

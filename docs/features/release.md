@@ -6,6 +6,8 @@ Workflow : `.github/workflows/release.yml`, lancé à la main. Il suit le modèl
 
 `dev` est la branche d'intégration : les PR la ciblent et la CI y tourne à chaque push. `main` ne contient que les versions publiées : on n'y merge jamais à la main.
 
+Aucune protection de branche n'est active : le dépôt est privé et l'organisation est sur le plan GitHub free, qui ne les propose pas. Si elles sont activées un jour, le workflow `Release` pousse directement sur `dev`, `main` et le tag avec le `GITHUB_TOKEN` : la règle devra l'autoriser, ce que GitHub ne permet pas forcément pour `github-actions[bot]` (un jeton dédié, GitHub App ou PAT, peut être nécessaire).
+
 ## Publier une version
 
 Onglet Actions, workflow `Release`, `Run workflow` sur `dev`, puis choisir `patch`, `minor` ou `major`. Le workflow :
@@ -35,7 +37,7 @@ Variables de l'environment GitHub `production` (Settings, Environments), toutes 
 
 `VITE_WS_URL` et `VITE_API_URL` sont figées dans le bundle au build : changer l'une d'elles demande une nouvelle release. L'image contient aussi `/version.json` (`{"version":"X.Y.Z"}`), qui indique la version en ligne.
 
-Le job `publish` déclare `environment: production` : si cet environment exige des relecteurs, la publication attend leur approbation.
+Le job `publish` déclare `environment: production` : si cet environment exige des relecteurs, la publication attend leur approbation. Selon la documentation GitHub, les relecteurs obligatoires demandent un plan payant ou un dépôt public ; ce n'est pas vérifié ici (dépôt privé, organisation en plan free, aucune règle sur l'environment pour l'instant). Sans eux, la release part dès que quelqu'un lance le workflow.
 
 ### Configurer l'environment `production`
 
@@ -65,7 +67,3 @@ Avant de pousser la nouvelle image, le job `publish` note le digest de l'image a
 - Seul `latest` est repointé : les tags `X.Y.Z` et `X.Y` de la version ratée restent dans GHCR. Corriger sur `dev` et publier une nouvelle version.
 - Le rollback n'agit que sur le registry : si le serveur n'a pas encore recréé le conteneur, il restera sur l'ancienne image. Si le smoke test a échoué parce que Watchtower est arrêté ou que `PRODUCTION_URL` est fausse, `latest` revient quand même en arrière : vérifier ces deux points avant de relancer une release.
 - Les migrations ne concernent pas le front : un retour arrière ne se heurte à aucun état persistant, sauf si le back a changé de protocole entre-temps (voir `src/lib/ws/protocol.ts`).
-
-## Protection de branches
-
-Le workflow pousse directement sur `dev` et `main` avec le `GITHUB_TOKEN`. Si ces branches exigent une PR, `github-actions[bot]` doit être autorisé à contourner la règle, sinon le push échoue.

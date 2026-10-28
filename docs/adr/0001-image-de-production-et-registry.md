@@ -14,7 +14,7 @@ Le front est une application statique construite par Vite : les variables `VITE_
 - **Versionnage** : l'image n'est publiée que par le workflow `Release`, avec les tags `X.Y.Z`, `X.Y` et `latest`. Les PR et les push sur `dev` construisent et scannent l'image sans la publier.
 - **Configuration** : `VITE_WS_URL` et `VITE_API_URL` sont des variables de l'environment GitHub `production`, passées en `--build-arg`. La publication échoue si l'une est absente.
 - **Version déployée** : `APP_VERSION` (build-arg) est écrit dans `/version.json`, servi par nginx sans cache. Le smoke test et le healthcheck s'en servent pour savoir quelle version tourne.
-- **Approbation** : le job `publish` déclare `environment: production`. Les relecteurs requis de cet environment approuvent donc la publication, avant le build et le push.
+- **Approbation** : le job `publish` déclare `environment: production`. Si cet environment exige des relecteurs (selon le plan GitHub, voir [release.md](../features/release.md)), ils approuvent donc la publication, avant le build et le push.
 
 ## Alternatives écartées
 
