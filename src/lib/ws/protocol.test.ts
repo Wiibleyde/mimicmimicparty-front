@@ -3,8 +3,11 @@ import { parseServerMessage } from "./protocol";
 
 describe("parseServerMessage", () => {
     it("parses a known server message", () => {
-        const raw = JSON.stringify({ type: "pong", payload: { ts: 42 } });
-        expect(parseServerMessage(raw)).toEqual({ type: "pong", payload: { ts: 42 } });
+        const raw = JSON.stringify({ type: "pong", payload: { ts: 42, serverTs: 50 } });
+        expect(parseServerMessage(raw)).toEqual({
+            type: "pong",
+            payload: { ts: 42, serverTs: 50 },
+        });
     });
 
     it("rejects an unknown message type", () => {

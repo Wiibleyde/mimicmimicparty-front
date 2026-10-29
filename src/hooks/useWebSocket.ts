@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createClockSync, measureClockSample } from "../lib/clock-sync";
 import { errorReporter } from "../lib/sentry";
 import { type ClientMessage, parseServerMessage, type ServerMessage } from "../lib/ws/protocol";
 
 const REPORT_UNREACHABLE_AFTER_ATTEMPTS = 5;
+const CLOCK_SYNC_SAMPLE_COUNT = 10;
 
 export type ConnectionStatus = "connecting" | "open" | "reconnecting";
 
@@ -10,6 +12,7 @@ export type UseWebSocketOptions = {
     onMessage?: (message: ServerMessage) => void;
     heartbeatIntervalMs?: number;
     heartbeatTimeoutMs?: number;
+    clockSyncIntervalMs?: number;
     reconnectBaseDelayMs?: number;
     reconnectMaxDelayMs?: number;
 };
@@ -17,6 +20,9 @@ export type UseWebSocketOptions = {
 export type UseWebSocketResult = {
     status: ConnectionStatus;
     latencyMs: number | null;
+    clockOffsetMs: number | null;
+    /** Heure du serveur estimée, en ms epoch. Vaut `Date.now()` tant qu'aucune mesure n'a abouti. */
+    serverNow: () => number;
     /** Envoie un message. Retourne `false` si la connexion n'est pas ouverte. */
     send: (message: ClientMessage) => boolean;
 };
@@ -25,12 +31,15 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
     const {
         heartbeatIntervalMs = 10_000,
         heartbeatTimeoutMs = 5_000,
+        clockSyncIntervalMs = 300,
         reconnectBaseDelayMs = 500,
         reconnectMaxDelayMs = 30_000,
     } = options;
 
     const [status, setStatus] = useState<ConnectionStatus>("connecting");
     const [latencyMs, setLatencyMs] = useState<number | null>(null);
+    const [clockOffsetMs, setClockOffsetMs] = useState<number | null>(null);
+    const clockOffsetRef = useRef(0);
     const socketRef = useRef<WebSocket | null>(null);
 
     const onMessageRef = useRef(options.onMessage);
@@ -44,9 +53,12 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
         let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
         let heartbeatTimer: ReturnType<typeof setInterval> | undefined;
         let pongTimer: ReturnType<typeof setTimeout> | undefined;
+        let clockSyncTimer: ReturnType<typeof setTimeout> | undefined;
+        const clockSync = createClockSync(CLOCK_SYNC_SAMPLE_COUNT);
 
         const stopHeartbeat = () => {
             clearInterval(heartbeatTimer);
+            clearTimeout(clockSyncTimer);
             clearTimeout(pongTimer);
             pongTimer = undefined;
         };
@@ -70,6 +82,7 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
             ws.onopen = () => {
                 attempt = 0;
                 setStatus("open");
+                clockSync.reset();
                 sendPing();
                 heartbeatTimer = setInterval(sendPing, heartbeatIntervalMs);
             };
@@ -83,7 +96,21 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
                 if (message.type === "pong") {
                     clearTimeout(pongTimer);
                     pongTimer = undefined;
-                    setLatencyMs(Date.now() - message.payload.ts);
+                    const receivedAt = Date.now();
+                    setLatencyMs(receivedAt - message.payload.ts);
+                    clockSync.add(
+                        measureClockSample(
+                            message.payload.ts,
+                            message.payload.serverTs,
+                            receivedAt,
+                        ),
+                    );
+                    const offsetMs = clockSync.offsetMs() ?? 0;
+                    clockOffsetRef.current = offsetMs;
+                    setClockOffsetMs(offsetMs);
+                    if (!clockSync.isFull()) {
+                        clockSyncTimer = setTimeout(sendPing, clockSyncIntervalMs);
+                    }
                 }
                 onMessageRef.current?.(message);
             };
@@ -121,7 +148,14 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
             socketRef.current?.close();
             socketRef.current = null;
         };
-    }, [url, heartbeatIntervalMs, heartbeatTimeoutMs, reconnectBaseDelayMs, reconnectMaxDelayMs]);
+    }, [
+        url,
+        heartbeatIntervalMs,
+        heartbeatTimeoutMs,
+        clockSyncIntervalMs,
+        reconnectBaseDelayMs,
+        reconnectMaxDelayMs,
+    ]);
 
     const send = useCallback((message: ClientMessage) => {
         const ws = socketRef.current;
@@ -130,5 +164,7 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
         return true;
     }, []);
 
-    return { status, latencyMs, send };
+    const serverNow = useCallback(() => Date.now() + clockOffsetRef.current, []);
+
+    return { status, latencyMs, clockOffsetMs, serverNow, send };
 }
