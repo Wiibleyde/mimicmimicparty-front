@@ -16,8 +16,10 @@ ENV VITE_SENTRY_DSN=$VITE_SENTRY_DSN
 ENV VITE_SENTRY_RELEASE=$APP_VERSION
 COPY . .
 # Jeton Sentry en secret BuildKit, fourni seulement lors d'une release : sans lui, les source maps ne sont pas envoyées.
+# Les .map sont supprimées même si le plugin Sentry ne l'a pas fait : nginx servirait tout dist/.
 RUN --mount=type=secret,id=sentry_auth_token \
-    SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token 2>/dev/null)" bun run build
+    SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token 2>/dev/null)" bun run build \
+    && find dist -name '*.map' -delete
 
 FROM nginxinc/nginx-unprivileged:alpine AS runtime
 USER root

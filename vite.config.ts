@@ -22,6 +22,10 @@ export default defineConfig({
                 authToken: process.env.SENTRY_AUTH_TOKEN,
                 release: { name: process.env.VITE_SENTRY_RELEASE },
                 sourcemaps: { filesToDeleteAfterUpload: ["./dist/**/*.map"] },
+                // Par défaut, un upload raté est seulement logué : la release partirait sans source maps.
+                errorHandler: (err) => {
+                    throw err;
+                },
             }),
     ],
     build: {

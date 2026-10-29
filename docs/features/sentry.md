@@ -25,17 +25,21 @@ L'environnement est le mode Vite (`development` avec `bun dev`, `production` pou
 
 | Source | Comment |
 |---|---|
-| Erreur de rendu dans une route | `defaultErrorComponent` du routeur (`src/components/custom/route-error.tsx`) : remonte l'erreur et affiche l'écran de repli |
-| Erreur de rendu hors des routes | `ErrorBoundary` Sentry dans `src/routes/__root.tsx`, même écran de repli |
+| Erreur de rendu dans une route (route racine comprise) | `defaultOnCatch` du routeur (`src/router.tsx`) remonte l'erreur avec sa pile de composants, `defaultErrorComponent` affiche l'écran de repli |
+| Erreur de rendu hors du routeur | `ErrorBoundary` Sentry autour de `QueryClientProvider` et `RouterProvider` dans `src/main.tsx`, même écran de repli |
 | Erreur JavaScript non gérée, promesse rejetée | Capturées automatiquement par `@sentry/react` |
 | Message WebSocket illisible reçu du serveur | `useWebSocket`, niveau `warning` : signe d'un protocole désynchronisé avec le back |
 | Serveur WebSocket injoignable | `useWebSocket`, niveau `warning`, une fois après 5 tentatives de reconnexion (une coupure réseau ponctuelle ne remonte pas) |
 
 L'écran de repli (`src/components/custom/error-screen.tsx`) propose de recharger la page.
 
+## Données personnelles
+
+Les query strings sont retirées de tout ce qui part chez Sentry (`beforeSend`, `beforeSendTransaction`, `beforeBreadcrumb` dans `src/lib/sentry.ts`) : URL de la requête, en-tête `Referer`, fil d'Ariane de navigation (`from`, `to`) et des appels réseau (`url`), attribut `url` des spans. Une donnée passée en query string (code de salle, et tout ce qui pourrait y être ajouté) ne quitte donc jamais le navigateur. Le token de session et le pseudo ne sont de toute façon pas dans l'URL (`sessionStorage`, voir `src/lib/lobby-session.ts`).
+
 ## Source maps
 
-`@sentry/vite-plugin` (`vite.config.ts`) n'est actif que si `SENTRY_AUTH_TOKEN` est défini. Il génère alors des source maps `hidden`, les envoie à Sentry pour la release `VITE_SENTRY_RELEASE`, puis les supprime de `dist/` : elles ne sont jamais servies aux joueurs.
+`@sentry/vite-plugin` (`vite.config.ts`) n'est actif que si `SENTRY_AUTH_TOKEN` est défini. Il génère alors des source maps `hidden`, les envoie à Sentry pour la release `VITE_SENTRY_RELEASE`, puis les supprime de `dist/` : elles ne sont jamais servies aux joueurs. Un échec de l'envoi (jeton expiré, droits insuffisants) fait échouer le build, donc la release : par défaut, le plugin le logue seulement et la release partirait avec des stack traces illisibles. Le `Dockerfile` supprime en plus tous les `.map` restants après le build, au cas où le plugin ne l'aurait pas fait.
 
 Le bundle déployé est construit dans l'image Docker (`Dockerfile`, étape `build`). L'envoi n'a lieu que dans le job `publish` de la CI, lors d'une release : le build et les source maps envoyées sont donc ceux de l'image publiée, sous la même release. Les PR et le job `docker` construisent sans DSN ni jeton : Sentry désactivé, aucun envoi.
 
