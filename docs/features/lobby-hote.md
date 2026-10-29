@@ -9,8 +9,8 @@ pixel près) : largeurs fixes (`w-90`/`w-85`) uniquement à partir de `lg:`, le 
 
 `/lobby/$roomCode` distingue hôte (D-5) et invité (D-6, voir `lobby-invite.md`) :
 `isHost = hostId === playerId`, où `hostId` vient en priorité du dernier `players_updated` reçu en
-WebSocket (il peut changer si l'hôte quitte), sinon du paramètre de recherche initial transmis par
-`/create`/`/join`. Sans ces paramètres (visite directe de l'URL), la page retombe sur la vue hôte
+WebSocket (il peut changer si l'hôte quitte), sinon de la session stockée par `storeLobbySession`
+(voir `lobby-invite.md`). Sans session (visite directe de l'URL), la page retombe sur la vue hôte
 par défaut.
 
 ## Données affichées
@@ -31,13 +31,19 @@ par défaut.
   `${origin}/join?code={roomCode}` — compatible avec le pré-remplissage déjà géré par `/join`.
   Copie via `copy-button.tsx`.
 - **"Lancer la partie"** : bouton présent, sans `onClick` pour l'instant : pas encore de message WS
-  `start_game` envoyé depuis le front (documenté côté back, SCRUM-36, non branché ici).
+  `start_game` envoyé depuis le front (documenté côté back, SCRUM-36, non branché ici). Désactivé
+  tant qu'il n'y a aucun autre joueur dans la salle (minimum 2 joueurs pour lancer), ou tant qu'un
+  invité n'est pas prêt (`lobbyReady` de `players_updated`, SCRUM-406), le back refusant alors
+  `start_game` avec `PLAYERS_NOT_READY`. Le texte au-dessus indique le cas (seul, ou combien
+  d'invités ne sont pas encore prêts).
 
 ## Limite connue
 
 Le token WebSocket est à usage unique (consommé à la première connexion, cf. `rooms.md`). Un
 rechargement de la page retente une connexion avec le même token, qui échoue côté back
-(`INVALID_TOKEN`) : pas de reconnexion possible sans revenir par `/create` ou `/join`.
+(`INVALID_TOKEN`) : pas de reconnexion possible sans revenir par `/create` ou `/join`. Si la
+connexion reste en `reconnecting` plus de 8 secondes, le joueur est redirigé vers `/` avec un
+bandeau d'erreur plutôt que de rester bloqué sur un lobby mort.
 
 Le pseudo et la couleur ne sont pas modifiables une fois dans la salle (pas d'endpoint back pour
 ça) : `nickname`/`color` dans `players` viennent directement de `players_updated`, la source de
