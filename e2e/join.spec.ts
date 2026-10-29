@@ -26,7 +26,7 @@ test("the submit button stays disabled until the code and the nickname are fille
     await expect(submit).toBeEnabled();
 });
 
-test.fixme("an invitation link prefills the room code", async ({ page }) => {
+test("an invitation link prefills the room code", async ({ page }) => {
     await page.goto(`/join?code=${ROOM_CODE}`);
 
     await expect(page.getByRole("textbox", { name: "Code de la salle" })).toHaveValue(ROOM_CODE);
