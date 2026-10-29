@@ -1,25 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import FormErrorBanner from "@/components/custom/form-error-banner";
 import PageLayout from "@/components/custom/pagelayout";
 import { SoundToImitateCard } from "@/components/custom/sound-to-imitate-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { paths } from "@/lib/paths";
 
-type HomeSearch = {
-    error?: "connection_lost";
-};
-
 export const Route = createFileRoute("/")({
-    validateSearch: (search: Record<string, unknown>): HomeSearch => ({
-        error: search.error === "connection_lost" ? "connection_lost" : undefined,
-    }),
     component: HomePage,
 });
 
 function HomePage() {
-    const { error } = Route.useSearch();
-
     return (
         <PageLayout
             className="flex w-[92%] flex-1 flex-col items-stretch gap-5 py-5 lg:flex-row lg:items-center lg:gap-16 lg:py-8"
@@ -42,12 +32,6 @@ function HomePage() {
                 className="order-first w-full lg:order-last lg:m-2 lg:w-115 lg:shrink-0 lg:rotate-2"
             />
             <section className="flex min-w-0 flex-1 flex-col items-start gap-5 lg:gap-6">
-                {error === "connection_lost" && (
-                    <FormErrorBanner
-                        title="Connexion perdue"
-                        description="La connexion à la salle a été coupée et n'a pas pu être rétablie. Recrée ou rejoins une salle."
-                    />
-                )}
                 <Badge className="bg-chart-2 text-sm leading-[1.45] text-main-foreground">
                     Jeu vocal · 2 à 8 joueurs · 10 min
                 </Badge>

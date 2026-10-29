@@ -1,5 +1,6 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import ConnectionLostToast from "@/components/custom/connection-lost-toast";
 import LobbyGameModePanel from "@/components/custom/lobby-game-mode-panel";
 import LobbyGameModeSummary from "@/components/custom/lobby-game-mode-summary";
 import LobbyInvitePanel from "@/components/custom/lobby-invite-panel";
@@ -16,11 +17,21 @@ import { paths } from "@/lib/paths";
 import { cn } from "@/lib/utils";
 import type { RoomPlayer } from "@/lib/ws/protocol";
 
-const RECONNECT_GIVE_UP_MS = 8_000;
-
 type RoomState = {
     hostId: string;
     players: RoomPlayer[];
+};
+
+type ConnectionInfo = {
+    status: ConnectionStatus;
+    retryInMs: number | null;
+    retryNow: () => void;
+};
+
+const INITIAL_CONNECTION: ConnectionInfo = {
+    status: "connecting",
+    retryInMs: null,
+    retryNow: () => {},
 };
 
 const WAIT_INDICATOR_BAR_HEIGHTS = [6, 20, 9, 9, 8, 14];
@@ -33,13 +44,12 @@ export const Route = createFileRoute("/lobby/$roomCode")({
 
 function LobbyPage() {
     const { roomCode } = Route.useParams();
-    const navigate = useNavigate();
     const [session] = useState(() => getLobbySession(roomCode));
     const { pseudo, color, token, playerId, hostId } = session ?? {};
     const you = playerId ?? "you";
     const [ready, setReady] = useState(() => getStoredReady(roomCode, you));
     const [roomState, setRoomState] = useState<RoomState | null>(null);
-    const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>("connecting");
+    const [connection, setConnection] = useState<ConnectionInfo>(INITIAL_CONNECTION);
     const nickname = pseudo ?? "Toi";
     const playerColor = color ?? "chart-1";
 
@@ -50,14 +60,6 @@ function LobbyPage() {
         ? roomState.players.filter((player) => player.id !== roomState.hostId && !player.lobbyReady)
               .length
         : 0;
-
-    useEffect(() => {
-        if (connectionStatus !== "reconnecting") return;
-        const timer = setTimeout(() => {
-            navigate({ to: "/", search: { error: "connection_lost" } });
-        }, RECONNECT_GIVE_UP_MS);
-        return () => clearTimeout(timer);
-    }, [connectionStatus, navigate]);
 
     const toggleReady = () => {
         setReady((value) => {
@@ -142,7 +144,13 @@ function LobbyPage() {
                     token={token}
                     ready={ready}
                     onPlayersUpdated={setRoomState}
-                    onStatusChange={setConnectionStatus}
+                    onConnectionChange={setConnection}
+                />
+            )}
+            {connection.status === "reconnecting" && (
+                <ConnectionLostToast
+                    retryInMs={connection.retryInMs}
+                    onRetry={connection.retryNow}
                 />
             )}
             <PageLayout
@@ -210,24 +218,24 @@ type LobbyRealtimeSyncProps = {
     token: string;
     ready: boolean;
     onPlayersUpdated: (state: RoomState) => void;
-    onStatusChange: (status: ConnectionStatus) => void;
+    onConnectionChange: (connection: ConnectionInfo) => void;
 };
 
 function LobbyRealtimeSync({
     token,
     ready,
     onPlayersUpdated,
-    onStatusChange,
+    onConnectionChange,
 }: LobbyRealtimeSyncProps) {
-    const { status, send } = useWebSocket(`${WS_URL}?token=${token}`, {
+    const { status, retryInMs, retryNow, send } = useWebSocket(`${WS_URL}?token=${token}`, {
         onMessage: (message) => {
             if (message.type === "players_updated") onPlayersUpdated(message.payload);
         },
     });
 
     useEffect(() => {
-        onStatusChange(status);
-    }, [status, onStatusChange]);
+        onConnectionChange({ status, retryInMs, retryNow });
+    }, [status, retryInMs, retryNow, onConnectionChange]);
 
     useEffect(() => {
         if (status === "open") send({ type: "lobby_ready", payload: { ready } });

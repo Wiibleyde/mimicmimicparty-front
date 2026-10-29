@@ -3,6 +3,7 @@ import { errorReporter } from "../lib/sentry";
 import { type ClientMessage, parseServerMessage, type ServerMessage } from "../lib/ws/protocol";
 
 const REPORT_UNREACHABLE_AFTER_ATTEMPTS = 5;
+const RETRY_COUNTDOWN_TICK_MS = 250;
 
 export type ConnectionStatus = "connecting" | "open" | "reconnecting";
 
@@ -17,8 +18,12 @@ export type UseWebSocketOptions = {
 export type UseWebSocketResult = {
     status: ConnectionStatus;
     latencyMs: number | null;
+    /** Temps restant avant la prochaine tentative de reconnexion, `null` hors statut `reconnecting`. */
+    retryInMs: number | null;
     /** Envoie un message. Retourne `false` si la connexion n'est pas ouverte. */
     send: (message: ClientMessage) => boolean;
+    /** Tente une reconnexion immédiate, sans attendre le délai programmé. */
+    retryNow: () => void;
 };
 
 export function useWebSocket(url: string, options: UseWebSocketOptions = {}): UseWebSocketResult {
@@ -31,7 +36,9 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
 
     const [status, setStatus] = useState<ConnectionStatus>("connecting");
     const [latencyMs, setLatencyMs] = useState<number | null>(null);
+    const [retryInMs, setRetryInMs] = useState<number | null>(null);
     const socketRef = useRef<WebSocket | null>(null);
+    const retryNowRef = useRef(() => {});
 
     const onMessageRef = useRef(options.onMessage);
     useEffect(() => {
@@ -42,6 +49,7 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
         let disposed = false;
         let attempt = 0;
         let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
+        let countdownTimer: ReturnType<typeof setInterval> | undefined;
         let heartbeatTimer: ReturnType<typeof setInterval> | undefined;
         let pongTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -51,7 +59,25 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
             pongTimer = undefined;
         };
 
+        const stopCountdown = () => {
+            clearInterval(countdownTimer);
+            countdownTimer = undefined;
+            setRetryInMs(null);
+        };
+
+        const scheduleReconnect = (delayMs: number) => {
+            const nextAttemptAt = Date.now() + delayMs;
+            setRetryInMs(delayMs);
+            countdownTimer = setInterval(() => {
+                setRetryInMs(Math.max(0, nextAttemptAt - Date.now()));
+            }, RETRY_COUNTDOWN_TICK_MS);
+            reconnectTimer = setTimeout(connect, delayMs);
+        };
+
         const connect = () => {
+            clearTimeout(reconnectTimer);
+            stopCountdown();
+
             const ws = new WebSocket(url);
             socketRef.current = ws;
 
@@ -101,10 +127,15 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
                         attempts: String(attempt),
                     });
                 }
-                reconnectTimer = setTimeout(connect, delay / 2 + Math.random() * (delay / 2));
+                scheduleReconnect(delay / 2 + Math.random() * (delay / 2));
             };
 
             ws.onclose = handleClose;
+        };
+
+        retryNowRef.current = () => {
+            if (disposed) return;
+            connect();
         };
 
         setStatus("connecting");
@@ -117,6 +148,7 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
             disposed = true;
             clearTimeout(startTimer);
             clearTimeout(reconnectTimer);
+            stopCountdown();
             stopHeartbeat();
             socketRef.current?.close();
             socketRef.current = null;
@@ -130,5 +162,7 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
         return true;
     }, []);
 
-    return { status, latencyMs, send };
+    const retryNow = useCallback(() => retryNowRef.current(), []);
+
+    return { status, latencyMs, retryInMs, send, retryNow };
 }
