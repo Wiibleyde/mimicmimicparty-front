@@ -41,10 +41,9 @@ par défaut.
 
 Le token WebSocket est à usage unique (consommé à la première connexion, cf. `rooms.md`). Un
 rechargement de la page retente une connexion avec le même token, qui échoue côté back
-(`INVALID_TOKEN`) : pas de reconnexion possible sans revenir par `/create` ou `/join`. Tant que la
-connexion est en `reconnecting`, un bandeau "Connexion perdue" s'affiche (voir
-`connexion-perdue.md`) avec un bouton "Réessayer" ; il reste affiché indéfiniment dans ce cas,
-faute de token renouvelable côté back.
+(`INVALID_TOKEN`) : pas de reconnexion possible sans revenir par `/create` ou `/join`. Si la
+connexion reste en `reconnecting` plus de 8 secondes, le joueur est redirigé vers `/` avec un
+bandeau d'erreur plutôt que de rester bloqué sur un lobby mort.
 
 Le pseudo et la couleur ne sont pas modifiables une fois dans la salle (pas d'endpoint back pour
 ça) : `nickname`/`color` dans `players` viennent directement de `players_updated`, la source de
