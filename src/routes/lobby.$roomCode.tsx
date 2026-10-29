@@ -1,9 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import CopyButton from "@/components/custom/copy-button";
+import LobbyGameModePanel from "@/components/custom/lobby-game-mode-panel";
+import LobbyInvitePanel from "@/components/custom/lobby-invite-panel";
+import LobbyPlayersPanel from "@/components/custom/lobby-players-panel";
+import LobbySoundPackPanel from "@/components/custom/lobby-sound-pack-panel";
 import PageLayout from "@/components/custom/pagelayout";
-import { buttonVariants } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { getLobbySession } from "@/lib/lobby-session";
+import { paths } from "@/lib/paths";
 
 export const Route = createFileRoute("/lobby/$roomCode")({
     component: LobbyPage,
@@ -13,31 +18,45 @@ function LobbyPage() {
     const { roomCode } = Route.useParams();
     const [session] = useState(() => getLobbySession(roomCode));
     const pseudo = session?.pseudo;
+    const color = session?.color;
+
+    const hostNickname = pseudo ?? "Toi";
+    const hostColor = color ?? "chart-1";
+    const inviteLink = `${window.location.origin}${paths.joinRoom}?code=${roomCode}`;
 
     return (
         <PageLayout
             headerButtons={[
+                <Badge key="room-code" variant="neutral">
+                    Salle {roomCode}
+                </Badge>,
                 <Link
-                    key="back"
-                    to="/join"
+                    key="leave"
+                    to="/"
                     className={buttonVariants({ variant: "neutral", size: "sm" })}
                 >
-                    ← Retour
+                    Quitter
                 </Link>,
             ]}
-            className="flex w-full flex-1 flex-col items-center justify-center gap-4 px-5 text-center"
+            className="flex w-full flex-1 flex-col gap-5 px-5 lg:flex-row lg:items-start lg:gap-7 lg:px-12"
         >
-            <p className="font-grotesque text-2xl font-bold text-foreground">Lobby de la salle</p>
-            <div className="flex items-center gap-3">
-                <p className="font-grotesque text-5xl font-bold tracking-[-0.48px] text-foreground">
-                    {roomCode}
-                </p>
-                <CopyButton value={roomCode} label="Copier le code" />
+            <LobbyPlayersPanel hostNickname={hostNickname} hostColor={hostColor} />
+
+            <div className="flex w-full min-w-0 flex-col gap-5 lg:flex-1">
+                <LobbyGameModePanel />
+                <LobbySoundPackPanel />
             </div>
-            <p className="text-base text-muted-foreground">
-                {pseudo && `Bienvenue ${pseudo}, `}partage ce code avec tes amis. Le reste du lobby
-                (joueurs, mode de jeu, pack de sons) arrive avec le ticket D-6.
-            </p>
+
+            <div className="flex w-full shrink-0 flex-col gap-5 lg:h-full lg:w-85">
+                <LobbyInvitePanel roomCode={roomCode} inviteLink={inviteLink} />
+                <div className="hidden lg:block lg:min-h-px lg:flex-1" />
+                <p className="text-sm text-muted-foreground">
+                    Aucun autre joueur pour l'instant. Tu peux lancer quand tu veux, même seul·e.
+                </p>
+                <Button type="button" size="lg" className="w-full text-base">
+                    Lancer la partie
+                </Button>
+            </div>
         </PageLayout>
     );
 }

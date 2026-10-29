@@ -37,6 +37,7 @@ function CreateRoomPage() {
         onSuccess: (data) => {
             storeLobbySession(data.code, {
                 pseudo: trimmedPseudo,
+                color,
                 token: data.token,
                 playerId: data.playerId,
                 hostId: data.hostId,

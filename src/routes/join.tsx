@@ -61,6 +61,7 @@ function JoinPage() {
         onSuccess: (data) => {
             storeLobbySession(data.code, {
                 pseudo: pseudo.trim(),
+                color,
                 token: data.token,
                 playerId: data.playerId,
                 hostId: data.hostId,
