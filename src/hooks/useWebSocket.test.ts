@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { errorReporter } from "../lib/sentry";
 import { useWebSocket } from "./useWebSocket";
 
-vi.mock("../lib/sentry", () => ({ errorReporter: { capture: vi.fn(), warn: vi.fn() } }));
+vi.mock("../lib/sentry", () => ({
+    errorReporter: { capture: vi.fn(), warn: vi.fn() },
+}));
 
 class FakeWebSocket {
     static readonly CONNECTING = 0;
@@ -43,6 +45,7 @@ class FakeWebSocket {
 }
 
 const latestSocket = () => {
+    vi.advanceTimersByTime(0);
     const socket = FakeWebSocket.instances.at(-1);
     if (!socket) throw new Error("no socket created");
     return socket;
@@ -90,14 +93,20 @@ describe("useWebSocket", () => {
         act(() => latestSocket().receive({ type: "nope" }));
 
         expect(onMessage).toHaveBeenCalledTimes(1);
-        expect(onMessage).toHaveBeenCalledWith({ type: "welcome", payload: { clientId: "a" } });
+        expect(onMessage).toHaveBeenCalledWith({
+            type: "welcome",
+            payload: { clientId: "a" },
+        });
         expect(errorReporter.warn).toHaveBeenCalledOnce();
         expect(errorReporter.warn).toHaveBeenCalledWith("Invalid WebSocket message from server");
     });
 
     it("reports an unreachable server once, after 5 failed reconnections", () => {
         renderHook(() =>
-            useWebSocket("ws://test/ws", { reconnectBaseDelayMs: 100, reconnectMaxDelayMs: 100 }),
+            useWebSocket("ws://test/ws", {
+                reconnectBaseDelayMs: 100,
+                reconnectMaxDelayMs: 100,
+            }),
         );
 
         for (let i = 0; i < 4; i++) {
@@ -127,7 +136,10 @@ describe("useWebSocket", () => {
         const ping = JSON.parse(latestSocket().sent[0]);
         act(() => {
             vi.advanceTimersByTime(40);
-            latestSocket().receive({ type: "pong", payload: { ts: ping.payload.ts } });
+            latestSocket().receive({
+                type: "pong",
+                payload: { ts: ping.payload.ts },
+            });
         });
 
         expect(result.current.latencyMs).toBe(40);
@@ -135,7 +147,10 @@ describe("useWebSocket", () => {
 
     it("reconnects with a new socket after the connection closes", () => {
         const { result } = renderHook(() =>
-            useWebSocket("ws://test/ws", { reconnectBaseDelayMs: 100, reconnectMaxDelayMs: 100 }),
+            useWebSocket("ws://test/ws", {
+                reconnectBaseDelayMs: 100,
+                reconnectMaxDelayMs: 100,
+            }),
         );
         act(() => latestSocket().open());
 

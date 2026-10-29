@@ -4,40 +4,56 @@ import { cn } from "@/lib/utils";
 
 export const ROOM_CAPACITY = 8;
 
+export type LobbyPlayer = {
+    id: string;
+    nickname: string;
+    color: PlayerColorId;
+    subline: string;
+    badge?: { label: string; className: string };
+};
+
 type LobbyPlayersPanelProps = {
-    hostNickname: string;
-    hostColor: PlayerColorId;
+    players: LobbyPlayer[];
 };
 
 const colorClassName = (color: PlayerColorId) =>
     PLAYER_COLORS.find((c) => c.id === color)?.className ?? "bg-chart-1";
 
-const LobbyPlayersPanel = ({ hostNickname, hostColor }: LobbyPlayersPanelProps) => {
-    const emptySlots = ROOM_CAPACITY - 1;
+const LobbyPlayersPanel = ({ players }: LobbyPlayersPanelProps) => {
+    const emptySlots = players.length < ROOM_CAPACITY ? 1 : 0;
 
     return (
         <div className="flex w-full shrink-0 flex-col gap-2.5 rounded-base border-2 border-border bg-secondary-background p-5 shadow-shadow lg:h-full lg:w-90">
             <div className="flex w-full items-center justify-between text-foreground">
                 <p className="font-grotesque text-2xl font-bold">Joueurs</p>
-                <p className="font-mono text-xl font-bold">1 / {ROOM_CAPACITY}</p>
+                <p className="font-mono text-xl font-bold">
+                    {players.length} / {ROOM_CAPACITY}
+                </p>
             </div>
 
             <div className="flex w-full min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto">
-                <div className="flex w-full shrink-0 items-center gap-3 rounded-base border-2 border-border bg-secondary-background px-3 py-2.5">
+                {players.map((player) => (
                     <div
-                        className={cn(
-                            "flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-border font-bold text-base text-foreground",
-                            colorClassName(hostColor),
-                        )}
+                        key={player.id}
+                        className="flex w-full shrink-0 items-center gap-3 rounded-base border-2 border-border bg-secondary-background px-3 py-2.5"
                     >
-                        {hostNickname.charAt(0).toUpperCase()}
+                        <div
+                            className={cn(
+                                "flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-border font-bold text-base text-foreground",
+                                colorClassName(player.color),
+                            )}
+                        >
+                            {player.nickname.charAt(0).toUpperCase()}
+                        </div>
+                        <div className="flex min-w-0 flex-1 flex-col">
+                            <p className="font-bold text-base text-foreground">{player.nickname}</p>
+                            <p className="text-sm text-muted-foreground">{player.subline}</p>
+                        </div>
+                        {player.badge && (
+                            <Badge className={player.badge.className}>{player.badge.label}</Badge>
+                        )}
                     </div>
-                    <div className="flex min-w-0 flex-1 flex-col">
-                        <p className="font-bold text-base text-foreground">{hostNickname}</p>
-                        <p className="text-sm text-muted-foreground">Toi · hôte</p>
-                    </div>
-                    <Badge className="bg-chart-2 text-main-foreground">Hôte</Badge>
-                </div>
+                ))}
 
                 {Array.from({ length: emptySlots }, (_, index) => (
                     <div

@@ -1,6 +1,9 @@
+import type { PlayerColorId } from "@/components/custom/color-picker";
+
 export type Player = {
     id: string;
     nickname: string;
+    color: PlayerColorId;
 };
 
 export type RoomAdmission = {
@@ -31,13 +34,17 @@ export class RoomError extends Error {
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
-async function postRoomAdmission(path: string, nickname: string): Promise<RoomAdmission> {
+async function postRoomAdmission(
+    path: string,
+    nickname: string,
+    color: PlayerColorId,
+): Promise<RoomAdmission> {
     let response: Response;
     try {
         response = await fetch(`${API_URL}${path}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ nickname }),
+            body: JSON.stringify({ nickname, color }),
         });
     } catch {
         throw new RoomError("NETWORK_ERROR", "Impossible de joindre le serveur.");
@@ -52,10 +59,14 @@ async function postRoomAdmission(path: string, nickname: string): Promise<RoomAd
     return body as RoomAdmission;
 }
 
-export function joinRoom(code: string, nickname: string): Promise<RoomAdmission> {
-    return postRoomAdmission(`/rooms/${code}/join`, nickname);
+export function joinRoom(
+    code: string,
+    nickname: string,
+    color: PlayerColorId,
+): Promise<RoomAdmission> {
+    return postRoomAdmission(`/rooms/${code}/join`, nickname, color);
 }
 
-export function createRoom(nickname: string): Promise<RoomAdmission> {
-    return postRoomAdmission("/rooms/create", nickname);
+export function createRoom(nickname: string, color: PlayerColorId): Promise<RoomAdmission> {
+    return postRoomAdmission("/rooms/create", nickname, color);
 }
