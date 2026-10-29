@@ -15,12 +15,11 @@ qu'un joueur rejoint ou quitte la salle.
   ("Animaux") au lieu des 4 boutons cliquables de la vue hôte. Il n'existe pas encore de message WS
   qui diffuse le mode/pack réellement choisi par l'hôte.
 - **Bas de page** : indicateur animé "En attente que l'hôte lance la partie…" et bouton "Je suis
-  prête" à la place de "Lancer la partie". L'état prêt/pas prêt reste local (`useState` +
-  `sessionStorage` via `lib/lobby-ready.ts`, survit à un rechargement d'onglet) : il n'y a pas de
-  message WS de statut "prêt" côté lobby (le `ready` du protocole concerne le chargement d'un
-  round une fois la partie lancée, voir `round-loading.md` du repo back), donc ton propre badge
-  "Prêt·e" ne s'affiche que dans ton propre onglet. Tous les autres joueurs affichent "Pas encore
-  prêt·e" par défaut, faute de donnée réelle.
+  prête" à la place de "Lancer la partie". Chaque clic envoie `lobby_ready { ready }` sur le
+  WebSocket (renvoyé aussi à l'ouverture de la connexion). Le back diffuse le statut de chaque
+  joueur dans `players_updated` (champ `lobbyReady`), donc tous les joueurs voient qui est "Prêt·e"
+  ou "Pas encore prêt·e". Ce statut est distinct du `ready` de chargement d'un round, voir
+  `rooms.md` et `round-loading.md` du repo back (SCRUM-406).
 
 ## Limite connue
 

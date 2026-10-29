@@ -31,7 +31,10 @@ par défaut.
   `${origin}/join?code={roomCode}` — compatible avec le pré-remplissage déjà géré par `/join`.
   Copie via `copy-button.tsx`.
 - **"Lancer la partie"** : bouton présent, sans `onClick` pour l'instant : pas encore de message WS
-  `start_game` envoyé depuis le front (documenté côté back, SCRUM-36, non branché ici).
+  `start_game` envoyé depuis le front (documenté côté back, SCRUM-36, non branché ici). Il est
+  désactivé tant qu'un invité n'est pas prêt (`lobbyReady` de `players_updated`, SCRUM-406), le
+  back refusant alors `start_game` avec `PLAYERS_NOT_READY`. Le texte au-dessus indique combien
+  d'invités ne sont pas encore prêts.
 
 ## Limite connue
 
