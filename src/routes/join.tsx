@@ -12,6 +12,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { joinRoom, RoomError } from "@/lib/api/rooms";
+import { storeLobbySession } from "@/lib/lobby-session";
 import { cn } from "@/lib/utils";
 
 const ROOM_CODE_LENGTH = 5;
@@ -58,15 +59,15 @@ function JoinPage() {
         mutationFn: ({ code, nickname }: { code: string; nickname: string }) =>
             joinRoom(code, nickname),
         onSuccess: (data) => {
+            storeLobbySession(data.code, {
+                pseudo: pseudo.trim(),
+                token: data.token,
+                playerId: data.playerId,
+                hostId: data.hostId,
+            });
             navigate({
                 to: "/lobby/$roomCode",
                 params: { roomCode: data.code },
-                search: {
-                    pseudo: pseudo.trim(),
-                    token: data.token,
-                    playerId: data.playerId,
-                    hostId: data.hostId,
-                },
             });
         },
         onError: (error) => {
