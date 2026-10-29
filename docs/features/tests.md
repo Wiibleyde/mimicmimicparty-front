@@ -35,6 +35,8 @@ La version de l'image doit correspondre à celle de `@playwright/test`.
 
 ## Couverture actuelle
 
-Fonctions utilitaires (`format-time`, `parseServerMessage`), hooks `useWebSocket` (connexion, heartbeat, reconnexion, nettoyage, avertissements Sentry), `useMicrophone` (états, erreurs, libération des pistes), filtrage des URL envoyées à Sentry, remontée d'une erreur de route et écran de repli, et `RoomCodeInput`. Le module `src/lib/sentry` est remplacé par `vi.mock` dans les tests qui vérifient ce qui remonte. En e2e : parcours accueil vers `/join`, `/create`, validation du formulaire de `/join`, succès, code introuvable et serveur injoignable.
+Fonctions utilitaires (`format-time`, `parseServerMessage`), hook `useWebSocket` (connexion, heartbeat, reconnexion, nettoyage), `useMicrophone` et `RoomCodeInput`.
 
-`e2e/join.spec.ts` contient un test `fixme` : le lien d'invitation `/join?code=12345` ne préremplit pas le code, car le routeur convertit `12345` en nombre et `validateSearch` n'accepte que les chaînes.
+En e2e (`e2e/*.spec.ts`) : accueil, `/join` (validation, lien d'invitation, succès, toutes les erreurs du back), `/create` (validation, succès, erreurs), lobby (code, message de bienvenue, copie du code), test micro (permission jamais demandée au chargement, refus, micro absent, micro factice Chromium) et page 404. Les corps de réponse du back sont factorisés dans `e2e/admission.ts`.
+
+Non couverts : `/game` et `/result` (données codées en dur, pas encore branchés) et `/how-to-play` (page vide).
