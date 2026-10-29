@@ -45,3 +45,21 @@ contexte sécurisé : utiliser `localhost` ou un tunnel HTTPS.
 - Une réponse de `getUserMedia` qui arrive après un `release()`, un nouveau `request()` ou un
   démontage est ignorée et ses pistes sont arrêtées immédiatement, pour ne pas laisser le micro
   allumé.
+
+## Conseil casque
+
+`src/hooks/use-headphones-tip.ts` (`useHeadphonesTip`) affiche, à l'ouverture de `/join` et
+`/create`, une notification (toast) recommandant un casque pour que le son à imiter ne repasse pas
+dans le micro. Le `Toaster` est monté dans `src/routes/__root.tsx`.
+
+- Non bloquant : la notification disparaît seule au bout de 5 secondes. Sur mobile, elle peut masquer
+  le bouton "Rejoindre" ou "Créer la salle" jusqu'à sa disparition, ce qui est accepté.
+- Accessibilité : le minuteur est mis en pause tant que la notification est survolée ou a le focus,
+  et quand la fenêtre perd le focus (comportement du `Toast` de Base UI). Au clavier, `F6` place le
+  focus sur la notification pour atteindre le bouton "J'utilise un casque".
+- Le bouton "J'utilise un casque" ferme la notification et mémorise le choix dans le `localStorage`
+  (clé `uses-headphones`, voir `src/lib/headphones-preference.ts`). Elle ne réapparaît plus sur ce
+  navigateur.
+- Si le stockage est indisponible (navigation privée, données de site bloquées), la notification
+  réapparaît à chaque visite.
+- Quitter la page ferme la notification.

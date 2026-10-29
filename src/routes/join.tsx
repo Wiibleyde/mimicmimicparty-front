@@ -11,6 +11,7 @@ import RoomFullScreen from "@/components/custom/room-full-screen";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useHeadphonesTip } from "@/hooks/use-headphones-tip";
 import type { MicrophoneStatus } from "@/hooks/use-microphone";
 import { joinRoom, RoomError } from "@/lib/api/rooms";
 import { storeLobbySession } from "@/lib/lobby-session";
@@ -43,6 +44,7 @@ export const Route = createFileRoute("/join")({
 });
 
 function JoinPage() {
+    useHeadphonesTip();
     const navigate = useNavigate();
     const colorLabelId = useId();
     const { code } = Route.useSearch();
