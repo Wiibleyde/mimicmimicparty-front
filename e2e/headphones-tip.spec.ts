@@ -17,6 +17,11 @@ const VIEWPORTS = [
 
 const tip = (page: Page) => page.getByText("Mets un casque");
 
+async function passMicTest(page: Page) {
+    await page.getByRole("button", { name: "Tester" }).click();
+    await expect(page.getByRole("button", { name: "Couper" })).toBeVisible();
+}
+
 for (const { name, viewport } of VIEWPORTS) {
     test.describe(`headphones tip (${name})`, () => {
         test.use({ viewport });
@@ -30,6 +35,7 @@ for (const { name, viewport } of VIEWPORTS) {
 
             await page.getByRole("textbox", { name: "Code de la salle" }).fill(ROOM_CODE);
             await page.getByLabel("Ton pseudo").fill("Alice");
+            await passMicTest(page);
             await page.getByRole("button", { name: "Rejoindre" }).click();
 
             await expect(page).toHaveURL(new RegExp(`/lobby/${ROOM_CODE}`));
@@ -43,6 +49,7 @@ for (const { name, viewport } of VIEWPORTS) {
             await expect(tip(page)).toBeVisible();
 
             await page.getByLabel("Ton pseudo").fill("Alice");
+            await passMicTest(page);
             await page.getByRole("button", { name: "Créer la salle" }).click();
 
             await expect(page).toHaveURL(new RegExp(`/lobby/${ROOM_CODE}`));
