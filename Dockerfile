@@ -6,10 +6,20 @@ RUN bun install --frozen-lockfile
 FROM deps AS build
 ARG VITE_WS_URL
 ARG VITE_API_URL
+ARG VITE_SENTRY_DSN
+ARG APP_VERSION=dev
+ARG SENTRY_ORG
+ARG SENTRY_PROJECT
 ENV VITE_WS_URL=$VITE_WS_URL
 ENV VITE_API_URL=$VITE_API_URL
+ENV VITE_SENTRY_DSN=$VITE_SENTRY_DSN
+ENV VITE_SENTRY_RELEASE=$APP_VERSION
 COPY . .
-RUN bun run build
+# Jeton Sentry en secret BuildKit, fourni seulement lors d'une release : sans lui, les source maps ne sont pas envoyées.
+# Les .map sont supprimées même si le plugin Sentry ne l'a pas fait : nginx servirait tout dist/.
+RUN --mount=type=secret,id=sentry_auth_token \
+    SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token 2>/dev/null)" bun run build \
+    && find dist -name '*.map' -delete
 
 FROM nginxinc/nginx-unprivileged:alpine AS runtime
 USER root
