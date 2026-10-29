@@ -108,10 +108,14 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
         };
 
         setStatus("connecting");
-        connect();
+        // Démarrage différé : en dev, StrictMode monte/nettoie/remonte l'effet une fois pour
+        // tester le cleanup. Une connexion immédiate enverrait la requête d'upgrade (avec le
+        // token, à usage unique côté back) avant que ce premier montage ne soit annulé.
+        const startTimer = setTimeout(connect, 0);
 
         return () => {
             disposed = true;
+            clearTimeout(startTimer);
             clearTimeout(reconnectTimer);
             stopHeartbeat();
             socketRef.current?.close();

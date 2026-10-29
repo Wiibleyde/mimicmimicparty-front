@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useMicLevel } from "@/hooks/use-mic-level";
 import type { MicrophoneStatus } from "@/hooks/use-microphone";
@@ -14,9 +15,17 @@ const STATUS_TITLE: Record<MicrophoneStatus, string> = {
     error: "Micro indisponible",
 };
 
-const MicTest = () => {
+type MicTestProps = {
+    onStatusChange?: (status: MicrophoneStatus) => void;
+};
+
+const MicTest = ({ onStatusChange }: MicTestProps) => {
     const { status, levels, errorMessage, request, release } = useMicLevel(BAR_COUNT);
     const isGranted = status === "granted";
+
+    useEffect(() => {
+        onStatusChange?.(status);
+    }, [status, onStatusChange]);
 
     return (
         <div className="flex w-full items-center gap-2.5 rounded-base border-2 border-border bg-secondary-background px-3 py-2.5 md:gap-3 md:px-3.5 md:py-3">

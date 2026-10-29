@@ -6,13 +6,15 @@ const JOIN_URL = `**/rooms/${ROOM_CODE}/join`;
 async function fillForm(page: Page, code: string, pseudo: string) {
     await page.getByRole("textbox", { name: "Code de la salle" }).fill(code);
     await page.getByLabel("Ton pseudo").fill(pseudo);
+    await page.getByRole("button", { name: "Tester" }).click();
+    await expect(page.getByRole("button", { name: "Couper" })).toBeVisible();
 }
 
 test.beforeEach(async ({ page }) => {
     await page.goto("/join");
 });
 
-test("the submit button stays disabled until the code and the nickname are filled", async ({
+test("the submit button stays disabled until the code, the nickname and the mic test are done", async ({
     page,
 }) => {
     const submit = page.getByRole("button", { name: "Rejoindre" });
@@ -23,6 +25,10 @@ test("the submit button stays disabled until the code and the nickname are fille
     await expect(submit).toBeDisabled();
 
     await page.getByRole("textbox", { name: "Code de la salle" }).fill(ROOM_CODE);
+    await expect(submit).toBeDisabled();
+
+    await page.getByRole("button", { name: "Tester" }).click();
+    await expect(page.getByRole("button", { name: "Couper" })).toBeVisible();
     await expect(submit).toBeEnabled();
 });
 

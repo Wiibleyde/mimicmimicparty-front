@@ -78,6 +78,7 @@ body {
     --shadow-shadow: var(--shadow);
     --animate-marquee: marquee 5s linear infinite;
     --animate-marquee2: marquee2 5s linear infinite;
+    --animate-sound-wave: sound-wave 1s ease-in-out infinite;
     --font-sans: "DM Sans Variable", sans-serif;
     --font-mono: "Space Mono", monospace;
     --font-grotesque: "Bricolage Grotesque Variable", sans-serif;
@@ -127,6 +128,15 @@ body {
         }
         100% {
             transform: translateX(0%);
+        }
+    }
+    @keyframes sound-wave {
+        0%,
+        100% {
+            transform: scaleY(0.4);
+        }
+        50% {
+            transform: scaleY(1);
         }
     }
 }

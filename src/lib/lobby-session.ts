@@ -1,5 +1,8 @@
+import type { PlayerColorId } from "@/components/custom/color-picker";
+
 type LobbySession = {
     pseudo: string;
+    color: PlayerColorId;
     token: string;
     playerId: string;
     hostId: string;

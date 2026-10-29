@@ -1,0 +1,80 @@
+import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+
+const GAME_MODES = [
+    {
+        id: "classic",
+        label: "Classique",
+        description:
+            "5 manches, une roue à chaque fin de manche : points, multiplicateurs et un sabotage.",
+        meta: "~10 min · 2 à 8 joueurs",
+        disabled: false,
+    },
+    {
+        id: "chaos",
+        label: "Chaos",
+        description: "Deux sabotages par roue, et ils se cumulent. Pour les groupes sans dignité.",
+        meta: "~10 min · 2 à 8 joueurs",
+        disabled: true,
+    },
+    {
+        id: "training",
+        label: "Entraînement",
+        description: "Sans roue ni sabotage. Pour chauffer ta voix seul·e avant de jouer.",
+        meta: "Libre · 1 joueur",
+        disabled: true,
+    },
+] as const;
+
+type GameModeId = (typeof GAME_MODES)[number]["id"];
+
+const LobbyGameModePanel = () => {
+    const [selected, setSelected] = useState<GameModeId>("classic");
+
+    return (
+        <div className="flex w-full flex-col gap-3.5">
+            <p className="font-grotesque text-2xl font-bold text-foreground">Mode de jeu</p>
+            {GAME_MODES.map((mode) => {
+                const isSelected = mode.id === selected;
+                return (
+                    <button
+                        key={mode.id}
+                        type="button"
+                        disabled={mode.disabled}
+                        onClick={() => setSelected(mode.id)}
+                        className={cn(
+                            "flex w-full flex-col gap-1.5 rounded-base border-2 border-border px-4.5 py-3.5 text-left",
+                            mode.disabled
+                                ? "cursor-not-allowed bg-secondary-background opacity-50"
+                                : isSelected
+                                  ? "bg-chart-2 shadow-shadow"
+                                  : "bg-secondary-background",
+                        )}
+                    >
+                        <div className="flex w-full items-center justify-between">
+                            <p className="font-grotesque text-2xl font-bold text-foreground">
+                                {mode.label}
+                            </p>
+                            {mode.disabled ? (
+                                <Badge className="bg-background text-muted-foreground">
+                                    Bientôt
+                                </Badge>
+                            ) : (
+                                isSelected && (
+                                    <Badge className="bg-secondary-background">Sélectionné</Badge>
+                                )
+                            )}
+                        </div>
+                        <p className="text-sm text-foreground">{mode.description}</p>
+                        <p className="font-mono text-xs uppercase tracking-[1.44px] text-muted-foreground">
+                            {mode.meta}
+                        </p>
+                    </button>
+                );
+            })}
+        </div>
+    );
+};
+
+export default LobbyGameModePanel;
