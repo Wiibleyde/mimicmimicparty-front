@@ -20,7 +20,7 @@ const colorClassName = (color: PlayerColorId) =>
     PLAYER_COLORS.find((c) => c.id === color)?.className ?? "bg-chart-1";
 
 const LobbyPlayersPanel = ({ players }: LobbyPlayersPanelProps) => {
-    const emptySlots = Math.max(ROOM_CAPACITY - players.length, 0);
+    const emptySlots = players.length < ROOM_CAPACITY ? 1 : 0;
 
     return (
         <div className="flex w-full shrink-0 flex-col gap-2.5 rounded-base border-2 border-border bg-secondary-background p-5 shadow-shadow lg:h-full lg:w-90">
