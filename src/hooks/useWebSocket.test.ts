@@ -40,6 +40,7 @@ class FakeWebSocket {
 }
 
 const latestSocket = () => {
+    vi.advanceTimersByTime(0);
     const socket = FakeWebSocket.instances.at(-1);
     if (!socket) throw new Error("no socket created");
     return socket;
@@ -86,7 +87,10 @@ describe("useWebSocket", () => {
         act(() => latestSocket().receive({ type: "nope" }));
 
         expect(onMessage).toHaveBeenCalledTimes(1);
-        expect(onMessage).toHaveBeenCalledWith({ type: "welcome", payload: { clientId: "a" } });
+        expect(onMessage).toHaveBeenCalledWith({
+            type: "welcome",
+            payload: { clientId: "a" },
+        });
     });
 
     it("measures latency from the pong timestamp", () => {
@@ -96,7 +100,10 @@ describe("useWebSocket", () => {
         const ping = JSON.parse(latestSocket().sent[0]);
         act(() => {
             vi.advanceTimersByTime(40);
-            latestSocket().receive({ type: "pong", payload: { ts: ping.payload.ts } });
+            latestSocket().receive({
+                type: "pong",
+                payload: { ts: ping.payload.ts },
+            });
         });
 
         expect(result.current.latencyMs).toBe(40);
@@ -104,7 +111,10 @@ describe("useWebSocket", () => {
 
     it("reconnects with a new socket after the connection closes", () => {
         const { result } = renderHook(() =>
-            useWebSocket("ws://test/ws", { reconnectBaseDelayMs: 100, reconnectMaxDelayMs: 100 }),
+            useWebSocket("ws://test/ws", {
+                reconnectBaseDelayMs: 100,
+                reconnectMaxDelayMs: 100,
+            }),
         );
         act(() => latestSocket().open());
 

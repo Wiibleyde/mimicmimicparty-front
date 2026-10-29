@@ -11,8 +11,9 @@ import RoomFullScreen from "@/components/custom/room-full-screen";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { MicLevelStatus } from "@/hooks/use-mic-level";
+import type { MicrophoneStatus } from "@/hooks/use-microphone";
 import { joinRoom, RoomError } from "@/lib/api/rooms";
+import { storeLobbySession } from "@/lib/lobby-session";
 import { cn } from "@/lib/utils";
 
 const ROOM_CODE_LENGTH = 5;
@@ -52,7 +53,7 @@ function JoinPage() {
     const [codeInvalid, setCodeInvalid] = useState(false);
     const [pseudoError, setPseudoError] = useState<string | null>(null);
     const [screenError, setScreenError] = useState<ScreenError | null>(null);
-    const [micStatus, setMicStatus] = useState<MicLevelStatus>("idle");
+    const [micStatus, setMicStatus] = useState<MicrophoneStatus>("idle");
 
     const micTested = micStatus === "granted";
     const canSubmit = pseudo.trim().length > 0 && roomCode.length === ROOM_CODE_LENGTH && micTested;
@@ -61,16 +62,16 @@ function JoinPage() {
         mutationFn: ({ code, nickname }: { code: string; nickname: string }) =>
             joinRoom(code, nickname, color),
         onSuccess: (data) => {
+            storeLobbySession(data.code, {
+                pseudo: pseudo.trim(),
+                color,
+                token: data.token,
+                playerId: data.playerId,
+                hostId: data.hostId,
+            });
             navigate({
                 to: "/lobby/$roomCode",
                 params: { roomCode: data.code },
-                search: {
-                    pseudo: pseudo.trim(),
-                    color,
-                    token: data.token,
-                    playerId: data.playerId,
-                    hostId: data.hostId,
-                },
             });
         },
         onError: (error) => {

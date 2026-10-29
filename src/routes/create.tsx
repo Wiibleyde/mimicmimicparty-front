@@ -8,8 +8,9 @@ import PageLayout from "@/components/custom/pagelayout";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { MicLevelStatus } from "@/hooks/use-mic-level";
+import type { MicrophoneStatus } from "@/hooks/use-microphone";
 import { createRoom, RoomError } from "@/lib/api/rooms";
+import { storeLobbySession } from "@/lib/lobby-session";
 
 const PSEUDO_MAX_LENGTH = 16;
 
@@ -28,7 +29,7 @@ function CreateRoomPage() {
     const [pseudo, setPseudo] = useState("");
     const [color, setColor] = useState<PlayerColorId>("chart-1");
     const [bannerError, setBannerError] = useState<BannerError | null>(null);
-    const [micStatus, setMicStatus] = useState<MicLevelStatus>("idle");
+    const [micStatus, setMicStatus] = useState<MicrophoneStatus>("idle");
 
     const trimmedPseudo = pseudo.trim();
     const micTested = micStatus === "granted";
@@ -37,16 +38,16 @@ function CreateRoomPage() {
     const createMutation = useMutation({
         mutationFn: (nickname: string) => createRoom(nickname, color),
         onSuccess: (data) => {
+            storeLobbySession(data.code, {
+                pseudo: trimmedPseudo,
+                color,
+                token: data.token,
+                playerId: data.playerId,
+                hostId: data.hostId,
+            });
             navigate({
                 to: "/lobby/$roomCode",
                 params: { roomCode: data.code },
-                search: {
-                    pseudo: trimmedPseudo,
-                    color,
-                    token: data.token,
-                    playerId: data.playerId,
-                    hostId: data.hostId,
-                },
             });
         },
         onError: (error) => {

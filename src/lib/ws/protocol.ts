@@ -2,12 +2,14 @@ import type { PlayerColorId } from "@/components/custom/color-picker";
 
 export type ClientMessage =
     | { type: "ping"; payload: { ts: number } }
-    | { type: "echo"; payload: { text: string } };
+    | { type: "echo"; payload: { text: string } }
+    | { type: "lobby_ready"; payload: { ready: boolean } };
 
 export type RoomPlayer = {
     id: string;
     nickname: string;
     color: PlayerColorId;
+    lobbyReady: boolean;
 };
 
 export type ServerMessage =
