@@ -11,7 +11,5 @@ export const getUsesHeadphones = (): boolean => {
 export const storeUsesHeadphones = () => {
     try {
         localStorage.setItem(STORAGE_KEY, "true");
-    } catch {
-        // Stockage indisponible (navigation privée, cookies bloqués) : le bandeau réapparaîtra.
-    }
+    } catch {}
 };

@@ -136,6 +136,7 @@ function CreateRoomPage() {
                 )}
 
                 <MicTest />
+
                 <div className="min-h-px flex-1 md:hidden" />
 
                 <Button

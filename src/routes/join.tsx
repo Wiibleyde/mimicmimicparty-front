@@ -146,7 +146,7 @@ function JoinPage() {
         >
             <form
                 onSubmit={handleSubmit}
-                className="flex w-full flex-1 flex-col gap-5 md:w-130 md:flex-none md:gap-5.5 md:rounded-base md:border-2 md:border-border md:bg-secondary-background md:px-10 md:py-9 md:shadow-shadow"
+                className="flex w-full flex-1 flex-col gap-5 md:w-[520px] md:flex-none md:gap-[22px] md:rounded-base md:border-2 md:border-border md:bg-secondary-background md:px-10 md:py-9 md:shadow-shadow"
             >
                 <div className="flex flex-col gap-2">
                     <h1 className="w-full font-grotesque text-5xl font-bold leading-[1.1] tracking-[-0.48px] text-foreground">
@@ -203,6 +203,7 @@ function JoinPage() {
                 </div>
 
                 <MicTest />
+
                 <div className="min-h-px flex-1 md:hidden" />
 
                 <p className="text-sm text-muted-foreground">
