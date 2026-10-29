@@ -25,6 +25,11 @@ Le client se connecte au serveur WebSocket du back via `VITE_WS_URL`
 - un heartbeat applicatif (`ping` toutes les 10 s, connexion considérée morte sans `pong` sous 5 s) ;
 - la reconnexion automatique avec backoff exponentiel (0,5 s → 30 s max, avec jitter).
 
+## Erreurs (Sentry)
+
+Les erreurs du front remontent dans Sentry quand `VITE_SENTRY_DSN` est défini (vide par défaut :
+désactivé en local). Écran de repli, source maps et secrets CI : [`docs/features/sentry.md`](docs/features/sentry.md).
+
 ## Scripts
 
 | Commande             | Description                                   |
@@ -84,7 +89,7 @@ docker run --rm -p 5173:5173 -v "$PWD":/app -v /app/node_modules --env-file .env
 
 L'image construit l'application avec Bun puis la sert avec nginx (port 8080, utilisateur non root, fallback SPA sur `index.html`).
 
-`VITE_WS_URL` et `VITE_API_URL` sont injectées à la compilation par Vite : elles doivent être passées en `--build-arg` et ne peuvent pas être changées au lancement du conteneur. `APP_VERSION` (facultatif, `dev` par défaut) alimente `/version.json`.
+`VITE_WS_URL` et `VITE_API_URL` sont injectées à la compilation par Vite : elles doivent être passées en `--build-arg` et ne peuvent pas être changées au lancement du conteneur. `APP_VERSION` (facultatif, `dev` par défaut) alimente `/version.json` et sert de release Sentry. `VITE_SENTRY_DSN` (facultatif) active Sentry, voir [`docs/features/sentry.md`](docs/features/sentry.md).
 
 ```bash
 docker build --build-arg VITE_WS_URL=wss://example.com/ws --build-arg VITE_API_URL=https://example.com -t mimicmimicparty-front .

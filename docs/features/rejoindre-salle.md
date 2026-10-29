@@ -12,7 +12,8 @@ Le bloc micro (`src/components/custom/mic-test.tsx`, `src/hooks/use-mic-level.ts
 l'accès au micro que sur clic explicite ("Tester") : rien ne se déclenche au chargement de la page.
 Une fois autorisé, il affiche le niveau audio en direct via la Web Audio API (`AnalyserNode`) et
 permet de couper le micro ("Couper"), qui relâche le flux et l'`AudioContext`. Si la permission est
-refusée ou l'API indisponible, le bloc affiche un état neutre sans visualiseur.
+refusée ou l'accès impossible, le bloc affiche le message d'erreur et propose "Réessayer". Détail des
+états et des erreurs dans `micro.md`.
 
 À la soumission, `src/lib/api/rooms.ts` appelle `POST {VITE_API_URL}/rooms/{code}/join` avec le
 pseudo (voir `rooms.md` du repo back). Les erreurs serveur sont réparties ainsi dans
@@ -57,6 +58,6 @@ unique, expire en 30 s côté back).
 - `src/components/custom/room-full-screen.tsx`, `game-started-screen.tsx` : écrans de remplacement
   E-2/E-3, structure de carte identique à celle du formulaire `/join`.
 - `src/components/custom/mic-test.tsx` + `src/hooks/use-mic-level.ts` : test du niveau micro,
-  activation/coupure pilotées par l'utilisateur (`start`/`stop` du hook).
+  activation/coupure pilotées par l'utilisateur (`request`/`release` de `useMicrophone`).
 - `src/lib/api/rooms.ts` : client HTTP `joinRoom`, typé d'après `rooms.md`/`http-api.md` du repo
   back.

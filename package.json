@@ -24,6 +24,7 @@
         "@fontsource/space-mono": "^5.3.0",
         "@hugeicons/core-free-icons": "^4.3.5",
         "@hugeicons/react": "^1.1.10",
+        "@sentry/react": "^11.9.0",
         "@tailwindcss/vite": "^4.3.3",
         "@tanstack/react-query": "^5.105.0",
         "@tanstack/react-router": "^1.170.41",
@@ -42,6 +43,7 @@
     "devDependencies": {
         "@biomejs/biome": "2.5.15",
         "@playwright/test": "^1.64.1",
+        "@sentry/vite-plugin": "^11.9.0",
         "@tanstack/router-plugin": "^1.168.42",
         "@testing-library/jest-dom": "^7.0.1",
         "@testing-library/react": "^16.3.3",
