@@ -11,6 +11,8 @@ import RoomFullScreen from "@/components/custom/room-full-screen";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useHeadphonesTip } from "@/hooks/use-headphones-tip";
+import type { MicrophoneStatus } from "@/hooks/use-microphone";
 import { joinRoom, RoomError } from "@/lib/api/rooms";
 import { storeLobbySession } from "@/lib/lobby-session";
 import { cn } from "@/lib/utils";
@@ -42,6 +44,7 @@ export const Route = createFileRoute("/join")({
 });
 
 function JoinPage() {
+    useHeadphonesTip();
     const navigate = useNavigate();
     const colorLabelId = useId();
     const { code } = Route.useSearch();
@@ -52,12 +55,14 @@ function JoinPage() {
     const [codeInvalid, setCodeInvalid] = useState(false);
     const [pseudoError, setPseudoError] = useState<string | null>(null);
     const [screenError, setScreenError] = useState<ScreenError | null>(null);
+    const [micStatus, setMicStatus] = useState<MicrophoneStatus>("idle");
 
-    const canSubmit = pseudo.trim().length > 0 && roomCode.length === ROOM_CODE_LENGTH;
+    const micTested = micStatus === "granted";
+    const canSubmit = pseudo.trim().length > 0 && roomCode.length === ROOM_CODE_LENGTH && micTested;
 
     const joinMutation = useMutation({
         mutationFn: ({ code, nickname }: { code: string; nickname: string }) =>
-            joinRoom(code, nickname),
+            joinRoom(code, nickname, color),
         onSuccess: (data) => {
             storeLobbySession(data.code, {
                 pseudo: pseudo.trim(),
@@ -201,7 +206,14 @@ function JoinPage() {
                     />
                 </div>
 
-                <MicTest />
+                <div className="flex flex-col gap-2">
+                    <MicTest onStatusChange={setMicStatus} />
+                    {!micTested && (
+                        <p className="text-sm text-muted-foreground">
+                            Teste ton micro pour pouvoir rejoindre la salle.
+                        </p>
+                    )}
+                </div>
 
                 <div className="min-h-px flex-1 md:hidden" />
 

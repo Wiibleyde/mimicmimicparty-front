@@ -10,8 +10,19 @@ export default defineConfig({
     use: {
         baseURL: `http://localhost:${port}`,
         trace: "retain-on-failure",
+        permissions: ["microphone"],
     },
-    projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+    projects: [
+        {
+            name: "chromium",
+            use: {
+                ...devices["Desktop Chrome"],
+                launchOptions: {
+                    args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+                },
+            },
+        },
+    ],
     webServer: {
         command: `bun run build && bun run preview --port ${port} --strictPort`,
         url: `http://localhost:${port}`,

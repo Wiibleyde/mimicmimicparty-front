@@ -7,17 +7,21 @@ mode de jeu, pack de sons, panneau d'invitation et bouton "Lancer la partie". En
 breakpoint `lg`, les 3 colonnes s'empilent (inspiré de la maquette mobile M-5, pas reproduit au
 pixel près) : largeurs fixes (`w-90`/`w-85`) uniquement à partir de `lg:`, le reste en `w-full`.
 
-Seule la vue hôte (D-5) est implémentée. La vue invité (D-6, avec "Choisi par {hôte}" sur le mode
-de jeu et "Je suis prête" à la place de "Lancer la partie") n'existe pas encore : le composant ne
-distingue pas hôte/invité, faute de session WebSocket pour savoir qui regarde l'écran.
+`/lobby/$roomCode` distingue hôte (D-5) et invité (D-6, voir `lobby-invite.md`) :
+`isHost = hostId === playerId`, où `hostId` vient en priorité du dernier `players_updated` reçu en
+WebSocket (il peut changer si l'hôte quitte), sinon de la session stockée par `storeLobbySession`
+(voir `lobby-invite.md`). Sans session (visite directe de l'URL), la page retombe sur la vue hôte
+par défaut.
 
 ## Données affichées
 
-- **Joueurs** : seul le joueur courant (toi, hôte) est réel, construit depuis `pseudo`/`color` en
-  paramètres de recherche (transmis par `/join` et `/create` depuis le `ColorPicker`). Le reste de
-  la capacité (`ROOM_CAPACITY = 8`, cf. `rooms.md` du repo back — la maquette Figma montre 5, pas
-  à jour avec le back) s'affiche en places vides "En attente d'un joueur…". Aucun autre joueur
-  n'est connu sans WebSocket branché.
+- **Joueurs** : branché en temps réel (`LobbyRealtimeSync` dans `lobby.$roomCode.tsx`) sur le
+  WebSocket du back via le `token` transmis par `/create`/`/join` (`ws://.../ws?token=...`, voir
+  `rooms.md` du repo back). Chaque `players_updated` remplace la liste affichée ; identique pour
+  toi et pour les autres onglets ouverts sur la même salle. Avant la première mise à jour reçue
+  (connexion en cours), un état de repli local (toi seul·e) s'affiche. Une seule place vide "En
+  attente d'un joueur…" est affichée à la fois (pas une par place restante jusqu'à
+  `ROOM_CAPACITY = 8`, cf. `rooms.md`), tant que la salle n'est pas pleine.
 - **Mode de jeu** / **Pack de sons** : seuls "Classique" (mode) et "Aléatoire" (pack) sont
   réellement prévus côté back pour l'instant ; les autres (Chaos, Entraînement, Animaux, Machines,
   Voix) sont affichés désactivés avec un badge "Bientôt", non sélectionnables. Sélection en état
@@ -26,15 +30,32 @@ distingue pas hôte/invité, faute de session WebSocket pour savoir qui regarde 
 - **Inviter des amis** : code de la salle (réel, depuis l'URL) et lien d'invitation construit en
   `${origin}/join?code={roomCode}` — compatible avec le pré-remplissage déjà géré par `/join`.
   Copie via `copy-button.tsx`.
-- **"Lancer la partie"** : bouton présent, sans `onClick` pour l'instant (comme `handleSubmit` de
-  `/create`/`/join` avant leur branchement respectif) : il n'y a pas encore de message WS
-  `start_game` câblé depuis le front.
+- **"Lancer la partie"** : bouton présent, sans `onClick` pour l'instant : pas encore de message WS
+  `start_game` envoyé depuis le front (documenté côté back, SCRUM-36, non branché ici). Désactivé
+  tant qu'il n'y a aucun autre joueur dans la salle (minimum 2 joueurs pour lancer), ou tant qu'un
+  invité n'est pas prêt (`lobbyReady` de `players_updated`, SCRUM-406), le back refusant alors
+  `start_game` avec `PLAYERS_NOT_READY`. Le texte au-dessus indique le cas (seul, ou combien
+  d'invités ne sont pas encore prêts).
+
+## Limite connue
+
+Le token WebSocket est à usage unique (consommé à la première connexion, cf. `rooms.md`). Un
+rechargement de la page retente une connexion avec le même token, qui échoue côté back
+(`INVALID_TOKEN`) : pas de reconnexion possible sans revenir par `/create` ou `/join`. Tant que la
+connexion est en `reconnecting`, un bandeau "Connexion perdue" s'affiche (voir
+`connexion-perdue.md`) avec un bouton "Réessayer" ; il reste affiché indéfiniment dans ce cas,
+faute de token renouvelable côté back.
+
+Le pseudo et la couleur ne sont pas modifiables une fois dans la salle (pas d'endpoint back pour
+ça) : `nickname`/`color` dans `players` viennent directement de `players_updated`, la source de
+vérité unique.
 
 ## Composants réutilisables
 
-- `src/components/custom/lobby-players-panel.tsx` : liste des joueurs + places vides, exporte
-  `ROOM_CAPACITY`.
+- `src/components/custom/lobby-players-panel.tsx` : liste des joueurs (props `LobbyPlayer[]`,
+  réutilisée par D-5 et D-6) + places vides, exporte `ROOM_CAPACITY`.
 - `src/components/custom/lobby-game-mode-panel.tsx`, `lobby-sound-pack-panel.tsx` : sélecteurs
-  statiques, état local.
+  interactifs (vue hôte), état local.
 - `src/components/custom/lobby-invite-panel.tsx` : code + lien copiables, réutilise `CopyButton`
   (qui accepte maintenant un `className` pour s'adapter en `flex-1`).
+- `src/lib/ws/protocol.ts` : type `players_updated` ajouté au protocole partagé avec le repo back.

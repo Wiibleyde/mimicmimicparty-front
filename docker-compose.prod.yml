@@ -2,10 +2,9 @@ name: mimicmimicparty-front-prod
 
 services:
   front:
+    container_name: mimicmimicparty-front
     image: ${FRONT_IMAGE:-ghcr.io/mimicmimicparty/mimicmimicparty-front:latest}
     restart: unless-stopped
-    ports:
-      - "${FRONT_PORT:-8080}:8080"
     labels:
       com.centurylinklabs.watchtower.enable: "true"
     healthcheck:
@@ -14,11 +13,21 @@ services:
       timeout: 3s
       retries: 3
       start_period: 5s
+    networks:
+      proxy:
 
   watchtower:
+    container_name: mimicmimicparty-front-watchtower
     image: ghcr.io/nicholas-fedor/watchtower:1.23.2
     restart: unless-stopped
     command: --label-enable --cleanup --interval ${WATCHTOWER_INTERVAL:-300}
+    environment:
+      REPO_USER: ${GHCR_USER:?GHCR_USER doit être défini}
+      REPO_PASS: ${GHCR_TOKEN:?GHCR_TOKEN doit être défini}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-      - ${HOME}/.docker/config.json:/config.json:ro
+
+networks:
+  proxy:
+    name: proxy_network
+    external: true

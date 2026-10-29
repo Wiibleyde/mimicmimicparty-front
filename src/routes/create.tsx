@@ -8,6 +8,8 @@ import PageLayout from "@/components/custom/pagelayout";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useHeadphonesTip } from "@/hooks/use-headphones-tip";
+import type { MicrophoneStatus } from "@/hooks/use-microphone";
 import { createRoom, RoomError } from "@/lib/api/rooms";
 import { storeLobbySession } from "@/lib/lobby-session";
 
@@ -23,17 +25,20 @@ export const Route = createFileRoute("/create")({
 });
 
 function CreateRoomPage() {
+    useHeadphonesTip();
     const navigate = useNavigate();
     const colorLabelId = useId();
     const [pseudo, setPseudo] = useState("");
     const [color, setColor] = useState<PlayerColorId>("chart-1");
     const [bannerError, setBannerError] = useState<BannerError | null>(null);
+    const [micStatus, setMicStatus] = useState<MicrophoneStatus>("idle");
 
     const trimmedPseudo = pseudo.trim();
-    const canSubmit = trimmedPseudo.length > 0;
+    const micTested = micStatus === "granted";
+    const canSubmit = trimmedPseudo.length > 0 && micTested;
 
     const createMutation = useMutation({
-        mutationFn: (nickname: string) => createRoom(nickname),
+        mutationFn: (nickname: string) => createRoom(nickname, color),
         onSuccess: (data) => {
             storeLobbySession(data.code, {
                 pseudo: trimmedPseudo,
@@ -134,7 +139,14 @@ function CreateRoomPage() {
                     />
                 )}
 
-                <MicTest />
+                <div className="flex flex-col gap-2">
+                    <MicTest onStatusChange={setMicStatus} />
+                    {!micTested && (
+                        <p className="text-sm text-muted-foreground">
+                            Teste ton micro pour pouvoir créer la salle.
+                        </p>
+                    )}
+                </div>
 
                 <div className="min-h-px flex-1 md:hidden" />
 

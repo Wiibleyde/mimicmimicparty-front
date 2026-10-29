@@ -2,13 +2,14 @@
 
 ## Flux (D-2)
 
-Écran `/create` : le joueur saisit son pseudo et choisit une couleur (`ColorPicker`, même
-composant sur `/join`), puis teste son micro. La couleur est un choix purement front pour
-l'instant : l'API `POST /rooms/create` du back n'accepte que `{ nickname }` (voir `rooms.md`),
-elle n'est donc pas envoyée au serveur, en attendant un ticket côté back pour la prendre en
-charge.
+Écran `/create` : le joueur saisit son pseudo, choisit une couleur (`ColorPicker`, même composant
+sur `/join`) et teste son micro — le test est obligatoire, le bouton "Créer la salle" reste
+désactivé tant que `MicTest` n'est pas passé en statut `granted` (`onStatusChange` remonte le
+statut de `useMicLevel` au formulaire). La couleur est envoyée au back depuis SCRUM-383
+(`{ nickname, color }`, voir `rooms.md`) : elle est renvoyée dans `players` par le back (réponse
+`201` et `players_updated` en WebSocket), donc visible par tous les joueurs du lobby.
 
-À la soumission, `src/lib/api/rooms.ts` appelle `createRoom(nickname)` via `useMutation` (voir
+À la soumission, `src/lib/api/rooms.ts` appelle `createRoom(nickname, color)` via `useMutation` (voir
 [ADR 0001](../adr/0001-tanstack-query-pour-les-appels-http.md)). Sur succès, le joueur est
 redirigé vers `/lobby/$roomCode` avec le pseudo, le `token`, le `playerId` et le `hostId` en
 paramètres de recherche, comme pour le join (`rejoindre-salle.md`). Les seules erreurs possibles

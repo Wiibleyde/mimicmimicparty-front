@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   bun-version:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, mimic-local]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +29,7 @@ jobs:
       - run: ./scripts/check-bun-version.sh
 
   lint:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, mimic-local]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -39,7 +39,7 @@ jobs:
       - run: bunx biome ci .
 
   build:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, mimic-local]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -49,19 +49,27 @@ jobs:
       - run: bun run build
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, mimic-local]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.version && format('v{0}', inputs.version) }}
+      # vitest et jsdom tournent sous Node : sans Node sur le runner, bun run les lance sous Bun et jsdom échoue.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
       - uses: ./.github/actions/setup
       - run: bun run test
 
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, mimic-local]
+    # playwright install --with-deps passe par apt-get : uniquement dans une image Ubuntu, pas sur l'hôte RHEL.
+    container: mcr.microsoft.com/playwright:v1.64.1-noble
     timeout-minutes: 15
     steps:
+      # setup-bun extrait l'archive de Bun avec unzip, absent de l'image Playwright.
+      - run: apt-get update && apt-get install -y --no-install-recommends unzip
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.version && format('v{0}', inputs.version) }}
@@ -76,9 +84,15 @@ jobs:
             playwright-report
             test-results
           if-no-files-found: ignore
+      # Le conteneur tourne en root : rendre au runner les fichiers créés, sinon le checkout des jobs suivants échoue.
+      - name: Rendre le workspace à l'utilisateur du runner
+        if: always()
+        run: |
+          owner=$(stat -c '%u:%g' "$GITHUB_WORKSPACE/..")
+          chown -R "$owner" "$GITHUB_WORKSPACE" "$HOME"
 
   audit:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, mimic-local]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -88,7 +102,7 @@ jobs:
       - run: bun run audit
 
   trivy:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, mimic-local]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -114,7 +128,7 @@ jobs:
           if-no-files-found: ignore
 
   docker:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, mimic-local]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -154,7 +168,7 @@ jobs:
   publish:
     if: inputs.version
     needs: [bun-version, lint, build, test, e2e, audit, trivy, docker]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, mimic-local]
     timeout-minutes: 30
     environment: production
     permissions:
