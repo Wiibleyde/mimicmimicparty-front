@@ -29,12 +29,15 @@ type BannerError = {
 type ScreenError = "ROOM_FULL" | "GAME_STARTED";
 
 export const Route = createFileRoute("/join")({
-    validateSearch: (search: Record<string, unknown>): JoinSearch => ({
-        code:
-            typeof search.code === "string" && /^\d{1,5}$/.test(search.code)
-                ? search.code
-                : undefined,
-    }),
+    validateSearch: (search: Record<string, unknown>): JoinSearch => {
+        const code =
+            typeof search.code === "number" && Number.isSafeInteger(search.code)
+                ? String(search.code)
+                : search.code;
+        return {
+            code: typeof code === "string" && /^\d{1,5}$/.test(code) ? code : undefined,
+        };
+    },
     component: JoinPage,
 });
 
