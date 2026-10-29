@@ -186,6 +186,10 @@ body {
         @apply font-sans;
     }
 }
+/* ui/toast.tsx est généré par shadcn : sa couleur de fond se surcharge ici, hors @layer pour passer devant les utilitaires. */
+[data-slot="toast"] {
+    background-color: var(--secondary-background);
+}
 body,
 .scrollbar {
     --sb-track-color: #ffffff;
