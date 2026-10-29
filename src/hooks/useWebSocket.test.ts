@@ -1,6 +1,9 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { errorReporter } from "../lib/sentry";
 import { useWebSocket } from "./useWebSocket";
+
+vi.mock("../lib/sentry", () => ({ errorReporter: { capture: vi.fn(), warn: vi.fn() } }));
 
 class FakeWebSocket {
     static readonly CONNECTING = 0;
@@ -55,6 +58,7 @@ describe("useWebSocket", () => {
     afterEach(() => {
         vi.useRealTimers();
         vi.unstubAllGlobals();
+        vi.clearAllMocks();
     });
 
     it("starts connecting and becomes open once the socket opens", () => {
@@ -87,6 +91,33 @@ describe("useWebSocket", () => {
 
         expect(onMessage).toHaveBeenCalledTimes(1);
         expect(onMessage).toHaveBeenCalledWith({ type: "welcome", payload: { clientId: "a" } });
+        expect(errorReporter.warn).toHaveBeenCalledOnce();
+        expect(errorReporter.warn).toHaveBeenCalledWith("Invalid WebSocket message from server");
+    });
+
+    it("reports an unreachable server once, after 5 failed reconnections", () => {
+        renderHook(() =>
+            useWebSocket("ws://test/ws", { reconnectBaseDelayMs: 100, reconnectMaxDelayMs: 100 }),
+        );
+
+        for (let i = 0; i < 4; i++) {
+            act(() => latestSocket().close());
+            act(() => {
+                vi.advanceTimersByTime(100);
+            });
+        }
+        expect(errorReporter.warn).not.toHaveBeenCalled();
+
+        for (let i = 0; i < 2; i++) {
+            act(() => latestSocket().close());
+            act(() => {
+                vi.advanceTimersByTime(100);
+            });
+        }
+        expect(errorReporter.warn).toHaveBeenCalledOnce();
+        expect(errorReporter.warn).toHaveBeenCalledWith("WebSocket server unreachable", {
+            attempts: "5",
+        });
     });
 
     it("measures latency from the pong timestamp", () => {
