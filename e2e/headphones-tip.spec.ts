@@ -1,0 +1,68 @@
+import { expect, type Page, test } from "@playwright/test";
+
+const ROOM_CODE = "12345";
+const ADMISSION = {
+    code: ROOM_CODE,
+    playerId: "p1",
+    hostId: "p1",
+    players: [{ id: "p1", nickname: "Alice" }],
+    token: "token-1",
+};
+const TIP_DURATION_MS = 5000;
+
+const VIEWPORTS = [
+    { name: "desktop", viewport: { width: 1280, height: 720 } },
+    { name: "mobile", viewport: { width: 390, height: 844 } },
+];
+
+const tip = (page: Page) => page.getByText("Mets un casque");
+
+for (const { name, viewport } of VIEWPORTS) {
+    test.describe(`headphones tip (${name})`, () => {
+        test.use({ viewport });
+
+        test("does not block joining a room", async ({ page }) => {
+            await page.route(`**/rooms/${ROOM_CODE}/join`, (route) =>
+                route.fulfill({ status: 201, json: ADMISSION }),
+            );
+            await page.goto("/join");
+            await expect(tip(page)).toBeVisible();
+
+            await page.getByRole("textbox", { name: "Code de la salle" }).fill(ROOM_CODE);
+            await page.getByLabel("Ton pseudo").fill("Alice");
+            await page.getByRole("button", { name: "Rejoindre" }).click({ timeout: 1000 });
+
+            await expect(page).toHaveURL(new RegExp(`/lobby/${ROOM_CODE}`));
+        });
+
+        test("does not block creating a room", async ({ page }) => {
+            await page.route("**/rooms/create", (route) =>
+                route.fulfill({ status: 201, json: ADMISSION }),
+            );
+            await page.goto("/create");
+            await expect(tip(page)).toBeVisible();
+
+            await page.getByLabel("Ton pseudo").fill("Alice");
+            await page.getByRole("button", { name: "Créer la salle" }).click({ timeout: 1000 });
+
+            await expect(page).toHaveURL(new RegExp(`/lobby/${ROOM_CODE}`));
+        });
+    });
+}
+
+test("the tip disappears on its own", async ({ page }) => {
+    await page.goto("/join");
+    await expect(tip(page)).toBeVisible();
+
+    await expect(tip(page)).toBeHidden({ timeout: TIP_DURATION_MS + 2000 });
+});
+
+test("the tip does not come back once headphones are confirmed", async ({ page }) => {
+    await page.goto("/join");
+    await page.getByRole("button", { name: "J'utilise un casque" }).click();
+    await expect(tip(page)).toBeHidden();
+
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Rejoindre une salle" })).toBeVisible();
+    await expect(tip(page)).toBeHidden();
+});

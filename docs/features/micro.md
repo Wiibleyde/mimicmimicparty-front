@@ -52,8 +52,11 @@ contexte sécurisé : utiliser `localhost` ou un tunnel HTTPS.
 `/create`, une notification (toast) recommandant un casque pour que le son à imiter ne repasse pas
 dans le micro. Le `Toaster` est monté dans `src/routes/__root.tsx`.
 
-- Non bloquant : la notification disparaît seule au bout de 5 secondes (le minuteur est mis en pause
-  au survol) et n'empêche ni de créer ni de rejoindre une salle.
+- Non bloquant : la notification disparaît seule au bout de 5 secondes et n'empêche ni de créer ni
+  de rejoindre une salle, sur ordinateur comme sur mobile (vérifié en e2e).
+- Accessibilité : le minuteur est mis en pause tant que la notification est survolée ou a le focus,
+  et quand la fenêtre perd le focus (comportement du `Toast` de Base UI). Au clavier, `F6` place le
+  focus sur la notification pour atteindre le bouton "J'utilise un casque".
 - Le bouton "J'utilise un casque" ferme la notification et mémorise le choix dans le `localStorage`
   (clé `uses-headphones`, voir `src/lib/headphones-preference.ts`). Elle ne réapparaît plus sur ce
   navigateur.
