@@ -2,12 +2,14 @@ import type { PlayerColorId } from "@/components/custom/color-picker";
 
 export type ClientMessage =
     | { type: "ping"; payload: { ts: number } }
+    | { type: "lobby_ready"; payload: { ready: boolean } }
     | { type: "echo"; payload: { text: string } };
 
 export type RoomPlayer = {
     id: string;
     nickname: string;
     color: PlayerColorId;
+    lobbyReady: boolean;
 };
 
 export type ServerMessage =
@@ -20,7 +22,12 @@ export type ServerMessage =
           payload: { hostId: string; players: RoomPlayer[] };
       };
 
-export type ErrorCode = "INVALID_JSON" | "INVALID_MESSAGE";
+export type ErrorCode =
+    | "INVALID_JSON"
+    | "INVALID_MESSAGE"
+    | "NOT_HOST"
+    | "GAME_ALREADY_STARTED"
+    | "PLAYERS_NOT_READY";
 
 const SERVER_MESSAGE_TYPES = new Set<string>([
     "welcome",

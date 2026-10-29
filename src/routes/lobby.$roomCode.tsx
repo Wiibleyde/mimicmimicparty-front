@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { PlayerColorId } from "@/components/custom/color-picker";
 import LobbyGameModePanel from "@/components/custom/lobby-game-mode-panel";
 import LobbyGameModeSummary from "@/components/custom/lobby-game-mode-summary";
@@ -11,7 +11,6 @@ import PageLayout from "@/components/custom/pagelayout";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useWebSocket } from "@/hooks/useWebSocket";
-import { getStoredReady, setStoredReady } from "@/lib/lobby-ready";
 import { paths } from "@/lib/paths";
 import { cn } from "@/lib/utils";
 import type { RoomPlayer } from "@/lib/ws/protocol";
@@ -58,7 +57,7 @@ function LobbyPage() {
     const { roomCode } = Route.useParams();
     const { pseudo, color, playerId, hostId, token } = Route.useSearch();
     const you = playerId ?? "you";
-    const [ready, setReady] = useState(() => getStoredReady(roomCode, you));
+    const [ready, setReady] = useState(false);
     const [roomState, setRoomState] = useState<RoomState | null>(null);
     const nickname = pseudo ?? "Toi";
     const playerColor = color ?? "chart-1";
@@ -66,14 +65,12 @@ function LobbyPage() {
     const currentHostId = roomState?.hostId ?? hostId;
     const isHost = !currentHostId || !playerId || currentHostId === playerId;
     const otherPlayersCount = roomState ? roomState.players.length - 1 : 0;
+    const notReadyCount = roomState
+        ? roomState.players.filter((player) => player.id !== roomState.hostId && !player.lobbyReady)
+              .length
+        : 0;
 
-    const toggleReady = () => {
-        setReady((value) => {
-            const next = !value;
-            setStoredReady(roomCode, you, next);
-            return next;
-        });
-    };
+    const toggleReady = () => setReady((value) => !value);
     const inviteLink = `${window.location.origin}${paths.joinRoom}?code=${roomCode}`;
 
     const players: LobbyPlayer[] = roomState
@@ -94,10 +91,12 @@ function LobbyPage() {
                                   className: "bg-chart-4 text-main-foreground",
                               }
                             : { label: "Toi", className: "bg-background text-foreground" }
-                        : {
-                              label: "Pas encore prêt·e",
-                              className: "bg-background text-muted-foreground",
-                          },
+                        : player.lobbyReady
+                          ? { label: "Prêt·e", className: "bg-chart-4 text-main-foreground" }
+                          : {
+                                label: "Pas encore prêt·e",
+                                className: "bg-background text-muted-foreground",
+                            },
               };
           })
         : isHost
@@ -140,7 +139,9 @@ function LobbyPage() {
 
     return (
         <>
-            {token && <LobbyRealtimeSync token={token} onPlayersUpdated={setRoomState} />}
+            {token && (
+                <LobbyRealtimeSync token={token} ready={ready} onPlayersUpdated={setRoomState} />
+            )}
             <PageLayout
                 headerButtons={[
                     <Badge key="room-code" variant="neutral">
@@ -178,11 +179,18 @@ function LobbyPage() {
                     {isHost ? (
                         <>
                             <p className="text-sm text-muted-foreground">
-                                {otherPlayersCount > 0
-                                    ? `${otherPlayersCount} joueur${otherPlayersCount > 1 ? "s" : ""} dans la salle. Tu peux lancer quand tu veux.`
-                                    : "Aucun autre joueur pour l'instant. Tu peux lancer quand tu veux, même seul·e."}
+                                {otherPlayersCount === 0
+                                    ? "Aucun autre joueur pour l'instant. Tu peux lancer quand tu veux, même seul·e."
+                                    : notReadyCount > 0
+                                      ? `${notReadyCount} joueur${notReadyCount > 1 ? "s" : ""} sur ${otherPlayersCount} pas encore prêt${notReadyCount > 1 ? "s" : ""}.`
+                                      : `${otherPlayersCount} joueur${otherPlayersCount > 1 ? "s" : ""} dans la salle, tout le monde est prêt.`}
                             </p>
-                            <Button type="button" size="lg" className="w-full text-base">
+                            <Button
+                                type="button"
+                                size="lg"
+                                className="w-full text-base"
+                                disabled={notReadyCount > 0}
+                            >
                                 Lancer la partie
                             </Button>
                         </>
@@ -197,15 +205,21 @@ function LobbyPage() {
 
 type LobbyRealtimeSyncProps = {
     token: string;
+    ready: boolean;
     onPlayersUpdated: (state: RoomState) => void;
 };
 
-function LobbyRealtimeSync({ token, onPlayersUpdated }: LobbyRealtimeSyncProps) {
-    useWebSocket(`${WS_URL}?token=${token}`, {
+function LobbyRealtimeSync({ token, ready, onPlayersUpdated }: LobbyRealtimeSyncProps) {
+    const { status, send } = useWebSocket(`${WS_URL}?token=${token}`, {
         onMessage: (message) => {
             if (message.type === "players_updated") onPlayersUpdated(message.payload);
         },
     });
+
+    useEffect(() => {
+        if (status === "open") send({ type: "lobby_ready", payload: { ready } });
+    }, [status, ready, send]);
+
     return null;
 }
 
