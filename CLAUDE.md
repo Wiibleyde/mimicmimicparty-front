@@ -2,15 +2,24 @@
 
 Client web React 19 + Vite + TypeScript, géré avec Bun. Voir `README.md` pour le démarrage et les scripts.
 
+## Commandes
+
+- `bun dev` : serveur de développement Vite.
+- `bun run build` : `tsc -b` puis build de production. **Doit passer avant toute proposition de changement.**
+- `bun run check` / `bun run check:fix` : lint + format + tri des imports via Biome (lecture seule / avec correction). **Doit passer avant tout commit.**
+- `bun run test` : tests unitaires Vitest. **Doit passer avant tout commit.** `bun run test:e2e` : tests de bout en bout Playwright (CI). Conventions dans `docs/features/tests.md`.
+
 ## Architecture
 
-- `src/hooks/` : hooks React (ex. `useWebSocket` pour la connexion temps réel).
+- Routing par fichiers avec TanStack Router : les routes vivent dans `src/routes/` (`__root.tsx` pour le layout racine, `index.tsx` pour `/`). L'arbre `src/routeTree.gen.ts` est **généré automatiquement** par le plugin Vite `@tanstack/router-plugin` (configuré dans `vite.config.ts`) : ne jamais l'éditer à la main.
+- Alias d'import `@/` -> `src/` (défini dans `tsconfig.app.json` et `vite.config.ts`).
+- `src/components/ui/` : composants installés via la CLI shadcn à partir de [neobrutalism.dev](https://www.neobrutalism.dev/docs) (voir `README.md`). Code généré, **exclu** du typecheck strict (`tsconfig.app.json`) et du lint Biome (`biome.json`) : ne pas le modifier à la main, repasser par la CLI.
+- `src/components/custom/` : composants métier propres au projet. Les pages utilisent `PageLayout`/`Header` pour la structure commune (logo, boutons d'en-tête) ; composants réutilisables ex. `room-code-input.tsx` (saisie du code de salle), `form-error-banner.tsx`, `mic-test.tsx` (test micro, piloté par le hook `useMicLevel`, ne demande la permission que sur action explicite de l'utilisateur).
+- `src/hooks/` : hooks React (ex. `useWebSocket` pour la connexion temps réel, `useMicrophone` pour la permission et le flux micro, `useMicLevel` pour le niveau du micro).
 - `src/lib/ws/protocol.ts` : types des messages WebSocket. **Doit rester synchronisé** avec `src/ws/protocol.ts` du repo back : toute modification du protocole se fait dans les deux repos.
+- `src/lib/sentry.ts` : init Sentry (désactivé sans `VITE_SENTRY_DSN`) et `errorReporter`, seul point d'envoi des erreurs. Les erreurs de route remontent par `defaultOnCatch` du routeur (`src/router.tsx`), les query strings sont retirées avant envoi, voir `docs/features/sentry.md`.
 - Configuration via variables `VITE_*` (voir `.env.example`).
-
-## Vérifications
-
-Avant de proposer un changement, `bun run check` et `bun run build` doivent passer.
+- CI GitHub Actions (`.github/workflows/ci.yml`) : exécute `biome ci .`, `bun run build` et `scripts/check-bun-version.sh` (versions de Bun alignées sur `.bun-version`) sur chaque PR et sur `dev`. Voir `docs/features/ci.md`.
 
 ## Commentaires
 
@@ -43,7 +52,7 @@ Crée le dossier s'il n'existe pas. Mets à jour la doc concernée dans la même
 
 ## Git
 
-- Branches : `feature/SCRUM-XX-description-courte`.
+- Branches : `feature/SCRUM-XX-description-courte`. Les PR ciblent `dev` ; `main` ne reçoit que les releases (workflow Release, voir `docs/features/release.md`).
 - Commits au format Conventional Commits avec le ticket Jira : `feat: add X (SCRUM-XX)`.
 - Titre de PR : `[SCRUM-XX] Description`.
 - Pas de ligne `Co-Authored-By` ni de mention "Generated with" dans les commits et PR.

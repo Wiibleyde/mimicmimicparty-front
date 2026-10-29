@@ -1,0 +1,24 @@
+name: mimicmimicparty-front-prod
+
+services:
+  front:
+    image: ${FRONT_IMAGE:-ghcr.io/mimicmimicparty/mimicmimicparty-front:latest}
+    restart: unless-stopped
+    ports:
+      - "${FRONT_PORT:-8080}:8080"
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/version.json"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  watchtower:
+    image: ghcr.io/nicholas-fedor/watchtower:1.23.2
+    restart: unless-stopped
+    command: --label-enable --cleanup --interval ${WATCHTOWER_INTERVAL:-300}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${HOME}/.docker/config.json:/config.json:ro

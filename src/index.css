@@ -1,9 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/figtree";
 @import "@fontsource-variable/bricolage-grotesque";
 @import "@fontsource-variable/dm-sans";
+@import "@fontsource/space-mono/700.css";
 
 @custom-variant dark (&:is(.dark *));
 :root {
@@ -20,7 +20,7 @@
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
     --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
+    --muted-foreground: #6b5f80;
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
@@ -43,8 +43,8 @@
     --sidebar-ring: oklch(0.708 0 0);
     --secondary-background: #ffffff;
     --main: #ff3d7f;
-    --main-foreground: oklch(0% 0 0);
-    --overlay: oklch(0% 0 0 / 0.8);
+    --main-foreground: #1b1035;
+    --overlay: rgb(27 16 53 / 0.8);
     --shadow: 4px 4px 0px 0px var(--border);
     --chart-active-dot: #000;
 }
@@ -54,7 +54,7 @@ body {
 }
 
 @theme inline {
-    --font-heading: var(--font-sans);
+    --font-heading: var(--font-grotesque);
     --color-main: var(--main);
     --color-background: var(--background);
     --color-secondary-background: var(--secondary-background);
@@ -78,7 +78,8 @@ body {
     --shadow-shadow: var(--shadow);
     --animate-marquee: marquee 5s linear infinite;
     --animate-marquee2: marquee2 5s linear infinite;
-    --font-sans: "Figtree Variable", sans-serif;
+    --font-sans: "DM Sans Variable", sans-serif;
+    --font-mono: "Space Mono", monospace;
     --font-grotesque: "Bricolage Grotesque Variable", sans-serif;
     --font-dm-sans: "DM Sans Variable", sans-serif;
     --color-chart-active-dot: var(--chart-active-dot);
