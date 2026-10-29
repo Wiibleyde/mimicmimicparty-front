@@ -1,6 +1,6 @@
 # Déploiement
 
-Cible : un serveur Linux avec Docker et le plugin Compose, comme le back. Choix : [ADR 0002](../adr/0002-deploiement-watchtower.md). Le HTTPS (et le reverse proxy devant le conteneur) est géré hors de ce dépôt. L'image vient de GHCR ([ADR 0001](../adr/0001-image-de-production-et-registry.md)).
+Cible : un serveur Linux avec Docker et le plugin Compose, comme le back. Choix : [ADR 0002](../adr/0002-deploiement-watchtower.md). Le HTTPS (et le reverse proxy devant le conteneur) est géré hors de ce dépôt. Le front et le back sont deux stacks indépendantes : le navigateur appelle le back par son URL publique (`VITE_API_URL`, `VITE_WS_URL`), les conteneurs ne communiquent pas entre eux. L'image vient de GHCR ([ADR 0001](../adr/0001-image-de-production-et-registry.md)).
 
 `docker-compose.prod.yml` lance deux services :
 
@@ -12,25 +12,36 @@ Cible : un serveur Linux avec Docker et le plugin Compose, comme le back. Choix 
 ## Prérequis
 
 - Docker démarré au boot du serveur (`systemctl enable docker`), pour que les conteneurs reviennent après un redémarrage.
-- Un accès en lecture au paquet GHCR. Le paquet est privé par défaut : `docker login ghcr.io -u <utilisateur>` avec un jeton `read:packages`. Watchtower réutilise ces identifiants : le compose monte `~/.docker/config.json` de l'utilisateur qui lance la commande.
-- Un reverse proxy qui termine le HTTPS et redirige vers le port du front.
+- Un accès en lecture au paquet GHCR, privé par défaut, avec un jeton `read:packages`. Il sert à deux endroits distincts :
+  - le premier pull de l'image et les commandes manuelles (`docker compose pull`) : `docker login ghcr.io -u <utilisateur>` sur le serveur, ou le registry GHCR configuré dans Portainer ;
+  - les mises à jour de Watchtower, qui n'utilise que `GHCR_USER` et `GHCR_TOKEN` (aucun fichier de l'hôte n'est monté).
+
+  Préférer un jeton dédié (compte de service ou jeton fine-grained limité aux paquets de l'organisation) à un jeton personnel : il est lisible par quiconque a accès à Docker (`docker inspect` sur Watchtower, variables de la stack Portainer).
+- Le réseau Docker `proxy_network`, créé en amont avec le reverse proxy choisi (celui qui termine le HTTPS), et non par ce compose qui le déclare `external`. Si le reverse proxy ne le crée pas lui-même, le créer avant de déployer la stack :
+
+  ```bash
+  docker network create proxy_network
+  ```
+
+  Sinon le déploiement échoue avec `network proxy_network declared as external, but could not be found`. Le reverse proxy doit être connecté à ce réseau. Le front n'expose aucun port sur l'hôte : le reverse proxy le joint sur `http://mimicmimicparty-front:8080`.
 
 ## Installation
 
-Récupérer `docker-compose.prod.yml` sur le serveur, puis :
+Le compose se déploie tel quel comme stack Portainer (*Repository* ou *Web editor*), ou sur le serveur avec :
 
 ```bash
 docker compose -f docker-compose.prod.yml up -d
 docker compose -f docker-compose.prod.yml ps
 ```
 
-Variables facultatives (environnement ou fichier `.env` à côté du compose) :
+Variables (*Environment variables* de la stack Portainer, environnement ou fichier `.env` à côté du compose) :
 
 | Variable             | Défaut                                                   | Rôle                                             |
 | -------------------- | -------------------------------------------------------- | ------------------------------------------------ |
 | `FRONT_IMAGE`        | `ghcr.io/mimicmimicparty/mimicmimicparty-front:latest`   | Image du front. Garder `latest` pour que Watchtower déploie les releases |
-| `FRONT_PORT`         | `8080`                                                   | Port publié sur le serveur                       |
 | `WATCHTOWER_INTERVAL`| `300`                                                    | Intervalle de vérification de GHCR, en secondes  |
+| `GHCR_USER`          | Obligatoire                                              | Compte GitHub utilisé par Watchtower pour lire GHCR |
+| `GHCR_TOKEN`         | Obligatoire                                              | Jeton `read:packages` de ce compte               |
 
 ## Déploiement d'une release
 
@@ -75,6 +86,7 @@ docker compose -f docker-compose.prod.yml up -d front
 
 ## Limites
 
+- Les `container_name` sont fixes (`mimicmimicparty-front`, `mimicmimicparty-front-watchtower`) : une seule instance de la stack par serveur. Une seconde (préproduction par exemple) échoue avec `container name already in use`.
 - Délai entre la publication et la mise en ligne : jusqu'à `WATCHTOWER_INTERVAL` secondes.
 - La vérification après déploiement et le rollback automatique sont faits par le workflow Release (voir [release.md](release.md)) : ils dépendent de `PRODUCTION_URL` et d'un `WATCHTOWER_INTERVAL` inférieur au délai du smoke test.
-- Les paquets GHCR privés exigent un `docker login` sur le serveur ; un jeton expiré bloque les mises à jour sans erreur côté front (voir les logs de Watchtower).
+- Les paquets GHCR privés exigent un jeton valide : un `GHCR_TOKEN` expiré bloque les mises à jour sans erreur côté front (voir les logs de Watchtower).

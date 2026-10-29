@@ -239,6 +239,50 @@ describe("useWebSocket", () => {
         expect(FakeWebSocket.instances).toHaveLength(2);
     });
 
+    it("counts down retryInMs while reconnecting, then clears it once open", () => {
+        const { result } = renderHook(() =>
+            useWebSocket("ws://test/ws", {
+                reconnectBaseDelayMs: 100,
+                reconnectMaxDelayMs: 100,
+            }),
+        );
+        act(() => latestSocket().open());
+        expect(result.current.retryInMs).toBeNull();
+
+        act(() => latestSocket().close());
+        expect(result.current.retryInMs).not.toBeNull();
+        expect(result.current.retryInMs as number).toBeLessThanOrEqual(100);
+
+        act(() => {
+            vi.advanceTimersByTime(50);
+        });
+        const midCountdown = result.current.retryInMs as number;
+        expect(midCountdown).toBeLessThan(100);
+
+        act(() => {
+            vi.advanceTimersByTime(50);
+        });
+        act(() => latestSocket().open());
+        expect(result.current.retryInMs).toBeNull();
+    });
+
+    it("retryNow connects immediately without waiting for the scheduled delay", () => {
+        const { result } = renderHook(() =>
+            useWebSocket("ws://test/ws", {
+                reconnectBaseDelayMs: 30_000,
+                reconnectMaxDelayMs: 30_000,
+            }),
+        );
+        act(() => latestSocket().open());
+
+        act(() => latestSocket().close());
+        expect(result.current.status).toBe("reconnecting");
+        expect(FakeWebSocket.instances).toHaveLength(1);
+
+        act(() => result.current.retryNow());
+        expect(FakeWebSocket.instances).toHaveLength(2);
+    });
+
     it("drops a connection that does not answer the heartbeat", () => {
         const { result } = renderHook(() =>
             useWebSocket("ws://test/ws", { heartbeatTimeoutMs: 1_000 }),
