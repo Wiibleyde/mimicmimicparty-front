@@ -9,6 +9,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createRoom, RoomError } from "@/lib/api/rooms";
+import { storeLobbySession } from "@/lib/lobby-session";
 
 const PSEUDO_MAX_LENGTH = 16;
 
@@ -34,15 +35,15 @@ function CreateRoomPage() {
     const createMutation = useMutation({
         mutationFn: (nickname: string) => createRoom(nickname),
         onSuccess: (data) => {
+            storeLobbySession(data.code, {
+                pseudo: trimmedPseudo,
+                token: data.token,
+                playerId: data.playerId,
+                hostId: data.hostId,
+            });
             navigate({
                 to: "/lobby/$roomCode",
                 params: { roomCode: data.code },
-                search: {
-                    pseudo: trimmedPseudo,
-                    token: data.token,
-                    playerId: data.playerId,
-                    hostId: data.hostId,
-                },
             });
         },
         onError: (error) => {

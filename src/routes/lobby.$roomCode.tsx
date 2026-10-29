@@ -1,31 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import CopyButton from "@/components/custom/copy-button";
 import PageLayout from "@/components/custom/pagelayout";
 import { buttonVariants } from "@/components/ui/button";
-
-type LobbySearch = {
-    pseudo?: string;
-    token?: string;
-    playerId?: string;
-    hostId?: string;
-};
-
-const asString = (value: unknown): string | undefined =>
-    typeof value === "string" ? value : undefined;
+import { getLobbySession } from "@/lib/lobby-session";
 
 export const Route = createFileRoute("/lobby/$roomCode")({
-    validateSearch: (search: Record<string, unknown>): LobbySearch => ({
-        pseudo: asString(search.pseudo),
-        token: asString(search.token),
-        playerId: asString(search.playerId),
-        hostId: asString(search.hostId),
-    }),
     component: LobbyPage,
 });
 
 function LobbyPage() {
     const { roomCode } = Route.useParams();
-    const { pseudo } = Route.useSearch();
+    const [session] = useState(() => getLobbySession(roomCode));
+    const pseudo = session?.pseudo;
 
     return (
         <PageLayout
