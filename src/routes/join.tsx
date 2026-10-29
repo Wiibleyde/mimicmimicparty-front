@@ -11,6 +11,7 @@ import RoomFullScreen from "@/components/custom/room-full-screen";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useHeadphonesTip } from "@/hooks/use-headphones-tip";
 import { joinRoom, RoomError } from "@/lib/api/rooms";
 import { storeLobbySession } from "@/lib/lobby-session";
 import { cn } from "@/lib/utils";
@@ -42,6 +43,7 @@ export const Route = createFileRoute("/join")({
 });
 
 function JoinPage() {
+    useHeadphonesTip();
     const navigate = useNavigate();
     const colorLabelId = useId();
     const { code } = Route.useSearch();
@@ -144,7 +146,7 @@ function JoinPage() {
         >
             <form
                 onSubmit={handleSubmit}
-                className="flex w-full flex-1 flex-col gap-5 md:w-[520px] md:flex-none md:gap-[22px] md:rounded-base md:border-2 md:border-border md:bg-secondary-background md:px-10 md:py-9 md:shadow-shadow"
+                className="flex w-full flex-1 flex-col gap-5 md:w-130 md:flex-none md:gap-5.5 md:rounded-base md:border-2 md:border-border md:bg-secondary-background md:px-10 md:py-9 md:shadow-shadow"
             >
                 <div className="flex flex-col gap-2">
                     <h1 className="w-full font-grotesque text-5xl font-bold leading-[1.1] tracking-[-0.48px] text-foreground">
@@ -201,7 +203,6 @@ function JoinPage() {
                 </div>
 
                 <MicTest />
-
                 <div className="min-h-px flex-1 md:hidden" />
 
                 <p className="text-sm text-muted-foreground">

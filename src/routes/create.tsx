@@ -8,6 +8,7 @@ import PageLayout from "@/components/custom/pagelayout";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useHeadphonesTip } from "@/hooks/use-headphones-tip";
 import { createRoom, RoomError } from "@/lib/api/rooms";
 import { storeLobbySession } from "@/lib/lobby-session";
 
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/create")({
 });
 
 function CreateRoomPage() {
+    useHeadphonesTip();
     const navigate = useNavigate();
     const colorLabelId = useId();
     const [pseudo, setPseudo] = useState("");
@@ -134,7 +136,6 @@ function CreateRoomPage() {
                 )}
 
                 <MicTest />
-
                 <div className="min-h-px flex-1 md:hidden" />
 
                 <Button

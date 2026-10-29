@@ -35,6 +35,6 @@ La version de l'image doit correspondre à celle de `@playwright/test`.
 
 ## Couverture actuelle
 
-Fonctions utilitaires (`format-time`, `parseServerMessage`), hooks `useWebSocket` (connexion, heartbeat, reconnexion, nettoyage), `useMicrophone` (états, erreurs, libération des pistes) et `RoomCodeInput`. En e2e : parcours accueil vers `/join`, `/create`, validation du formulaire de `/join`, succès, code introuvable et serveur injoignable.
+Fonctions utilitaires (`format-time`, `parseServerMessage`), hooks `useWebSocket` (connexion, heartbeat, reconnexion, nettoyage), `useMicrophone` (états, erreurs, libération des pistes), `useHeadphonesTip` (affichage, fermeture automatique, choix mémorisé) et `RoomCodeInput`. En e2e : parcours accueil vers `/join`, `/create`, validation du formulaire de `/join`, succès, code introuvable et serveur injoignable.
 
 `e2e/join.spec.ts` contient un test `fixme` : le lien d'invitation `/join?code=12345` ne préremplit pas le code, car le routeur convertit `12345` en nombre et `validateSearch` n'accepte que les chaînes.
