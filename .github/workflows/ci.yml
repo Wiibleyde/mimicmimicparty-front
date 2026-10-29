@@ -84,6 +84,12 @@ jobs:
             playwright-report
             test-results
           if-no-files-found: ignore
+      # Le conteneur tourne en root : rendre au runner les fichiers créés, sinon le checkout des jobs suivants échoue.
+      - name: Rendre le workspace à l'utilisateur du runner
+        if: always()
+        run: |
+          owner=$(stat -c '%u:%g' "$GITHUB_WORKSPACE/..")
+          chown -R "$owner" "$GITHUB_WORKSPACE" "$HOME"
 
   audit:
     runs-on: [self-hosted, linux, x64, mimic-local]
