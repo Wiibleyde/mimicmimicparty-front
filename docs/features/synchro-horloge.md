@@ -9,22 +9,24 @@ Objectif : estimer l'heure du serveur côté client pour que tous les joueurs d�
 
 ## Mesure
 
-Le client envoie `ping { ts: t0 }`, le serveur répond `pong { ts: t0, serverTs }` avec son `Date.now()` (back, `src/ws/handler.ts`). À la réception (`t1`) :
+Le client envoie `ping`, le serveur répond `pong { ts, serverTs }` avec son `Date.now()` (back, `src/ws/handler.ts`). À la réception :
 
-- `rtt = t1 - t0`
-- `offset = serverTs + rtt / 2 - t1`
+- `rtt` = temps écoulé depuis l'envoi du ping, mesuré avec `performance.now()`
+- `offset = serverTs + rtt / 2 - t1`, avec `t1` = `Date.now()` à la réception
+
+Le RTT est mesuré avec une horloge monotone : `Date.now()` peut sauter (resynchronisation NTP) pendant un ping et produire un RTT négatif ou minuscule, qui serait retenu comme meilleure mesure. Une mesure est ignorée si `serverTs` n'est pas un nombre (back sans `serverTs`) ou si le RTT est négatif.
 
 On suppose l'aller et le retour de même durée : `serverTs` correspond au milieu du trajet. Plus le RTT est court, plus l'asymétrie possible est faible. On retient donc l'offset de la mesure au **plus petit RTT** parmi les 10 dernières.
 
 ## Déroulé
 
-1. À l'ouverture de la connexion, la fenêtre est vidée et une rafale démarre : chaque `pong` déclenche un nouveau ping 300 ms plus tard (`clockSyncIntervalMs`), jusqu'à 10 mesures (environ 3 s). Les pings sont séquentiels, un seul est en vol à la fois, avec le même timeout que le heartbeat.
+1. À la première connexion, une rafale démarre : chaque `pong` déclenche un nouveau ping 300 ms plus tard (`clockSyncIntervalMs`), jusqu'à 10 mesures (environ 3 s). Les pings sont séquentiels, un seul est en vol à la fois, avec le même timeout que le heartbeat.
 2. Ensuite, le heartbeat (un ping toutes les 10 s) continue d'alimenter la fenêtre glissante : l'offset est réévalué en continu et suit la dérive d'horloge sans rafale supplémentaire.
-3. Après une reconnexion, la fenêtre repart de zéro et une nouvelle rafale démarre. L'offset précédent reste utilisé jusqu'au premier `pong`.
+3. Après une reconnexion, la fenêtre est conservée : la relation entre l'horloge du client et celle du serveur ne change pas, et un seul `pong` à fort RTT ne remplace pas un offset calibré sur 10 mesures. La rafale ne reprend que si la fenêtre n'est pas encore pleine.
 
 ## API
 
 `useWebSocket` retourne en plus :
 
-- `clockOffsetMs: number | null` : offset retenu en ms, `null` tant qu'aucun `pong` n'a été reçu.
-- `serverNow(): number` : `Date.now() + offset`, heure du serveur estimée (ms epoch). Vaut `Date.now()` avant la première mesure. Référence stable, utilisable dans un callback audio sans re-rendu.
+- `clockOffsetMs: number | null` : offset retenu en ms, `null` tant qu'aucune mesure valide n'a été reçue.
+- `serverNow(): number` : `Date.now() + offset`, heure du serveur estimée (ms epoch). Vaut `Date.now()` avant la première mesure valide. Référence stable, utilisable dans un callback audio sans re-rendu.

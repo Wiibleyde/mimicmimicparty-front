@@ -1,11 +1,15 @@
 export type ClockSample = { rttMs: number; offsetMs: number };
 
+/**
+ * `rttMs` doit venir d'une horloge monotone (`performance.now()`), `receivedAt` de `Date.now()`.
+ * Retourne `null` pour une mesure inexploitable (`serverTs` absent, RTT négatif).
+ */
 export function measureClockSample(
-    sentAt: number,
+    rttMs: number,
     serverTs: number,
     receivedAt: number,
-): ClockSample {
-    const rttMs = receivedAt - sentAt;
+): ClockSample | null {
+    if (!Number.isFinite(serverTs) || !(rttMs >= 0)) return null;
     return { rttMs, offsetMs: serverTs + rttMs / 2 - receivedAt };
 }
 
@@ -15,9 +19,6 @@ export function createClockSync(sampleCount: number) {
     return {
         add(sample: ClockSample) {
             samples = [...samples, sample].slice(-sampleCount);
-        },
-        reset() {
-            samples = [];
         },
         isFull() {
             return samples.length >= sampleCount;

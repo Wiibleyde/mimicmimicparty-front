@@ -62,6 +62,7 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
         let heartbeatTimer: ReturnType<typeof setInterval> | undefined;
         let pongTimer: ReturnType<typeof setTimeout> | undefined;
         let clockSyncTimer: ReturnType<typeof setTimeout> | undefined;
+        let pingSentAt = 0;
         const clockSync = createClockSync(CLOCK_SYNC_SAMPLE_COUNT);
 
         const stopHeartbeat = () => {
@@ -95,6 +96,7 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
 
             const sendPing = () => {
                 if (ws.readyState !== WebSocket.OPEN || pongTimer) return;
+                pingSentAt = performance.now();
                 ws.send(JSON.stringify({ type: "ping", payload: { ts: Date.now() } }));
                 // Pas d'attente du handshake de fermeture, qui peut traîner sur un réseau coupé.
                 pongTimer = setTimeout(() => {
@@ -108,7 +110,6 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
             ws.onopen = () => {
                 attempt = 0;
                 setStatus("open");
-                clockSync.reset();
                 sendPing();
                 heartbeatTimer = setInterval(sendPing, heartbeatIntervalMs);
             };
@@ -122,19 +123,16 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
                 if (message.type === "pong") {
                     clearTimeout(pongTimer);
                     pongTimer = undefined;
-                    const receivedAt = Date.now();
-                    setLatencyMs(receivedAt - message.payload.ts);
-                    clockSync.add(
-                        measureClockSample(
-                            message.payload.ts,
-                            message.payload.serverTs,
-                            receivedAt,
-                        ),
-                    );
-                    const offsetMs = clockSync.offsetMs() ?? 0;
-                    clockOffsetRef.current = offsetMs;
-                    setClockOffsetMs(offsetMs);
-                    if (!clockSync.isFull()) {
+                    const rttMs = performance.now() - pingSentAt;
+                    setLatencyMs(Math.round(rttMs));
+                    const sample = measureClockSample(rttMs, message.payload.serverTs, Date.now());
+                    if (sample) {
+                        clockSync.add(sample);
+                        const offsetMs = clockSync.offsetMs() ?? 0;
+                        clockOffsetRef.current = offsetMs;
+                        setClockOffsetMs(offsetMs);
+                    }
+                    if (sample && !clockSync.isFull()) {
                         clockSyncTimer = setTimeout(sendPing, clockSyncIntervalMs);
                     }
                 }

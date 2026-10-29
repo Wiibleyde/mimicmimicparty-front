@@ -2,12 +2,21 @@ import { describe, expect, it } from "vitest";
 import { createClockSync, measureClockSample } from "./clock-sync";
 
 describe("measureClockSample", () => {
-    it("computes the round-trip time and the offset at mid-flight", () => {
-        expect(measureClockSample(1_000, 5_030, 1_040)).toEqual({ rttMs: 40, offsetMs: 4_010 });
+    it("computes the offset at mid-flight", () => {
+        expect(measureClockSample(40, 5_030, 1_040)).toEqual({ rttMs: 40, offsetMs: 4_010 });
     });
 
     it("gives a negative offset when the client is ahead of the server", () => {
-        expect(measureClockSample(1_000, 500, 1_020).offsetMs).toBe(-510);
+        expect(measureClockSample(20, 500, 1_020)?.offsetMs).toBe(-510);
+    });
+
+    it("rejects a sample without a usable server time", () => {
+        expect(measureClockSample(20, Number.NaN, 1_020)).toBeNull();
+        expect(measureClockSample(20, undefined as unknown as number, 1_020)).toBeNull();
+    });
+
+    it("rejects a negative round-trip time", () => {
+        expect(measureClockSample(-5, 500, 1_020)).toBeNull();
     });
 });
 
@@ -41,15 +50,5 @@ describe("createClockSync", () => {
 
         clockSync.add({ rttMs: 10, offsetMs: 1 });
         expect(clockSync.isFull()).toBe(true);
-    });
-
-    it("starts over after a reset", () => {
-        const clockSync = createClockSync(2);
-        clockSync.add({ rttMs: 10, offsetMs: 1 });
-        clockSync.add({ rttMs: 10, offsetMs: 1 });
-        clockSync.reset();
-
-        expect(clockSync.isFull()).toBe(false);
-        expect(clockSync.offsetMs()).toBeNull();
     });
 });

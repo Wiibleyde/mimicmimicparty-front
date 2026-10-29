@@ -129,7 +129,7 @@ describe("useWebSocket", () => {
         });
     });
 
-    it("measures latency from the pong timestamp", () => {
+    it("measures latency as the ping round-trip time", () => {
         const { result } = renderHook(() => useWebSocket("ws://test/ws"));
         act(() => latestSocket().open());
 
@@ -172,8 +172,16 @@ describe("useWebSocket", () => {
                 vi.advanceTimersByTime(1);
             });
         }
-
         expect(socket.sent).toHaveLength(10);
+
+        act(() => {
+            vi.advanceTimersByTime(10_000 - 10 * 320 - 1);
+        });
+        expect(socket.sent).toHaveLength(10);
+        act(() => {
+            vi.advanceTimersByTime(1);
+        });
+        expect(socket.sent).toHaveLength(11);
     });
 
     it("keeps the clock offset of the ping with the smallest round-trip time", () => {
@@ -199,7 +207,41 @@ describe("useWebSocket", () => {
         expect(result.current.serverNow()).toBe(Date.now() - 300);
     });
 
-    it("measures the clock again after a reconnection", () => {
+    it("ignores a pong without server time", () => {
+        const { result } = renderHook(() => useWebSocket("ws://test/ws"));
+        const socket = latestSocket();
+        act(() => socket.open());
+
+        const ping = JSON.parse(socket.sent[0]);
+        act(() => {
+            vi.advanceTimersByTime(20);
+            socket.receive({ type: "pong", payload: { ts: ping.payload.ts } });
+        });
+
+        expect(result.current.clockOffsetMs).toBeNull();
+        expect(result.current.serverNow()).toBe(Date.now());
+    });
+
+    it("measures the round-trip time with a monotonic clock", () => {
+        const { result } = renderHook(() => useWebSocket("ws://test/ws"));
+        const socket = latestSocket();
+        act(() => socket.open());
+
+        const ping = JSON.parse(socket.sent[0]);
+        act(() => {
+            vi.advanceTimersByTime(20);
+            vi.setSystemTime(Date.now() - 1_000);
+            socket.receive({
+                type: "pong",
+                payload: { ts: ping.payload.ts, serverTs: Date.now() - 10 },
+            });
+        });
+
+        expect(result.current.latencyMs).toBe(20);
+        expect(result.current.clockOffsetMs).toBe(0);
+    });
+
+    it("keeps the clock estimate across reconnections", () => {
         const { result } = renderHook(() =>
             useWebSocket("ws://test/ws", {
                 reconnectBaseDelayMs: 100,
@@ -217,7 +259,7 @@ describe("useWebSocket", () => {
         act(() => socket.open());
         answerLastPing(socket, 50, 400);
 
-        expect(result.current.clockOffsetMs).toBe(-400);
+        expect(result.current.clockOffsetMs).toBe(-100);
     });
 
     it("reconnects with a new socket after the connection closes", () => {
