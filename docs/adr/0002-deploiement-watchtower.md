@@ -13,7 +13,7 @@ Le front est déployé sur un serveur Docker unique, comme le back. Le développ
 - **Watchtower** tourne à côté du front (`docker-compose.prod.yml`), surveille GHCR à intervalle fixe (`WATCHTOWER_INTERVAL`, 300 s par défaut) et recrée le conteneur quand le tag `latest` change.
 - **Périmètre** : Watchtower démarre avec `--label-enable`, il ne touche que les conteneurs portant `com.centurylinklabs.watchtower.enable=true`. Le back et tout autre conteneur du serveur sont ignorés.
 - **Image de Watchtower** : le fork maintenu `ghcr.io/nicholas-fedor/watchtower`, version épinglée. L'image `containrrr/watchtower` négocie l'API Docker 1.25 par défaut, que les Docker récents refusent (minimum 1.40).
-- **Authentification** : Watchtower lit les identifiants GHCR du `~/.docker/config.json` du serveur (jeton `read:packages`).
+- **Authentification** : Watchtower reçoit les identifiants GHCR par variables d'environnement (`REPO_USER`, `REPO_PASS`, alimentées par `GHCR_USER` et `GHCR_TOKEN`, jeton `read:packages`), sans dépendre d'un fichier de l'hôte.
 - **Pas d'accès SSH** depuis la CI : le serveur tire l'image, la CI ne pousse rien vers le serveur.
 
 ## Alternatives écartées

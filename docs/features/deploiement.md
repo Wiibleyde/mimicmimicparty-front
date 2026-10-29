@@ -1,6 +1,6 @@
 # Déploiement
 
-Cible : un serveur Linux avec Docker et le plugin Compose, comme le back. Choix : [ADR 0002](../adr/0002-deploiement-watchtower.md). Le HTTPS (et le reverse proxy devant le conteneur) est géré hors de ce dépôt. L'image vient de GHCR ([ADR 0001](../adr/0001-image-de-production-et-registry.md)).
+Cible : un serveur Linux avec Docker et le plugin Compose, comme le back. Choix : [ADR 0002](../adr/0002-deploiement-watchtower.md). Le HTTPS (et le reverse proxy devant le conteneur) est géré hors de ce dépôt. Le front et le back sont deux stacks indépendantes : le navigateur appelle le back par son URL publique (`VITE_API_URL`, `VITE_WS_URL`), les conteneurs ne communiquent pas entre eux. L'image vient de GHCR ([ADR 0001](../adr/0001-image-de-production-et-registry.md)).
 
 `docker-compose.prod.yml` lance deux services :
 
@@ -12,25 +12,26 @@ Cible : un serveur Linux avec Docker et le plugin Compose, comme le back. Choix 
 ## Prérequis
 
 - Docker démarré au boot du serveur (`systemctl enable docker`), pour que les conteneurs reviennent après un redémarrage.
-- Un accès en lecture au paquet GHCR. Le paquet est privé par défaut : `docker login ghcr.io -u <utilisateur>` avec un jeton `read:packages`. Watchtower réutilise ces identifiants : le compose monte `~/.docker/config.json` de l'utilisateur qui lance la commande.
-- Un reverse proxy qui termine le HTTPS et redirige vers le port du front.
+- Un accès en lecture au paquet GHCR. Le paquet est privé par défaut : `docker login ghcr.io -u <utilisateur>` avec un jeton `read:packages`. Watchtower reçoit ses propres identifiants par variables (`GHCR_USER`, `GHCR_TOKEN`) : aucun fichier de l'hôte n'est monté, ce qui marche aussi depuis Portainer.
+- Un réseau Docker externe `proxy_network`, partagé avec le reverse proxy qui termine le HTTPS. Le front n'expose aucun port sur l'hôte : le reverse proxy le joint sur `http://mimicmimicparty-front:8080`.
 
 ## Installation
 
-Récupérer `docker-compose.prod.yml` sur le serveur, puis :
+Le compose se déploie tel quel comme stack Portainer (*Repository* ou *Web editor*), ou sur le serveur avec :
 
 ```bash
 docker compose -f docker-compose.prod.yml up -d
 docker compose -f docker-compose.prod.yml ps
 ```
 
-Variables facultatives (environnement ou fichier `.env` à côté du compose) :
+Variables (*Environment variables* de la stack Portainer, environnement ou fichier `.env` à côté du compose) :
 
 | Variable             | Défaut                                                   | Rôle                                             |
 | -------------------- | -------------------------------------------------------- | ------------------------------------------------ |
 | `FRONT_IMAGE`        | `ghcr.io/mimicmimicparty/mimicmimicparty-front:latest`   | Image du front. Garder `latest` pour que Watchtower déploie les releases |
-| `FRONT_PORT`         | `8080`                                                   | Port publié sur le serveur                       |
 | `WATCHTOWER_INTERVAL`| `300`                                                    | Intervalle de vérification de GHCR, en secondes  |
+| `GHCR_USER`          | Obligatoire                                              | Compte GitHub utilisé par Watchtower pour lire GHCR |
+| `GHCR_TOKEN`         | Obligatoire                                              | Jeton `read:packages` de ce compte               |
 
 ## Déploiement d'une release
 
@@ -77,4 +78,4 @@ docker compose -f docker-compose.prod.yml up -d front
 
 - Délai entre la publication et la mise en ligne : jusqu'à `WATCHTOWER_INTERVAL` secondes.
 - La vérification après déploiement et le rollback automatique sont faits par le workflow Release (voir [release.md](release.md)) : ils dépendent de `PRODUCTION_URL` et d'un `WATCHTOWER_INTERVAL` inférieur au délai du smoke test.
-- Les paquets GHCR privés exigent un `docker login` sur le serveur ; un jeton expiré bloque les mises à jour sans erreur côté front (voir les logs de Watchtower).
+- Les paquets GHCR privés exigent un jeton valide : un `GHCR_TOKEN` expiré bloque les mises à jour sans erreur côté front (voir les logs de Watchtower).
