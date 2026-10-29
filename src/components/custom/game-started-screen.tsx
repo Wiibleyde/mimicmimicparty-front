@@ -14,15 +14,20 @@ const GameStartedScreen = () => {
                     Cette salle a déjà lancé sa partie. Reviens un peu plus tard, ou demande à
                     l'hôte un nouveau lien pour la prochaine.
                 </p>
-                <Button
-                    variant="neutral"
-                    size="lg"
-                    className="w-full"
-                    nativeButton={false}
-                    render={<Link to="/" />}
-                >
-                    Retour à l'accueil
-                </Button>
+                <div className="flex w-full flex-col gap-3">
+                    <Button size="lg" className="w-full">
+                        Attendre la prochaine partie
+                    </Button>
+                    <Button
+                        variant="neutral"
+                        size="lg"
+                        className="w-full"
+                        nativeButton={false}
+                        render={<Link to="/" />}
+                    >
+                        Retour à l'accueil
+                    </Button>
+                </div>
             </div>
         </PageLayout>
     );
