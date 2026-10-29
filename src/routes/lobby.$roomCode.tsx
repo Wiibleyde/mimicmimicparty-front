@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import type { PlayerColorId } from "@/components/custom/color-picker";
+import { useState } from "react";
 import LobbyGameModePanel from "@/components/custom/lobby-game-mode-panel";
 import LobbyInvitePanel from "@/components/custom/lobby-invite-panel";
 import LobbyPlayersPanel from "@/components/custom/lobby-players-panel";
@@ -7,40 +7,18 @@ import LobbySoundPackPanel from "@/components/custom/lobby-sound-pack-panel";
 import PageLayout from "@/components/custom/pagelayout";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { getLobbySession } from "@/lib/lobby-session";
 import { paths } from "@/lib/paths";
 
-type LobbySearch = {
-    pseudo?: string;
-    color?: PlayerColorId;
-    token?: string;
-    playerId?: string;
-    hostId?: string;
-};
-
-const asString = (value: unknown): string | undefined =>
-    typeof value === "string" ? value : undefined;
-
-const PLAYER_COLOR_IDS: PlayerColorId[] = ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"];
-
-const asColor = (value: unknown): PlayerColorId | undefined =>
-    typeof value === "string" && (PLAYER_COLOR_IDS as string[]).includes(value)
-        ? (value as PlayerColorId)
-        : undefined;
-
 export const Route = createFileRoute("/lobby/$roomCode")({
-    validateSearch: (search: Record<string, unknown>): LobbySearch => ({
-        pseudo: asString(search.pseudo),
-        color: asColor(search.color),
-        token: asString(search.token),
-        playerId: asString(search.playerId),
-        hostId: asString(search.hostId),
-    }),
     component: LobbyPage,
 });
 
 function LobbyPage() {
     const { roomCode } = Route.useParams();
-    const { pseudo, color } = Route.useSearch();
+    const [session] = useState(() => getLobbySession(roomCode));
+    const pseudo = session?.pseudo;
+    const color = session?.color;
 
     const hostNickname = pseudo ?? "Toi";
     const hostColor = color ?? "chart-1";

@@ -12,6 +12,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { joinRoom, RoomError } from "@/lib/api/rooms";
+import { storeLobbySession } from "@/lib/lobby-session";
 import { cn } from "@/lib/utils";
 
 const ROOM_CODE_LENGTH = 5;
@@ -28,12 +29,15 @@ type BannerError = {
 type ScreenError = "ROOM_FULL" | "GAME_STARTED";
 
 export const Route = createFileRoute("/join")({
-    validateSearch: (search: Record<string, unknown>): JoinSearch => ({
-        code:
-            typeof search.code === "string" && /^\d{1,5}$/.test(search.code)
-                ? search.code
-                : undefined,
-    }),
+    validateSearch: (search: Record<string, unknown>): JoinSearch => {
+        const code =
+            typeof search.code === "number" && Number.isSafeInteger(search.code)
+                ? String(search.code)
+                : search.code;
+        return {
+            code: typeof code === "string" && /^\d{1,5}$/.test(code) ? code : undefined,
+        };
+    },
     component: JoinPage,
 });
 
@@ -55,16 +59,16 @@ function JoinPage() {
         mutationFn: ({ code, nickname }: { code: string; nickname: string }) =>
             joinRoom(code, nickname),
         onSuccess: (data) => {
+            storeLobbySession(data.code, {
+                pseudo: pseudo.trim(),
+                color,
+                token: data.token,
+                playerId: data.playerId,
+                hostId: data.hostId,
+            });
             navigate({
                 to: "/lobby/$roomCode",
                 params: { roomCode: data.code },
-                search: {
-                    pseudo: pseudo.trim(),
-                    color,
-                    token: data.token,
-                    playerId: data.playerId,
-                    hostId: data.hostId,
-                },
             });
         },
         onError: (error) => {

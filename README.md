@@ -4,7 +4,7 @@ Client web de MimicMimicParty (React + Vite + TypeScript).
 
 ## Prérequis
 
-- [Bun](https://bun.sh) ≥ 1.4
+- [Bun](https://bun.sh), version de `.bun-version`
 
 ## Démarrage
 
@@ -27,15 +27,19 @@ Le client se connecte au serveur WebSocket du back via `VITE_WS_URL`
 
 ## Scripts
 
-| Commande            | Description                                   |
-| ------------------- | --------------------------------------------- |
-| `bun dev`           | Serveur de développement Vite                 |
-| `bun run build`     | Vérification des types + build de production  |
-| `bun run preview`   | Prévisualise le build de production           |
-| `bun run lint`      | Lint avec Biome                               |
-| `bun run format`    | Formate le code avec Biome                    |
-| `bun run check`     | Lint + format + tri des imports (sans écrire) |
-| `bun run check:fix` | Idem, en appliquant les corrections           |
+| Commande             | Description                                   |
+| -------------------- | --------------------------------------------- |
+| `bun dev`            | Serveur de développement Vite                 |
+| `bun run build`      | Vérification des types + build de production  |
+| `bun run preview`    | Prévisualise le build de production           |
+| `bun run test`       | Lance les tests unitaires (Vitest)            |
+| `bun run test:watch` | Tests en mode watch                           |
+| `bun run test:e2e`   | Tests de bout en bout (Playwright)            |
+| `bun run lint`       | Lint avec Biome                               |
+| `bun run format`     | Formate le code avec Biome                    |
+| `bun run check`      | Lint + format + tri des imports (sans écrire) |
+| `bun run check:fix`  | Idem, en appliquant les corrections           |
+| `bun run audit`      | Audit des dépendances (high et critical)      |
 
 ## Ajouter un composant Neobrutalism
 
@@ -80,12 +84,16 @@ docker run --rm -p 5173:5173 -v "$PWD":/app -v /app/node_modules --env-file .env
 
 L'image construit l'application avec Bun puis la sert avec nginx (port 8080, utilisateur non root, fallback SPA sur `index.html`).
 
-`VITE_WS_URL` est injectée à la compilation par Vite : elle doit être passée en `--build-arg` et ne peut pas être changée au lancement du conteneur.
+`VITE_WS_URL` et `VITE_API_URL` sont injectées à la compilation par Vite : elles doivent être passées en `--build-arg` et ne peuvent pas être changées au lancement du conteneur. `APP_VERSION` (facultatif, `dev` par défaut) alimente `/version.json`.
 
 ```bash
-docker build --build-arg VITE_WS_URL=wss://example.com/ws -t mimicmimicparty-front .
+docker build --build-arg VITE_WS_URL=wss://example.com/ws --build-arg VITE_API_URL=https://example.com -t mimicmimicparty-front .
 docker run --rm -p 8080:8080 mimicmimicparty-front
 ```
+
+### Déploiement
+
+Le déploiement en production (GHCR, Watchtower) est décrit dans `docs/features/deploiement.md`.
 
 ## Lint & format
 
@@ -93,7 +101,7 @@ Le lint et le formatage sont gérés par [Biome](https://biomejs.dev) (`biome.js
 
 ## CI
 
-GitHub Actions (`.github/workflows/ci.yml`) exécute `biome ci` et `bun run build` sur chaque pull request et sur `main`.
+GitHub Actions (`.github/workflows/ci.yml`) exécute `biome ci`, `bun run build` et la vérification de la version de Bun sur chaque pull request et sur `dev`. La publication d'une version passe par le workflow `Release` (`docs/features/release.md`). Détail des jobs dans `docs/features/ci.md`.
 
 ## Documentation
 
