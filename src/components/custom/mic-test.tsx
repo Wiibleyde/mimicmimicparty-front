@@ -19,7 +19,7 @@ const MicTest = () => {
     const isGranted = status === "granted";
 
     return (
-        <div className="flex w-full items-center gap-2.5 rounded-base border-2 border-border bg-secondary-background px-3 py-2.5 md:gap-3 md:px-[14px] md:py-3">
+        <div className="flex w-full items-center gap-2.5 rounded-base border-2 border-border bg-secondary-background px-3 py-2.5 md:gap-3 md:px-3.5 md:py-3">
             <div
                 className={`size-3 shrink-0 rounded-full ${isGranted ? "bg-chart-4" : "bg-muted-foreground"}`}
             />
@@ -36,7 +36,7 @@ const MicTest = () => {
                         <div
                             // biome-ignore lint/suspicious/noArrayIndexKey: barres à position fixe
                             key={index}
-                            className="w-[5px] shrink-0 rounded-[3px] bg-chart-4 md:w-1.5"
+                            className="w-1.25 shrink-0 rounded-[3px] bg-chart-4 md:w-1.5"
                             style={{
                                 height: `${MIN_BAR_HEIGHT_PX + level * (MAX_BAR_HEIGHT_PX - MIN_BAR_HEIGHT_PX)}px`,
                             }}
