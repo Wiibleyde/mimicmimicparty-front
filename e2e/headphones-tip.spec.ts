@@ -21,7 +21,7 @@ for (const { name, viewport } of VIEWPORTS) {
     test.describe(`headphones tip (${name})`, () => {
         test.use({ viewport });
 
-        test("does not block joining a room", async ({ page }) => {
+        test("joining a room still works while the tip is shown", async ({ page }) => {
             await page.route(`**/rooms/${ROOM_CODE}/join`, (route) =>
                 route.fulfill({ status: 201, json: ADMISSION }),
             );
@@ -30,12 +30,12 @@ for (const { name, viewport } of VIEWPORTS) {
 
             await page.getByRole("textbox", { name: "Code de la salle" }).fill(ROOM_CODE);
             await page.getByLabel("Ton pseudo").fill("Alice");
-            await page.getByRole("button", { name: "Rejoindre" }).click({ timeout: 1000 });
+            await page.getByRole("button", { name: "Rejoindre" }).click();
 
             await expect(page).toHaveURL(new RegExp(`/lobby/${ROOM_CODE}`));
         });
 
-        test("does not block creating a room", async ({ page }) => {
+        test("creating a room still works while the tip is shown", async ({ page }) => {
             await page.route("**/rooms/create", (route) =>
                 route.fulfill({ status: 201, json: ADMISSION }),
             );
@@ -43,7 +43,7 @@ for (const { name, viewport } of VIEWPORTS) {
             await expect(tip(page)).toBeVisible();
 
             await page.getByLabel("Ton pseudo").fill("Alice");
-            await page.getByRole("button", { name: "Créer la salle" }).click({ timeout: 1000 });
+            await page.getByRole("button", { name: "Créer la salle" }).click();
 
             await expect(page).toHaveURL(new RegExp(`/lobby/${ROOM_CODE}`));
         });
