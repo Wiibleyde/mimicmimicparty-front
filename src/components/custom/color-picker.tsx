@@ -11,6 +11,9 @@ export const PLAYER_COLORS = [
 
 export type PlayerColorId = (typeof PLAYER_COLORS)[number]["id"];
 
+export const playerColorClassName = (color: PlayerColorId) =>
+    PLAYER_COLORS.find((c) => c.id === color)?.className ?? "bg-chart-1";
+
 interface ColorPickerProps {
     value: PlayerColorId;
     onChange: (value: PlayerColorId) => void;

@@ -88,6 +88,8 @@ jobs:
       - name: Rendre le workspace à l'utilisateur du runner
         if: always()
         run: |
+          # Une annulation laisse des workers Playwright vivants qui recréent test-results après le chown.
+          pkill -f playwright && sleep 2 || true
           owner=$(stat -c '%u:%g' "$GITHUB_WORKSPACE/..")
           chown -R "$owner" "$GITHUB_WORKSPACE" "$HOME"
 
