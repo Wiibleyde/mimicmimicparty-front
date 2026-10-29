@@ -6,7 +6,7 @@ const LobbySoundPackSummary = () => {
             <p className="font-grotesque text-2xl font-bold text-foreground">Pack de sons</p>
             <div className="flex flex-wrap items-start gap-2.5">
                 <Button type="button" size="sm">
-                    Animaux
+                    Aléatoire
                 </Button>
             </div>
         </div>
