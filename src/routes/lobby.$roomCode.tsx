@@ -92,7 +92,10 @@ function LobbyPage() {
                               }
                             : { label: "Toi", className: "bg-background text-foreground" }
                         : player.lobbyReady
-                          ? { label: "Prêt·e", className: "bg-chart-4 text-main-foreground" }
+                          ? {
+                                label: "Prêt·e",
+                                className: "bg-chart-4 text-main-foreground",
+                            }
                           : {
                                 label: "Pas encore prêt·e",
                                 className: "bg-background text-muted-foreground",
@@ -180,7 +183,7 @@ function LobbyPage() {
                         <>
                             <p className="text-sm text-muted-foreground">
                                 {otherPlayersCount === 0
-                                    ? "Aucun autre joueur pour l'instant. Tu peux lancer quand tu veux, même seul·e."
+                                    ? "Aucun autre joueur pour l'instant. Il faut au moins 2 joueurs pour lancer."
                                     : notReadyCount > 0
                                       ? `${notReadyCount} joueur${notReadyCount > 1 ? "s" : ""} sur ${otherPlayersCount} pas encore prêt${notReadyCount > 1 ? "s" : ""}.`
                                       : `${otherPlayersCount} joueur${otherPlayersCount > 1 ? "s" : ""} dans la salle, tout le monde est prêt.`}
@@ -189,7 +192,7 @@ function LobbyPage() {
                                 type="button"
                                 size="lg"
                                 className="w-full text-base"
-                                disabled={notReadyCount > 0}
+                                disabled={otherPlayersCount === 0 || notReadyCount > 0}
                             >
                                 Lancer la partie
                             </Button>
