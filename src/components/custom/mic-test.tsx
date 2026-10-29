@@ -1,20 +1,21 @@
 import { Button } from "@/components/ui/button";
 import { useMicLevel } from "@/hooks/use-mic-level";
+import type { MicrophoneStatus } from "@/hooks/use-microphone";
 
 const BAR_COUNT = 10;
 const MIN_BAR_HEIGHT_PX = 4;
 const MAX_BAR_HEIGHT_PX = 25;
 
-const STATUS_TITLE: Record<string, string> = {
+const STATUS_TITLE: Record<MicrophoneStatus, string> = {
     idle: "Tester le micro",
-    requesting: "Demande d'accès au micro…",
+    prompting: "Demande d'accès au micro…",
     granted: "Micro autorisé",
     denied: "Micro refusé",
-    unsupported: "Micro indisponible",
+    error: "Micro indisponible",
 };
 
 const MicTest = () => {
-    const { status, levels, start, stop } = useMicLevel(BAR_COUNT);
+    const { status, levels, errorMessage, request, release } = useMicLevel(BAR_COUNT);
     const isGranted = status === "granted";
 
     return (
@@ -22,9 +23,12 @@ const MicTest = () => {
             <div
                 className={`size-3 shrink-0 rounded-full ${isGranted ? "bg-chart-4" : "bg-muted-foreground"}`}
             />
-            <p className="min-w-0 flex-1 truncate font-bold text-base text-foreground">
-                {STATUS_TITLE[status]}
-            </p>
+            <div className="min-w-0 flex-1">
+                <p className="truncate font-bold text-base text-foreground">
+                    {STATUS_TITLE[status]}
+                </p>
+                {errorMessage && <p className="text-muted-foreground text-sm">{errorMessage}</p>}
+            </div>
 
             {isGranted && (
                 <div className="flex shrink-0 items-center gap-1">
@@ -41,17 +45,15 @@ const MicTest = () => {
                 </div>
             )}
 
-            {status !== "unsupported" && (
-                <Button
-                    type="button"
-                    variant="neutral"
-                    size="sm"
-                    onClick={isGranted ? stop : start}
-                    disabled={status === "requesting"}
-                >
-                    {isGranted ? "Couper" : status === "denied" ? "Réessayer" : "Tester"}
-                </Button>
-            )}
+            <Button
+                type="button"
+                variant="neutral"
+                size="sm"
+                onClick={isGranted ? release : request}
+                disabled={status === "prompting"}
+            >
+                {isGranted ? "Couper" : errorMessage ? "Réessayer" : "Tester"}
+            </Button>
         </div>
     );
 };
