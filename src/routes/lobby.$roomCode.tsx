@@ -169,7 +169,7 @@ function LobbyPage() {
                                     ? "Aucun autre joueur pour l'instant. Il faut au moins 2 joueurs pour lancer."
                                     : notReadyCount > 0
                                       ? `${notReadyCount} joueur${notReadyCount > 1 ? "s" : ""} sur ${otherPlayersCount} pas encore prêt${notReadyCount > 1 ? "s" : ""}.`
-                                      : `${otherPlayersCount} joueur${otherPlayersCount > 1 ? "s" : ""} dans la salle, tout le monde est prêt.`}
+                                      : `${otherPlayersCount} autre${otherPlayersCount > 1 ? "s" : ""} joueur${otherPlayersCount > 1 ? "s" : ""} dans la salle, tout le monde est prêt.`}
                             </p>
                             <Button
                                 type="button"
