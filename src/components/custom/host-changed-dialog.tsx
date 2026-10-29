@@ -1,11 +1,8 @@
-import { PLAYER_COLORS, type PlayerColorId } from "@/components/custom/color-picker";
+import type { PlayerColorId } from "@/components/custom/color-picker";
+import PlayerAvatar from "@/components/custom/player-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
-
-const colorClassName = (color: PlayerColorId) =>
-    PLAYER_COLORS.find((c) => c.id === color)?.className ?? "bg-chart-1";
 
 type HostChangedDialogProps = {
     previousHostNickname: string;
@@ -35,14 +32,7 @@ const HostChangedDialog = ({
                     la partie. Personne d'autre n'est parti.
                 </DialogDescription>
                 <div className="flex w-full items-center gap-2.5">
-                    <div
-                        className={cn(
-                            "flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-border font-bold text-foreground",
-                            colorClassName(newHostColor),
-                        )}
-                    >
-                        {newHostNickname.charAt(0).toUpperCase()}
-                    </div>
+                    <PlayerAvatar nickname={newHostNickname} color={newHostColor} size="sm" />
                     <p className="font-bold text-foreground">{newHostNickname}</p>
                     <Badge className="bg-chart-2 text-main-foreground">Nouvel hôte</Badge>
                 </div>
