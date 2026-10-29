@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { PlayerColorId } from "@/components/custom/color-picker";
 import ConnectionLostToast from "@/components/custom/connection-lost-toast";
+import HostChangedDialog from "@/components/custom/host-changed-dialog";
 import LobbyGameModePanel from "@/components/custom/lobby-game-mode-panel";
 import LobbyGameModeSummary from "@/components/custom/lobby-game-mode-summary";
 import LobbyInvitePanel from "@/components/custom/lobby-invite-panel";
@@ -34,6 +36,12 @@ const INITIAL_CONNECTION: ConnectionInfo = {
     retryNow: () => {},
 };
 
+type HostChangeNotice = {
+    previousHostNickname: string;
+    newHostNickname: string;
+    newHostColor: PlayerColorId;
+};
+
 const WAIT_INDICATOR_BAR_HEIGHTS = [6, 20, 9, 9, 8, 14];
 
 const WS_URL = import.meta.env.VITE_WS_URL ?? "ws://localhost:3000/ws";
@@ -50,8 +58,24 @@ function LobbyPage() {
     const [ready, setReady] = useState(() => getStoredReady(roomCode, you));
     const [roomState, setRoomState] = useState<RoomState | null>(null);
     const [connection, setConnection] = useState<ConnectionInfo>(INITIAL_CONNECTION);
+    const [hostChangeNotice, setHostChangeNotice] = useState<HostChangeNotice | null>(null);
+    const previousRoomStateRef = useRef<RoomState | null>(null);
     const nickname = pseudo ?? "Toi";
     const playerColor = color ?? "chart-1";
+
+    useEffect(() => {
+        const previous = previousRoomStateRef.current;
+        previousRoomStateRef.current = roomState;
+        if (!previous || !roomState || previous.hostId === roomState.hostId) return;
+        const previousHost = previous.players.find((player) => player.id === previous.hostId);
+        const newHost = roomState.players.find((player) => player.id === roomState.hostId);
+        if (!previousHost || !newHost) return;
+        setHostChangeNotice({
+            previousHostNickname: previousHost.nickname,
+            newHostNickname: newHost.nickname,
+            newHostColor: newHost.color,
+        });
+    }, [roomState]);
 
     const currentHostId = roomState?.hostId ?? hostId;
     const isHost = !currentHostId || !playerId || currentHostId === playerId;
@@ -151,6 +175,14 @@ function LobbyPage() {
                 <ConnectionLostToast
                     retryInMs={connection.retryInMs}
                     onRetry={connection.retryNow}
+                />
+            )}
+            {hostChangeNotice && (
+                <HostChangedDialog
+                    previousHostNickname={hostChangeNotice.previousHostNickname}
+                    newHostNickname={hostChangeNotice.newHostNickname}
+                    newHostColor={hostChangeNotice.newHostColor}
+                    onAcknowledge={() => setHostChangeNotice(null)}
                 />
             )}
             <PageLayout

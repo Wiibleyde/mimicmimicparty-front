@@ -21,7 +21,9 @@ par défaut.
   toi et pour les autres onglets ouverts sur la même salle. Avant la première mise à jour reçue
   (connexion en cours), un état de repli local (toi seul·e) s'affiche. Une seule place vide "En
   attente d'un joueur…" est affichée à la fois (pas une par place restante jusqu'à
-  `ROOM_CAPACITY = 8`, cf. `rooms.md`), tant que la salle n'est pas pleine.
+  `ROOM_CAPACITY = 8`, cf. `rooms.md`), tant que la salle n'est pas pleine. Si l'hôte quitte, le
+  back réassigne automatiquement l'hôte et une modale prévient les joueurs restants (voir
+  `hote-parti.md`).
 - **Mode de jeu** / **Pack de sons** : seuls "Classique" (mode) et "Aléatoire" (pack) sont
   réellement prévus côté back pour l'instant ; les autres (Chaos, Entraînement, Animaux, Machines,
   Voix) sont affichés désactivés avec un badge "Bientôt", non sélectionnables. Sélection en état
