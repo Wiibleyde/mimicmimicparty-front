@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSoundLoader, SoundLoadError } from "./sound-loader";
 
 const buffer = { duration: 1 } as AudioBuffer;
@@ -19,7 +19,33 @@ function setup(responses: Array<Response | Error>) {
     return { loader, fetchFn, decode };
 }
 
+afterEach(() => {
+    vi.unstubAllGlobals();
+});
+
 describe("createSoundLoader", () => {
+    it("aborts a download that takes too long and tries again", async () => {
+        const signals: AbortSignal[] = [];
+        const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
+            const signal = init?.signal as AbortSignal;
+            signals.push(signal);
+            if (signals.length > 1) return Promise.resolve(okResponse());
+            return new Promise<Response>((_resolve, reject) => {
+                signal.addEventListener("abort", () => reject(signal.reason));
+            });
+        });
+        vi.stubGlobal("fetch", fetchMock);
+        const loader = createSoundLoader({
+            decode: async () => buffer,
+            retryDelayMs: 0,
+            timeoutMs: 20,
+        });
+
+        await expect(loader.load("s1", "/a.mp3")).resolves.toBe(buffer);
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        expect(signals[0]?.aborted).toBe(true);
+    });
+
     it("downloads and decodes a sound", async () => {
         const { loader, fetchFn, decode } = setup([okResponse()]);
 
