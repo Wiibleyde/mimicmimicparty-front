@@ -2,8 +2,12 @@ import type { PlayerColorId } from "@/components/custom/color-picker";
 
 export type ClientMessage =
     | { type: "ping"; payload: { ts: number } }
-    | { type: "echo"; payload: { text: string } }
-    | { type: "lobby_ready"; payload: { ready: boolean } };
+    | { type: "start_game" }
+    | { type: "lobby_ready"; payload: { ready: boolean } }
+    | { type: "ready"; payload: { roundId: string } }
+    | { type: "playback_started"; payload: { roundId: string; playedAt: number } }
+    | { type: "imitation_submitted"; payload: { roundId: string } }
+    | { type: "echo"; payload: { text: string } };
 
 export type RoomPlayer = {
     id: string;
@@ -12,24 +16,67 @@ export type RoomPlayer = {
     lobbyReady: boolean;
 };
 
+export type Phase = "lobby" | "loading" | "listening" | "imitating" | "results" | "finished";
+
+export type PhaseRound = {
+    id: string;
+    index: number;
+    total: number;
+    soundId: string | null;
+    /** Chemin relatif (`/sounds/{id}/playback.mp3`), à préfixer par l'URL de l'API. */
+    soundUrl: string | null;
+    startAt: number | null;
+    scores: Record<string, number>;
+};
+
+export type PhaseChange = { phase: Phase; round: PhaseRound | null; deadline: number | null };
+
+export type ReadyProgress = { roundId: string; ready: number; total: number };
+
+export type PlaybackReport = {
+    roundId: string;
+    startAt: number;
+    players: { playerId: string; deltaMs: number }[];
+    spreadMs: number;
+};
+
 export type ServerMessage =
     | { type: "welcome"; payload: { clientId: string } }
-    | { type: "pong"; payload: { ts: number; serverTs: number } }
-    | { type: "echo"; payload: { text: string } }
-    | { type: "error"; payload: { code: ErrorCode; message: string } }
     | {
           type: "players_updated";
           payload: { hostId: string; players: RoomPlayer[] };
-      };
+      }
+    | { type: "game_started" }
+    | { type: "phase_changed"; payload: PhaseChange }
+    | { type: "ready_progress"; payload: ReadyProgress }
+    | { type: "round_started"; payload: { roundId: string; startAt: number } }
+    | { type: "playback_report"; payload: PlaybackReport }
+    | { type: "pong"; payload: { ts: number; serverTs: number } }
+    | { type: "echo"; payload: { text: string } }
+    | { type: "error"; payload: { code: ErrorCode; message: string } };
 
-export type ErrorCode = "INVALID_JSON" | "INVALID_MESSAGE";
+export type ErrorCode =
+    | "INVALID_JSON"
+    | "INVALID_MESSAGE"
+    | "NOT_HOST"
+    | "GAME_ALREADY_STARTED"
+    | "PLAYERS_NOT_READY"
+    | "NOT_ENOUGH_SOUNDS"
+    | "ROUND_NOT_FOUND"
+    | "INVALID_PHASE"
+    | "INTERNAL_ERROR";
 
 const SERVER_MESSAGE_TYPES = new Set<string>([
     "welcome",
+    "players_updated",
+    "game_started",
+    "phase_changed",
+    "ready_progress",
+    "round_started",
+    "playback_report",
     "pong",
     "echo",
     "error",
-    "players_updated",
 ]);
 
 export function parseServerMessage(raw: unknown): ServerMessage | null {

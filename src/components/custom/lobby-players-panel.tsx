@@ -36,7 +36,9 @@ const LobbyPlayersPanel = ({ players }: LobbyPlayersPanelProps) => {
                     >
                         <PlayerAvatar nickname={player.nickname} color={player.color} />
                         <div className="flex min-w-0 flex-1 flex-col">
-                            <p className="font-bold text-base text-foreground">{player.nickname}</p>
+                            <p className="truncate font-bold text-base text-foreground">
+                                {player.nickname}
+                            </p>
                             <p className="text-sm text-muted-foreground">{player.subline}</p>
                         </div>
                         {player.badge && (

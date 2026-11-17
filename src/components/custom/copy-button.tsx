@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 
 const COPIED_LABEL_DURATION_MS = 1500;
@@ -11,12 +11,16 @@ type CopyButtonProps = {
 
 const CopyButton = ({ value, label, className }: CopyButtonProps) => {
     const [copied, setCopied] = useState(false);
+    const resetTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+    useEffect(() => () => clearTimeout(resetTimeoutRef.current), []);
 
     const handleCopy = async () => {
         try {
             await navigator.clipboard.writeText(value);
             setCopied(true);
-            setTimeout(() => setCopied(false), COPIED_LABEL_DURATION_MS);
+            clearTimeout(resetTimeoutRef.current);
+            resetTimeoutRef.current = setTimeout(() => setCopied(false), COPIED_LABEL_DURATION_MS);
         } catch {
             // Presse-papiers indisponible (permission refusée, contexte non sécurisé) : rien à afficher.
         }

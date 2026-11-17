@@ -44,7 +44,8 @@ const ResultCard = ({
                         alt=""
                         width={150}
                         height={150}
-                        className="size-37.5"
+                        className="size-37.5 select-none"
+                        draggable={false}
                     />
                     <p className="font-mono text-xs leading-[1.3] font-bold tracking-[0.12em] text-muted-foreground uppercase">
                         Ta prise

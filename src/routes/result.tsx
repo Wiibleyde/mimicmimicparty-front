@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import PageLayout from "@/components/custom/pagelayout";
 import ResultCard from "@/components/custom/result-card";
 import Score, { type ScorePlayer } from "@/components/custom/score";
@@ -46,7 +46,6 @@ const PEAK_COUNT = 34;
 const chatEnabled = true;
 
 function ResultPage() {
-    const navigate = useNavigate();
     const originalPlayer = useAudioPlayer(originalAudioUrl);
     const takePlayer = useAudioPlayer(takeAudioUrl);
     const originalPeaks = useAudioPeaks(originalAudioUrl, PEAK_COUNT);
@@ -65,8 +64,9 @@ function ResultPage() {
                     variant="noShadow"
                     size="sm"
                     key="quit"
-                    className="bg-secondary-background cursor-pointer"
-                    onClick={() => navigate({ to: "/" })}
+                    className="bg-secondary-background"
+                    nativeButton={false}
+                    render={<Link to="/" />}
                 >
                     Quitter
                 </Button>,
