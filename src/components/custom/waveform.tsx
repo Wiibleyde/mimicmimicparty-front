@@ -1,14 +1,20 @@
 import { cn } from "@/lib/utils";
 
-const MAX_BAR_HEIGHT = 114;
+export const MAX_BAR_HEIGHT = 114;
 
 type WaveformProps = {
     bars: number[];
     progress: number;
     className?: string;
+    playedClassName?: string;
 };
 
-export function Waveform({ bars, progress, className }: WaveformProps) {
+export function Waveform({
+    bars,
+    progress,
+    className,
+    playedClassName = "bg-main",
+}: WaveformProps) {
     const played = Math.round(Math.min(Math.max(progress, 0), 1) * bars.length);
 
     return (
@@ -29,7 +35,7 @@ export function Waveform({ bars, progress, className }: WaveformProps) {
                     style={{ height: `${(h / MAX_BAR_HEIGHT) * 100}%` }}
                     className={cn(
                         "max-w-1.75 min-w-0 flex-1 rounded-[3.5px]",
-                        i < played ? "bg-main" : "bg-muted-foreground opacity-35",
+                        i < played ? playedClassName : "bg-muted-foreground opacity-35",
                     )}
                 />
             ))}

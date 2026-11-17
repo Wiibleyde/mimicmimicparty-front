@@ -20,8 +20,14 @@ type MicTestProps = {
 };
 
 const MicTest = ({ onStatusChange }: MicTestProps) => {
-    const { status, levels, errorMessage, request, release } = useMicLevel(BAR_COUNT);
+    const { status, levels, errorMessage, request, release, setEnabled } = useMicLevel(BAR_COUNT);
     const isGranted = status === "granted";
+
+    useEffect(() => {
+        if (!isGranted) return;
+        setEnabled(true);
+        return () => setEnabled(false);
+    }, [isGranted, setEnabled]);
 
     useEffect(() => {
         onStatusChange?.(status);

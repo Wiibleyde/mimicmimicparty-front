@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { type UseMicrophoneResult, useMicrophone } from "@/hooks/use-microphone";
+import { sharedAudioContext } from "@/lib/audio-context";
 
 export type UseMicLevelResult = UseMicrophoneResult & {
     levels: number[];
@@ -7,16 +8,19 @@ export type UseMicLevelResult = UseMicrophoneResult & {
 
 export function useMicLevel(barCount: number): UseMicLevelResult {
     const microphone = useMicrophone();
-    const { stream } = microphone;
+    const { stream, enabled, request: requestMicrophone } = microphone;
     const [levels, setLevels] = useState<number[]>(() => Array(barCount).fill(0));
 
     useEffect(() => {
-        if (!stream) return;
+        // Pas d'analyse quand la piste ne capte pas : évite un rendu par frame pour des niveaux à 0.
+        if (!stream || !enabled) return;
 
-        const audioContext = new AudioContext();
+        const audioContext = sharedAudioContext();
+        audioContext.resume().catch(() => undefined);
         const analyser = audioContext.createAnalyser();
         analyser.fftSize = 64;
-        audioContext.createMediaStreamSource(stream).connect(analyser);
+        const source = audioContext.createMediaStreamSource(stream);
+        source.connect(analyser);
 
         const data = new Uint8Array(analyser.frequencyBinCount);
         const bucketSize = Math.max(1, Math.floor(data.length / barCount));
@@ -27,7 +31,10 @@ export function useMicLevel(barCount: number): UseMicLevelResult {
             setLevels(
                 Array.from({ length: barCount }, (_, index) => {
                     const bucket = data.slice(index * bucketSize, (index + 1) * bucketSize);
-                    const average = bucket.reduce((sum, value) => sum + value, 0) / bucket.length;
+                    const average =
+                        bucket.length > 0
+                            ? bucket.reduce((sum, value) => sum + value, 0) / bucket.length
+                            : 0;
                     return average / 255;
                 }),
             );
@@ -37,10 +44,18 @@ export function useMicLevel(barCount: number): UseMicLevelResult {
 
         return () => {
             cancelAnimationFrame(frameId);
-            audioContext.close();
+            source.disconnect();
+            analyser.disconnect();
             setLevels(Array(barCount).fill(0));
         };
-    }, [stream, barCount]);
+    }, [stream, enabled, barCount]);
 
-    return { ...microphone, levels };
+    const request = useCallback(() => {
+        sharedAudioContext()
+            .resume()
+            .catch(() => undefined);
+        requestMicrophone();
+    }, [requestMicrophone]);
+
+    return { ...microphone, request, levels };
 }
