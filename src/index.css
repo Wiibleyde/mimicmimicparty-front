@@ -195,6 +195,25 @@ body {
     html {
         @apply font-sans;
     }
+    button:not(:disabled),
+    [role="button"]:not([aria-disabled="true"]) {
+        cursor: pointer;
+    }
+}
+/* Les variantes de ui/button.tsx décalent le bouton de son ombre (4px) au survol : sans zone de
+   survol élargie, un pointeur posé près du bord se retrouve hors du bouton déplacé et le survol
+   clignote. 6px = décalage de l'ombre + bordure. */
+@layer components {
+    [data-slot="button"] {
+        position: relative;
+    }
+    @media (hover: hover) {
+        [data-slot="button"]:hover::after {
+            content: "";
+            position: absolute;
+            inset: -6px;
+        }
+    }
 }
 /* ui/toast.tsx est généré par shadcn : sa couleur de fond se surcharge ici, hors @layer pour passer devant les utilitaires. */
 [data-slot="toast"] {
