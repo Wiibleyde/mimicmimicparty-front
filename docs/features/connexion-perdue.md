@@ -26,3 +26,10 @@ Le `token` WebSocket est à usage unique : il ne sert qu'à la première connexi
 `useWebSocket` accepte l'option `reconnect: { url, handshake }`. Toute connexion après la première ouvre `url` (`/ws?rejoin`) et envoie `handshake` (`rejoin { code, sessionToken }`) avant le premier ping. Le back restaure alors le joueur et renvoie l'état courant (voir le `rooms.md` du back), puis `players_updated` et l'état de phase sont appliqués comme à la première connexion.
 
 Si le back répond `INVALID_SESSION` (délai de grâce de 30 s dépassé, salle fermée), la session locale est effacée et le joueur est renvoyé sur l'accueil.
+
+## Joueurs déconnectés ou revenus (SCRUM-89)
+
+Le back diffuse `player_disconnected` et `player_reconnected` (`{ playerId }`) aux autres joueurs, et `players_updated` porte `connected` pour chaque joueur. Dans le lobby :
+
+- un joueur déconnecté reste dans la liste avec le badge "Déconnecté·e" ;
+- un toast (`useToastManager`, 4 s) annonce "X a perdu la connexion" puis "X est de retour" ; le joueur local ne reçoit pas de toast pour lui-même.

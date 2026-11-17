@@ -38,6 +38,14 @@ describe("parseServerMessage", () => {
         ).not.toBeNull();
     });
 
+    it("accepts player_disconnected and player_reconnected", () => {
+        for (const type of ["player_disconnected", "player_reconnected"]) {
+            expect(
+                parseServerMessage(JSON.stringify({ type, payload: { playerId: "p1" } })),
+            ).toEqual({ type, payload: { playerId: "p1" } });
+        }
+    });
+
     it("rejects an unknown message type", () => {
         expect(parseServerMessage(JSON.stringify({ type: "unknown", payload: {} }))).toBeNull();
     });

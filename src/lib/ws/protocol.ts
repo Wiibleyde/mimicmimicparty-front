@@ -48,6 +48,8 @@ export type ServerMessage =
           type: "players_updated";
           payload: { hostId: string; players: RoomPlayer[] };
       }
+    | { type: "player_disconnected"; payload: { playerId: string } }
+    | { type: "player_reconnected"; payload: { playerId: string } }
     | { type: "game_started" }
     | { type: "phase_changed"; payload: PhaseChange }
     | { type: "ready_progress"; payload: ReadyProgress }
@@ -72,6 +74,8 @@ export type ErrorCode =
 const SERVER_MESSAGE_TYPES = new Set<string>([
     "welcome",
     "players_updated",
+    "player_disconnected",
+    "player_reconnected",
     "game_started",
     "phase_changed",
     "ready_progress",
