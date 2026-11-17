@@ -27,3 +27,6 @@ dist-ssr
 .direnv
 test-results
 playwright-report
+
+# rapports de qualité (artefact de la CI)
+/reports

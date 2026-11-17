@@ -21,6 +21,7 @@ Client web React 19 + Vite + TypeScript, géré avec Bun. Voir `README.md` pour 
 - `src/lib/sentry.ts` : init Sentry (désactivé sans `VITE_SENTRY_DSN`) et `errorReporter`, seul point d'envoi des erreurs. Les erreurs de route remontent par `defaultOnCatch` du routeur (`src/router.tsx`), les query strings sont retirées avant envoi, voir `docs/features/sentry.md`.
 - Configuration via variables `VITE_*` (voir `.env.example`).
 - CI GitHub Actions (`.github/workflows/ci.yml`) : exécute `biome ci .`, `bun run build` et `scripts/check-bun-version.sh` (versions de Bun alignées sur `.bun-version`) sur chaque PR et sur `dev`. Voir `docs/features/ci.md`.
+- Qualité : job `quality` (couverture Vitest, jscpd, knip, Semgrep) et quality gate de `scripts/quality-report.ts`, voir `docs/features/qualite.md`.
 
 ## Commentaires
 
@@ -54,6 +55,7 @@ Crée le dossier s'il n'existe pas. Mets à jour la doc concernée dans la même
 ## Git
 
 - Branches : `feature/SCRUM-XX-description-courte`. Les PR ciblent `dev` ; `main` ne reçoit que les releases (workflow Release, voir `docs/features/release.md`).
+- Ne jamais merger une PR dont le job `quality` échoue : le blocage est une convention, GitHub ne l'impose pas (voir `docs/features/qualite.md`).
 - Commits au format Conventional Commits avec le ticket Jira : `feat: add X (SCRUM-XX)`.
 - Titre de PR : `[SCRUM-XX] Description`.
 - Pas de ligne `Co-Authored-By` ni de mention "Generated with" dans les commits et PR.

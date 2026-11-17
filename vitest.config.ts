@@ -10,6 +10,19 @@ export default defineConfig({
     test: {
         environment: "jsdom",
         setupFiles: ["./src/test/setup.ts"],
-        include: ["src/**/*.test.{ts,tsx}"],
+        include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.ts"],
+        coverage: {
+            provider: "v8",
+            reporter: ["lcov", "text-summary"],
+            reportsDirectory: "reports/coverage",
+            include: ["src/**/*.{ts,tsx}"],
+            exclude: [
+                "src/components/ui/**",
+                "src/routeTree.gen.ts",
+                "src/test/**",
+                "src/**/*.test.{ts,tsx}",
+                "src/**/*.d.ts",
+            ],
+        },
     },
 });
