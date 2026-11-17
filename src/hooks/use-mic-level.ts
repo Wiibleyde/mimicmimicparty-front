@@ -15,7 +15,7 @@ export function useMicLevel(barCount: number): UseMicLevelResult {
         if (!stream) return;
 
         const audioContext = sharedAudioContext();
-        audioContext.resume().catch(() => setLevels(Array(barCount).fill(0)));
+        audioContext.resume().catch(() => undefined);
         const analyser = audioContext.createAnalyser();
         analyser.fftSize = 64;
         const source = audioContext.createMediaStreamSource(stream);
@@ -49,5 +49,12 @@ export function useMicLevel(barCount: number): UseMicLevelResult {
         };
     }, [stream, barCount]);
 
-    return { ...microphone, levels };
+    const request = () => {
+        sharedAudioContext()
+            .resume()
+            .catch(() => undefined);
+        microphone.request();
+    };
+
+    return { ...microphone, request, levels };
 }

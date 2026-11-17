@@ -9,6 +9,7 @@ export type UseMicrophoneResult = {
     /** Déclenche la demande de permission micro. N'est jamais appelé automatiquement. */
     request: () => void;
     release: () => void;
+    setEnabled: (enabled: boolean) => void;
 };
 
 const ERROR_MESSAGES = {
@@ -17,6 +18,7 @@ const ERROR_MESSAGES = {
     notAllowed: "Accès au micro refusé. Autorise-le dans les réglages du navigateur.",
     notFound: "Aucun micro détecté. Branche un micro puis réessaie.",
     unknown: "Impossible d'accéder au micro.",
+    disconnected: "Le micro s'est déconnecté. Branche-le puis réessaie.",
 };
 
 const stopTracks = (stream: MediaStream | null) => {
@@ -29,6 +31,7 @@ const IDLE_STATE: MicrophoneState = { status: "idle", stream: null, errorMessage
 
 let state = IDLE_STATE;
 let session = 0;
+let removeEndedListeners: () => void = () => {};
 const listeners = new Set<() => void>();
 
 const setState = (next: MicrophoneState) => {
@@ -48,8 +51,14 @@ const fail = (status: "denied" | "error", errorMessage: string) =>
 
 const release = () => {
     session += 1;
+    removeEndedListeners();
+    removeEndedListeners = () => {};
     stopTracks(state.stream);
     setState(IDLE_STATE);
+};
+
+const setEnabled = (enabled: boolean) => {
+    for (const track of state.stream?.getTracks() ?? []) track.enabled = enabled;
 };
 
 const hasLiveStream = () => state.stream?.getTracks().some((t) => t.readyState === "live") ?? false;
@@ -72,11 +81,16 @@ const request = () => {
                 stopTracks(stream);
                 return;
             }
-            for (const track of stream.getTracks()) {
-                track.addEventListener("ended", () => {
-                    if (state.stream === stream) release();
-                });
-            }
+            const onEnded = () => {
+                if (state.stream !== stream) return;
+                release();
+                fail("error", ERROR_MESSAGES.disconnected);
+            };
+            const tracks = stream.getTracks();
+            for (const track of tracks) track.addEventListener("ended", onEnded);
+            removeEndedListeners = () => {
+                for (const track of tracks) track.removeEventListener("ended", onEnded);
+            };
             setState({ status: "granted", stream, errorMessage: null });
         })
         .catch((error: unknown) => {
@@ -90,5 +104,5 @@ const request = () => {
 
 export function useMicrophone(): UseMicrophoneResult {
     const snapshot = useSyncExternalStore(subscribe, getSnapshot);
-    return { ...snapshot, request, release };
+    return { ...snapshot, request, release, setEnabled };
 }

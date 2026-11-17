@@ -3,7 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useMicrophone } from "./use-microphone";
 
 const createFakeStream = () => {
-    const track = { stop: vi.fn(), addEventListener: vi.fn(), readyState: "live" };
+    const track = {
+        stop: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        readyState: "live",
+        enabled: true,
+    };
     const stream = { getTracks: () => [track] } as unknown as MediaStream;
     return { stream, track };
 };
@@ -124,7 +130,7 @@ describe("useMicrophone", () => {
         expect(getUserMedia).toHaveBeenCalledTimes(1);
     });
 
-    it("goes back to idle when the track ends", async () => {
+    it("reports a disconnection when the track ends", async () => {
         const { stream, track } = createFakeStream();
         getUserMedia.mockResolvedValue(stream);
         const { result } = renderHook(() => useMicrophone());
@@ -132,8 +138,40 @@ describe("useMicrophone", () => {
 
         act(() => track.addEventListener.mock.calls[0][1]());
 
-        expect(result.current.status).toBe("idle");
+        expect(result.current.status).toBe("error");
         expect(result.current.stream).toBeNull();
+        expect(result.current.errorMessage).toMatch(/déconnecté/);
+    });
+
+    it("removes the ended listener on release", async () => {
+        const { stream, track } = createFakeStream();
+        getUserMedia.mockResolvedValue(stream);
+        const { result } = renderHook(() => useMicrophone());
+        await act(async () => result.current.request());
+
+        act(() => result.current.release());
+
+        expect(track.removeEventListener).toHaveBeenCalledWith(
+            "ended",
+            track.addEventListener.mock.calls[0][1],
+        );
+    });
+
+    it("mutes and unmutes the tracks without releasing the stream", async () => {
+        const { stream, track } = createFakeStream();
+        getUserMedia.mockResolvedValue(stream);
+        const { result } = renderHook(() => useMicrophone());
+        await act(async () => result.current.request());
+
+        act(() => result.current.setEnabled(false));
+        expect(track.enabled).toBe(false);
+        expect(track.stop).not.toHaveBeenCalled();
+
+        act(() => result.current.request());
+        expect(getUserMedia).toHaveBeenCalledTimes(1);
+
+        act(() => result.current.setEnabled(true));
+        expect(track.enabled).toBe(true);
     });
 
     it("stops a stream granted after release", async () => {
