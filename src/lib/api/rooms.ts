@@ -1,4 +1,5 @@
 import type { PlayerColorId } from "@/components/custom/color-picker";
+import { apiUrl } from "./url";
 
 export type Player = {
     id: string;
@@ -32,8 +33,6 @@ export class RoomError extends Error {
     }
 }
 
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
-
 async function postRoomAdmission(
     path: string,
     nickname: string,
@@ -41,7 +40,7 @@ async function postRoomAdmission(
 ): Promise<RoomAdmission> {
     let response: Response;
     try {
-        response = await fetch(`${API_URL}${path}`, {
+        response = await fetch(apiUrl(path), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ nickname, color }),
