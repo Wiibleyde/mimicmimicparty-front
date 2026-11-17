@@ -25,6 +25,8 @@ Le `token` WebSocket est à usage unique : il ne sert qu'à la première connexi
 
 `useWebSocket` accepte l'option `reconnect: { url, handshake }`. Toute connexion après la première ouvre `url` (`/ws?rejoin`) et envoie `handshake` (`rejoin { code, sessionToken }`) avant le premier ping. Le back restaure alors le joueur et renvoie l'état courant (voir le `rooms.md` du back), puis `players_updated` et l'état de phase sont appliqués comme à la première connexion.
 
+Dès que `welcome` arrive, la session stockée est marquée `tokenConsumed`. Après un rechargement de la page, `useWebSocket` démarre alors directement sur `/ws?rejoin` (option `startWithReconnect`) au lieu de réutiliser le `token` consommé : pas de bandeau « Connexion perdue » ni d'échec compté. Une session stockée sans `sessionToken` (ouverte avant ce déploiement) est ignorée par `getLobbySession`.
+
 Si le back ferme la connexion avec le code `1000` (le joueur s'est reconnecté depuis un autre onglet), `useWebSocket` passe en statut `replaced` et ne reconnecte pas, pour que deux onglets ne se remplacent pas en boucle.
 
-Si le back répond `INVALID_SESSION` (délai de grâce de 30 s dépassé, salle fermée), la session locale est effacée et le joueur est renvoyé sur l'accueil.
+Si le back répond `INVALID_SESSION` (délai de grâce de 30 s dépassé, salle fermée), la session locale et l'état prêt de la salle sont effacés, un toast « La partie n'est plus disponible » s'affiche et le joueur est renvoyé sur l'accueil.

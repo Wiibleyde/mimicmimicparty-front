@@ -14,10 +14,11 @@ import PageLayout from "@/components/custom/pagelayout";
 import RoundLoadingScreen from "@/components/custom/round-loading-screen";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useToastManager } from "@/components/ui/toast";
 import { useSoundPreload } from "@/hooks/use-sound-preload";
 import { type ConnectionStatus, useWebSocket } from "@/hooks/useWebSocket";
 import { getStoredReady, setStoredReady } from "@/lib/lobby-ready";
-import { clearLobbySession, getLobbySession } from "@/lib/lobby-session";
+import { clearLobbySession, getLobbySession, markTokenConsumed } from "@/lib/lobby-session";
 import { paths } from "@/lib/paths";
 import { cn } from "@/lib/utils";
 import type {
@@ -79,6 +80,7 @@ function LobbyPage() {
     const [session] = useState(() => getLobbySession(roomCode));
     const { pseudo, color, token, sessionToken, playerId, hostId } = session ?? {};
     const navigate = useNavigate();
+    const { add: addToast } = useToastManager();
     const you = playerId ?? "you";
     const [ready, setReady] = useState(() => getStoredReady(roomCode, you));
     const [roomState, setRoomState] = useState<RoomState | null>(null);
@@ -138,9 +140,13 @@ function LobbyPage() {
                 case "ready_progress":
                     setReadyProgress(message.payload);
                     break;
+                case "welcome":
+                    markTokenConsumed(roomCode);
+                    break;
                 case "error": {
                     if (message.payload.code === "INVALID_SESSION") {
                         clearLobbySession(roomCode);
+                        addToast({ title: "La partie n'est plus disponible" });
                         navigate({ to: "/" });
                         break;
                     }
@@ -154,7 +160,7 @@ function LobbyPage() {
                 }
             }
         },
-        [roomCode, navigate],
+        [roomCode, navigate, addToast],
     );
 
     const startGame = () => {
@@ -257,6 +263,7 @@ function LobbyPage() {
                     roomCode={roomCode}
                     token={token}
                     sessionToken={sessionToken}
+                    tokenConsumed={session?.tokenConsumed ?? false}
                     ready={ready}
                     onMessage={handleServerMessage}
                     onConnectionChange={setConnection}
@@ -366,6 +373,7 @@ type LobbyRealtimeSyncProps = {
     roomCode: string;
     token: string;
     sessionToken: string;
+    tokenConsumed: boolean;
     ready: boolean;
     onMessage: (message: ServerMessage) => void;
     onConnectionChange: (connection: ConnectionInfo) => void;
@@ -375,12 +383,14 @@ function LobbyRealtimeSync({
     roomCode,
     token,
     sessionToken,
+    tokenConsumed,
     ready,
     onMessage,
     onConnectionChange,
 }: LobbyRealtimeSyncProps) {
     const { status, retryInMs, retryNow, send } = useWebSocket(`${WS_URL}?token=${token}`, {
         onMessage,
+        startWithReconnect: tokenConsumed,
         reconnect: {
             url: `${WS_URL}?rejoin`,
             handshake: { type: "rejoin", payload: { code: roomCode, sessionToken } },
