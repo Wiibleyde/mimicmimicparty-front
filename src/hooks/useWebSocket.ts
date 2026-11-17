@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createClockSync, measureClockSample } from "../lib/clock-sync";
-import { errorReporter } from "../lib/sentry";
-import { type ClientMessage, parseServerMessage, type ServerMessage } from "../lib/ws/protocol";
+import { createClockSync, measureClockSample } from "@/lib/clock-sync";
+import { errorReporter } from "@/lib/sentry";
+import { type ClientMessage, parseServerMessage, type ServerMessage } from "@/lib/ws/protocol";
 
 const REPORT_UNREACHABLE_AFTER_ATTEMPTS = 5;
 const CLOCK_SYNC_SAMPLE_COUNT = 10;
+const CLOCK_SYNC_MAX_BURST_PINGS = CLOCK_SYNC_SAMPLE_COUNT * 2;
 const RETRY_COUNTDOWN_TICK_MS = 250;
 
 export type ConnectionStatus = "connecting" | "open" | "reconnecting";
@@ -28,7 +29,6 @@ export type UseWebSocketResult = {
     retryInMs: number | null;
     /** Envoie un message. Retourne `false` si la connexion n'est pas ouverte. */
     send: (message: ClientMessage) => boolean;
-    /** Tente une reconnexion immédiate, sans attendre le délai programmé. */
     retryNow: () => void;
 };
 
@@ -63,6 +63,7 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
         let pongTimer: ReturnType<typeof setTimeout> | undefined;
         let clockSyncTimer: ReturnType<typeof setTimeout> | undefined;
         let pingSentAt = 0;
+        let burstPingsLeft = 0;
         const clockSync = createClockSync(CLOCK_SYNC_SAMPLE_COUNT);
 
         const stopHeartbeat = () => {
@@ -90,12 +91,22 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
         const connect = () => {
             clearTimeout(reconnectTimer);
             stopCountdown();
+            stopHeartbeat();
+
+            const previous = socketRef.current;
+            if (previous) {
+                previous.onopen = null;
+                previous.onmessage = null;
+                previous.onclose = null;
+                previous.close();
+            }
 
             const ws = new WebSocket(url);
             socketRef.current = ws;
 
             const sendPing = () => {
                 if (ws.readyState !== WebSocket.OPEN || pongTimer) return;
+                clearTimeout(clockSyncTimer);
                 pingSentAt = performance.now();
                 ws.send(JSON.stringify({ type: "ping", payload: { ts: Date.now() } }));
                 // Pas d'attente du handshake de fermeture, qui peut traîner sur un réseau coupé.
@@ -109,6 +120,7 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
 
             ws.onopen = () => {
                 attempt = 0;
+                burstPingsLeft = CLOCK_SYNC_MAX_BURST_PINGS;
                 setStatus("open");
                 sendPing();
                 heartbeatTimer = setInterval(sendPing, heartbeatIntervalMs);
@@ -120,7 +132,7 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
                     errorReporter.warn("Invalid WebSocket message from server");
                     return;
                 }
-                if (message.type === "pong") {
+                if (message.type === "pong" && pongTimer !== undefined) {
                     clearTimeout(pongTimer);
                     pongTimer = undefined;
                     const rttMs = performance.now() - pingSentAt;
@@ -132,7 +144,8 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
                         clockOffsetRef.current = offsetMs;
                         setClockOffsetMs(offsetMs);
                     }
-                    if (sample && !clockSync.isFull()) {
+                    burstPingsLeft -= 1;
+                    if (burstPingsLeft > 0 && !clockSync.isFull()) {
                         clockSyncTimer = setTimeout(sendPing, clockSyncIntervalMs);
                     }
                 }
@@ -160,9 +173,12 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
 
         retryNowRef.current = () => {
             if (disposed) return;
+            attempt = 0;
             connect();
         };
 
+        clockOffsetRef.current = 0;
+        setClockOffsetMs(null);
         setStatus("connecting");
         // Démarrage différé : en dev, StrictMode monte/nettoie/remonte l'effet une fois pour
         // tester le cleanup. Une connexion immédiate enverrait la requête d'upgrade (avec le
