@@ -23,7 +23,7 @@ Le quality gate est assemblé à partir d'outils open source lancés dans le job
 
 `scripts/quality-report.ts` agrège les rapports, applique les seuils et produit un commentaire de PR, le résumé du job, des badges SVG et un `quality.json`, publiés sur la branche orpheline `quality-badges` à chaque push sur `dev`.
 
-Le seuil de couverture est plus bas que celui du back (45 % contre 80 %) : Vitest compte tous les fichiers de `src/`, y compris les routes et composants sans test, et la couverture actuelle est de 46,5 %. Le seuil se remonte au fil des tickets qui ajoutent des tests.
+Le seuil de couverture est plus bas que celui du back (40 % contre 80 %) : Vitest compte tous les fichiers de `src/`, y compris les routes et composants sans test, et la couverture actuelle est de 46,5 %. La marge de 6,5 points évite qu'un écran ajouté sans test fasse échouer le gate d'une PR sans rapport. Le seuil se remonte au fil des tickets qui ajoutent des tests.
 
 ## Conséquences
 

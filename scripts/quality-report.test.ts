@@ -76,7 +76,7 @@ describe("evaluateGate", () => {
             evaluateGate({ ...passing, ...metrics })
                 .filter((condition) => !condition.passed)
                 .map((condition) => condition.metric);
-        expect(failed({ lineCoveragePercent: 44.9 })).toEqual(["lineCoveragePercent"]);
+        expect(failed({ lineCoveragePercent: 39.9 })).toEqual(["lineCoveragePercent"]);
         expect(failed({ duplicationPercent: 3.1 })).toEqual(["duplicationPercent"]);
         expect(failed({ securityFindings: 1 })).toEqual(["securityFindings"]);
     });
@@ -99,7 +99,7 @@ describe("renderMarkdown", () => {
         );
         expect(markdown.startsWith(PR_COMMENT_MARKER)).toBe(true);
         expect(markdown).toContain("Quality gate OK");
-        expect(markdown).toContain("| Couverture (lignes) | 88.3 % | 92.0 % | ≥ 45 % | ✅ |");
+        expect(markdown).toContain("| Couverture (lignes) | 88.3 % | 92.0 % | ≥ 40 % | ✅ |");
     });
 
     it("affiche n/a pour un rapport manquant et - sans base", () => {
@@ -109,13 +109,29 @@ describe("renderMarkdown", () => {
         );
         expect(markdown).toContain("Quality gate en échec");
         expect(markdown).toContain("| Failles (Semgrep) | - | n/a | ≤ 0 | ❌ |");
+        expect(markdown).toContain("Pas de référence `dev`");
+    });
+
+    it("n'affiche pas d'avertissement quand la référence existe", () => {
+        expect(renderMarkdown({ metrics: passing, passed: true }, passing)).not.toContain(
+            "Pas de référence",
+        );
     });
 });
 
-it("renderBadge produit un SVG avec le libellé et la valeur", () => {
-    const svg = renderBadge("coverage", "92.0 %", "green");
-    expect(svg).toContain("<svg");
-    expect(svg).toContain("coverage: 92.0 %");
+describe("renderBadge", () => {
+    it("produit un SVG avec le libellé et la valeur", () => {
+        const svg = renderBadge("coverage", "92.0 %", "green");
+        expect(svg).toContain("<svg");
+        expect(svg).toContain("coverage: 92.0 %");
+    });
+
+    it("échappe les caractères XML", () => {
+        const svg = renderBadge("a & b", "<1>", "green");
+        expect(svg).toContain("a &#38; b");
+        expect(svg).toContain("&#60;1&#62;");
+        expect(svg).not.toContain("<1>");
+    });
 });
 
 describe("main", () => {
@@ -167,5 +183,16 @@ describe("main", () => {
     it("renvoie 1 si le gate échoue", async () => {
         await writeReports(["ERROR"]);
         expect(await main(dir)).toBe(1);
+    });
+
+    it("traite un rapport vide comme manquant et écrit quand même le rapport", async () => {
+        await writeReports([]);
+        await put("semgrep.json", "");
+        expect(await main(dir)).toBe(1);
+        const report = JSON.parse(await readFile(join(dir, "quality.json"), "utf8"));
+        expect(report.metrics.securityFindings).toBeNull();
+        expect(await readFile(join(dir, "quality.md"), "utf8")).toContain(
+            "| Failles (Semgrep) | - | n/a |",
+        );
     });
 });

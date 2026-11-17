@@ -15,7 +15,7 @@
         "quality:coverage": "vitest run --coverage",
         "quality:duplication": "jscpd",
         "quality:dead-code": "knip --no-exit-code --reporter json --output-file json=reports/knip.json",
-        "quality:security": "docker run --rm -v \"$PWD\":/src:ro -w /src semgrep/semgrep:1.150.0 semgrep scan --config p/typescript --config p/react --config p/secrets --metrics off --exclude src/components/ui --exclude src/routeTree.gen.ts --json --quiet > reports/semgrep.json",
+        "quality:security": "mkdir -p reports && docker run --rm -v \"$PWD\":/src:ro -w /src semgrep/semgrep:1.150.0 semgrep scan --config p/typescript --config p/react --config p/secrets --metrics off --exclude src/components/ui --exclude src/routeTree.gen.ts --json --quiet > reports/semgrep.json",
         "quality:report": "bun scripts/quality-report.ts",
         "format": "biome format --write .",
         "check": "biome check .",

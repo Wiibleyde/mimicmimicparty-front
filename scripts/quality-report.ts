@@ -1,8 +1,8 @@
-import { access, mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
-export const QUALITY_GATE = {
-    minLineCoveragePercent: 45,
+const QUALITY_GATE = {
+    minLineCoveragePercent: 40,
     maxDuplicationPercent: 3,
     maxSecurityFindings: 0,
 };
@@ -142,6 +142,11 @@ export function renderMarkdown(report: QualityReport, base: QualityMetrics | nul
             `| ${label} | ${baseValue} | ${formatValue(report.metrics[metric], unit)} | ${threshold} | ${icon} |`,
         );
     }
+    if (!base)
+        lines.push(
+            "",
+            "_Pas de référence `dev` : première exécution sur `dev`, ou branche `quality-badges` inaccessible (voir les logs du job)._",
+        );
     lines.push(
         "",
         "Rapports détaillés (couverture, duplication, Semgrep, knip) : artefact `quality` du run.",
@@ -149,20 +154,25 @@ export function renderMarkdown(report: QualityReport, base: QualityMetrics | nul
     return `${lines.join("\n")}\n`;
 }
 
-const BADGE_COLORS = { green: "#2ea043", orange: "#d29922", red: "#cf222e", grey: "#6e7781" };
+const BADGE_COLORS = { green: "#2ea043", red: "#cf222e", grey: "#6e7781" };
+
+function escapeXml(text: string): string {
+    return text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+}
 
 export function renderBadge(label: string, message: string, color: keyof typeof BADGE_COLORS) {
     const charWidth = 7;
     const labelWidth = label.length * charWidth + 10;
     const messageWidth = message.length * charWidth + 10;
     const width = labelWidth + messageWidth;
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="20" role="img" aria-label="${label}: ${message}">
-<title>${label}: ${message}</title>
+    const text = { label: escapeXml(label), message: escapeXml(message) };
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="20" role="img" aria-label="${text.label}: ${text.message}">
+<title>${text.label}: ${text.message}</title>
 <rect width="${labelWidth}" height="20" fill="#555"/>
 <rect x="${labelWidth}" width="${messageWidth}" height="20" fill="${BADGE_COLORS[color]}"/>
 <g fill="#fff" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11">
-<text x="${labelWidth / 2}" y="14">${label}</text>
-<text x="${labelWidth + messageWidth / 2}" y="14">${message}</text>
+<text x="${labelWidth / 2}" y="14">${text.label}</text>
+<text x="${labelWidth + messageWidth / 2}" y="14">${text.message}</text>
 </g>
 </svg>
 `;
@@ -195,21 +205,20 @@ export function renderBadges(report: QualityReport): Record<string, string> {
     };
 }
 
-async function exists(path: string): Promise<boolean> {
-    try {
-        await access(path);
-        return true;
-    } catch {
-        return false;
-    }
-}
-
 async function readReport<T>(path: string, parse: (content: string) => T): Promise<T | null> {
-    if (!(await exists(path))) {
+    let content: string;
+    try {
+        content = await readFile(path, "utf8");
+    } catch {
         console.warn(`Rapport manquant : ${path}`);
         return null;
     }
-    return parse(await readFile(path, "utf8"));
+    try {
+        return parse(content);
+    } catch (error) {
+        console.warn(`Rapport illisible : ${path} (${error})`);
+        return null;
+    }
 }
 
 async function write(path: string, content: string) {
@@ -217,7 +226,7 @@ async function write(path: string, content: string) {
     await writeFile(path, content);
 }
 
-export async function collectMetrics(dir: string): Promise<QualityMetrics> {
+async function collectMetrics(dir: string): Promise<QualityMetrics> {
     const coverage = await readReport(join(dir, "coverage/lcov.info"), parseLcov);
     return {
         lineCoveragePercent: coverage?.lineCoveragePercent ?? null,

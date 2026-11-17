@@ -22,7 +22,7 @@ La couverture compte tous les fichiers de `src/`, même ceux qu'aucun test n'imp
 
 | Métrique                          | Seuil  | Bloquant |
 | --------------------------------- | ------ | -------- |
-| Couverture des lignes             | ≥ 45 % | oui      |
+| Couverture des lignes             | ≥ 40 % | oui      |
 | Duplication                       | ≤ 3 %  | oui      |
 | Failles Semgrep `ERROR`/`WARNING` | 0      | oui      |
 | Couverture des fonctions          | -      | non      |
@@ -34,7 +34,7 @@ Les seuils ne se modifient que dans `QUALITY_GATE` (`scripts/quality-report.ts`)
 
 ## Rendu
 
-- **Commentaire de PR** : un seul commentaire, mis à jour à chaque push, avec la valeur de `dev`, celle de la branche, le seuil et le statut. Pas de commentaire sur les PR Dependabot (jeton en lecture seule).
+- **Commentaire de PR** : un seul commentaire, retrouvé par son marqueur `<!-- quality-report -->` et mis à jour à chaque push, avec la valeur de `dev`, celle de la branche, le seuil et le statut. Sans référence (première exécution, branche `quality-badges` inaccessible), le commentaire le signale. Pas de commentaire sur les PR Dependabot ni sur celles d'un fork (jeton en lecture seule), et un échec de cette étape ne fait pas échouer le job.
 - **Résumé du job** : le même tableau dans l'onglet Actions.
 - **Artefact `quality`** : tous les rapports, dont la couverture et le rapport HTML de jscpd.
 - **Branche `quality-badges`** : sur `dev`, le job `quality-badges` y publie `quality.json` et les badges `quality-gate.svg`, `coverage.svg` et `duplication.svg` (un seul commit, réécrit à chaque fois). Les PR y lisent la colonne « dev » du commentaire.
