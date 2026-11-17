@@ -49,8 +49,10 @@ contexte sécurisé : utiliser `localhost` ou un tunnel HTTPS.
   `live`, donc `request()` la réutilise sans prompt. Chaque écran active la capture quand il en a
   besoin et la désactive en partant (`MicTest` tant que le micro est testé, `/take` pendant la
   prise). Le voyant du navigateur peut rester allumé : non vérifié sur Safari.
-- Le flux n'est fermé (`release()`) que par « Couper » (`MicTest`), « Quitter » sur `/take` et
-  l'arrivée sur l'accueil `/`, ou au rechargement de la page.
+- Le flux n'est fermé (`release()`) que par « Couper » (`MicTest`) et l'arrivée sur l'accueil `/`
+  (dont « Quitter » sur `/take`), ou au rechargement de la page.
+- `enabled` est exposé dans l'état : `useMicLevel` n'analyse le flux que quand la piste capte, ce
+  qui évite un rendu par frame pour des niveaux à 0.
 - Si la piste se termine (micro débranché, permission retirée), l'état passe à `error` avec le
   message de déconnexion. Le listener `ended` est retiré à la libération.
 - Une réponse de `getUserMedia` qui arrive après un `release()` ou un nouveau `request()` est

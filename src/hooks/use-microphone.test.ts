@@ -163,8 +163,10 @@ describe("useMicrophone", () => {
         const { result } = renderHook(() => useMicrophone());
         await act(async () => result.current.request());
 
+        expect(result.current.enabled).toBe(true);
         act(() => result.current.setEnabled(false));
         expect(track.enabled).toBe(false);
+        expect(result.current.enabled).toBe(false);
         expect(track.stop).not.toHaveBeenCalled();
 
         act(() => result.current.request());
@@ -172,6 +174,7 @@ describe("useMicrophone", () => {
 
         act(() => result.current.setEnabled(true));
         expect(track.enabled).toBe(true);
+        expect(result.current.enabled).toBe(true);
     });
 
     it("stops a stream granted after release", async () => {

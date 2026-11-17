@@ -17,7 +17,7 @@ describe("useTakeTimer", () => {
         act(() => result.current.start());
         act(() => vi.advanceTimersByTime(2000));
         expect(result.current.status).toBe("recording");
-        expect(result.current.elapsedSeconds).toBeCloseTo(2, 0);
+        expect(result.current.elapsedSeconds).toBe(2);
     });
 
     it("stops by itself at the max duration", () => {
@@ -35,7 +35,7 @@ describe("useTakeTimer", () => {
         act(() => result.current.stop());
         act(() => vi.advanceTimersByTime(3000));
         expect(result.current.status).toBe("done");
-        expect(result.current.elapsedSeconds).toBeCloseTo(1.5, 0);
+        expect(result.current.elapsedSeconds).toBe(1.5);
     });
 
     it("goes back to idle on reset so a new take can start", () => {

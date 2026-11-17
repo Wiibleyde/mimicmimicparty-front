@@ -15,7 +15,12 @@ export function useTakeTimer(maxSeconds: number) {
         setStatus("recording");
     }, []);
 
-    const stop = useCallback(() => setStatus("done"), []);
+    const stop = useCallback(() => {
+        if (startedAt !== null) {
+            setElapsedSeconds(Math.min((Date.now() - startedAt) / 1000, maxSeconds));
+        }
+        setStatus("done");
+    }, [startedAt, maxSeconds]);
 
     const reset = useCallback(() => {
         setStartedAt(null);

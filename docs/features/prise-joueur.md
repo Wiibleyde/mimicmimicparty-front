@@ -17,7 +17,7 @@ L'écran `/take` s'affiche quand c'est le tour du joueur d'imiter le son. Il est
 - Si le micro est déjà autorisé (voir `micro.md`), le clic sur « Commencer la prise » lance la prise directement. Sinon il demande la permission, et la prise démarre une fois le micro accordé.
 - Le micro reste ouvert pendant la partie mais ne capte que pendant la prise (`setEnabled`, voir `micro.md`) : pas de nouvelle demande à chaque tour. « Quitter » le ferme.
 - Le bouton est désactivé tant que la permission est en attente.
-- Si le micro se coupe pendant la prise, elle s'arrête et la cause s'affiche (ex. « Le micro s'est déconnecté. »).
+- Si le micro se coupe pendant la prise, elle est annulée (retour à `idle`, waveform vidée) et la cause s'affiche (ex. « Le micro s'est déconnecté. »). Le joueur peut relancer la prise.
 - À la fin de la prise, un message masqué (`role="status"`) annonce « Prise terminée » aux lecteurs d'écran.
 - Si le micro est refusé ou absent, le message d'erreur remplace le texte d'aide sous la barre de progression.
 - Le chat vocal est coupé pendant la prise.

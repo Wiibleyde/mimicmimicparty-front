@@ -6,6 +6,8 @@ export type UseMicrophoneResult = {
     status: MicrophoneStatus;
     stream: MediaStream | null;
     errorMessage: string | null;
+    /** La piste capte (`track.enabled`). */
+    enabled: boolean;
     /** Déclenche la demande de permission micro. N'est jamais appelé automatiquement. */
     request: () => void;
     release: () => void;
@@ -25,9 +27,14 @@ const stopTracks = (stream: MediaStream | null) => {
     for (const track of stream?.getTracks() ?? []) track.stop();
 };
 
-type MicrophoneState = Pick<UseMicrophoneResult, "status" | "stream" | "errorMessage">;
+type MicrophoneState = Pick<UseMicrophoneResult, "status" | "stream" | "errorMessage" | "enabled">;
 
-const IDLE_STATE: MicrophoneState = { status: "idle", stream: null, errorMessage: null };
+const IDLE_STATE: MicrophoneState = {
+    status: "idle",
+    stream: null,
+    errorMessage: null,
+    enabled: false,
+};
 
 let state = IDLE_STATE;
 let session = 0;
@@ -47,7 +54,7 @@ const subscribe = (listener: () => void) => {
 const getSnapshot = () => state;
 
 const fail = (status: "denied" | "error", errorMessage: string) =>
-    setState({ status, stream: null, errorMessage });
+    setState({ status, stream: null, errorMessage, enabled: false });
 
 const release = () => {
     session += 1;
@@ -58,7 +65,9 @@ const release = () => {
 };
 
 const setEnabled = (enabled: boolean) => {
-    for (const track of state.stream?.getTracks() ?? []) track.enabled = enabled;
+    if (!state.stream || state.enabled === enabled) return;
+    for (const track of state.stream.getTracks()) track.enabled = enabled;
+    setState({ ...state, enabled });
 };
 
 const hasLiveStream = () => state.stream?.getTracks().some((t) => t.readyState === "live") ?? false;
@@ -72,7 +81,7 @@ const request = () => {
     if (!navigator.mediaDevices?.getUserMedia) return fail("error", ERROR_MESSAGES.unsupported);
 
     const current = session;
-    setState({ status: "prompting", stream: null, errorMessage: null });
+    setState({ status: "prompting", stream: null, errorMessage: null, enabled: false });
 
     navigator.mediaDevices
         .getUserMedia({ audio: true })
@@ -91,7 +100,7 @@ const request = () => {
             removeEndedListeners = () => {
                 for (const track of tracks) track.removeEventListener("ended", onEnded);
             };
-            setState({ status: "granted", stream, errorMessage: null });
+            setState({ status: "granted", stream, errorMessage: null, enabled: true });
         })
         .catch((error: unknown) => {
             if (session !== current) return;

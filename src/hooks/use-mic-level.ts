@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { type UseMicrophoneResult, useMicrophone } from "@/hooks/use-microphone";
 import { sharedAudioContext } from "@/lib/audio-context";
 
@@ -8,11 +8,12 @@ export type UseMicLevelResult = UseMicrophoneResult & {
 
 export function useMicLevel(barCount: number): UseMicLevelResult {
     const microphone = useMicrophone();
-    const { stream } = microphone;
+    const { stream, enabled, request: requestMicrophone } = microphone;
     const [levels, setLevels] = useState<number[]>(() => Array(barCount).fill(0));
 
     useEffect(() => {
-        if (!stream) return;
+        // Pas d'analyse quand la piste ne capte pas : évite un rendu par frame pour des niveaux à 0.
+        if (!stream || !enabled) return;
 
         const audioContext = sharedAudioContext();
         audioContext.resume().catch(() => undefined);
@@ -47,14 +48,14 @@ export function useMicLevel(barCount: number): UseMicLevelResult {
             analyser.disconnect();
             setLevels(Array(barCount).fill(0));
         };
-    }, [stream, barCount]);
+    }, [stream, enabled, barCount]);
 
-    const request = () => {
+    const request = useCallback(() => {
         sharedAudioContext()
             .resume()
             .catch(() => undefined);
-        microphone.request();
-    };
+        requestMicrophone();
+    }, [requestMicrophone]);
 
     return { ...microphone, request, levels };
 }

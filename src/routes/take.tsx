@@ -16,7 +16,6 @@ export const Route = createFileRoute("/take")({
 
 const MAX_TAKE_SECONDS = 5;
 const WAVEFORM_BAR_COUNT = 40;
-const INTERRUPTED_MESSAGE = "Le micro s'est coupé pendant la prise.";
 
 const players: ScorePlayer[] = [
     {
@@ -41,7 +40,8 @@ const players: ScorePlayer[] = [
 ];
 
 function TakePage() {
-    const { status, startedAt, elapsedSeconds, start, stop } = useTakeTimer(MAX_TAKE_SECONDS);
+    const { status, startedAt, elapsedSeconds, start, stop, reset } =
+        useTakeTimer(MAX_TAKE_SECONDS);
     const mic = useMicLevel(WAVEFORM_BAR_COUNT);
     const waveform = useTakeWaveform({
         status,
@@ -52,15 +52,13 @@ function TakePage() {
     });
 
     const [startRequested, setStartRequested] = useState(false);
-    const [interrupted, setInterrupted] = useState(false);
 
     const handleStart = () => {
-        setInterrupted(false);
         setStartRequested(true);
         mic.request();
     };
 
-    const { stream, setEnabled, release: releaseMic } = mic;
+    const { stream, setEnabled } = mic;
     useEffect(() => {
         if (!stream) return;
         setEnabled(status === "recording");
@@ -77,12 +75,10 @@ function TakePage() {
         }
     }, [startRequested, mic.status, start]);
 
+    // Micro perdu pendant la prise : on l'annule pour que le joueur puisse la relancer.
     useEffect(() => {
-        if (status === "recording" && mic.status !== "granted") {
-            setInterrupted(true);
-            stop();
-        }
-    }, [status, mic.status, stop]);
+        if (status === "recording" && mic.status !== "granted") reset();
+    }, [status, mic.status, reset]);
 
     return (
         <PageLayout
@@ -99,7 +95,6 @@ function TakePage() {
                     key="quit"
                     className="bg-secondary-background"
                     nativeButton={false}
-                    onClick={releaseMic}
                     render={<Link to="/" />}
                 >
                     Quitter
@@ -114,7 +109,7 @@ function TakePage() {
                 maxSeconds={MAX_TAKE_SECONDS}
                 levels={waveform}
                 echoFrom="Tom"
-                errorMessage={mic.errorMessage ?? (interrupted ? INTERRUPTED_MESSAGE : null)}
+                errorMessage={mic.errorMessage}
                 starting={startRequested || mic.status === "prompting"}
                 onStart={handleStart}
                 onStop={stop}
