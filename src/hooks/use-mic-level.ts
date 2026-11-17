@@ -15,7 +15,7 @@ export function useMicLevel(barCount: number): UseMicLevelResult {
         if (!stream) return;
 
         const audioContext = sharedAudioContext();
-        audioContext.resume();
+        audioContext.resume().catch(() => setLevels(Array(barCount).fill(0)));
         const analyser = audioContext.createAnalyser();
         analyser.fftSize = 64;
         const source = audioContext.createMediaStreamSource(stream);

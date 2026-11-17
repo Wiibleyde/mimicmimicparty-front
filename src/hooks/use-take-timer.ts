@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 export type TakeStatus = "idle" | "recording" | "done";
 
-const TICK_MS = 100;
+const TICK_MS = 16;
 
 export function useTakeTimer(maxSeconds: number) {
     const [status, setStatus] = useState<TakeStatus>("idle");
