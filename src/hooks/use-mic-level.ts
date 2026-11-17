@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { type UseMicrophoneResult, useMicrophone } from "@/hooks/use-microphone";
+import { sharedAudioContext } from "@/lib/audio-context";
 
 export type UseMicLevelResult = UseMicrophoneResult & {
     levels: number[];
@@ -13,10 +14,12 @@ export function useMicLevel(barCount: number): UseMicLevelResult {
     useEffect(() => {
         if (!stream) return;
 
-        const audioContext = new AudioContext();
+        const audioContext = sharedAudioContext();
+        audioContext.resume();
         const analyser = audioContext.createAnalyser();
         analyser.fftSize = 64;
-        audioContext.createMediaStreamSource(stream).connect(analyser);
+        const source = audioContext.createMediaStreamSource(stream);
+        source.connect(analyser);
 
         const data = new Uint8Array(analyser.frequencyBinCount);
         const bucketSize = Math.max(1, Math.floor(data.length / barCount));
@@ -27,7 +30,10 @@ export function useMicLevel(barCount: number): UseMicLevelResult {
             setLevels(
                 Array.from({ length: barCount }, (_, index) => {
                     const bucket = data.slice(index * bucketSize, (index + 1) * bucketSize);
-                    const average = bucket.reduce((sum, value) => sum + value, 0) / bucket.length;
+                    const average =
+                        bucket.length > 0
+                            ? bucket.reduce((sum, value) => sum + value, 0) / bucket.length
+                            : 0;
                     return average / 255;
                 }),
             );
@@ -37,7 +43,7 @@ export function useMicLevel(barCount: number): UseMicLevelResult {
 
         return () => {
             cancelAnimationFrame(frameId);
-            audioContext.close();
+            source.disconnect();
             setLevels(Array(barCount).fill(0));
         };
     }, [stream, barCount]);

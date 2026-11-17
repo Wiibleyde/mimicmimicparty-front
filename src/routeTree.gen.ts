@@ -15,6 +15,7 @@ import { Route as GameRouteImport } from './routes/game'
 import { Route as HowToPlayRouteImport } from './routes/how-to-play'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as ResultRouteImport } from './routes/result'
+import { Route as TakeRouteImport } from './routes/take'
 import { Route as LobbyRoomCodeRouteImport } from './routes/lobby.$roomCode'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,6 +48,11 @@ const ResultRoute = ResultRouteImport.update({
   path: '/result',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TakeRoute = TakeRouteImport.update({
+  id: '/take',
+  path: '/take',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LobbyRoomCodeRoute = LobbyRoomCodeRouteImport.update({
   id: '/lobby/$roomCode',
   path: '/lobby/$roomCode',
@@ -60,6 +66,7 @@ export interface FileRoutesByFullPath {
   '/how-to-play': typeof HowToPlayRoute
   '/join': typeof JoinRoute
   '/result': typeof ResultRoute
+  '/take': typeof TakeRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
 }
 export interface FileRoutesByTo {
@@ -69,6 +76,7 @@ export interface FileRoutesByTo {
   '/how-to-play': typeof HowToPlayRoute
   '/join': typeof JoinRoute
   '/result': typeof ResultRoute
+  '/take': typeof TakeRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
 }
 export interface FileRoutesById {
@@ -79,6 +87,7 @@ export interface FileRoutesById {
   '/how-to-play': typeof HowToPlayRoute
   '/join': typeof JoinRoute
   '/result': typeof ResultRoute
+  '/take': typeof TakeRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
 }
 export interface FileRouteTypes {
@@ -90,6 +99,7 @@ export interface FileRouteTypes {
     | '/how-to-play'
     | '/join'
     | '/result'
+    | '/take'
     | '/lobby/$roomCode'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -99,6 +109,7 @@ export interface FileRouteTypes {
     | '/how-to-play'
     | '/join'
     | '/result'
+    | '/take'
     | '/lobby/$roomCode'
   id:
     | '__root__'
@@ -108,6 +119,7 @@ export interface FileRouteTypes {
     | '/how-to-play'
     | '/join'
     | '/result'
+    | '/take'
     | '/lobby/$roomCode'
   fileRoutesById: FileRoutesById
 }
@@ -118,6 +130,7 @@ export interface RootRouteChildren {
   HowToPlayRoute: typeof HowToPlayRoute
   JoinRoute: typeof JoinRoute
   ResultRoute: typeof ResultRoute
+  TakeRoute: typeof TakeRoute
   LobbyRoomCodeRoute: typeof LobbyRoomCodeRoute
 }
 
@@ -165,6 +178,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResultRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/take': {
+      id: '/take'
+      path: '/take'
+      fullPath: '/take'
+      preLoaderRoute: typeof TakeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lobby/$roomCode': {
       id: '/lobby/$roomCode'
       path: '/lobby/$roomCode'
@@ -182,6 +202,7 @@ const rootRouteChildren: RootRouteChildren = {
   HowToPlayRoute: HowToPlayRoute,
   JoinRoute: JoinRoute,
   ResultRoute: ResultRoute,
+  TakeRoute: TakeRoute,
   LobbyRoomCodeRoute: LobbyRoomCodeRoute,
 }
 export const routeTree = rootRouteImport

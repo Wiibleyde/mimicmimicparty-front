@@ -41,10 +41,15 @@ contexte sécurisé : utiliser `localhost` ou un tunnel HTTPS.
 
 - `release()` (bouton "Couper") arrête toutes les pistes (`track.stop()`) et repasse en `idle`.
 - `request()` libère d'abord un éventuel flux en cours avant de redemander.
-- Au démontage du composant, les pistes sont arrêtées.
-- Une réponse de `getUserMedia` qui arrive après un `release()`, un nouveau `request()` ou un
-  démontage est ignorée et ses pistes sont arrêtées immédiatement, pour ne pas laisser le micro
-  allumé.
+- Le flux est partagé entre tous les écrans (store au niveau du module) et **survit au démontage
+  d'un composant** : le micro autorisé sur `/join` ou `/create` est réutilisé tel quel sur `/take`,
+  sans nouvelle demande (Safari redemande sinon la permission à chaque `getUserMedia`). Le micro
+  reste donc allumé tant que `release()` n'est pas appelé, que la page n'est pas rechargée ou que la
+  piste ne se termine pas (micro débranché, permission retirée : retour à `idle`).
+- Une réponse de `getUserMedia` qui arrive après un `release()` ou un nouveau `request()` est
+  ignorée et ses pistes sont arrêtées immédiatement, pour ne pas laisser le micro allumé.
+- `useMicLevel` utilise l'`AudioContext` partagé (`src/lib/audio-context.ts`), le même que le
+  préchargement des sons, et le relance (`resume()`) pour Safari.
 
 ## Conseil casque
 

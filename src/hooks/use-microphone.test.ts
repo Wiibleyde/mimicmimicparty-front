@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useMicrophone } from "./use-microphone";
 
 const createFakeStream = () => {
-    const track = { stop: vi.fn() };
+    const track = { stop: vi.fn(), addEventListener: vi.fn() };
     const stream = { getTracks: () => [track] } as unknown as MediaStream;
     return { stream, track };
 };
@@ -31,6 +31,8 @@ describe("useMicrophone", () => {
     });
 
     afterEach(() => {
+        const { result } = renderHook(() => useMicrophone());
+        act(() => result.current.release());
         vi.unstubAllGlobals();
         Object.defineProperty(navigator, "mediaDevices", { value: undefined, configurable: true });
     });
@@ -102,25 +104,41 @@ describe("useMicrophone", () => {
         expect(result.current.stream).toBeNull();
     });
 
-    it("stops the tracks on unmount", async () => {
+    it("keeps the stream when the component unmounts", async () => {
         const { stream, track } = createFakeStream();
         getUserMedia.mockResolvedValue(stream);
-        const { result, unmount } = renderHook(() => useMicrophone());
-        await act(async () => result.current.request());
+        const first = renderHook(() => useMicrophone());
+        await act(async () => first.result.current.request());
 
-        unmount();
+        first.unmount();
+        const second = renderHook(() => useMicrophone());
 
-        expect(track.stop).toHaveBeenCalled();
+        expect(track.stop).not.toHaveBeenCalled();
+        expect(second.result.current.status).toBe("granted");
+        expect(second.result.current.stream).toBe(stream);
+        expect(getUserMedia).toHaveBeenCalledTimes(1);
     });
 
-    it("stops a stream granted after unmount", async () => {
+    it("goes back to idle when the track ends", async () => {
+        const { stream, track } = createFakeStream();
+        getUserMedia.mockResolvedValue(stream);
+        const { result } = renderHook(() => useMicrophone());
+        await act(async () => result.current.request());
+
+        act(() => track.addEventListener.mock.calls[0][1]());
+
+        expect(result.current.status).toBe("idle");
+        expect(result.current.stream).toBeNull();
+    });
+
+    it("stops a stream granted after release", async () => {
         const { stream, track } = createFakeStream();
         const pending = deferred<MediaStream>();
         getUserMedia.mockReturnValue(pending.promise);
-        const { result, unmount } = renderHook(() => useMicrophone());
+        const { result } = renderHook(() => useMicrophone());
         act(() => result.current.request());
 
-        unmount();
+        act(() => result.current.release());
         await act(async () => pending.resolve(stream));
 
         expect(track.stop).toHaveBeenCalled();

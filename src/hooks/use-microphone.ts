@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 export type MicrophoneStatus = "idle" | "prompting" | "granted" | "denied" | "error";
 
@@ -23,69 +23,68 @@ const stopTracks = (stream: MediaStream | null) => {
     for (const track of stream?.getTracks() ?? []) track.stop();
 };
 
+type MicrophoneState = Pick<UseMicrophoneResult, "status" | "stream" | "errorMessage">;
+
+const IDLE_STATE: MicrophoneState = { status: "idle", stream: null, errorMessage: null };
+
+let state = IDLE_STATE;
+let session = 0;
+const listeners = new Set<() => void>();
+
+const setState = (next: MicrophoneState) => {
+    state = next;
+    for (const listener of listeners) listener();
+};
+
+const subscribe = (listener: () => void) => {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+};
+
+const getSnapshot = () => state;
+
+const fail = (status: "denied" | "error", errorMessage: string) =>
+    setState({ status, stream: null, errorMessage });
+
+const release = () => {
+    session += 1;
+    stopTracks(state.stream);
+    setState(IDLE_STATE);
+};
+
+const request = () => {
+    release();
+
+    if (!window.isSecureContext) return fail("error", ERROR_MESSAGES.insecureContext);
+    if (!navigator.mediaDevices?.getUserMedia) return fail("error", ERROR_MESSAGES.unsupported);
+
+    const current = session;
+    setState({ status: "prompting", stream: null, errorMessage: null });
+
+    navigator.mediaDevices
+        .getUserMedia({ audio: true })
+        .then((stream) => {
+            if (session !== current) {
+                stopTracks(stream);
+                return;
+            }
+            for (const track of stream.getTracks()) {
+                track.addEventListener("ended", () => {
+                    if (state.stream === stream) release();
+                });
+            }
+            setState({ status: "granted", stream, errorMessage: null });
+        })
+        .catch((error: unknown) => {
+            if (session !== current) return;
+            const name = error instanceof DOMException ? error.name : undefined;
+            if (name === "NotAllowedError") fail("denied", ERROR_MESSAGES.notAllowed);
+            else if (name === "NotFoundError") fail("error", ERROR_MESSAGES.notFound);
+            else fail("error", ERROR_MESSAGES.unknown);
+        });
+};
+
 export function useMicrophone(): UseMicrophoneResult {
-    const [status, setStatus] = useState<MicrophoneStatus>("idle");
-    const [stream, setStream] = useState<MediaStream | null>(null);
-    const [errorMessage, setErrorMessage] = useState<string | null>(null);
-    const sessionRef = useRef(0);
-    const streamRef = useRef<MediaStream | null>(null);
-
-    const fail = useCallback((nextStatus: "denied" | "error", message: string) => {
-        setStatus(nextStatus);
-        setErrorMessage(message);
-    }, []);
-
-    const release = useCallback(() => {
-        sessionRef.current += 1;
-        stopTracks(streamRef.current);
-        streamRef.current = null;
-        setStream(null);
-        setStatus("idle");
-        setErrorMessage(null);
-    }, []);
-
-    const request = useCallback(() => {
-        release();
-
-        if (!window.isSecureContext) {
-            fail("error", ERROR_MESSAGES.insecureContext);
-            return;
-        }
-        if (!navigator.mediaDevices?.getUserMedia) {
-            fail("error", ERROR_MESSAGES.unsupported);
-            return;
-        }
-
-        const session = sessionRef.current;
-        setStatus("prompting");
-
-        navigator.mediaDevices
-            .getUserMedia({ audio: true })
-            .then((mediaStream) => {
-                // La session a changé (release()/request() relancé, ou composant démonté) pendant la demande.
-                if (sessionRef.current !== session) {
-                    stopTracks(mediaStream);
-                    return;
-                }
-                streamRef.current = mediaStream;
-                setStream(mediaStream);
-                setStatus("granted");
-            })
-            .catch((error: unknown) => {
-                if (sessionRef.current !== session) return;
-                const name = error instanceof DOMException ? error.name : undefined;
-                if (name === "NotAllowedError") fail("denied", ERROR_MESSAGES.notAllowed);
-                else if (name === "NotFoundError") fail("error", ERROR_MESSAGES.notFound);
-                else fail("error", ERROR_MESSAGES.unknown);
-            });
-    }, [fail, release]);
-
-    useEffect(() => {
-        return () => {
-            sessionRef.current += 1;
-            stopTracks(streamRef.current);
-        };
-    }, []);
-
-    return { status, stream, errorMessage, request, release };
+    const snapshot = useSyncExternalStore(subscribe, getSnapshot);
+    return { ...snapshot, request, release };
 }
