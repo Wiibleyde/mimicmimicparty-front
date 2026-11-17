@@ -3,9 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useMicrophone } from "./use-microphone";
 
 const createFakeStream = () => {
-    const track = { stop: vi.fn(), addEventListener: vi.fn() };
+    const track = { stop: vi.fn(), addEventListener: vi.fn(), readyState: "live" };
     const stream = { getTracks: () => [track] } as unknown as MediaStream;
     return { stream, track };
+};
+
+const releaseMicrophone = () => {
+    const { result } = renderHook(() => useMicrophone());
+    act(() => result.current.release());
 };
 
 const deferred = <T>() => {
@@ -22,6 +27,7 @@ let getUserMedia: ReturnType<typeof vi.fn>;
 
 describe("useMicrophone", () => {
     beforeEach(() => {
+        releaseMicrophone();
         getUserMedia = vi.fn();
         vi.stubGlobal("isSecureContext", true);
         Object.defineProperty(navigator, "mediaDevices", {
@@ -31,8 +37,7 @@ describe("useMicrophone", () => {
     });
 
     afterEach(() => {
-        const { result } = renderHook(() => useMicrophone());
-        act(() => result.current.release());
+        releaseMicrophone();
         vi.unstubAllGlobals();
         Object.defineProperty(navigator, "mediaDevices", { value: undefined, configurable: true });
     });
@@ -142,5 +147,42 @@ describe("useMicrophone", () => {
         await act(async () => pending.resolve(stream));
 
         expect(track.stop).toHaveBeenCalled();
+    });
+
+    it("reuses a live stream instead of asking again", async () => {
+        const { stream, track } = createFakeStream();
+        getUserMedia.mockResolvedValue(stream);
+        const { result } = renderHook(() => useMicrophone());
+        await act(async () => result.current.request());
+
+        act(() => result.current.request());
+
+        expect(getUserMedia).toHaveBeenCalledTimes(1);
+        expect(track.stop).not.toHaveBeenCalled();
+        expect(result.current.status).toBe("granted");
+    });
+
+    it("asks again when the granted stream is no longer live", async () => {
+        const first = createFakeStream();
+        const second = createFakeStream();
+        getUserMedia.mockResolvedValueOnce(first.stream).mockResolvedValueOnce(second.stream);
+        const { result } = renderHook(() => useMicrophone());
+        await act(async () => result.current.request());
+        first.track.readyState = "ended";
+
+        await act(async () => result.current.request());
+
+        expect(getUserMedia).toHaveBeenCalledTimes(2);
+        expect(result.current.stream).toBe(second.stream);
+    });
+
+    it("ignores a second request while prompting", () => {
+        getUserMedia.mockReturnValue(deferred<MediaStream>().promise);
+        const { result } = renderHook(() => useMicrophone());
+
+        act(() => result.current.request());
+        act(() => result.current.request());
+
+        expect(getUserMedia).toHaveBeenCalledTimes(1);
     });
 });

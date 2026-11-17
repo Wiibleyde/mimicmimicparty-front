@@ -40,7 +40,7 @@ contexte sécurisé : utiliser `localhost` ou un tunnel HTTPS.
 ## Libération du flux
 
 - `release()` (bouton "Couper") arrête toutes les pistes (`track.stop()`) et repasse en `idle`.
-- `request()` libère d'abord un éventuel flux en cours avant de redemander.
+- `request()` ne fait rien si le micro est déjà `granted` avec une piste vivante (le flux est réutilisé) ou si une demande est en cours (`prompting`). Sinon il libère l'éventuel flux terminé avant de redemander.
 - Le flux est partagé entre tous les écrans (store au niveau du module) et **survit au démontage
   d'un composant** : le micro autorisé sur `/join` ou `/create` est réutilisé tel quel sur `/take`,
   sans nouvelle demande (Safari redemande sinon la permission à chaque `getUserMedia`). Le micro

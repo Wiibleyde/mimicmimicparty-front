@@ -44,6 +44,7 @@ export function useMicLevel(barCount: number): UseMicLevelResult {
         return () => {
             cancelAnimationFrame(frameId);
             source.disconnect();
+            analyser.disconnect();
             setLevels(Array(barCount).fill(0));
         };
     }, [stream, barCount]);

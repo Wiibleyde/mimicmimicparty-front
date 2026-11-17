@@ -52,7 +52,11 @@ const release = () => {
     setState(IDLE_STATE);
 };
 
+const hasLiveStream = () => state.stream?.getTracks().some((t) => t.readyState === "live") ?? false;
+
 const request = () => {
+    if (state.status === "prompting") return;
+    if (state.status === "granted" && hasLiveStream()) return;
     release();
 
     if (!window.isSecureContext) return fail("error", ERROR_MESSAGES.insecureContext);
