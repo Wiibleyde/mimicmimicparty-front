@@ -6,8 +6,8 @@ const SOUND_URL = "/sounds/s1/playback.mp3";
 const SOUND_FILE = readFileSync(new URL("../public/audio/original.mp3", import.meta.url));
 
 const PLAYERS = [
-    { id: "p1", nickname: "Alice", color: "chart-1", lobbyReady: false },
-    { id: "p2", nickname: "Bob", color: "chart-2", lobbyReady: true },
+    { id: "p1", nickname: "Alice", color: "chart-1", lobbyReady: false, connected: true },
+    { id: "p2", nickname: "Bob", color: "chart-2", lobbyReady: true, connected: true },
 ];
 
 const ROUND = {
@@ -38,7 +38,7 @@ function startLoading(ws: WebSocketRoute) {
 async function openLobbyAsHost(page: Page, onStart: (ws: WebSocketRoute) => void) {
     const received: ClientMessage[] = [];
     const sockets: WebSocketRoute[] = [];
-    await page.routeWebSocket(/\/ws\?token=/, (ws) => {
+    await page.routeWebSocket(/\/ws\?(token=|rejoin)/, (ws) => {
         sockets.push(ws);
         send(ws, { type: "welcome", payload: { clientId: "p1" } });
         send(ws, { type: "players_updated", payload: { hostId: "p1", players: PLAYERS } });
@@ -61,6 +61,7 @@ async function openLobbyAsHost(page: Page, onStart: (ws: WebSocketRoute) => void
                 pseudo: "Alice",
                 color: "chart-1",
                 token: "token-1",
+                sessionToken: "session-1",
                 playerId: "p1",
                 hostId: "p1",
             }),

@@ -8,9 +8,19 @@ const CLOCK_SYNC_SAMPLE_COUNT = 10;
 const CLOCK_SYNC_MAX_BURST_PINGS = CLOCK_SYNC_SAMPLE_COUNT * 2;
 const RETRY_COUNTDOWN_TICK_MS = 250;
 
-export type ConnectionStatus = "connecting" | "open" | "reconnecting";
+const REPLACED_CLOSE_CODE = 1000;
+
+export type ConnectionStatus = "connecting" | "open" | "reconnecting" | "replaced";
+
+export type UseWebSocketReconnect = {
+    url: string;
+    handshake: ClientMessage;
+};
 
 export type UseWebSocketOptions = {
+    reconnect?: UseWebSocketReconnect;
+    /** Ouvre `reconnect` dès la première connexion : le token initial de `url` est déjà consommé. */
+    startWithReconnect?: boolean;
     onMessage?: (message: ServerMessage) => void;
     heartbeatIntervalMs?: number;
     heartbeatTimeoutMs?: number;
@@ -48,15 +58,19 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
     const [retryInMs, setRetryInMs] = useState<number | null>(null);
     const socketRef = useRef<WebSocket | null>(null);
     const retryNowRef = useRef(() => {});
+    const reconnectRef = useRef(options.reconnect);
+    const startWithReconnectRef = useRef(options.startWithReconnect ?? false);
 
     const onMessageRef = useRef(options.onMessage);
     useEffect(() => {
         onMessageRef.current = options.onMessage;
+        reconnectRef.current = options.reconnect;
     });
 
     useEffect(() => {
         let disposed = false;
         let attempt = 0;
+        let initialUrlUsed = startWithReconnectRef.current;
         let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
         let countdownTimer: ReturnType<typeof setInterval> | undefined;
         let heartbeatTimer: ReturnType<typeof setInterval> | undefined;
@@ -101,7 +115,9 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
                 previous.close();
             }
 
-            const ws = new WebSocket(url);
+            const reconnect = initialUrlUsed ? reconnectRef.current : undefined;
+            initialUrlUsed = true;
+            const ws = new WebSocket(reconnect?.url ?? url);
             socketRef.current = ws;
 
             const sendPing = () => {
@@ -121,6 +137,7 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
             ws.onopen = () => {
                 attempt = 0;
                 burstPingsLeft = CLOCK_SYNC_MAX_BURST_PINGS;
+                if (reconnect) ws.send(JSON.stringify(reconnect.handshake));
                 setStatus("open");
                 sendPing();
                 heartbeatTimer = setInterval(sendPing, heartbeatIntervalMs);
@@ -152,10 +169,14 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
                 onMessageRef.current?.(message);
             };
 
-            const handleClose = () => {
+            const handleClose = (event?: CloseEvent) => {
                 stopHeartbeat();
                 if (socketRef.current === ws) socketRef.current = null;
                 if (disposed) return;
+                if (event?.code === REPLACED_CLOSE_CODE) {
+                    setStatus("replaced");
+                    return;
+                }
                 setStatus("reconnecting");
                 // Jitter pour éviter que tous les clients se reconnectent en même temps.
                 const delay = Math.min(reconnectMaxDelayMs, reconnectBaseDelayMs * 2 ** attempt);
