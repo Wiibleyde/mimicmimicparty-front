@@ -26,6 +26,7 @@ export type PhaseRound = {
     /** Chemin relatif (`/sounds/{id}/playback.mp3`), à préfixer par l'URL de l'API. */
     soundUrl: string | null;
     startAt: number | null;
+    skippedIds: string[];
     scores: Record<string, number>;
 };
 
@@ -64,6 +65,7 @@ export type ErrorCode =
     | "NOT_ENOUGH_SOUNDS"
     | "ROUND_NOT_FOUND"
     | "INVALID_PHASE"
+    | "PLAYER_SKIPPED"
     | "INTERNAL_ERROR";
 
 const SERVER_MESSAGE_TYPES = new Set<string>([

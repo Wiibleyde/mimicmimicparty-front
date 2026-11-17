@@ -20,6 +20,7 @@ describe("parseServerMessage", () => {
                 soundId: "s1",
                 soundUrl: "/sounds/s1/playback.mp3",
                 startAt: null,
+                skippedIds: [],
                 scores: {},
             },
             deadline: 1_000,
