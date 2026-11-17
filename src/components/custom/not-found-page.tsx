@@ -33,7 +33,14 @@ const NotFoundPage = () => {
                 ))}
             </div>
 
-            <img src="/mimi-lost.svg" alt="" width={120} height={120} />
+            <img
+                src="/mimi-lost.svg"
+                alt=""
+                width={120}
+                height={120}
+                className="select-none"
+                draggable={false}
+            />
 
             <h1 className="font-grotesque text-3xl font-bold leading-[1.1] tracking-[-0.48px] text-foreground md:text-5xl">
                 Cette page s'est fait saboter.

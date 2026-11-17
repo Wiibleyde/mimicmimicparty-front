@@ -1,5 +1,5 @@
-// Wheel.tsx
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 
 const INK = "#1B1035";
 const DEFAULT_COLORS = ["#2EC4F1", "#7BE07A", "#FF3D7F", "#FFD23F"];
@@ -86,7 +86,7 @@ export function Wheel({
             width={size}
             height={(size * 240) / 220}
             viewBox="0 0 220 240"
-            className={className}
+            className={cn("select-none", className)}
             style={style}
             role="img"
             aria-label="Roue des bonus et sabotages"

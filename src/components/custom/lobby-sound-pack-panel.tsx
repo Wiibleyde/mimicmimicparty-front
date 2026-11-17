@@ -32,6 +32,7 @@ const LobbySoundPackPanel = () => {
                             type="button"
                             size="sm"
                             variant={pack.id === selected ? "default" : "neutral"}
+                            aria-pressed={pack.id === selected}
                             onClick={() => setSelected(pack.id)}
                         >
                             {pack.label}

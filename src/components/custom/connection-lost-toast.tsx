@@ -11,7 +11,10 @@ const ConnectionLostToast = ({ retryInMs, onRetry }: ConnectionLostToastProps) =
     const retryInSeconds = retryInMs !== null ? Math.ceil(retryInMs / 1000) : null;
 
     return (
-        <div className="fixed inset-x-5 top-5 z-50 flex items-center gap-3 rounded-base border-2 border-border bg-chart-2 py-3 pr-3 pl-4 shadow-shadow lg:inset-x-auto lg:left-1/2 lg:w-full lg:max-w-140 lg:-translate-x-1/2">
+        <div
+            role="status"
+            className="fixed inset-x-5 top-5 z-50 flex items-center gap-3 rounded-base border-2 border-border bg-chart-2 py-3 pr-3 pl-4 shadow-shadow lg:inset-x-auto lg:left-1/2 lg:w-full lg:max-w-140 lg:-translate-x-1/2"
+        >
             <div className="flex shrink-0 items-center gap-1" aria-hidden="true">
                 {BAR_HEIGHTS.map((height, index) => (
                     <div

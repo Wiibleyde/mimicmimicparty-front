@@ -5,7 +5,7 @@ import ColorPicker, { type PlayerColorId } from "@/components/custom/color-picke
 import FormErrorBanner from "@/components/custom/form-error-banner";
 import MicTest from "@/components/custom/mic-test";
 import PageLayout from "@/components/custom/pagelayout";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useHeadphonesTip } from "@/hooks/use-headphones-tip";
@@ -81,13 +81,15 @@ function CreateRoomPage() {
     return (
         <PageLayout
             headerButtons={[
-                <Link
+                <Button
                     key="back"
-                    to="/"
-                    className={buttonVariants({ variant: "neutral", size: "sm" })}
+                    variant="neutral"
+                    size="sm"
+                    nativeButton={false}
+                    render={<Link to="/" />}
                 >
                     ← Retour
-                </Link>,
+                </Button>,
             ]}
             className="flex w-full flex-1 flex-col px-5 md:items-center md:justify-center md:px-12"
         >

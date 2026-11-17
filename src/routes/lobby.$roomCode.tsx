@@ -11,7 +11,7 @@ import LobbySoundPackPanel from "@/components/custom/lobby-sound-pack-panel";
 import LobbySoundPackSummary from "@/components/custom/lobby-sound-pack-summary";
 import PageLayout from "@/components/custom/pagelayout";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { type ConnectionStatus, useWebSocket } from "@/hooks/useWebSocket";
 import { getStoredReady, setStoredReady } from "@/lib/lobby-ready";
 import { getLobbySession } from "@/lib/lobby-session";
@@ -190,13 +190,15 @@ function LobbyPage() {
                     <Badge key="room-code" variant="neutral">
                         Salle {roomCode}
                     </Badge>,
-                    <Link
+                    <Button
                         key="leave"
-                        to="/"
-                        className={buttonVariants({ variant: "neutral", size: "sm" })}
+                        variant="neutral"
+                        size="sm"
+                        nativeButton={false}
+                        render={<Link to="/" />}
                     >
                         Quitter
-                    </Link>,
+                    </Button>,
                 ]}
                 className="flex w-full flex-1 flex-col gap-5 px-5 lg:flex-row lg:items-start lg:gap-7 lg:px-12"
             >
@@ -305,7 +307,7 @@ function ReadyPanel({ ready, onToggle }: ReadyPanelProps) {
                 className={cn("w-full text-base", ready && "bg-chart-4 text-main-foreground")}
                 onClick={onToggle}
             >
-                {ready ? "Plus prêt·e" : "Je suis prête"}
+                {ready ? "Plus prêt·e" : "Je suis prêt·e"}
             </Button>
         </>
     );

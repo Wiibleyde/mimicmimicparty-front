@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import Game from "@/components/custom/game";
 import PageLayout from "@/components/custom/pagelayout";
 import Score from "@/components/custom/score";
@@ -46,8 +46,6 @@ const gameState = {
 };
 
 function GamePage() {
-    const navigate = useNavigate();
-
     return (
         <PageLayout
             headerButtons={[
@@ -60,9 +58,10 @@ function GamePage() {
                 <Button
                     variant="noShadow"
                     size="sm"
-                    key="join"
-                    className="bg-secondary-background cursor-pointer"
-                    onClick={() => navigate({ to: "/" })}
+                    key="quit"
+                    className="bg-secondary-background"
+                    nativeButton={false}
+                    render={<Link to="/" />}
                 >
                     Quitter
                 </Button>,
