@@ -24,7 +24,8 @@ export function Waveform({ bars, progress, className }: WaveformProps) {
         >
             {bars.map((h, i) => (
                 <span
-                    key={h}
+                    // biome-ignore lint/suspicious/noArrayIndexKey: barres à position fixe, des hauteurs peuvent se répéter
+                    key={i}
                     style={{ height: `${(h / MAX_BAR_HEIGHT) * 100}%` }}
                     className={cn(
                         "max-w-1.75 min-w-0 flex-1 rounded-[3.5px]",

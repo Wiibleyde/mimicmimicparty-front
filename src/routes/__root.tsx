@@ -5,9 +5,7 @@ import { Toaster } from "@/components/ui/toast";
 export const Route = createRootRoute({
     component: () => (
         <Toaster>
-            <main>
-                <Outlet />
-            </main>
+            <Outlet />
         </Toaster>
     ),
     notFoundComponent: NotFoundPage,

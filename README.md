@@ -64,6 +64,14 @@ Les composants de [neobrutalism.dev](https://www.neobrutalism.dev/docs) sont ins
    import { Card } from "@/components/ui/card";
    ```
 
+Les fichiers de `src/components/ui/` ne se modifient pas à la main : les ajustements globaux passent par `src/index.css`.
+
+- Curseur `pointer` sur les `button` actifs et les éléments `role="button"` (Tailwind v4 laisse le curseur par défaut).
+- Zone de survol élargie de 6px autour des `Button` survolés : leurs variantes se décalent de l'ombre au survol, sans cette zone le survol clignote quand le pointeur est près d'un bord.
+- Fond des toasts.
+
+Pour un lien qui a l'apparence d'un bouton, utiliser `Button` avec `nativeButton={false}` et `render={<Link to="..." />}` plutôt que `buttonVariants` sur un `Link` : le lien reçoit `data-slot="button"` et donc la zone de survol.
+
 ## Docker
 
 Deux Dockerfile : `Dockerfile.dev` (développement) et `Dockerfile` (production).

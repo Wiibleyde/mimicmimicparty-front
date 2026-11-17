@@ -42,14 +42,15 @@ const LobbyGameModePanel = () => {
                         key={mode.id}
                         type="button"
                         disabled={mode.disabled}
+                        aria-pressed={isSelected}
                         onClick={() => setSelected(mode.id)}
                         className={cn(
-                            "flex w-full flex-col gap-1.5 rounded-base border-2 border-border px-4.5 py-3.5 text-left",
+                            "flex w-full flex-col gap-1.5 rounded-base border-2 border-border px-4.5 py-3.5 text-left transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2",
                             mode.disabled
                                 ? "cursor-not-allowed bg-secondary-background opacity-50"
                                 : isSelected
                                   ? "bg-chart-2 shadow-shadow"
-                                  : "bg-secondary-background",
+                                  : "bg-secondary-background hover:bg-chart-2/30",
                         )}
                     >
                         <div className="flex w-full items-center justify-between">
