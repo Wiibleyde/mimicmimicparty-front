@@ -10,6 +10,34 @@ describe("parseServerMessage", () => {
         });
     });
 
+    it("parses the loading of a round", () => {
+        const payload = {
+            phase: "loading",
+            round: {
+                id: "r1",
+                index: 0,
+                total: 3,
+                soundId: "s1",
+                soundUrl: "/sounds/s1/playback.mp3",
+                startAt: null,
+                scores: {},
+            },
+            deadline: 1_000,
+        };
+        expect(parseServerMessage(JSON.stringify({ type: "phase_changed", payload }))).toEqual({
+            type: "phase_changed",
+            payload,
+        });
+        expect(
+            parseServerMessage(
+                JSON.stringify({
+                    type: "ready_progress",
+                    payload: { roundId: "r1", ready: 1, total: 2 },
+                }),
+            ),
+        ).not.toBeNull();
+    });
+
     it("rejects an unknown message type", () => {
         expect(parseServerMessage(JSON.stringify({ type: "unknown", payload: {} }))).toBeNull();
     });
