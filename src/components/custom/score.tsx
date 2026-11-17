@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Card, CardContent, CardFooter, CardHeader } from "../ui/card";
 import Player from "./player";
 import VoiceChat from "./voicechat";
@@ -44,4 +45,4 @@ const Score = ({ chatEnabled, chatDescription, players }: ScoreProps) => {
     );
 };
 
-export default Score;
+export default memo(Score);

@@ -3,12 +3,19 @@ import type { TakeStatus } from "@/hooks/use-take-timer";
 
 type UseTakeWaveformParams = {
     status: TakeStatus;
-    progress: number;
-    level: number;
+    startedAt: number | null;
+    maxSeconds: number;
+    levels: number[];
     barCount: number;
 };
 
-export function useTakeWaveform({ status, progress, level, barCount }: UseTakeWaveformParams) {
+export function useTakeWaveform({
+    status,
+    startedAt,
+    maxSeconds,
+    levels,
+    barCount,
+}: UseTakeWaveformParams) {
     const [bars, setBars] = useState<number[]>(() => Array(barCount).fill(0));
 
     useEffect(() => {
@@ -16,14 +23,16 @@ export function useTakeWaveform({ status, progress, level, barCount }: UseTakeWa
     }, [status, barCount]);
 
     useEffect(() => {
-        if (status !== "recording") return;
+        if (status !== "recording" || startedAt === null) return;
+        const progress = (Date.now() - startedAt) / 1000 / maxSeconds;
         const slot = Math.min(barCount - 1, Math.floor(progress * barCount));
+        const peak = Math.max(0, ...levels);
         setBars((previous) =>
-            previous[slot] >= level
+            previous[slot] >= peak
                 ? previous
-                : previous.map((value, index) => (index === slot ? level : value)),
+                : previous.map((value, index) => (index === slot ? peak : value)),
         );
-    }, [status, progress, level, barCount]);
+    }, [status, startedAt, maxSeconds, levels, barCount]);
 
     return bars;
 }

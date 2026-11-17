@@ -37,4 +37,17 @@ describe("useTakeTimer", () => {
         expect(result.current.status).toBe("done");
         expect(result.current.elapsedSeconds).toBeCloseTo(1.5, 0);
     });
+
+    it("goes back to idle on reset so a new take can start", () => {
+        const { result } = renderHook(() => useTakeTimer(5));
+        act(() => result.current.start());
+        act(() => vi.advanceTimersByTime(6000));
+        expect(result.current.status).toBe("done");
+
+        act(() => result.current.reset());
+
+        expect(result.current.status).toBe("idle");
+        expect(result.current.elapsedSeconds).toBe(0);
+        expect(result.current.startedAt).toBeNull();
+    });
 });

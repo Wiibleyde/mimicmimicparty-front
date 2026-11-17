@@ -1,5 +1,6 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { Mic } from "lucide-react";
+import { memo } from "react";
 
 import { cn } from "@/lib/utils";
 import { Card } from "../ui/card";
@@ -58,4 +59,4 @@ const VoiceChat = ({ enabled, description, compact = false, className }: VoiceCh
     );
 };
 
-export default VoiceChat;
+export default memo(VoiceChat);
