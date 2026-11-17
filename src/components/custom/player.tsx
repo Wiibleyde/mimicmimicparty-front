@@ -33,13 +33,9 @@ const Player = ({ name, score, color, badge, highlighted = false }: PlayerProps)
                     <span className="max-lg:hidden"> pts</span>
                 </p>
             </div>
-            {badge ? (
-                <div className="shrink-0 lg:ml-auto">{badge}</div>
-            ) : (
-                <div className="ml-auto shrink-0 max-lg:hidden">
-                    <Badge className="bg-chart-3">Ecoute</Badge>
-                </div>
-            )}
+            <div className={cn("shrink-0 lg:ml-auto", !badge && "max-lg:hidden")}>
+                {badge ?? <Badge className="bg-chart-3">Ecoute</Badge>}
+            </div>
         </Card>
     );
 };
