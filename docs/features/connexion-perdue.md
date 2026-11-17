@@ -30,3 +30,15 @@ Dès que `welcome` arrive, la session stockée est marquée `tokenConsumed`. Apr
 Si le back ferme la connexion avec le code `1000` (le joueur s'est reconnecté depuis un autre onglet), `useWebSocket` passe en statut `replaced` et ne reconnecte pas, pour que deux onglets ne se remplacent pas en boucle.
 
 Si le back répond `INVALID_SESSION` (délai de grâce de 30 s dépassé, salle fermée), la session locale et l'état prêt de la salle sont effacés, un toast « La partie n'est plus disponible » s'affiche et le joueur est renvoyé sur l'accueil.
+
+## Joueurs déconnectés ou revenus (SCRUM-89)
+
+Le back diffuse `player_disconnected` et `player_reconnected` (`{ playerId }`) aux autres joueurs, et `players_updated` porte `connected` pour chaque joueur. Dans le lobby :
+
+- un joueur déconnecté reste dans la liste avec le badge "Déconnecté·e" ;
+- un toast (`useToastManager`, 4 s) annonce "X a perdu la connexion" puis "X est de retour" ; le joueur local ne reçoit pas de toast pour lui-même.
+- quand le délai de grâce de 30 s expire, le joueur disparaît de la liste (`players_updated` sans lui) sans toast "a quitté" : le back n'envoie `player_disconnected` qu'au moment de la coupure, alors que le joueur est encore dans la liste ;
+- un hôte déconnecté affiche "Déconnecté·e" à la place du badge "Hôte", son sous-titre "Hôte" reste ;
+- un joueur déconnecté compte comme non prêt pour l'hôte : le bouton "Lancer la partie" reste désactivé tant qu'il n'est pas revenu ou retiré. Le back, lui, ne vérifie que `lobbyReady` : la règle n'est appliquée que par le front.
+
+La logique du badge et des toasts est dans `src/lib/lobby-player.ts` (`getPlayerBadge`, `countBlockingPlayers`, `playerConnectionToastTitle`), testée dans `lobby-player.test.ts`.
