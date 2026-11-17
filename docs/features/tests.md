@@ -4,6 +4,7 @@
 
 - `bun run test` : exécution unique (utilisée par la CI).
 - `bun run test:watch` : mode watch pendant le développement.
+- `bun run quality:coverage` : exécution avec couverture (lcov dans `reports/coverage`), utilisée par le quality gate, voir [qualite.md](qualite.md).
 
 Configuration : `vitest.config.ts` (environnement jsdom, alias `@/`). `src/test/setup.ts` charge les matchers de `@testing-library/jest-dom` et nettoie le DOM après chaque test.
 

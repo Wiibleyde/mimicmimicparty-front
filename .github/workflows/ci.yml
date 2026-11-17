@@ -151,9 +151,84 @@ jobs:
           path: trivy-image.json
           if-no-files-found: ignore
 
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.version && format('v{0}', inputs.version) }}
+      - uses: ./.github/actions/setup
+      - run: bun run quality:coverage
+      - if: ${{ !cancelled() }}
+        run: bun run quality:duplication
+      - if: ${{ !cancelled() }}
+        run: bun run quality:dead-code
+      - if: ${{ !cancelled() }}
+        run: bun run quality:security
+      - name: Récupérer les métriques de dev
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: |
+          mkdir -p reports/base
+          if git fetch --depth 1 origin quality-badges; then
+            git show FETCH_HEAD:quality.json > reports/base/quality.json
+          else
+            echo "::notice::Branche quality-badges introuvable : pas de comparaison avec dev"
+          fi
+      - name: Quality gate
+        if: ${{ !cancelled() }}
+        run: bun run quality:report
+      - if: ${{ !cancelled() }}
+        run: cat reports/quality.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commentaire sur la PR
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          comment_id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" \
+            -q '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- quality-report -->"))) | .id' | head -n 1)
+          if [ -n "$comment_id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" -F body=@reports/quality.md > /dev/null
+          else
+            gh pr comment "$PR_NUMBER" --body-file reports/quality.md
+          fi
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: quality
+          path: reports/
+
+  quality-badges:
+    needs: quality
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/dev' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: quality
+          path: ${{ runner.temp }}/quality
+      - name: Publier les badges et les métriques sur la branche quality-badges
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan quality-badges
+          cp "$RUNNER_TEMP"/quality/quality.json "$RUNNER_TEMP"/quality/badges/*.svg .
+          git add quality.json ./*.svg
+          git commit -q -m "chore: update quality badges for ${GITHUB_SHA::7}"
+          git push --force origin quality-badges
+
   publish:
     if: inputs.version
-    needs: [bun-version, lint, build, test, e2e, audit, trivy, docker]
+    needs: [bun-version, lint, build, test, e2e, audit, trivy, docker, quality]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: production

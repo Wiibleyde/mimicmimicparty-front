@@ -1,6 +1,6 @@
 # CI
 
-Workflow : `.github/workflows/ci.yml`, déclenché sur chaque pull request et sur `dev`, et appelé par le workflow `Release` (voir [release.md](release.md)). Un nouveau push annule le run en cours de la même branche. Les jobs tournent en parallèle, avec les permissions `contents: read` par défaut.
+Workflow : `.github/workflows/ci.yml`, déclenché sur chaque pull request et sur `dev`, et appelé par le workflow `Release` (voir [release.md](release.md)). Un nouveau push annule le run en cours de la même branche. Les jobs tournent en parallèle, avec les permissions `contents: read` par défaut. Un workflow appelé ne peut pas demander plus de permissions que l'appelant, même pour un job ignoré : `Release` accorde donc aussi `contents: write` et `pull-requests: write` (jobs `quality-badges` et `quality`).
 
 ## Jobs
 
@@ -14,6 +14,8 @@ Workflow : `.github/workflows/ci.yml`, déclenché sur chaque pull request et su
 | `audit`       | `bun audit` : aucune vulnérabilité `high` ou `critical` dans les dépendances                  |
 | `trivy`       | Scan Trivy du dépôt : dépendances (`bun.lock`), secrets et mauvaises configurations          |
 | `docker`      | L'image de production se construit, nginx la sert, le fallback SPA répond, un asset inconnu renvoie 404, `/version.json` et `VITE_API_URL` sont dans l'image, puis scan Trivy de l'image |
+| `quality`     | Couverture, duplication, code mort et Semgrep, quality gate et commentaire de PR ([qualite.md](qualite.md)) |
+| `quality-badges` | Sur `dev` : publie badges et métriques sur la branche `quality-badges` |
 | `publish`     | Release uniquement : publie l'image sur GHCR, après approbation si l'environment `production` en exige une (voir [release.md](release.md)) |
 
 ## Version de Bun
