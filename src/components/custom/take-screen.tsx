@@ -1,0 +1,108 @@
+import { Mic, Radio } from "lucide-react";
+import type { TakeStatus } from "@/hooks/use-take-timer";
+import { formatTime } from "@/lib/format-time";
+import { cn } from "@/lib/utils";
+import { Badge } from "../ui/badge";
+import { Card, CardContent } from "../ui/card";
+import { MAX_BAR_HEIGHT, Waveform } from "./waveform";
+
+const MIN_BAR_HEIGHT = 6;
+
+interface TakeScreenProps {
+    status: TakeStatus;
+    elapsedSeconds: number;
+    maxSeconds: number;
+    levels: number[];
+    echoFrom?: string;
+    errorMessage?: string | null;
+    starting?: boolean;
+    onStart: () => void;
+    onStop: () => void;
+}
+
+const BUTTON_LABELS: Record<TakeStatus, string> = {
+    idle: "Commencer la prise",
+    recording: "Arrêter la prise",
+    done: "Prise terminée",
+};
+
+const TakeScreen = ({
+    status,
+    elapsedSeconds,
+    maxSeconds,
+    levels,
+    echoFrom,
+    errorMessage,
+    starting = false,
+    onStart,
+    onStop,
+}: TakeScreenProps) => {
+    const progress = maxSeconds > 0 ? Math.min(elapsedSeconds / maxSeconds, 1) : 0;
+    const bars = levels.map((level) => Math.max(MIN_BAR_HEIGHT, level * MAX_BAR_HEIGHT));
+
+    return (
+        <Card className="w-full flex-1 bg-white lg:w-2/3 lg:flex-none lg:shadow-none!">
+            <CardContent className="flex h-full w-full flex-col items-center justify-center gap-4 px-4 lg:gap-4.5 lg:px-10">
+                {echoFrom && (
+                    <Badge className="rotate-2 gap-3 bg-chart-2 px-3.5 py-2 text-base font-bold [&>svg]:size-5.5">
+                        <Radio aria-hidden />
+                        {echoFrom} t'a refilé un écho
+                    </Badge>
+                )}
+                <p className="font-grotesque text-[80px] leading-none font-extrabold tracking-[-0.02em] text-foreground">
+                    {formatTime(elapsedSeconds)}
+                </p>
+                <div className="relative size-45 lg:size-55">
+                    <span
+                        className="absolute inset-0 rounded-full border-3 border-dashed border-main"
+                        aria-hidden
+                    />
+                    <button
+                        type="button"
+                        aria-label={BUTTON_LABELS[status]}
+                        disabled={status === "done" || starting}
+                        onClick={status === "recording" ? onStop : onStart}
+                        className={cn(
+                            "absolute inset-[11.4%] flex cursor-pointer items-center justify-center rounded-full border-2 border-border bg-main shadow-shadow",
+                            "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+                            "disabled:cursor-not-allowed disabled:opacity-50",
+                        )}
+                    >
+                        {status === "recording" ? (
+                            <span className="size-13 rounded-lg border-3 border-border bg-secondary-background" />
+                        ) : (
+                            <Mic className="size-14 text-main-foreground" aria-hidden />
+                        )}
+                    </button>
+                </div>
+                <Waveform
+                    bars={bars}
+                    progress={progress}
+                    playedClassName="bg-chart-4"
+                    className="h-14 max-w-130 lg:h-14"
+                />
+                <div
+                    role="progressbar"
+                    aria-label="Progression de la prise"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.round(progress * 100)}
+                    className="h-4 w-full max-w-130 overflow-hidden rounded-base border-2 border-border bg-secondary-background"
+                >
+                    <div className="h-full bg-main" style={{ width: `${progress * 100}%` }} />
+                </div>
+                <p role="status" className="sr-only">
+                    {status === "done" ? "Prise terminée" : ""}
+                </p>
+                <p className="text-center text-base font-bold text-muted-foreground">
+                    {errorMessage ??
+                        (starting
+                            ? "Demande d'accès au micro…"
+                            : `Une seule prise. Elle s'arrête toute seule à ${maxSeconds} s.`)}
+                </p>
+            </CardContent>
+        </Card>
+    );
+};
+
+export default TakeScreen;

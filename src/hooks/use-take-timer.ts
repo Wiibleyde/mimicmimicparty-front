@@ -1,0 +1,46 @@
+import { useCallback, useEffect, useState } from "react";
+
+export type TakeStatus = "idle" | "recording" | "done";
+
+const TICK_MS = 100;
+
+export function useTakeTimer(maxSeconds: number) {
+    const [status, setStatus] = useState<TakeStatus>("idle");
+    const [startedAt, setStartedAt] = useState<number | null>(null);
+    const [elapsedSeconds, setElapsedSeconds] = useState(0);
+
+    const start = useCallback(() => {
+        setStartedAt(Date.now());
+        setElapsedSeconds(0);
+        setStatus("recording");
+    }, []);
+
+    const stop = useCallback(() => {
+        if (startedAt !== null) {
+            setElapsedSeconds(Math.min((Date.now() - startedAt) / 1000, maxSeconds));
+        }
+        setStatus("done");
+    }, [startedAt, maxSeconds]);
+
+    const reset = useCallback(() => {
+        setStartedAt(null);
+        setElapsedSeconds(0);
+        setStatus("idle");
+    }, []);
+
+    useEffect(() => {
+        if (status !== "recording" || startedAt === null) return;
+        const intervalId = setInterval(() => {
+            const elapsed = (Date.now() - startedAt) / 1000;
+            if (elapsed >= maxSeconds) {
+                setElapsedSeconds(maxSeconds);
+                setStatus("done");
+                return;
+            }
+            setElapsedSeconds(elapsed);
+        }, TICK_MS);
+        return () => clearInterval(intervalId);
+    }, [status, startedAt, maxSeconds]);
+
+    return { status, startedAt, elapsedSeconds, start, stop, reset };
+}

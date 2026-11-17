@@ -1,10 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { HowToPlayDialogContent } from "@/components/custom/how-to-play-dialog";
 import PageLayout from "@/components/custom/pagelayout";
 import { SoundToImitateCard } from "@/components/custom/sound-to-imitate-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import { useMicrophone } from "@/hooks/use-microphone";
 import { paths } from "@/lib/paths";
 
 export const Route = createFileRoute("/")({
@@ -12,6 +14,9 @@ export const Route = createFileRoute("/")({
 });
 
 function HomePage() {
+    const { release } = useMicrophone();
+    useEffect(() => release(), [release]);
+
     return (
         <PageLayout
             className="flex w-[92%] flex-1 flex-col items-stretch gap-5 py-5 lg:flex-row lg:items-center lg:gap-16 lg:py-8"
