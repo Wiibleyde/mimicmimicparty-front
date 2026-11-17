@@ -8,7 +8,9 @@ const CLOCK_SYNC_SAMPLE_COUNT = 10;
 const CLOCK_SYNC_MAX_BURST_PINGS = CLOCK_SYNC_SAMPLE_COUNT * 2;
 const RETRY_COUNTDOWN_TICK_MS = 250;
 
-export type ConnectionStatus = "connecting" | "open" | "reconnecting";
+const REPLACED_CLOSE_CODE = 1000;
+
+export type ConnectionStatus = "connecting" | "open" | "reconnecting" | "replaced";
 
 export type UseWebSocketReconnect = {
     url: string;
@@ -165,10 +167,14 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
                 onMessageRef.current?.(message);
             };
 
-            const handleClose = () => {
+            const handleClose = (event?: CloseEvent) => {
                 stopHeartbeat();
                 if (socketRef.current === ws) socketRef.current = null;
                 if (disposed) return;
+                if (event?.code === REPLACED_CLOSE_CODE) {
+                    setStatus("replaced");
+                    return;
+                }
                 setStatus("reconnecting");
                 // Jitter pour éviter que tous les clients se reconnectent en même temps.
                 const delay = Math.min(reconnectMaxDelayMs, reconnectBaseDelayMs * 2 ** attempt);

@@ -18,7 +18,7 @@ class FakeWebSocket {
     sent: string[] = [];
     onopen: (() => void) | null = null;
     onmessage: ((event: { data: unknown }) => void) | null = null;
-    onclose: (() => void) | null = null;
+    onclose: ((event?: { code: number }) => void) | null = null;
 
     constructor(url: string) {
         this.url = url;
@@ -29,9 +29,9 @@ class FakeWebSocket {
         this.sent.push(data);
     }
 
-    close() {
+    close(code = 1006) {
         this.readyState = FakeWebSocket.CLOSED;
-        this.onclose?.();
+        this.onclose?.({ code });
     }
 
     open() {
@@ -374,5 +374,20 @@ describe("useWebSocket", () => {
 
         expect(latestSocket().url).toBe("ws://test/ws?rejoin");
         expect(latestSocket().sent.map((raw) => JSON.parse(raw).type)).toEqual(["rejoin", "ping"]);
+    });
+
+    it("does not reconnect when the server replaced the connection", () => {
+        const { result } = renderHook(() =>
+            useWebSocket("ws://test/ws", { reconnectBaseDelayMs: 100, reconnectMaxDelayMs: 100 }),
+        );
+        act(() => latestSocket().open());
+
+        act(() => latestSocket().close(1000));
+        act(() => {
+            vi.advanceTimersByTime(60_000);
+        });
+
+        expect(result.current.status).toBe("replaced");
+        expect(FakeWebSocket.instances).toHaveLength(1);
     });
 });
