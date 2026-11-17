@@ -17,6 +17,11 @@ import { Button } from "@/components/ui/button";
 import { useToastManager } from "@/components/ui/toast";
 import { useSoundPreload } from "@/hooks/use-sound-preload";
 import { type ConnectionStatus, useWebSocket } from "@/hooks/useWebSocket";
+import {
+    countBlockingPlayers,
+    getPlayerBadge,
+    playerConnectionToastTitle,
+} from "@/lib/lobby-player";
 import { getStoredReady, setStoredReady } from "@/lib/lobby-ready";
 import { clearLobbySession, getLobbySession, markTokenConsumed } from "@/lib/lobby-session";
 import { paths } from "@/lib/paths";
@@ -130,27 +135,26 @@ function LobbyPage() {
         if (connectionStatus !== "open") setStarting(false);
     }, [connectionStatus]);
 
+    const applyRoomState = useCallback((next: RoomState) => {
+        roomStateRef.current = next;
+        setRoomState(next);
+    }, []);
+
     const handleServerMessage = useCallback(
         (message: ServerMessage) => {
             switch (message.type) {
                 case "players_updated":
-                    roomStateRef.current = message.payload;
-                    setRoomState(message.payload);
+                    applyRoomState(message.payload);
                     break;
                 case "player_disconnected":
                 case "player_reconnected": {
-                    if (message.payload.playerId === playerId) break;
-                    const player = roomStateRef.current?.players.find(
-                        (candidate) => candidate.id === message.payload.playerId,
+                    const title = playerConnectionToastTitle(
+                        message.type,
+                        message.payload.playerId,
+                        roomStateRef.current?.players ?? [],
+                        playerId,
                     );
-                    if (!player) break;
-                    addToast({
-                        title:
-                            message.type === "player_disconnected"
-                                ? `${player.nickname} a perdu la connexion`
-                                : `${player.nickname} est de retour`,
-                        timeout: PLAYER_CONNECTION_TOAST_MS,
-                    });
+                    if (title) addToast({ title, timeout: PLAYER_CONNECTION_TOAST_MS });
                     break;
                 }
                 case "phase_changed":
@@ -180,7 +184,7 @@ function LobbyPage() {
                 }
             }
         },
-        [playerId, roomCode, addToast, navigate],
+        [playerId, roomCode, addToast, navigate, applyRoomState],
     );
 
     const startGame = () => {
@@ -195,10 +199,7 @@ function LobbyPage() {
     const currentHostId = roomState?.hostId ?? hostId;
     const isHost = !currentHostId || !playerId || currentHostId === playerId;
     const otherPlayersCount = roomState ? roomState.players.length - 1 : 0;
-    const notReadyCount = roomState
-        ? roomState.players.filter((player) => player.id !== roomState.hostId && !player.lobbyReady)
-              .length
-        : 0;
+    const notReadyCount = roomState ? countBlockingPlayers(roomState.players, roomState.hostId) : 0;
 
     const toggleReady = () => {
         setReady((value) => {
@@ -218,29 +219,12 @@ function LobbyPage() {
                   nickname: player.nickname,
                   color: player.color,
                   subline: isPlayerHost ? (isSelf ? "Toi · hôte" : "Hôte") : isSelf ? "Toi" : "",
-                  badge: !player.connected
-                      ? {
-                            label: "Déconnecté·e",
-                            className: "bg-background text-muted-foreground",
-                        }
-                      : isPlayerHost
-                        ? { label: "Hôte", className: "bg-chart-2 text-main-foreground" }
-                        : isSelf
-                          ? ready
-                              ? {
-                                    label: "Prêt·e",
-                                    className: "bg-chart-4 text-main-foreground",
-                                }
-                              : { label: "Toi", className: "bg-background text-foreground" }
-                          : player.lobbyReady
-                            ? {
-                                  label: "Prêt·e",
-                                  className: "bg-chart-4 text-main-foreground",
-                              }
-                            : {
-                                  label: "Pas encore prêt·e",
-                                  className: "bg-background text-muted-foreground",
-                              },
+                  badge: getPlayerBadge({
+                      connected: player.connected,
+                      isHost: isPlayerHost,
+                      isSelf,
+                      isReady: isSelf ? ready : player.lobbyReady,
+                  }),
               };
           })
         : isHost
