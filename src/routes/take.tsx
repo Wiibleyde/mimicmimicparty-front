@@ -16,6 +16,7 @@ export const Route = createFileRoute("/take")({
 
 const MAX_TAKE_SECONDS = 5;
 const WAVEFORM_BAR_COUNT = 40;
+const INTERRUPTED_MESSAGE = "Le micro s'est coupé pendant la prise.";
 
 const players: ScorePlayer[] = [
     {
@@ -50,13 +51,17 @@ function TakePage() {
     });
 
     const [startRequested, setStartRequested] = useState(false);
+    const [interrupted, setInterrupted] = useState(false);
 
     const handleStart = () => {
+        setInterrupted(false);
         setStartRequested(true);
-        if (mic.status !== "granted") mic.request();
+        mic.request();
     };
 
     const releaseMic = mic.release;
+    useEffect(() => releaseMic, [releaseMic]);
+
     useEffect(() => {
         if (status === "done") releaseMic();
     }, [status, releaseMic]);
@@ -70,6 +75,13 @@ function TakePage() {
             setStartRequested(false);
         }
     }, [startRequested, mic.status, start]);
+
+    useEffect(() => {
+        if (status === "recording" && mic.status !== "granted") {
+            setInterrupted(true);
+            stop();
+        }
+    }, [status, mic.status, stop]);
 
     return (
         <PageLayout
@@ -100,7 +112,8 @@ function TakePage() {
                 maxSeconds={MAX_TAKE_SECONDS}
                 levels={waveform}
                 echoFrom="Tom"
-                errorMessage={mic.errorMessage}
+                errorMessage={mic.errorMessage ?? (interrupted ? INTERRUPTED_MESSAGE : null)}
+                starting={startRequested}
                 onStart={handleStart}
                 onStop={stop}
             />

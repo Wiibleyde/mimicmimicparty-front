@@ -15,7 +15,10 @@ L'écran `/take` s'affiche quand c'est le tour du joueur d'imiter le son. Il est
 - Une seule prise par tour : une fois terminée, le bouton est désactivé.
 - La prise s'arrête toute seule à `maxSeconds` (5 s), ou quand le joueur appuie sur le bouton d'arrêt.
 - Si le micro est déjà autorisé (voir `micro.md`), le clic sur « Commencer la prise » lance la prise directement. Sinon il demande la permission, et la prise démarre une fois le micro accordé.
-- Le micro est relâché (`release()`) à la fin de la prise, que ce soit à l'arrêt manuel ou au bout des `maxSeconds`. Le tour suivant redemande le flux.
+- Le micro est relâché (`release()`) à la fin de la prise (arrêt manuel ou au bout des `maxSeconds`) et quand le joueur quitte l'écran. Le tour suivant redemande le flux.
+- Le bouton est désactivé tant que la permission est en attente.
+- Si le micro se coupe pendant la prise, elle s'arrête et le message « Le micro s'est coupé pendant la prise. » s'affiche.
+- À la fin de la prise, un message masqué (`role="status"`) annonce « Prise terminée » aux lecteurs d'écran.
 - Si le micro est refusé ou absent, le message d'erreur remplace le texte d'aide sous la barre de progression.
 - Le chat vocal est coupé pendant la prise.
 

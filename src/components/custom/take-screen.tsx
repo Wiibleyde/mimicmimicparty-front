@@ -15,6 +15,7 @@ interface TakeScreenProps {
     levels: number[];
     echoFrom?: string;
     errorMessage?: string | null;
+    starting?: boolean;
     onStart: () => void;
     onStop: () => void;
 }
@@ -32,6 +33,7 @@ const TakeScreen = ({
     levels,
     echoFrom,
     errorMessage,
+    starting = false,
     onStart,
     onStop,
 }: TakeScreenProps) => {
@@ -47,10 +49,7 @@ const TakeScreen = ({
                         {echoFrom} t'a refilé un écho
                     </Badge>
                 )}
-                <p
-                    className="font-grotesque text-[80px] leading-none font-extrabold tracking-[-0.02em] text-foreground"
-                    aria-live="off"
-                >
+                <p className="font-grotesque text-[80px] leading-none font-extrabold tracking-[-0.02em] text-foreground">
                     {formatTime(elapsedSeconds)}
                 </p>
                 <div className="relative size-45 lg:size-55">
@@ -61,7 +60,7 @@ const TakeScreen = ({
                     <button
                         type="button"
                         aria-label={BUTTON_LABELS[status]}
-                        disabled={status === "done"}
+                        disabled={status === "done" || starting}
                         onClick={status === "recording" ? onStop : onStart}
                         className={cn(
                             "absolute inset-[11.4%] flex cursor-pointer items-center justify-center rounded-full border-2 border-border bg-main shadow-shadow",
@@ -92,6 +91,9 @@ const TakeScreen = ({
                 >
                     <div className="h-full bg-main" style={{ width: `${progress * 100}%` }} />
                 </div>
+                <p role="status" className="sr-only">
+                    {status === "done" ? "Prise terminée" : ""}
+                </p>
                 <p className="text-center text-base font-bold text-muted-foreground">
                     {errorMessage ??
                         `Une seule prise. Elle s'arrête toute seule à ${maxSeconds} s.`}
