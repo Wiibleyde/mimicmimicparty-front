@@ -62,6 +62,7 @@ describe("useWebSocket", () => {
         vi.useRealTimers();
         vi.unstubAllGlobals();
         vi.clearAllMocks();
+        vi.restoreAllMocks();
     });
 
     it("starts connecting and becomes open once the socket opens", () => {
@@ -282,6 +283,7 @@ describe("useWebSocket", () => {
     });
 
     it("counts down retryInMs while reconnecting, then clears it once open", () => {
+        vi.spyOn(Math, "random").mockReturnValue(0.5);
         const { result } = renderHook(() =>
             useWebSocket("ws://test/ws", {
                 reconnectBaseDelayMs: 100,
