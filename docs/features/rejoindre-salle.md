@@ -28,7 +28,9 @@ ainsi dans
   sur l'hôte ni les joueurs dans la réponse d'erreur donc texte générique (pas de personnalisation
   façon maquette Figma).
 - `GAME_STARTED` → écran E-3 (`game-started-screen.tsx`) : même traitement, remplace le
-  formulaire, texte générique (pas de numéro de manche disponible côté erreur HTTP).
+  formulaire, texte générique (pas de numéro de manche ni de pseudo d'hôte disponible côté erreur
+  HTTP, contrairement à la maquette Figma). Bouton "Attendre la prochaine partie" affiché sans
+  `onClick` : pas de message WS annonçant la fin de partie pour rediriger automatiquement.
 - `NICKNAME_TAKEN` → erreur inline sous le champ pseudo (bordure rose + message, pas de maquette
   dédiée, suit la convention documentée du composant `Input`).
 - Tout autre code (ex. `INVALID_REQUEST`) → encart générique réutilisant `FormErrorBanner` avec le

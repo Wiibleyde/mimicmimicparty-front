@@ -14,7 +14,7 @@ export type RoomPlayer = {
 
 export type ServerMessage =
     | { type: "welcome"; payload: { clientId: string } }
-    | { type: "pong"; payload: { ts: number } }
+    | { type: "pong"; payload: { ts: number; serverTs: number } }
     | { type: "echo"; payload: { text: string } }
     | { type: "error"; payload: { code: ErrorCode; message: string } }
     | {

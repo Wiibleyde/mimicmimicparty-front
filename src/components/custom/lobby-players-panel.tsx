@@ -1,6 +1,6 @@
-import { PLAYER_COLORS, type PlayerColorId } from "@/components/custom/color-picker";
+import type { PlayerColorId } from "@/components/custom/color-picker";
+import PlayerAvatar from "@/components/custom/player-avatar";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
 
 export const ROOM_CAPACITY = 8;
 
@@ -15,9 +15,6 @@ export type LobbyPlayer = {
 type LobbyPlayersPanelProps = {
     players: LobbyPlayer[];
 };
-
-const colorClassName = (color: PlayerColorId) =>
-    PLAYER_COLORS.find((c) => c.id === color)?.className ?? "bg-chart-1";
 
 const LobbyPlayersPanel = ({ players }: LobbyPlayersPanelProps) => {
     const emptySlots = players.length < ROOM_CAPACITY ? 1 : 0;
@@ -37,14 +34,7 @@ const LobbyPlayersPanel = ({ players }: LobbyPlayersPanelProps) => {
                         key={player.id}
                         className="flex w-full shrink-0 items-center gap-3 rounded-base border-2 border-border bg-secondary-background px-3 py-2.5"
                     >
-                        <div
-                            className={cn(
-                                "flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-border font-bold text-base text-foreground",
-                                colorClassName(player.color),
-                            )}
-                        >
-                            {player.nickname.charAt(0).toUpperCase()}
-                        </div>
+                        <PlayerAvatar nickname={player.nickname} color={player.color} />
                         <div className="flex min-w-0 flex-1 flex-col">
                             <p className="font-bold text-base text-foreground">{player.nickname}</p>
                             <p className="text-sm text-muted-foreground">{player.subline}</p>
