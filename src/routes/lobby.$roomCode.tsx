@@ -56,7 +56,7 @@ const START_ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
 };
 
 function startErrorMessage(code: ErrorCode, message: string): string | undefined {
-    if (code === "NOT_ENOUGH_SOUNDS") return `${message}.`;
+    if (code === "NOT_ENOUGH_SOUNDS") return `${message.replace(/\.$/, "")}.`;
     return START_ERROR_MESSAGES[code];
 }
 
@@ -91,6 +91,10 @@ function LobbyPage() {
     const roundProgress =
         readyProgress && readyProgress.roundId === game?.round?.id ? readyProgress : null;
     const preload = useSoundPreload(loadingRound);
+    const roundPreload =
+        preload.roundId === game?.round?.id
+            ? preload
+            : { ...preload, status: "loading" as const, slow: false };
     const previousRoomStateRef = useRef<RoomState | null>(null);
     const nickname = pseudo ?? "Toi";
     const playerColor = color ?? "chart-1";
@@ -112,8 +116,13 @@ function LobbyPage() {
     const { status: connectionStatus, send } = connection;
     useEffect(() => {
         if (preload.status !== "loaded" || !preload.roundId || connectionStatus !== "open") return;
+        if (loadingRound?.id !== preload.roundId) return;
         send({ type: "ready", payload: { roundId: preload.roundId } });
-    }, [preload.status, preload.roundId, connectionStatus, send]);
+    }, [preload.status, preload.roundId, loadingRound?.id, connectionStatus, send]);
+
+    useEffect(() => {
+        if (connectionStatus !== "open") setStarting(false);
+    }, [connectionStatus]);
 
     const handleServerMessage = useCallback((message: ServerMessage) => {
         switch (message.type) {
@@ -132,9 +141,8 @@ function LobbyPage() {
                     message.payload.code,
                     message.payload.message,
                 );
-                if (!description) break;
                 setStarting(false);
-                setStartError(description);
+                if (description) setStartError(description);
                 break;
             }
         }
@@ -263,8 +271,8 @@ function LobbyPage() {
                     roundNumber={(game.round?.index ?? 0) + 1}
                     roundTotal={game.round?.total ?? 1}
                     started={game.phase !== "loading"}
-                    status={preload.status}
-                    slow={preload.slow}
+                    status={roundPreload.status}
+                    slow={roundPreload.slow}
                     readyCount={roundProgress?.ready ?? 0}
                     playerCount={roundProgress?.total ?? players.length}
                     onRetry={preload.retry}

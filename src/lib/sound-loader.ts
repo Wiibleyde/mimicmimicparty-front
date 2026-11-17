@@ -12,6 +12,7 @@ type SoundLoaderOptions = {
     fetchFn?: (url: string) => Promise<Response>;
     retries?: number;
     retryDelayMs?: number;
+    timeoutMs?: number;
 };
 
 export type SoundLoader = {
@@ -22,9 +23,10 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function createSoundLoader({
     decode,
-    fetchFn = (url) => fetch(url),
     retries = 2,
     retryDelayMs = 500,
+    timeoutMs = 15_000,
+    fetchFn = (url) => fetch(url, { signal: AbortSignal.timeout(timeoutMs) }),
 }: SoundLoaderOptions): SoundLoader {
     const cache = new Map<string, Promise<AudioBuffer>>();
 

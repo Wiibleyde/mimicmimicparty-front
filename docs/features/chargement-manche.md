@@ -16,7 +16,7 @@ L'écran de chargement s'affiche dans la route du lobby (`/lobby/$roomCode`) : l
 ## Préchargement
 
 - `src/lib/sound-loader.ts` : `fetch`, puis `arrayBuffer`, puis `decodeAudioData`. Les buffers décodés sont gardés en cache par `soundId` (`Map<soundId, Promise<AudioBuffer>>`) : deux demandes du même son partagent le même téléchargement.
-- Une erreur réseau ou une réponse 5xx est retentée 2 fois (après 500 ms puis 1 s). Une réponse 4xx ou un fichier illisible échoue tout de suite. Un échec est retiré du cache, pour pouvoir réessayer.
+- Chaque téléchargement est interrompu après 15 s, ce qui compte comme une erreur réseau. Une erreur réseau ou une réponse 5xx est retentée 2 fois (après 500 ms puis 1 s). Une réponse 4xx ou un fichier illisible échoue tout de suite. Un échec est retiré du cache, pour pouvoir réessayer.
 - `soundUrl` est un chemin relatif (`/sounds/{id}/playback.mp3`), préfixé par `VITE_API_URL` (`src/lib/api/url.ts`). Le back autorise le CORS depuis l'origine du front.
 - Le son est décodé par un `AudioContext` partagé (`src/lib/audio-context.ts`). `decodeAudioData` rééchantillonne le son à la fréquence du contexte qui le décode (souvent 48 kHz, quand le fichier est en 44,1 kHz) : la lecture (SCRUM-39) devra utiliser ce même contexte. Créé hors geste utilisateur, le contexte démarre suspendu, ce qui n'empêche pas de décoder ; il faudra le reprendre (`resume()`) avant de jouer.
 - Une manche sans son (`soundUrl` à `null`) est considérée comme chargée.
