@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { PlayerColorId } from "@/components/custom/color-picker";
 import ConnectionLostToast from "@/components/custom/connection-lost-toast";
+import FormErrorBanner from "@/components/custom/form-error-banner";
 import HostChangedDialog from "@/components/custom/host-changed-dialog";
 import LobbyGameModePanel from "@/components/custom/lobby-game-mode-panel";
 import LobbyGameModeSummary from "@/components/custom/lobby-game-mode-summary";
@@ -10,14 +11,23 @@ import LobbyPlayersPanel, { type LobbyPlayer } from "@/components/custom/lobby-p
 import LobbySoundPackPanel from "@/components/custom/lobby-sound-pack-panel";
 import LobbySoundPackSummary from "@/components/custom/lobby-sound-pack-summary";
 import PageLayout from "@/components/custom/pagelayout";
+import RoundLoadingScreen from "@/components/custom/round-loading-screen";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useSoundPreload } from "@/hooks/use-sound-preload";
 import { type ConnectionStatus, useWebSocket } from "@/hooks/useWebSocket";
 import { getStoredReady, setStoredReady } from "@/lib/lobby-ready";
 import { getLobbySession } from "@/lib/lobby-session";
 import { paths } from "@/lib/paths";
 import { cn } from "@/lib/utils";
-import type { RoomPlayer } from "@/lib/ws/protocol";
+import type {
+    ClientMessage,
+    ErrorCode,
+    PhaseChange,
+    ReadyProgress,
+    RoomPlayer,
+    ServerMessage,
+} from "@/lib/ws/protocol";
 
 type RoomState = {
     hostId: string;
@@ -28,13 +38,27 @@ type ConnectionInfo = {
     status: ConnectionStatus;
     retryInMs: number | null;
     retryNow: () => void;
+    send: (message: ClientMessage) => boolean;
 };
 
 const INITIAL_CONNECTION: ConnectionInfo = {
     status: "connecting",
     retryInMs: null,
     retryNow: () => {},
+    send: () => false,
 };
+
+const START_ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
+    NOT_HOST: "Seul l'hôte peut lancer la partie.",
+    GAME_ALREADY_STARTED: "La partie est déjà lancée.",
+    PLAYERS_NOT_READY: "Tous les joueurs ne sont pas encore prêts.",
+    INTERNAL_ERROR: "Le serveur n'a pas pu lancer la partie. Réessaie dans un instant.",
+};
+
+function startErrorMessage(code: ErrorCode, message: string): string | undefined {
+    if (code === "NOT_ENOUGH_SOUNDS") return `${message}.`;
+    return START_ERROR_MESSAGES[code];
+}
 
 type HostChangeNotice = {
     previousHostNickname: string;
@@ -59,6 +83,14 @@ function LobbyPage() {
     const [roomState, setRoomState] = useState<RoomState | null>(null);
     const [connection, setConnection] = useState<ConnectionInfo>(INITIAL_CONNECTION);
     const [hostChangeNotice, setHostChangeNotice] = useState<HostChangeNotice | null>(null);
+    const [game, setGame] = useState<PhaseChange | null>(null);
+    const [readyProgress, setReadyProgress] = useState<ReadyProgress | null>(null);
+    const [starting, setStarting] = useState(false);
+    const [startError, setStartError] = useState<string | null>(null);
+    const loadingRound = game?.phase === "loading" ? game.round : null;
+    const roundProgress =
+        readyProgress && readyProgress.roundId === game?.round?.id ? readyProgress : null;
+    const preload = useSoundPreload(loadingRound);
     const previousRoomStateRef = useRef<RoomState | null>(null);
     const nickname = pseudo ?? "Toi";
     const playerColor = color ?? "chart-1";
@@ -76,6 +108,46 @@ function LobbyPage() {
             newHostColor: newHost.color,
         });
     }, [roomState]);
+
+    const { status: connectionStatus, send } = connection;
+    useEffect(() => {
+        if (preload.status !== "loaded" || !preload.roundId || connectionStatus !== "open") return;
+        send({ type: "ready", payload: { roundId: preload.roundId } });
+    }, [preload.status, preload.roundId, connectionStatus, send]);
+
+    const handleServerMessage = useCallback((message: ServerMessage) => {
+        switch (message.type) {
+            case "players_updated":
+                setRoomState(message.payload);
+                break;
+            case "phase_changed":
+                setGame(message.payload);
+                setStarting(false);
+                break;
+            case "ready_progress":
+                setReadyProgress(message.payload);
+                break;
+            case "error": {
+                const description = startErrorMessage(
+                    message.payload.code,
+                    message.payload.message,
+                );
+                if (!description) break;
+                setStarting(false);
+                setStartError(description);
+                break;
+            }
+        }
+    }, []);
+
+    const startGame = () => {
+        setStartError(null);
+        if (send({ type: "start_game" })) {
+            setStarting(true);
+            return;
+        }
+        setStartError("La connexion au serveur est coupée. Réessaie une fois reconnecté.");
+    };
 
     const currentHostId = roomState?.hostId ?? hostId;
     const isHost = !currentHostId || !playerId || currentHostId === playerId;
@@ -167,7 +239,7 @@ function LobbyPage() {
                 <LobbyRealtimeSync
                     token={token}
                     ready={ready}
-                    onPlayersUpdated={setRoomState}
+                    onMessage={handleServerMessage}
                     onConnectionChange={setConnection}
                 />
             )}
@@ -185,65 +257,88 @@ function LobbyPage() {
                     onAcknowledge={() => setHostChangeNotice(null)}
                 />
             )}
-            <PageLayout
-                headerButtons={[
-                    <Badge key="room-code" variant="neutral">
-                        Salle {roomCode}
-                    </Badge>,
-                    <Button
-                        key="leave"
-                        variant="neutral"
-                        size="sm"
-                        nativeButton={false}
-                        render={<Link to="/" />}
-                    >
-                        Quitter
-                    </Button>,
-                ]}
-                className="flex w-full flex-1 flex-col gap-5 px-5 lg:flex-row lg:items-start lg:gap-7 lg:px-12"
-            >
-                <LobbyPlayersPanel players={players} />
+            {game && game.phase !== "lobby" ? (
+                // TODO(SCRUM-39): afficher l'écran d'écoute G-1 une fois la manche démarrée.
+                <RoundLoadingScreen
+                    roundNumber={(game.round?.index ?? 0) + 1}
+                    roundTotal={game.round?.total ?? 1}
+                    started={game.phase !== "loading"}
+                    status={preload.status}
+                    slow={preload.slow}
+                    readyCount={roundProgress?.ready ?? 0}
+                    playerCount={roundProgress?.total ?? players.length}
+                    onRetry={preload.retry}
+                />
+            ) : (
+                <PageLayout
+                    headerButtons={[
+                        <Badge key="room-code" variant="neutral">
+                            Salle {roomCode}
+                        </Badge>,
+                        <Button
+                            key="leave"
+                            variant="neutral"
+                            size="sm"
+                            nativeButton={false}
+                            render={<Link to="/" />}
+                        >
+                            Quitter
+                        </Button>,
+                    ]}
+                    className="flex w-full flex-1 flex-col gap-5 px-5 lg:flex-row lg:items-start lg:gap-7 lg:px-12"
+                >
+                    <LobbyPlayersPanel players={players} />
 
-                <div className="flex w-full min-w-0 flex-col gap-5 lg:flex-1">
-                    {isHost ? (
-                        <>
-                            <LobbyGameModePanel />
-                            <LobbySoundPackPanel />
-                        </>
-                    ) : (
-                        <>
-                            <LobbyGameModeSummary hostLabel="l'hôte" />
-                            <LobbySoundPackSummary />
-                        </>
-                    )}
-                </div>
+                    <div className="flex w-full min-w-0 flex-col gap-5 lg:flex-1">
+                        {isHost ? (
+                            <>
+                                <LobbyGameModePanel />
+                                <LobbySoundPackPanel />
+                            </>
+                        ) : (
+                            <>
+                                <LobbyGameModeSummary hostLabel="l'hôte" />
+                                <LobbySoundPackSummary />
+                            </>
+                        )}
+                    </div>
 
-                <div className="flex w-full shrink-0 flex-col gap-5 lg:h-full lg:w-85">
-                    <LobbyInvitePanel roomCode={roomCode} inviteLink={inviteLink} />
-                    <div className="hidden lg:block lg:min-h-px lg:flex-1" />
-                    {isHost ? (
-                        <>
-                            <p className="text-sm text-muted-foreground">
-                                {otherPlayersCount === 0
-                                    ? "Aucun autre joueur pour l'instant. Il faut au moins 2 joueurs pour lancer."
-                                    : notReadyCount > 0
-                                      ? `${notReadyCount} joueur${notReadyCount > 1 ? "s" : ""} sur ${otherPlayersCount} pas encore prêt${notReadyCount > 1 ? "s" : ""}.`
-                                      : `${otherPlayersCount} autre${otherPlayersCount > 1 ? "s" : ""} joueur${otherPlayersCount > 1 ? "s" : ""} dans la salle, tout le monde est prêt.`}
-                            </p>
-                            <Button
-                                type="button"
-                                size="lg"
-                                className="w-full text-base"
-                                disabled={otherPlayersCount === 0 || notReadyCount > 0}
-                            >
-                                Lancer la partie
-                            </Button>
-                        </>
-                    ) : (
-                        <ReadyPanel ready={ready} onToggle={toggleReady} />
-                    )}
-                </div>
-            </PageLayout>
+                    <div className="flex w-full shrink-0 flex-col gap-5 lg:h-full lg:w-85">
+                        <LobbyInvitePanel roomCode={roomCode} inviteLink={inviteLink} />
+                        <div className="hidden lg:block lg:min-h-px lg:flex-1" />
+                        {isHost ? (
+                            <>
+                                <p className="text-sm text-muted-foreground">
+                                    {otherPlayersCount === 0
+                                        ? "Aucun autre joueur pour l'instant. Il faut au moins 2 joueurs pour lancer."
+                                        : notReadyCount > 0
+                                          ? `${notReadyCount} joueur${notReadyCount > 1 ? "s" : ""} sur ${otherPlayersCount} pas encore prêt${notReadyCount > 1 ? "s" : ""}.`
+                                          : `${otherPlayersCount} autre${otherPlayersCount > 1 ? "s" : ""} joueur${otherPlayersCount > 1 ? "s" : ""} dans la salle, tout le monde est prêt.`}
+                                </p>
+                                {startError && (
+                                    <FormErrorBanner
+                                        title="Impossible de lancer la partie"
+                                        description={startError}
+                                    />
+                                )}
+                                <Button
+                                    type="button"
+                                    size="lg"
+                                    className="w-full text-base"
+                                    disabled={
+                                        otherPlayersCount === 0 || notReadyCount > 0 || starting
+                                    }
+                                    onClick={startGame}
+                                >
+                                    {starting ? "Lancement…" : "Lancer la partie"}
+                                </Button>
+                            </>
+                        ) : (
+                            <ReadyPanel ready={ready} onToggle={toggleReady} />
+                        )}
+                    </div>
+                </PageLayout>
+            )}
         </>
     );
 }
@@ -251,25 +346,23 @@ function LobbyPage() {
 type LobbyRealtimeSyncProps = {
     token: string;
     ready: boolean;
-    onPlayersUpdated: (state: RoomState) => void;
+    onMessage: (message: ServerMessage) => void;
     onConnectionChange: (connection: ConnectionInfo) => void;
 };
 
 function LobbyRealtimeSync({
     token,
     ready,
-    onPlayersUpdated,
+    onMessage,
     onConnectionChange,
 }: LobbyRealtimeSyncProps) {
     const { status, retryInMs, retryNow, send } = useWebSocket(`${WS_URL}?token=${token}`, {
-        onMessage: (message) => {
-            if (message.type === "players_updated") onPlayersUpdated(message.payload);
-        },
+        onMessage,
     });
 
     useEffect(() => {
-        onConnectionChange({ status, retryInMs, retryNow });
-    }, [status, retryInMs, retryNow, onConnectionChange]);
+        onConnectionChange({ status, retryInMs, retryNow, send });
+    }, [status, retryInMs, retryNow, send, onConnectionChange]);
 
     useEffect(() => {
         if (status === "open") send({ type: "lobby_ready", payload: { ready } });

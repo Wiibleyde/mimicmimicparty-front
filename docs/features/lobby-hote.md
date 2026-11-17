@@ -32,8 +32,9 @@ par défaut.
 - **Inviter des amis** : code de la salle (réel, depuis l'URL) et lien d'invitation construit en
   `${origin}/join?code={roomCode}` — compatible avec le pré-remplissage déjà géré par `/join`.
   Copie via `copy-button.tsx`.
-- **"Lancer la partie"** : bouton présent, sans `onClick` pour l'instant : pas encore de message WS
-  `start_game` envoyé depuis le front (documenté côté back, SCRUM-36, non branché ici). Désactivé
+- **"Lancer la partie"** : envoie `start_game` sur le WebSocket, puis tous les joueurs passent sur
+  l'écran de chargement de la manche. Un refus du serveur s'affiche dans un bandeau au-dessus du
+  bouton, voir [`chargement-manche.md`](chargement-manche.md). Désactivé
   tant qu'il n'y a aucun autre joueur dans la salle (minimum 2 joueurs pour lancer), ou tant qu'un
   invité n'est pas prêt (`lobbyReady` de `players_updated`, SCRUM-406), le back refusant alors
   `start_game` avec `PLAYERS_NOT_READY`. Le texte au-dessus indique le cas (seul, ou combien
