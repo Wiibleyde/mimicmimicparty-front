@@ -390,4 +390,21 @@ describe("useWebSocket", () => {
         expect(result.current.status).toBe("replaced");
         expect(FakeWebSocket.instances).toHaveLength(1);
     });
+
+    it("opens the reconnect url right away when the initial token is already consumed", () => {
+        const handshake = {
+            type: "rejoin",
+            payload: { code: "12345", sessionToken: "s" },
+        } as const;
+        renderHook(() =>
+            useWebSocket("ws://test/ws?token=t", {
+                startWithReconnect: true,
+                reconnect: { url: "ws://test/ws?rejoin", handshake },
+            }),
+        );
+        act(() => latestSocket().open());
+
+        expect(latestSocket().url).toBe("ws://test/ws?rejoin");
+        expect(latestSocket().sent.map((raw) => JSON.parse(raw).type)).toEqual(["rejoin", "ping"]);
+    });
 });
