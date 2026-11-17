@@ -10,7 +10,14 @@ const RETRY_COUNTDOWN_TICK_MS = 250;
 
 export type ConnectionStatus = "connecting" | "open" | "reconnecting";
 
+export type UseWebSocketReconnect = {
+    url: string;
+    handshake: ClientMessage;
+};
+
 export type UseWebSocketOptions = {
+    /** Cible des reconnexions, avec le message à envoyer dès l'ouverture. Sans elle, `url` est réutilisée. */
+    reconnect?: UseWebSocketReconnect;
     onMessage?: (message: ServerMessage) => void;
     heartbeatIntervalMs?: number;
     heartbeatTimeoutMs?: number;
@@ -48,15 +55,18 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
     const [retryInMs, setRetryInMs] = useState<number | null>(null);
     const socketRef = useRef<WebSocket | null>(null);
     const retryNowRef = useRef(() => {});
+    const reconnectRef = useRef(options.reconnect);
 
     const onMessageRef = useRef(options.onMessage);
     useEffect(() => {
         onMessageRef.current = options.onMessage;
+        reconnectRef.current = options.reconnect;
     });
 
     useEffect(() => {
         let disposed = false;
         let attempt = 0;
+        let initialUrlUsed = false;
         let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
         let countdownTimer: ReturnType<typeof setInterval> | undefined;
         let heartbeatTimer: ReturnType<typeof setInterval> | undefined;
@@ -101,7 +111,9 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
                 previous.close();
             }
 
-            const ws = new WebSocket(url);
+            const reconnect = initialUrlUsed ? reconnectRef.current : undefined;
+            initialUrlUsed = true;
+            const ws = new WebSocket(reconnect?.url ?? url);
             socketRef.current = ws;
 
             const sendPing = () => {
@@ -121,6 +133,7 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
             ws.onopen = () => {
                 attempt = 0;
                 burstPingsLeft = CLOCK_SYNC_MAX_BURST_PINGS;
+                if (reconnect) ws.send(JSON.stringify(reconnect.handshake));
                 setStatus("open");
                 sendPing();
                 heartbeatTimer = setInterval(sendPing, heartbeatIntervalMs);

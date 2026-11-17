@@ -2,6 +2,7 @@ import type { PlayerColorId } from "@/components/custom/color-picker";
 
 export type ClientMessage =
     | { type: "ping"; payload: { ts: number } }
+    | { type: "rejoin"; payload: { code: string; sessionToken: string } }
     | { type: "start_game" }
     | { type: "lobby_ready"; payload: { ready: boolean } }
     | { type: "ready"; payload: { roundId: string } }
@@ -14,6 +15,7 @@ export type RoomPlayer = {
     nickname: string;
     color: PlayerColorId;
     lobbyReady: boolean;
+    connected: boolean;
 };
 
 export type Phase = "lobby" | "loading" | "listening" | "imitating" | "results" | "finished";
@@ -64,6 +66,7 @@ export type ErrorCode =
     | "NOT_ENOUGH_SOUNDS"
     | "ROUND_NOT_FOUND"
     | "INVALID_PHASE"
+    | "INVALID_SESSION"
     | "INTERNAL_ERROR";
 
 const SERVER_MESSAGE_TYPES = new Set<string>([

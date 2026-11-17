@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PlayerColorId } from "@/components/custom/color-picker";
 import ConnectionLostToast from "@/components/custom/connection-lost-toast";
@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { useSoundPreload } from "@/hooks/use-sound-preload";
 import { type ConnectionStatus, useWebSocket } from "@/hooks/useWebSocket";
 import { getStoredReady, setStoredReady } from "@/lib/lobby-ready";
-import { getLobbySession } from "@/lib/lobby-session";
+import { clearLobbySession, getLobbySession } from "@/lib/lobby-session";
 import { paths } from "@/lib/paths";
 import { cn } from "@/lib/utils";
 import type {
@@ -77,7 +77,8 @@ export const Route = createFileRoute("/lobby/$roomCode")({
 function LobbyPage() {
     const { roomCode } = Route.useParams();
     const [session] = useState(() => getLobbySession(roomCode));
-    const { pseudo, color, token, playerId, hostId } = session ?? {};
+    const { pseudo, color, token, sessionToken, playerId, hostId } = session ?? {};
+    const navigate = useNavigate();
     const you = playerId ?? "you";
     const [ready, setReady] = useState(() => getStoredReady(roomCode, you));
     const [roomState, setRoomState] = useState<RoomState | null>(null);
@@ -124,29 +125,37 @@ function LobbyPage() {
         if (connectionStatus !== "open") setStarting(false);
     }, [connectionStatus]);
 
-    const handleServerMessage = useCallback((message: ServerMessage) => {
-        switch (message.type) {
-            case "players_updated":
-                setRoomState(message.payload);
-                break;
-            case "phase_changed":
-                setGame(message.payload);
-                setStarting(false);
-                break;
-            case "ready_progress":
-                setReadyProgress(message.payload);
-                break;
-            case "error": {
-                const description = startErrorMessage(
-                    message.payload.code,
-                    message.payload.message,
-                );
-                setStarting(false);
-                if (description) setStartError(description);
-                break;
+    const handleServerMessage = useCallback(
+        (message: ServerMessage) => {
+            switch (message.type) {
+                case "players_updated":
+                    setRoomState(message.payload);
+                    break;
+                case "phase_changed":
+                    setGame(message.payload);
+                    setStarting(false);
+                    break;
+                case "ready_progress":
+                    setReadyProgress(message.payload);
+                    break;
+                case "error": {
+                    if (message.payload.code === "INVALID_SESSION") {
+                        clearLobbySession(roomCode);
+                        navigate({ to: "/" });
+                        break;
+                    }
+                    const description = startErrorMessage(
+                        message.payload.code,
+                        message.payload.message,
+                    );
+                    setStarting(false);
+                    if (description) setStartError(description);
+                    break;
+                }
             }
-        }
-    }, []);
+        },
+        [roomCode, navigate],
+    );
 
     const startGame = () => {
         setStartError(null);
@@ -243,9 +252,11 @@ function LobbyPage() {
 
     return (
         <>
-            {token && (
+            {token && sessionToken && (
                 <LobbyRealtimeSync
+                    roomCode={roomCode}
                     token={token}
+                    sessionToken={sessionToken}
                     ready={ready}
                     onMessage={handleServerMessage}
                     onConnectionChange={setConnection}
@@ -352,20 +363,28 @@ function LobbyPage() {
 }
 
 type LobbyRealtimeSyncProps = {
+    roomCode: string;
     token: string;
+    sessionToken: string;
     ready: boolean;
     onMessage: (message: ServerMessage) => void;
     onConnectionChange: (connection: ConnectionInfo) => void;
 };
 
 function LobbyRealtimeSync({
+    roomCode,
     token,
+    sessionToken,
     ready,
     onMessage,
     onConnectionChange,
 }: LobbyRealtimeSyncProps) {
     const { status, retryInMs, retryNow, send } = useWebSocket(`${WS_URL}?token=${token}`, {
         onMessage,
+        reconnect: {
+            url: `${WS_URL}?rejoin`,
+            handshake: { type: "rejoin", payload: { code: roomCode, sessionToken } },
+        },
     });
 
     useEffect(() => {

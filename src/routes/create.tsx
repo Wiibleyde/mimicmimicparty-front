@@ -44,6 +44,7 @@ function CreateRoomPage() {
                 pseudo: trimmedPseudo,
                 color,
                 token: data.token,
+                sessionToken: data.sessionToken,
                 playerId: data.playerId,
                 hostId: data.hostId,
             });

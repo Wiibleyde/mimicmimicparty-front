@@ -68,6 +68,7 @@ function JoinPage() {
                 pseudo: pseudo.trim(),
                 color,
                 token: data.token,
+                sessionToken: data.sessionToken,
                 playerId: data.playerId,
                 hostId: data.hostId,
             });

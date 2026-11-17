@@ -349,4 +349,30 @@ describe("useWebSocket", () => {
         expect(latestSocket().readyState).toBe(FakeWebSocket.CLOSED);
         expect(FakeWebSocket.instances).toHaveLength(1);
     });
+
+    it("reconnects on the reconnect url and sends the handshake first", () => {
+        const handshake = {
+            type: "rejoin",
+            payload: { code: "12345", sessionToken: "s" },
+        } as const;
+        renderHook(() =>
+            useWebSocket("ws://test/ws?token=t", {
+                reconnectBaseDelayMs: 100,
+                reconnectMaxDelayMs: 100,
+                reconnect: { url: "ws://test/ws?rejoin", handshake },
+            }),
+        );
+        act(() => latestSocket().open());
+        expect(latestSocket().url).toBe("ws://test/ws?token=t");
+        expect(latestSocket().sent.map((raw) => JSON.parse(raw).type)).toEqual(["ping"]);
+
+        act(() => latestSocket().close());
+        act(() => {
+            vi.advanceTimersByTime(100);
+        });
+        act(() => latestSocket().open());
+
+        expect(latestSocket().url).toBe("ws://test/ws?rejoin");
+        expect(latestSocket().sent.map((raw) => JSON.parse(raw).type)).toEqual(["rejoin", "ping"]);
+    });
 });
