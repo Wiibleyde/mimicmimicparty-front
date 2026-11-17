@@ -96,7 +96,9 @@ const TakeScreen = ({
                 </p>
                 <p className="text-center text-base font-bold text-muted-foreground">
                     {errorMessage ??
-                        `Une seule prise. Elle s'arrête toute seule à ${maxSeconds} s.`}
+                        (starting
+                            ? "Demande d'accès au micro…"
+                            : `Une seule prise. Elle s'arrête toute seule à ${maxSeconds} s.`)}
                 </p>
             </CardContent>
         </Card>

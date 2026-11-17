@@ -41,12 +41,13 @@ const players: ScorePlayer[] = [
 ];
 
 function TakePage() {
-    const { status, elapsedSeconds, start, stop } = useTakeTimer(MAX_TAKE_SECONDS);
+    const { status, startedAt, elapsedSeconds, start, stop } = useTakeTimer(MAX_TAKE_SECONDS);
     const mic = useMicLevel(WAVEFORM_BAR_COUNT);
     const waveform = useTakeWaveform({
         status,
-        progress: elapsedSeconds / MAX_TAKE_SECONDS,
-        level: Math.max(0, ...mic.levels),
+        startedAt,
+        maxSeconds: MAX_TAKE_SECONDS,
+        levels: mic.levels,
         barCount: WAVEFORM_BAR_COUNT,
     });
 
@@ -59,12 +60,12 @@ function TakePage() {
         mic.request();
     };
 
-    const releaseMic = mic.release;
-    useEffect(() => releaseMic, [releaseMic]);
-
+    const { stream, setEnabled, release: releaseMic } = mic;
     useEffect(() => {
-        if (status === "done") releaseMic();
-    }, [status, releaseMic]);
+        if (!stream) return;
+        setEnabled(status === "recording");
+        return () => setEnabled(false);
+    }, [status, stream, setEnabled]);
 
     useEffect(() => {
         if (!startRequested) return;
@@ -98,6 +99,7 @@ function TakePage() {
                     key="quit"
                     className="bg-secondary-background"
                     nativeButton={false}
+                    onClick={releaseMic}
                     render={<Link to="/" />}
                 >
                     Quitter
@@ -113,7 +115,7 @@ function TakePage() {
                 levels={waveform}
                 echoFrom="Tom"
                 errorMessage={mic.errorMessage ?? (interrupted ? INTERRUPTED_MESSAGE : null)}
-                starting={startRequested}
+                starting={startRequested || mic.status === "prompting"}
                 onStart={handleStart}
                 onStop={stop}
             />
