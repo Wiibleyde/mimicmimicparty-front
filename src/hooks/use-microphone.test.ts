@@ -2,15 +2,31 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useMicrophone } from "./use-microphone";
 
-const createFakeStream = () => {
+const { warn } = vi.hoisted(() => ({ warn: vi.fn() }));
+
+vi.mock("@/lib/sentry", () => ({ errorReporter: { warn } }));
+vi.mock("@/lib/audio-context", () => ({ sharedAudioContext: () => ({ sampleRate: 48000 }) }));
+
+const RAW_SETTINGS: MediaTrackSettings = {
+    echoCancellation: false,
+    noiseSuppression: false,
+    autoGainControl: false,
+    sampleRate: 48000,
+};
+
+const createFakeStream = (settings: MediaTrackSettings = RAW_SETTINGS) => {
     const track = {
         stop: vi.fn(),
         addEventListener: vi.fn(),
         removeEventListener: vi.fn(),
+        getSettings: () => settings,
         readyState: "live",
         enabled: true,
     };
-    const stream = { getTracks: () => [track] } as unknown as MediaStream;
+    const stream = {
+        getTracks: () => [track],
+        getAudioTracks: () => [track],
+    } as unknown as MediaStream;
     return { stream, track };
 };
 
@@ -35,7 +51,9 @@ describe("useMicrophone", () => {
     beforeEach(() => {
         releaseMicrophone();
         getUserMedia = vi.fn();
+        warn.mockReset();
         vi.stubGlobal("isSecureContext", true);
+        vi.stubGlobal("AudioContext", class {});
         Object.defineProperty(navigator, "mediaDevices", {
             value: { getUserMedia },
             configurable: true,
@@ -63,7 +81,15 @@ describe("useMicrophone", () => {
 
         act(() => result.current.request());
         expect(result.current.status).toBe("prompting");
-        expect(getUserMedia).toHaveBeenCalledWith({ audio: true });
+        expect(getUserMedia).toHaveBeenCalledWith({
+            audio: {
+                echoCancellation: false,
+                noiseSuppression: false,
+                autoGainControl: false,
+                channelCount: 1,
+                sampleRate: 48000,
+            },
+        });
 
         await act(async () => pending.resolve(stream));
         expect(result.current.status).toBe("granted");
@@ -225,5 +251,45 @@ describe("useMicrophone", () => {
         act(() => result.current.request());
 
         expect(getUserMedia).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not report a track that honours the raw constraints", async () => {
+        getUserMedia.mockResolvedValue(createFakeStream().stream);
+        const { result } = renderHook(() => useMicrophone());
+
+        await act(async () => result.current.request());
+
+        expect(warn).not.toHaveBeenCalled();
+    });
+
+    it("reports browser processing the browser kept active", async () => {
+        const { stream } = createFakeStream({
+            ...RAW_SETTINGS,
+            echoCancellation: true,
+            autoGainControl: true,
+        });
+        getUserMedia.mockResolvedValue(stream);
+        const { result } = renderHook(() => useMicrophone());
+
+        await act(async () => result.current.request());
+
+        expect(warn).toHaveBeenCalledWith("Microphone browser processing still active", {
+            processing: "echoCancellation,autoGainControl",
+        });
+        expect(result.current.status).toBe("granted");
+    });
+
+    it("reports a sample rate different from the AudioContext", async () => {
+        getUserMedia.mockResolvedValue(
+            createFakeStream({ ...RAW_SETTINGS, sampleRate: 44100 }).stream,
+        );
+        const { result } = renderHook(() => useMicrophone());
+
+        await act(async () => result.current.request());
+
+        expect(warn).toHaveBeenCalledWith("Microphone sample rate differs from AudioContext", {
+            microphone: "44100",
+            context: "48000",
+        });
     });
 });

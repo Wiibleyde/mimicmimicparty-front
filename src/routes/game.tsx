@@ -69,7 +69,7 @@ function GamePage() {
             className="w-full flex flex-1 flex-col gap-4 lg:flex-row lg:gap-7"
         >
             <Score chatEnabled={chatEnabled} players={players} />
-            <Game players={players} audio={audio} />
+            <Game label="Pack Animaux · son 2 sur 5" players={players} audio={audio} />
             <VoiceChat enabled={chatEnabled} compact className="lg:hidden" />
         </PageLayout>
     );

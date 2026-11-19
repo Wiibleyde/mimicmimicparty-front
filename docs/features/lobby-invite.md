@@ -15,6 +15,8 @@ qu'un joueur rejoint ou quitte la salle.
   ("Aléatoire") au lieu des 4 boutons cliquables de la vue hôte : seuls ces deux-là sont
   réellement prévus côté back (cf. `lobby-hote.md`), pas la peine de synchroniser un choix qui
   n'existe pas encore.
+- **Nombre de manches** : non diffusé avant le lancement, les invités le voient à l'écran de
+  chargement ("Manche 1 / N", `round.total`).
 - **Bas de page** : indicateur animé "En attente que l'hôte lance la partie…" et bouton "Je suis
   prêt·e" à la place de "Lancer la partie". L'état prêt/pas prêt est stocké localement
   (`useState` + `sessionStorage` via `lib/lobby-ready.ts`, survit à un rechargement d'onglet) et

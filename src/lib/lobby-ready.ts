@@ -8,6 +8,12 @@ export function getStoredReady(roomCode: string, playerId: string): boolean {
     }
 }
 
+export function clearStoredReady(roomCode: string, playerId: string): void {
+    try {
+        sessionStorage.removeItem(storageKey(roomCode, playerId));
+    } catch {}
+}
+
 export function setStoredReady(roomCode: string, playerId: string, ready: boolean): void {
     try {
         sessionStorage.setItem(storageKey(roomCode, playerId), String(ready));

@@ -19,9 +19,30 @@ bouton "Réessayer" branché sur `retryNow`. Le bandeau disparaît dès que le s
 Utilisé pour l'instant dans `src/routes/lobby.$roomCode.tsx`, seul endroit du front qui ouvre une
 connexion WebSocket.
 
-## Limite connue
+## Reconnexion avec le token de session (SCRUM-88)
 
-Le token WebSocket est à usage unique (cf. `lobby-hote.md`). Si le back a déjà consommé le token
-initial, chaque tentative de reconnexion (automatique ou via "Réessayer") échoue tant que le
-joueur n'est pas repassé par `/create` ou `/join` : le bandeau reste affiché indéfiniment dans ce
-cas, ce qui est le comportement attendu en attendant un mécanisme de token renouvelable côté back.
+Le `token` WebSocket est à usage unique : il ne sert qu'à la première connexion. Les réponses de `/rooms/create` et `/rooms/{code}/join` contiennent aussi un `sessionToken`, stocké avec le reste de la session dans `sessionStorage` (`lib/lobby-session.ts`).
+
+`useWebSocket` accepte l'option `reconnect: { url, handshake }`. Toute connexion après la première ouvre `url` (`/ws?rejoin`) et envoie `handshake` (`rejoin { code, sessionToken }`) avant le premier ping. Le back restaure alors le joueur et renvoie l'état courant (voir le `rooms.md` du back), puis `players_updated` et l'état de phase sont appliqués comme à la première connexion.
+
+Dès que `welcome` arrive, la session stockée est marquée `tokenConsumed`. Après un rechargement de la page, `useWebSocket` démarre alors directement sur `/ws?rejoin` (option `startWithReconnect`) au lieu de réutiliser le `token` consommé : pas de bandeau « Connexion perdue » ni d'échec compté. Une session stockée sans `sessionToken` (ouverte avant ce déploiement) est ignorée par `getLobbySession`.
+
+Si le back ferme la connexion avec le code `1000` (le joueur s'est reconnecté depuis un autre onglet), `useWebSocket` passe en statut `replaced` et ne reconnecte pas, pour que deux onglets ne se remplacent pas en boucle.
+
+Si le back répond `INVALID_SESSION` (délai de grâce de 30 s dépassé, salle fermée), la session locale et l'état prêt de la salle sont effacés, un toast « La partie n'est plus disponible » s'affiche et le joueur est renvoyé sur l'accueil.
+
+## Joueurs déconnectés ou revenus (SCRUM-89)
+
+Le back diffuse `player_disconnected` et `player_reconnected` (`{ playerId }`) aux autres joueurs, et `players_updated` porte `connected` pour chaque joueur. Dans le lobby :
+
+- un joueur déconnecté reste dans la liste avec le badge "Déconnecté·e" ;
+- un toast (`useToastManager`, 4 s) annonce "X a perdu la connexion" puis "X est de retour" ; le joueur local ne reçoit pas de toast pour lui-même.
+- quand le délai de grâce de 30 s expire, le joueur disparaît de la liste (`players_updated` sans lui) sans toast "a quitté" : le back n'envoie `player_disconnected` qu'au moment de la coupure, alors que le joueur est encore dans la liste ;
+- un hôte déconnecté affiche "Déconnecté·e" à la place du badge "Hôte", son sous-titre "Hôte" reste ;
+- un joueur déconnecté compte comme non prêt pour l'hôte : le bouton "Lancer la partie" reste désactivé tant qu'il n'est pas revenu ou retiré. Le back, lui, ne vérifie que `lobbyReady` : la règle n'est appliquée que par le front.
+
+La logique du badge et des toasts est dans `src/lib/lobby-player.ts` (`getPlayerBadge`, `countBlockingPlayers`, `playerConnectionToastTitle`), testée dans `lobby-player.test.ts`.
+
+## Tests
+
+`e2e/reconnexion.spec.ts` (faux serveur WebSocket) : rechargement de la page reconnecté par `rejoin`, session expirée (`INVALID_SESSION`) renvoyée sur l'accueil, et bandeau E-6 : affiché à la coupure avec le délai avant le prochain essai, la page reste visible dessous, « Réessayer » relance la connexion et le bandeau disparaît quand elle revient.

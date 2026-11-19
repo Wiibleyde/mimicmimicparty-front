@@ -18,7 +18,7 @@ class FakeWebSocket {
     sent: string[] = [];
     onopen: (() => void) | null = null;
     onmessage: ((event: { data: unknown }) => void) | null = null;
-    onclose: (() => void) | null = null;
+    onclose: ((event?: { code: number }) => void) | null = null;
 
     constructor(url: string) {
         this.url = url;
@@ -29,9 +29,9 @@ class FakeWebSocket {
         this.sent.push(data);
     }
 
-    close() {
+    close(code = 1006) {
         this.readyState = FakeWebSocket.CLOSED;
-        this.onclose?.();
+        this.onclose?.({ code });
     }
 
     open() {
@@ -62,6 +62,7 @@ describe("useWebSocket", () => {
         vi.useRealTimers();
         vi.unstubAllGlobals();
         vi.clearAllMocks();
+        vi.restoreAllMocks();
     });
 
     it("starts connecting and becomes open once the socket opens", () => {
@@ -282,6 +283,7 @@ describe("useWebSocket", () => {
     });
 
     it("counts down retryInMs while reconnecting, then clears it once open", () => {
+        vi.spyOn(Math, "random").mockReturnValue(0.5);
         const { result } = renderHook(() =>
             useWebSocket("ws://test/ws", {
                 reconnectBaseDelayMs: 100,
@@ -348,5 +350,63 @@ describe("useWebSocket", () => {
 
         expect(latestSocket().readyState).toBe(FakeWebSocket.CLOSED);
         expect(FakeWebSocket.instances).toHaveLength(1);
+    });
+
+    it("reconnects on the reconnect url and sends the handshake first", () => {
+        const handshake = {
+            type: "rejoin",
+            payload: { code: "12345", sessionToken: "s" },
+        } as const;
+        renderHook(() =>
+            useWebSocket("ws://test/ws?token=t", {
+                reconnectBaseDelayMs: 100,
+                reconnectMaxDelayMs: 100,
+                reconnect: { url: "ws://test/ws?rejoin", handshake },
+            }),
+        );
+        act(() => latestSocket().open());
+        expect(latestSocket().url).toBe("ws://test/ws?token=t");
+        expect(latestSocket().sent.map((raw) => JSON.parse(raw).type)).toEqual(["ping"]);
+
+        act(() => latestSocket().close());
+        act(() => {
+            vi.advanceTimersByTime(100);
+        });
+        act(() => latestSocket().open());
+
+        expect(latestSocket().url).toBe("ws://test/ws?rejoin");
+        expect(latestSocket().sent.map((raw) => JSON.parse(raw).type)).toEqual(["rejoin", "ping"]);
+    });
+
+    it("does not reconnect when the server replaced the connection", () => {
+        const { result } = renderHook(() =>
+            useWebSocket("ws://test/ws", { reconnectBaseDelayMs: 100, reconnectMaxDelayMs: 100 }),
+        );
+        act(() => latestSocket().open());
+
+        act(() => latestSocket().close(1000));
+        act(() => {
+            vi.advanceTimersByTime(60_000);
+        });
+
+        expect(result.current.status).toBe("replaced");
+        expect(FakeWebSocket.instances).toHaveLength(1);
+    });
+
+    it("opens the reconnect url right away when the initial token is already consumed", () => {
+        const handshake = {
+            type: "rejoin",
+            payload: { code: "12345", sessionToken: "s" },
+        } as const;
+        renderHook(() =>
+            useWebSocket("ws://test/ws?token=t", {
+                startWithReconnect: true,
+                reconnect: { url: "ws://test/ws?rejoin", handshake },
+            }),
+        );
+        act(() => latestSocket().open());
+
+        expect(latestSocket().url).toBe("ws://test/ws?rejoin");
+        expect(latestSocket().sent.map((raw) => JSON.parse(raw).type)).toEqual(["rejoin", "ping"]);
     });
 });

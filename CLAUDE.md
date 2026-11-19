@@ -17,10 +17,14 @@ Client web React 19 + Vite + TypeScript, géré avec Bun. Voir `README.md` pour 
 - `src/components/custom/` : composants métier propres au projet. Les pages utilisent `PageLayout`/`Header` pour la structure commune (logo, boutons d'en-tête) ; composants réutilisables ex. `room-code-input.tsx` (saisie du code de salle), `form-error-banner.tsx`, `mic-test.tsx` (test micro, piloté par le hook `useMicLevel`, ne demande la permission que sur action explicite de l'utilisateur).
 - `src/hooks/` : hooks React (ex. `useWebSocket` pour la connexion temps réel et l'heure serveur `serverNow`, `useMicrophone` pour la permission et le flux micro, `useMicLevel` pour le niveau du micro, `useSoundPreload` pour le préchargement du son d'une manche).
 - `src/lib/sound-loader.ts` : téléchargement et décodage des sons avec cache, via l'`AudioContext` partagé de `src/lib/audio-context.ts`, voir `docs/features/chargement-manche.md`.
+- `src/lib/take-recorder.ts` : enregistrement de la prise avec `MediaRecorder` (format selon le navigateur), envoyé au back par `src/lib/api/takes.ts` avant `imitation_submitted`, voir `docs/features/enregistrement-prise.md`.
 - `src/lib/ws/protocol.ts` : types des messages WebSocket. **Doit rester synchronisé** avec `src/ws/protocol.ts` du repo back : toute modification du protocole se fait dans les deux repos.
+- `src/lib/sound-features.ts` : extraction du pitch et des attaques, copie de `src/game/scoring/features.ts` du repo back. **Doit rester synchronisé** avec lui (test de parité et régénération décrits dans `docs/features/analyse-imitation.md`).
+- `src/lib/scoring/` : copie de `pitch.ts`, `rhythm.ts` et `take.ts` de `src/game/scoring/` du repo back, pour la page de test du scoring `/lab` (protégée par la clé admin du back). **Doit rester synchronisé** de la même façon (parité et régénération dans `docs/features/lab.md`).
 - `src/lib/sentry.ts` : init Sentry (désactivé sans `VITE_SENTRY_DSN`) et `errorReporter`, seul point d'envoi des erreurs. Les erreurs de route remontent par `defaultOnCatch` du routeur (`src/router.tsx`), les query strings sont retirées avant envoi, voir `docs/features/sentry.md`.
 - Configuration via variables `VITE_*` (voir `.env.example`).
 - CI GitHub Actions (`.github/workflows/ci.yml`) : exécute `biome ci .`, `bun run build` et `scripts/check-bun-version.sh` (versions de Bun alignées sur `.bun-version`) sur chaque PR et sur `dev`. Voir `docs/features/ci.md`.
+- Qualité : job `quality` (couverture Vitest, jscpd, knip, Semgrep) et quality gate de `scripts/quality-report.ts`, voir `docs/features/qualite.md`.
 
 ## Commentaires
 
@@ -54,6 +58,7 @@ Crée le dossier s'il n'existe pas. Mets à jour la doc concernée dans la même
 ## Git
 
 - Branches : `feature/SCRUM-XX-description-courte`. Les PR ciblent `dev` ; `main` ne reçoit que les releases (workflow Release, voir `docs/features/release.md`).
+- Ne jamais merger une PR dont le job `quality` échoue : le blocage est une convention, GitHub ne l'impose pas (voir `docs/features/qualite.md`).
 - Commits au format Conventional Commits avec le ticket Jira : `feat: add X (SCRUM-XX)`.
 - Titre de PR : `[SCRUM-XX] Description`.
 - Pas de ligne `Co-Authored-By` ni de mention "Generated with" dans les commits et PR.

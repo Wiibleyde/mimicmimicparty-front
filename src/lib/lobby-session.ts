@@ -1,12 +1,17 @@
 import type { PlayerColorId } from "@/components/custom/color-picker";
+import { clearStoredReady } from "./lobby-ready";
 
 type LobbySession = {
     pseudo: string;
     color: PlayerColorId;
     token: string;
+    sessionToken: string;
+    tokenConsumed?: boolean;
     playerId: string;
     hostId: string;
 };
+
+const REQUIRED_STRING_FIELDS = ["pseudo", "color", "token", "sessionToken", "playerId", "hostId"];
 
 const storageKey = (roomCode: string) => `lobby-session:${roomCode}`;
 
@@ -19,8 +24,26 @@ export const getLobbySession = (roomCode: string): LobbySession | null => {
     if (!raw) return null;
 
     try {
-        return JSON.parse(raw) as LobbySession;
+        const session: Record<string, unknown> | null = JSON.parse(raw);
+        if (
+            !session ||
+            REQUIRED_STRING_FIELDS.some((field) => typeof session[field] !== "string")
+        ) {
+            return null;
+        }
+        return session as LobbySession;
     } catch {
         return null;
     }
+};
+
+export const markTokenConsumed = (roomCode: string) => {
+    const session = getLobbySession(roomCode);
+    if (session) storeLobbySession(roomCode, { ...session, tokenConsumed: true });
+};
+
+export const clearLobbySession = (roomCode: string) => {
+    const session = getLobbySession(roomCode);
+    if (session) clearStoredReady(roomCode, session.playerId);
+    sessionStorage.removeItem(storageKey(roomCode));
 };

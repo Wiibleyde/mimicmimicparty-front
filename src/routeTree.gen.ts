@@ -14,7 +14,9 @@ import { Route as CreateRouteImport } from './routes/create'
 import { Route as GameRouteImport } from './routes/game'
 import { Route as HowToPlayRouteImport } from './routes/how-to-play'
 import { Route as JoinRouteImport } from './routes/join'
+import { Route as LabRouteImport } from './routes/lab'
 import { Route as ResultRouteImport } from './routes/result'
+import { Route as SpectateRouteImport } from './routes/spectate'
 import { Route as TakeRouteImport } from './routes/take'
 import { Route as LobbyRoomCodeRouteImport } from './routes/lobby.$roomCode'
 
@@ -43,9 +45,19 @@ const JoinRoute = JoinRouteImport.update({
   path: '/join',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LabRoute = LabRouteImport.update({
+  id: '/lab',
+  path: '/lab',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResultRoute = ResultRouteImport.update({
   id: '/result',
   path: '/result',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SpectateRoute = SpectateRouteImport.update({
+  id: '/spectate',
+  path: '/spectate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TakeRoute = TakeRouteImport.update({
@@ -65,7 +77,9 @@ export interface FileRoutesByFullPath {
   '/game': typeof GameRoute
   '/how-to-play': typeof HowToPlayRoute
   '/join': typeof JoinRoute
+  '/lab': typeof LabRoute
   '/result': typeof ResultRoute
+  '/spectate': typeof SpectateRoute
   '/take': typeof TakeRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
 }
@@ -75,7 +89,9 @@ export interface FileRoutesByTo {
   '/game': typeof GameRoute
   '/how-to-play': typeof HowToPlayRoute
   '/join': typeof JoinRoute
+  '/lab': typeof LabRoute
   '/result': typeof ResultRoute
+  '/spectate': typeof SpectateRoute
   '/take': typeof TakeRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
 }
@@ -86,7 +102,9 @@ export interface FileRoutesById {
   '/game': typeof GameRoute
   '/how-to-play': typeof HowToPlayRoute
   '/join': typeof JoinRoute
+  '/lab': typeof LabRoute
   '/result': typeof ResultRoute
+  '/spectate': typeof SpectateRoute
   '/take': typeof TakeRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
 }
@@ -98,7 +116,9 @@ export interface FileRouteTypes {
     | '/game'
     | '/how-to-play'
     | '/join'
+    | '/lab'
     | '/result'
+    | '/spectate'
     | '/take'
     | '/lobby/$roomCode'
   fileRoutesByTo: FileRoutesByTo
@@ -108,7 +128,9 @@ export interface FileRouteTypes {
     | '/game'
     | '/how-to-play'
     | '/join'
+    | '/lab'
     | '/result'
+    | '/spectate'
     | '/take'
     | '/lobby/$roomCode'
   id:
@@ -118,7 +140,9 @@ export interface FileRouteTypes {
     | '/game'
     | '/how-to-play'
     | '/join'
+    | '/lab'
     | '/result'
+    | '/spectate'
     | '/take'
     | '/lobby/$roomCode'
   fileRoutesById: FileRoutesById
@@ -129,7 +153,9 @@ export interface RootRouteChildren {
   GameRoute: typeof GameRoute
   HowToPlayRoute: typeof HowToPlayRoute
   JoinRoute: typeof JoinRoute
+  LabRoute: typeof LabRoute
   ResultRoute: typeof ResultRoute
+  SpectateRoute: typeof SpectateRoute
   TakeRoute: typeof TakeRoute
   LobbyRoomCodeRoute: typeof LobbyRoomCodeRoute
 }
@@ -171,11 +197,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JoinRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lab': {
+      id: '/lab'
+      path: '/lab'
+      fullPath: '/lab'
+      preLoaderRoute: typeof LabRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/result': {
       id: '/result'
       path: '/result'
       fullPath: '/result'
       preLoaderRoute: typeof ResultRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/spectate': {
+      id: '/spectate'
+      path: '/spectate'
+      fullPath: '/spectate'
+      preLoaderRoute: typeof SpectateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/take': {
@@ -201,7 +241,9 @@ const rootRouteChildren: RootRouteChildren = {
   GameRoute: GameRoute,
   HowToPlayRoute: HowToPlayRoute,
   JoinRoute: JoinRoute,
+  LabRoute: LabRoute,
   ResultRoute: ResultRoute,
+  SpectateRoute: SpectateRoute,
   TakeRoute: TakeRoute,
   LobbyRoomCodeRoute: LobbyRoomCodeRoute,
 }

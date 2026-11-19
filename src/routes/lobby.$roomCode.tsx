@@ -1,7 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { PlayerColorId } from "@/components/custom/color-picker";
+import { type PlayerColorId, playerColorClassName } from "@/components/custom/color-picker";
 import ConnectionLostToast from "@/components/custom/connection-lost-toast";
+import FinalRankingScreen from "@/components/custom/final-ranking-screen";
 import FormErrorBanner from "@/components/custom/form-error-banner";
 import HostChangedDialog from "@/components/custom/host-changed-dialog";
 import LobbyGameModePanel from "@/components/custom/lobby-game-mode-panel";
@@ -11,14 +12,39 @@ import LobbyPlayersPanel, { type LobbyPlayer } from "@/components/custom/lobby-p
 import LobbySoundPackPanel from "@/components/custom/lobby-sound-pack-panel";
 import LobbySoundPackSummary from "@/components/custom/lobby-sound-pack-summary";
 import PageLayout from "@/components/custom/pagelayout";
+import RoundIntermissionScreen from "@/components/custom/round-intermission-screen";
+import RoundListeningScreen from "@/components/custom/round-listening-screen";
 import RoundLoadingScreen from "@/components/custom/round-loading-screen";
+import RoundRevealScreen from "@/components/custom/round-reveal-screen";
+import RoundTakeScreen from "@/components/custom/round-take-screen";
+import type { ScorePlayer } from "@/components/custom/score";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useToastManager } from "@/components/ui/toast";
+import { useCountdown } from "@/hooks/use-countdown";
+import { useDeadlineDuration } from "@/hooks/use-deadline-duration";
+import { preloadReferencePitch } from "@/hooks/use-reference-pitch";
+import { useRoundPlayback } from "@/hooks/use-round-playback";
 import { useSoundPreload } from "@/hooks/use-sound-preload";
 import { type ConnectionStatus, useWebSocket } from "@/hooks/useWebSocket";
+import { TakeUploadError, uploadTake } from "@/lib/api/takes";
+import { apiUrl } from "@/lib/api/url";
+import { sharedAudioContext } from "@/lib/audio-context";
+import { toFinalRanking } from "@/lib/final-ranking";
+import { imitationSubmittedMessage } from "@/lib/imitation-features";
+import {
+    countBlockingPlayers,
+    getPlayerBadge,
+    playerConnectionToastTitle,
+} from "@/lib/lobby-player";
 import { getStoredReady, setStoredReady } from "@/lib/lobby-ready";
-import { getLobbySession } from "@/lib/lobby-session";
+import { clearLobbySession, getLobbySession, markTokenConsumed } from "@/lib/lobby-session";
 import { paths } from "@/lib/paths";
+import { DEFAULT_ROUNDS } from "@/lib/rounds";
+import { EMPTY_STANDINGS, type ScoreBoardRow, type Standings, scoreBoard } from "@/lib/score-board";
+import { errorReporter } from "@/lib/sentry";
+import type { TakeAudio } from "@/lib/take-recorder";
+import { type PendingTakeUpload, trackTakeUpload, waitForTakeUpload } from "@/lib/take-upload";
 import { cn } from "@/lib/utils";
 import type {
     ClientMessage,
@@ -27,6 +53,7 @@ import type {
     ReadyProgress,
     RoomPlayer,
     ServerMessage,
+    SoundFeatures,
 } from "@/lib/ws/protocol";
 
 type RoomState = {
@@ -39,6 +66,7 @@ type ConnectionInfo = {
     retryInMs: number | null;
     retryNow: () => void;
     send: (message: ClientMessage) => boolean;
+    serverNow: () => number;
 };
 
 const INITIAL_CONNECTION: ConnectionInfo = {
@@ -46,6 +74,7 @@ const INITIAL_CONNECTION: ConnectionInfo = {
     retryInMs: null,
     retryNow: () => {},
     send: () => false,
+    serverNow: () => Date.now(),
 };
 
 const START_ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
@@ -56,8 +85,25 @@ const START_ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
 };
 
 function startErrorMessage(code: ErrorCode, message: string): string | undefined {
-    if (code === "NOT_ENOUGH_SOUNDS") return `${message.replace(/\.$/, "")}.`;
+    if (code === "NOT_ENOUGH_SOUNDS")
+        return `${message.replace(/\.$/, "")}. Réduis le nombre de manches.`;
     return START_ERROR_MESSAGES[code];
+}
+
+const REPLAY_ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
+    NOT_HOST: "Seul l'hôte peut relancer une partie.",
+    INVALID_PHASE: "La partie n'est plus terminée.",
+    INTERNAL_ERROR: "Le serveur n'a pas pu relancer la partie. Réessaie dans un instant.",
+};
+
+const SUBMISSION_ERROR_CODES: ErrorCode[] = ["ROUND_NOT_FOUND", "INVALID_PHASE", "PLAYER_SKIPPED"];
+
+function roundResultBadge({ roundScore, awaitingReveal }: ScoreBoardRow) {
+    if (roundScore !== null) {
+        return <Badge className="bg-chart-4">+{Math.round(roundScore)}</Badge>;
+    }
+    if (awaitingReveal) return <Badge className="bg-secondary-background">À venir</Badge>;
+    return <Badge className="bg-secondary-background text-muted-foreground">Pas de prise</Badge>;
 }
 
 type HostChangeNotice = {
@@ -65,6 +111,15 @@ type HostChangeNotice = {
     newHostNickname: string;
     newHostColor: PlayerColorId;
 };
+
+const PLAYER_CONNECTION_TOAST_MS = 4000;
+
+const FALLBACK_IMITATING_SECONDS = 15;
+
+const SHOW_REFERENCE_PITCH = true;
+
+const imitatingRoundId = (game: PhaseChange | null) =>
+    game?.phase === "imitating" ? game.round?.id : undefined;
 
 const WAIT_INDICATOR_BAR_HEIGHTS = [6, 20, 9, 9, 8, 14];
 
@@ -77,17 +132,34 @@ export const Route = createFileRoute("/lobby/$roomCode")({
 function LobbyPage() {
     const { roomCode } = Route.useParams();
     const [session] = useState(() => getLobbySession(roomCode));
-    const { pseudo, color, token, playerId, hostId } = session ?? {};
+    const { pseudo, color, token, sessionToken, playerId, hostId } = session ?? {};
+    const navigate = useNavigate();
+    const { add: addToast } = useToastManager();
     const you = playerId ?? "you";
     const [ready, setReady] = useState(() => getStoredReady(roomCode, you));
     const [roomState, setRoomState] = useState<RoomState | null>(null);
     const [connection, setConnection] = useState<ConnectionInfo>(INITIAL_CONNECTION);
     const [hostChangeNotice, setHostChangeNotice] = useState<HostChangeNotice | null>(null);
     const [game, setGame] = useState<PhaseChange | null>(null);
+    const [standings, setStandings] = useState<Standings>(EMPTY_STANDINGS);
+    const [replaying, setReplaying] = useState(false);
+    const [replayError, setReplayError] = useState<string | null>(null);
     const [readyProgress, setReadyProgress] = useState<ReadyProgress | null>(null);
     const [starting, setStarting] = useState(false);
     const [startError, setStartError] = useState<string | null>(null);
+    const [rounds, setRounds] = useState(DEFAULT_ROUNDS);
     const loadingRound = game?.phase === "loading" ? game.round : null;
+    const skippedFromRound =
+        (game?.phase === "listening" || game?.phase === "imitating") &&
+        (game.round?.skippedIds.includes(you) ?? false);
+    const listeningRound = game?.phase === "listening" && !skippedFromRound ? game.round : null;
+    const playback = useRoundPlayback(listeningRound, connection.serverNow);
+    const isIntermissionPhase =
+        game !== null && !["lobby", "loading", "listening", "imitating"].includes(game.phase);
+    const intermissionSecondsLeft = useCountdown(
+        isIntermissionPhase || skippedFromRound ? (game?.deadline ?? null) : null,
+        connection.serverNow,
+    );
     const roundProgress =
         readyProgress && readyProgress.roundId === game?.round?.id ? readyProgress : null;
     const preload = useSoundPreload(loadingRound);
@@ -96,6 +168,10 @@ function LobbyPage() {
             ? preload
             : { ...preload, status: "loading" as const, slow: false };
     const previousRoomStateRef = useRef<RoomState | null>(null);
+    const roomStateRef = useRef<RoomState | null>(null);
+    const gameRef = useRef<PhaseChange | null>(null);
+    const submittedRoundRef = useRef<string | null>(null);
+    const takeUploadRef = useRef<PendingTakeUpload | null>(null);
     const nickname = pseudo ?? "Toi";
     const playerColor = color ?? "chart-1";
 
@@ -113,59 +189,203 @@ function LobbyPage() {
         });
     }, [roomState]);
 
-    const { status: connectionStatus, send } = connection;
+    const { status: connectionStatus, send, serverNow } = connection;
     useEffect(() => {
         if (preload.status !== "loaded" || !preload.roundId || connectionStatus !== "open") return;
         if (loadingRound?.id !== preload.roundId) return;
         send({ type: "ready", payload: { roundId: preload.roundId } });
     }, [preload.status, preload.roundId, loadingRound?.id, connectionStatus, send]);
 
+    const listeningSoundId = listeningRound?.soundId ?? null;
+    const listeningSoundUrl = listeningRound?.soundUrl ?? null;
     useEffect(() => {
-        if (connectionStatus !== "open") setStarting(false);
+        if (!SHOW_REFERENCE_PITCH || playback.status !== "playing") return;
+        if (listeningSoundId && listeningSoundUrl) {
+            preloadReferencePitch(listeningSoundId, listeningSoundUrl);
+        }
+    }, [playback.status, listeningSoundId, listeningSoundUrl]);
+
+    useEffect(() => {
+        if (connectionStatus !== "open") {
+            setStarting(false);
+            setReplaying(false);
+        }
     }, [connectionStatus]);
 
-    const handleServerMessage = useCallback((message: ServerMessage) => {
-        switch (message.type) {
-            case "players_updated":
-                setRoomState(message.payload);
-                break;
-            case "phase_changed":
-                setGame(message.payload);
-                setStarting(false);
-                break;
-            case "ready_progress":
-                setReadyProgress(message.payload);
-                break;
-            case "error": {
-                const description = startErrorMessage(
-                    message.payload.code,
-                    message.payload.message,
-                );
-                setStarting(false);
-                if (description) setStartError(description);
-                break;
+    const uploadTakeAudio = useCallback(
+        (audio: TakeAudio) => {
+            const roundId = imitatingRoundId(gameRef.current);
+            if (!roundId || !sessionToken) return;
+            const upload = uploadTake({ code: roomCode, roundId, sessionToken, audio }).catch(
+                (error: unknown) => {
+                    errorReporter.warn("Take audio not uploaded", {
+                        roundId,
+                        code: error instanceof TakeUploadError ? error.code : "UNKNOWN",
+                    });
+                },
+            );
+            takeUploadRef.current = trackTakeUpload(roundId, upload);
+        },
+        [roomCode, sessionToken],
+    );
+
+    const submitImitation = useCallback(
+        async (features: SoundFeatures) => {
+            const roundId = imitatingRoundId(gameRef.current);
+            if (!roundId) return;
+            await waitForTakeUpload(
+                takeUploadRef.current,
+                roundId,
+                gameRef.current?.deadline ?? null,
+                serverNow,
+            );
+            if (imitatingRoundId(gameRef.current) !== roundId) {
+                errorReporter.warn("Imitation not sent: phase over", { roundId });
+                return;
             }
-        }
+            if (!send(imitationSubmittedMessage(roundId, features))) {
+                errorReporter.warn("Imitation not sent: connection closed", { roundId });
+                return;
+            }
+            submittedRoundRef.current = roundId;
+        },
+        [send, serverNow],
+    );
+
+    const applyRoomState = useCallback((next: RoomState) => {
+        roomStateRef.current = next;
+        setRoomState(next);
     }, []);
+
+    const handleServerMessage = useCallback(
+        (message: ServerMessage) => {
+            const resetForNextGame = () => {
+                setReplaying(false);
+                setReplayError(null);
+                setStartError(null);
+                setStandings(EMPTY_STANDINGS);
+                setReady(false);
+                setStoredReady(roomCode, you, false);
+            };
+            switch (message.type) {
+                case "players_updated":
+                    applyRoomState(message.payload);
+                    break;
+                case "player_disconnected":
+                case "player_reconnected": {
+                    const title = playerConnectionToastTitle(
+                        message.type,
+                        message.payload.playerId,
+                        roomStateRef.current?.players ?? [],
+                        playerId,
+                    );
+                    if (title) addToast({ title, timeout: PLAYER_CONNECTION_TOAST_MS });
+                    break;
+                }
+                case "phase_changed": {
+                    const previousPhase = gameRef.current?.phase;
+                    gameRef.current = message.payload;
+                    if (message.payload.phase === "loading" || message.payload.phase === "lobby") {
+                        submittedRoundRef.current = null;
+                        takeUploadRef.current = null;
+                    }
+                    setGame(message.payload);
+                    setStarting(false);
+                    if (previousPhase === "finished" && message.payload.phase === "lobby") {
+                        resetForNextGame();
+                    }
+                    break;
+                }
+                case "leaderboard": {
+                    const current = gameRef.current;
+                    const includesRound =
+                        current?.phase === "results" || current?.phase === "finished";
+                    setStandings({
+                        roundId: includesRound ? (current.round?.id ?? null) : null,
+                        entries: message.payload.entries,
+                    });
+                    break;
+                }
+                case "ready_progress":
+                    setReadyProgress(message.payload);
+                    break;
+                case "welcome":
+                    markTokenConsumed(roomCode);
+                    // Le back n'envoie pas phase_changed à la reconnexion en lobby : un play_again
+                    // reçu pendant la coupure ne serait jamais vu.
+                    if (gameRef.current?.phase === "finished") {
+                        gameRef.current = null;
+                        setGame(null);
+                        resetForNextGame();
+                    }
+                    break;
+                case "error": {
+                    if (message.payload.code === "INVALID_SESSION") {
+                        clearLobbySession(roomCode);
+                        addToast({ title: "La partie n'est plus disponible" });
+                        navigate({ to: "/" });
+                        break;
+                    }
+                    const submittedRoundId = submittedRoundRef.current;
+                    if (submittedRoundId && SUBMISSION_ERROR_CODES.includes(message.payload.code)) {
+                        submittedRoundRef.current = null;
+                        errorReporter.warn("Imitation refused", {
+                            roundId: submittedRoundId,
+                            code: message.payload.code,
+                        });
+                        break;
+                    }
+                    if (gameRef.current?.phase === "finished") {
+                        const replayError = REPLAY_ERROR_MESSAGES[message.payload.code];
+                        if (replayError) {
+                            setReplaying(false);
+                            setReplayError(replayError);
+                        }
+                        break;
+                    }
+                    const description = startErrorMessage(
+                        message.payload.code,
+                        message.payload.message,
+                    );
+                    setStarting(false);
+                    if (description) setStartError(description);
+                    break;
+                }
+            }
+        },
+        [playerId, roomCode, you, addToast, navigate, applyRoomState],
+    );
 
     const startGame = () => {
         setStartError(null);
-        if (send({ type: "start_game" })) {
+        sharedAudioContext()
+            .resume()
+            .catch(() => undefined);
+        if (send({ type: "start_game", payload: { rounds } })) {
             setStarting(true);
             return;
         }
         setStartError("La connexion au serveur est coupée. Réessaie une fois reconnecté.");
     };
 
+    const playAgain = () => {
+        setReplayError(null);
+        if (send({ type: "play_again" })) {
+            setReplaying(true);
+            return;
+        }
+        setReplayError("La connexion au serveur est coupée. Réessaie une fois reconnecté.");
+    };
+
     const currentHostId = roomState?.hostId ?? hostId;
     const isHost = !currentHostId || !playerId || currentHostId === playerId;
     const otherPlayersCount = roomState ? roomState.players.length - 1 : 0;
-    const notReadyCount = roomState
-        ? roomState.players.filter((player) => player.id !== roomState.hostId && !player.lobbyReady)
-              .length
-        : 0;
+    const notReadyCount = roomState ? countBlockingPlayers(roomState.players, roomState.hostId) : 0;
 
     const toggleReady = () => {
+        sharedAudioContext()
+            .resume()
+            .catch(() => undefined);
         setReady((value) => {
             const next = !value;
             setStoredReady(roomCode, you, next);
@@ -173,6 +393,45 @@ function LobbyPage() {
         });
     };
     const inviteLink = `${window.location.origin}${paths.joinRoom}?code=${roomCode}`;
+
+    const showRoundResults = game?.phase === "reveal" || game?.phase === "results";
+    const scorePlayers: ScorePlayer[] = roomState
+        ? scoreBoard(roomState.players, standings, game?.round ?? null, playerId).map((row) => ({
+              name: row.isSelf ? `${row.nickname} (toi)` : row.nickname,
+              score: Math.round(row.total),
+              color: playerColorClassName(row.color),
+              highlighted: row.isSelf,
+              badge: showRoundResults ? roundResultBadge(row) : undefined,
+          }))
+        : [
+              {
+                  name: `${nickname} (toi)`,
+                  score: 0,
+                  color: playerColorClassName(playerColor),
+                  highlighted: true,
+              },
+          ];
+    const nicknameOf = (id: string) =>
+        roomState?.players.find((player) => player.id === id)?.nickname ?? "Un joueur";
+    const revealRound = game?.phase === "reveal" ? (game.round ?? null) : null;
+    const nextRevealedId =
+        revealRound?.revealOrder[
+            revealRound.revealOrder.indexOf(revealRound.revealedPlayerId ?? "") + 1
+        ];
+    const imitatingDeadline = game?.phase === "imitating" ? (game.deadline ?? null) : null;
+    const imitatingDeadlineSeconds = useDeadlineDuration(
+        imitatingDeadline,
+        connection.serverNow,
+        FALLBACK_IMITATING_SECONDS,
+    );
+    const roundSoundSeconds =
+        playback.roundId === game?.round?.id && playback.duration > 0
+            ? Math.ceil(playback.duration)
+            : null;
+    const imitatingMaxSeconds =
+        roundSoundSeconds === null
+            ? imitatingDeadlineSeconds
+            : Math.min(roundSoundSeconds, imitatingDeadlineSeconds);
 
     const players: LobbyPlayer[] = roomState
         ? roomState.players.map((player) => {
@@ -183,24 +442,12 @@ function LobbyPage() {
                   nickname: player.nickname,
                   color: player.color,
                   subline: isPlayerHost ? (isSelf ? "Toi · hôte" : "Hôte") : isSelf ? "Toi" : "",
-                  badge: isPlayerHost
-                      ? { label: "Hôte", className: "bg-chart-2 text-main-foreground" }
-                      : isSelf
-                        ? ready
-                            ? {
-                                  label: "Prêt·e",
-                                  className: "bg-chart-4 text-main-foreground",
-                              }
-                            : { label: "Toi", className: "bg-background text-foreground" }
-                        : player.lobbyReady
-                          ? {
-                                label: "Prêt·e",
-                                className: "bg-chart-4 text-main-foreground",
-                            }
-                          : {
-                                label: "Pas encore prêt·e",
-                                className: "bg-background text-muted-foreground",
-                            },
+                  badge: getPlayerBadge({
+                      connected: player.connected,
+                      isHost: isPlayerHost,
+                      isSelf,
+                      isReady: isSelf ? ready : player.lobbyReady,
+                  }),
               };
           })
         : isHost
@@ -243,9 +490,12 @@ function LobbyPage() {
 
     return (
         <>
-            {token && (
+            {token && sessionToken && (
                 <LobbyRealtimeSync
+                    roomCode={roomCode}
                     token={token}
+                    sessionToken={sessionToken}
+                    tokenConsumed={session?.tokenConsumed ?? false}
                     ready={ready}
                     onMessage={handleServerMessage}
                     onConnectionChange={setConnection}
@@ -265,17 +515,88 @@ function LobbyPage() {
                     onAcknowledge={() => setHostChangeNotice(null)}
                 />
             )}
-            {game && game.phase !== "lobby" ? (
-                // TODO(SCRUM-39): afficher l'écran d'écoute G-1 une fois la manche démarrée.
+            {game && skippedFromRound ? (
+                <RoundIntermissionScreen
+                    roomCode={roomCode}
+                    roundNumber={(game.round?.index ?? 0) + 1}
+                    roundTotal={game.round?.total ?? 1}
+                    players={scorePlayers}
+                    secondsLeft={intermissionSecondsLeft}
+                    message="Le son n'a pas chargé à temps : tu ne joues pas cette manche."
+                />
+            ) : game && game.phase === "listening" ? (
+                <RoundListeningScreen
+                    roomCode={roomCode}
+                    roundNumber={(game.round?.index ?? 0) + 1}
+                    roundTotal={game.round?.total ?? 1}
+                    players={scorePlayers}
+                    status={playback.status}
+                    waveform={playback.peaks}
+                    currentTime={playback.currentTime}
+                    duration={playback.duration}
+                />
+            ) : game && game.phase === "imitating" ? (
+                <RoundTakeScreen
+                    roomCode={roomCode}
+                    roundNumber={(game.round?.index ?? 0) + 1}
+                    roundTotal={game.round?.total ?? 1}
+                    maxSeconds={imitatingMaxSeconds}
+                    deadline={imitatingDeadline}
+                    serverNow={connection.serverNow}
+                    players={scorePlayers}
+                    sound={
+                        game.round?.soundId && game.round.soundUrl
+                            ? { id: game.round.soundId, url: game.round.soundUrl }
+                            : null
+                    }
+                    showReferencePitch={SHOW_REFERENCE_PITCH}
+                    onImitation={{ onAudio: uploadTakeAudio, onFeatures: submitImitation }}
+                />
+            ) : game && game.phase === "loading" ? (
                 <RoundLoadingScreen
                     roundNumber={(game.round?.index ?? 0) + 1}
                     roundTotal={game.round?.total ?? 1}
-                    started={game.phase !== "loading"}
                     status={roundPreload.status}
                     slow={roundPreload.slow}
                     readyCount={roundProgress?.ready ?? 0}
                     playerCount={roundProgress?.total ?? players.length}
                     onRetry={preload.retry}
+                />
+            ) : game && game.phase === "finished" ? (
+                <FinalRankingScreen
+                    players={toFinalRanking(standings.entries, roomState?.players ?? [], playerId)}
+                    isHost={isHost}
+                    replaying={replaying}
+                    error={replayError}
+                    onPlayAgain={playAgain}
+                />
+            ) : revealRound?.revealedPlayerId && revealRound.revealedScore ? (
+                <RoundRevealScreen
+                    key={`${revealRound.id}:${revealRound.revealedPlayerId}`}
+                    roundNumber={revealRound.index + 1}
+                    roundTotal={revealRound.total}
+                    players={scorePlayers}
+                    revealedNickname={nicknameOf(revealRound.revealedPlayerId)}
+                    revealedIsSelf={revealRound.revealedPlayerId === playerId}
+                    score={revealRound.revealedScore}
+                    soundUrl={revealRound.soundUrl ? apiUrl(revealRound.soundUrl) : null}
+                    takeUrl={revealRound.takeUrl ? apiUrl(revealRound.takeUrl) : null}
+                    nextStep={
+                        intermissionSecondsLeft === null
+                            ? null
+                            : {
+                                  label: nextRevealedId ? nicknameOf(nextRevealedId) : "Résultats",
+                                  secondsLeft: intermissionSecondsLeft,
+                              }
+                    }
+                />
+            ) : game && game.phase !== "lobby" ? (
+                <RoundIntermissionScreen
+                    roomCode={roomCode}
+                    roundNumber={(game.round?.index ?? 0) + 1}
+                    roundTotal={game.round?.total ?? 1}
+                    players={scorePlayers}
+                    secondsLeft={intermissionSecondsLeft}
                 />
             ) : (
                 <PageLayout
@@ -300,7 +621,11 @@ function LobbyPage() {
                     <div className="flex w-full min-w-0 flex-col gap-5 lg:flex-1">
                         {isHost ? (
                             <>
-                                <LobbyGameModePanel />
+                                <LobbyGameModePanel
+                                    rounds={rounds}
+                                    onRoundsChange={setRounds}
+                                    disabled={starting}
+                                />
                                 <LobbySoundPackPanel />
                             </>
                         ) : (
@@ -352,25 +677,42 @@ function LobbyPage() {
 }
 
 type LobbyRealtimeSyncProps = {
+    roomCode: string;
     token: string;
+    sessionToken: string;
+    tokenConsumed: boolean;
     ready: boolean;
     onMessage: (message: ServerMessage) => void;
     onConnectionChange: (connection: ConnectionInfo) => void;
 };
 
 function LobbyRealtimeSync({
+    roomCode,
     token,
+    sessionToken,
+    tokenConsumed,
     ready,
     onMessage,
     onConnectionChange,
 }: LobbyRealtimeSyncProps) {
-    const { status, retryInMs, retryNow, send } = useWebSocket(`${WS_URL}?token=${token}`, {
-        onMessage,
-    });
+    const { status, retryInMs, retryNow, send, serverNow } = useWebSocket(
+        `${WS_URL}?token=${token}`,
+        {
+            onMessage,
+            startWithReconnect: tokenConsumed,
+            reconnect: {
+                url: `${WS_URL}?rejoin`,
+                handshake: {
+                    type: "rejoin",
+                    payload: { code: roomCode, sessionToken },
+                },
+            },
+        },
+    );
 
     useEffect(() => {
-        onConnectionChange({ status, retryInMs, retryNow, send });
-    }, [status, retryInMs, retryNow, send, onConnectionChange]);
+        onConnectionChange({ status, retryInMs, retryNow, send, serverNow });
+    }, [status, retryInMs, retryNow, send, serverNow, onConnectionChange]);
 
     useEffect(() => {
         if (status === "open") send({ type: "lobby_ready", payload: { ready } });

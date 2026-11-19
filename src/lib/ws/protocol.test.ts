@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { parseServerMessage } from "./protocol";
+import {
+    type LeaderboardEntry,
+    type PhaseChange,
+    parseServerMessage,
+    type RoundResults,
+} from "./protocol";
 
 describe("parseServerMessage", () => {
     it("parses a known server message", () => {
@@ -20,10 +25,15 @@ describe("parseServerMessage", () => {
                 soundId: "s1",
                 soundUrl: "/sounds/s1/playback.mp3",
                 startAt: null,
+                skippedIds: [],
+                revealOrder: [],
+                revealedPlayerId: null,
+                takeUrl: null,
+                revealedScore: null,
                 scores: {},
             },
             deadline: 1_000,
-        };
+        } satisfies PhaseChange;
         expect(parseServerMessage(JSON.stringify({ type: "phase_changed", payload }))).toEqual({
             type: "phase_changed",
             payload,
@@ -36,6 +46,66 @@ describe("parseServerMessage", () => {
                 }),
             ),
         ).not.toBeNull();
+    });
+
+    it("parses the reveal of a take", () => {
+        const payload = {
+            phase: "reveal",
+            round: {
+                id: "r1",
+                index: 0,
+                total: 3,
+                soundId: "s1",
+                soundUrl: "/sounds/s1/playback.mp3",
+                startAt: 2_000,
+                skippedIds: [],
+                revealOrder: ["p2", "p1"],
+                revealedPlayerId: "p2",
+                takeUrl: "/rooms/12345/rounds/r1/takes/p2.mp3",
+                revealedScore: { total: 72, pitch: 80, rhythm: 53 },
+                scores: { p2: 72 },
+            },
+            deadline: 9_000,
+        } satisfies PhaseChange;
+        expect(parseServerMessage(JSON.stringify({ type: "phase_changed", payload }))).toEqual({
+            type: "phase_changed",
+            payload,
+        });
+    });
+
+    it("parses round_results", () => {
+        const payload = {
+            roundId: "r1",
+            scores: {
+                p1: { total: 64, pitch: 70, rhythm: 50 },
+                p2: { total: 0, pitch: null, rhythm: null },
+            },
+        } satisfies RoundResults;
+        expect(parseServerMessage(JSON.stringify({ type: "round_results", payload }))).toEqual({
+            type: "round_results",
+            payload,
+        });
+    });
+
+    it("parses leaderboard", () => {
+        const payload = {
+            entries: [
+                { playerId: "p1", total: 140, bestRound: 80, rank: 1 },
+                { playerId: "p2", total: 90, bestRound: 64, rank: 2 },
+            ],
+        } satisfies { entries: LeaderboardEntry[] };
+        expect(parseServerMessage(JSON.stringify({ type: "leaderboard", payload }))).toEqual({
+            type: "leaderboard",
+            payload,
+        });
+    });
+
+    it("accepts player_disconnected and player_reconnected", () => {
+        for (const type of ["player_disconnected", "player_reconnected"]) {
+            expect(
+                parseServerMessage(JSON.stringify({ type, payload: { playerId: "p1" } })),
+            ).toEqual({ type, payload: { playerId: "p1" } });
+        }
     });
 
     it("rejects an unknown message type", () => {

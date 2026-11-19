@@ -16,24 +16,29 @@ interface ResultTrack {
     player: AudioPlayer;
 }
 
+interface TakeTrack extends ResultTrack {
+    label: string;
+    replayLabel: string;
+}
+
 interface ResultCardProps {
+    label: string;
     score: number;
     maxScore: number;
     verdict: string;
     criteria: Criterion[];
     original: ResultTrack;
-    take: ResultTrack;
-    takeLabel: string;
+    take: TakeTrack | null;
 }
 
 const ResultCard = ({
+    label,
     score,
     maxScore,
     verdict,
     criteria,
     original,
     take,
-    takeLabel,
 }: ResultCardProps) => {
     return (
         <Card className="@container w-full flex-1 bg-white lg:w-2/3 lg:flex-none lg:shadow-none!">
@@ -48,7 +53,7 @@ const ResultCard = ({
                         draggable={false}
                     />
                     <p className="font-mono text-xs leading-[1.3] font-bold tracking-[0.12em] text-muted-foreground uppercase">
-                        Ta prise
+                        {label}
                     </p>
                     <p className="flex items-baseline gap-1.5 font-grotesque text-foreground">
                         <span className="text-[120px] leading-none font-extrabold tracking-[-3px]">
@@ -89,23 +94,25 @@ const ResultCard = ({
                         Comparaison
                     </p>
                     <ComparisonRow label="Original" track={original} color="bg-chart-3" />
-                    <ComparisonRow label={takeLabel} track={take} color="bg-main" />
+                    {take && <ComparisonRow label={take.label} track={take} color="bg-main" />}
                     <div className="flex flex-wrap gap-3">
-                        <Button
-                            variant="neutral"
-                            disabled={take.player.status === "error"}
-                            onClick={() => {
-                                original.player.stop();
-                                take.player.toggle();
-                            }}
-                        >
-                            {take.player.isPlaying ? "Pause" : "Réécouter ta prise"}
-                        </Button>
+                        {take && (
+                            <Button
+                                variant="neutral"
+                                disabled={take.player.status === "error"}
+                                onClick={() => {
+                                    original.player.stop();
+                                    take.player.toggle();
+                                }}
+                            >
+                                {take.player.isPlaying ? "Pause" : take.replayLabel}
+                            </Button>
+                        )}
                         <Button
                             variant="neutral"
                             disabled={original.player.status === "error"}
                             onClick={() => {
-                                take.player.stop();
+                                take?.player.stop();
                                 original.player.toggle();
                             }}
                         >

@@ -1,12 +1,26 @@
 import type { PlayerColorId } from "@/components/custom/color-picker";
 
+export type SoundFeatures = {
+    version: 1;
+    sampleRate: 16_000;
+    hopMs: 10 | 20;
+    durationMs: number;
+    /** Hauteur MIDI par trame de `hopMs`, `null` sur les trames non voisées. */
+    pitch: (number | null)[];
+    /** Instants des attaques en ms, strictement croissants et espacés d'au moins 50 ms. */
+    onsets: number[];
+};
+
 export type ClientMessage =
     | { type: "ping"; payload: { ts: number } }
-    | { type: "start_game" }
+    | { type: "rejoin"; payload: { code: string; sessionToken: string } }
+    | { type: "start_game"; payload?: { rounds?: number } }
+    | { type: "next" }
     | { type: "lobby_ready"; payload: { ready: boolean } }
+    | { type: "play_again" }
     | { type: "ready"; payload: { roundId: string } }
     | { type: "playback_started"; payload: { roundId: string; playedAt: number } }
-    | { type: "imitation_submitted"; payload: { roundId: string } }
+    | { type: "imitation_submitted"; payload: { roundId: string; features: SoundFeatures } }
     | { type: "echo"; payload: { text: string } };
 
 export type RoomPlayer = {
@@ -14,9 +28,19 @@ export type RoomPlayer = {
     nickname: string;
     color: PlayerColorId;
     lobbyReady: boolean;
+    connected: boolean;
 };
 
-export type Phase = "lobby" | "loading" | "listening" | "imitating" | "results" | "finished";
+export type Phase =
+    | "lobby"
+    | "loading"
+    | "listening"
+    | "imitating"
+    | "reveal"
+    | "results"
+    | "finished";
+
+export type TakeScore = { total: number; pitch: number | null; rhythm: number | null };
 
 export type PhaseRound = {
     id: string;
@@ -26,12 +50,30 @@ export type PhaseRound = {
     /** Chemin relatif (`/sounds/{id}/playback.mp3`), à préfixer par l'URL de l'API. */
     soundUrl: string | null;
     startAt: number | null;
+    skippedIds: string[];
+    revealOrder: string[];
+    revealedPlayerId: string | null;
+    /**
+     * Chemin relatif du MP3 de la prise révélée, à préfixer par l'URL de l'API.
+     * `null` hors `reveal`, ou si le joueur révélé n'a pas envoyé d'audio : le reveal n'affiche alors que le score.
+     */
+    takeUrl: string | null;
+    revealedScore: TakeScore | null;
     scores: Record<string, number>;
 };
 
 export type PhaseChange = { phase: Phase; round: PhaseRound | null; deadline: number | null };
 
 export type ReadyProgress = { roundId: string; ready: number; total: number };
+
+export type RoundResults = { roundId: string; scores: Record<string, TakeScore> };
+
+export type LeaderboardEntry = {
+    playerId: string;
+    total: number;
+    bestRound: number;
+    rank: number;
+};
 
 export type PlaybackReport = {
     roundId: string;
@@ -46,10 +88,14 @@ export type ServerMessage =
           type: "players_updated";
           payload: { hostId: string; players: RoomPlayer[] };
       }
+    | { type: "player_disconnected"; payload: { playerId: string } }
+    | { type: "player_reconnected"; payload: { playerId: string } }
     | { type: "game_started" }
     | { type: "phase_changed"; payload: PhaseChange }
     | { type: "ready_progress"; payload: ReadyProgress }
     | { type: "round_started"; payload: { roundId: string; startAt: number } }
+    | { type: "round_results"; payload: RoundResults }
+    | { type: "leaderboard"; payload: { entries: LeaderboardEntry[] } }
     | { type: "playback_report"; payload: PlaybackReport }
     | { type: "pong"; payload: { ts: number; serverTs: number } }
     | { type: "echo"; payload: { text: string } }
@@ -64,15 +110,21 @@ export type ErrorCode =
     | "NOT_ENOUGH_SOUNDS"
     | "ROUND_NOT_FOUND"
     | "INVALID_PHASE"
+    | "INVALID_SESSION"
+    | "PLAYER_SKIPPED"
     | "INTERNAL_ERROR";
 
 const SERVER_MESSAGE_TYPES = new Set<string>([
     "welcome",
     "players_updated",
+    "player_disconnected",
+    "player_reconnected",
     "game_started",
     "phase_changed",
     "ready_progress",
     "round_started",
+    "round_results",
+    "leaderboard",
     "playback_report",
     "pong",
     "echo",

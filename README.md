@@ -1,5 +1,9 @@
 # MimicMimicParty - Front
 
+![Quality gate](https://github.com/MimicMimicParty/mimicmimicparty-front/raw/quality-badges/quality-gate.svg)
+![Couverture](https://github.com/MimicMimicParty/mimicmimicparty-front/raw/quality-badges/coverage.svg)
+![Duplication](https://github.com/MimicMimicParty/mimicmimicparty-front/raw/quality-badges/duplication.svg)
+
 Client web de MimicMimicParty (React + Vite + TypeScript).
 
 ## Prérequis
@@ -40,6 +44,7 @@ désactivé en local). Écran de repli, source maps et secrets CI : [`docs/featu
 | `bun run test`       | Lance les tests unitaires (Vitest)            |
 | `bun run test:watch` | Tests en mode watch                           |
 | `bun run test:e2e`   | Tests de bout en bout (Playwright)            |
+| `bun run quality`    | Analyses de qualité et quality gate (Docker requis) |
 | `bun run lint`       | Lint avec Biome                               |
 | `bun run format`     | Formate le code avec Biome                    |
 | `bun run check`      | Lint + format + tri des imports (sans écrire) |
@@ -115,6 +120,10 @@ Le lint et le formatage sont gérés par [Biome](https://biomejs.dev) (`biome.js
 ## CI
 
 GitHub Actions (`.github/workflows/ci.yml`) exécute `biome ci`, `bun run build` et la vérification de la version de Bun sur chaque pull request et sur `dev`. La publication d'une version passe par le workflow `Release` (`docs/features/release.md`). Détail des jobs dans `docs/features/ci.md`.
+
+## Qualité du code
+
+Couverture, duplication, code mort et failles (Semgrep) sont analysés sur chaque PR, avec un quality gate et un commentaire récapitulatif. Détails et seuils : [`docs/features/qualite.md`](docs/features/qualite.md).
 
 ## Documentation
 

@@ -4,14 +4,16 @@ Avant chaque manche, chaque joueur télécharge et décode le son, puis prévien
 
 ## Flux
 
-1. L'hôte clique sur « Lancer la partie » dans le lobby : le front envoie `start_game` et le bouton passe en « Lancement… ».
+1. L'hôte clique sur « Lancer la partie » dans le lobby : le front envoie `start_game` avec `payload.rounds` (nombre de manches choisi par l'hôte, voir `lobby-hote.md`) et le bouton passe en « Lancement… ».
 2. Le serveur répond `game_started`, puis `phase_changed` (`loading`) avec la manche : `round.id`, `round.index`, `round.total`, `round.soundId` et `round.soundUrl`.
 3. Tous les joueurs passent sur l'écran de chargement (`RoundLoadingScreen`) et le son est préchargé (`useSoundPreload`).
 4. Une fois le son décodé, le front envoie `ready { roundId }`. Il le renvoie à la reconnexion, le serveur ignore les doublons.
 5. `ready_progress { ready, total }` met à jour la barre « x joueurs prêts sur N ».
-6. Quand tout le monde est prêt (ou au délai maximum), le serveur envoie `phase_changed` (`listening`) : l'écran affiche « C'est parti ! ». Le serveur n'envoie pas de `ready_progress` final, le décompte est donc masqué une fois la manche démarrée.
+6. Quand tout le monde est prêt (ou au délai maximum), le serveur envoie `phase_changed` (`listening`) : le front passe sur l'écran d'écoute (`RoundListeningScreen`) et lance la lecture synchronisée du son, voir [lecture-synchronisee.md](lecture-synchronisee.md) (SCRUM-39). Le serveur n'envoie pas de `ready_progress` final, le décompte est donc masqué une fois la manche démarrée.
 
-L'écran de chargement s'affiche dans la route du lobby (`/lobby/$roomCode`) : le WebSocket y reste ouvert, et le token de connexion est à usage unique côté back. L'écran d'écoute (G-1) prendra le relais avec SCRUM-39.
+À l'expiration du délai, les joueurs pas prêts sont exclus du round : leurs ids sont dans `round.skippedIds`, et leurs `imitation_submitted` et `playback_started` sont refusés avec l'erreur `PLAYER_SKIPPED`. En `listening` et `imitating`, un joueur exclu voit un écran d'attente au lieu de G-1/G-2 et le son ne lui est pas joué, voir [manche-g1-g2.md](manche-g1-g2.md#joueur-exclu-de-la-manche).
+
+L'écran de chargement s'affiche dans la route du lobby (`/lobby/$roomCode`) : le WebSocket y reste ouvert, et le token de connexion est à usage unique côté back.
 
 ## Préchargement
 
@@ -37,7 +39,7 @@ Les erreurs renvoyées après `start_game` s'affichent dans un bandeau « Imposs
 
 | `error.code`           | Message affiché                                                    |
 | ---------------------- | ------------------------------------------------------------------ |
-| `NOT_ENOUGH_SOUNDS`    | Message du serveur (« Pas assez de sons actifs dans le catalogue : 2 pour 3 nécessaires. ») |
+| `NOT_ENOUGH_SOUNDS`    | Message du serveur suivi de « Réduis le nombre de manches. » (« Pas assez de sons actifs dans le catalogue : 2 pour 3 nécessaires. Réduis le nombre de manches. ») |
 | `PLAYERS_NOT_READY`    | « Tous les joueurs ne sont pas encore prêts. »                     |
 | `NOT_HOST`             | « Seul l'hôte peut lancer la partie. »                             |
 | `GAME_ALREADY_STARTED` | « La partie est déjà lancée. »                                     |
@@ -45,5 +47,5 @@ Les erreurs renvoyées après `start_game` s'affichent dans un bandeau « Imposs
 
 ## Limites
 
-- Après la manche, l'écran reste sur « C'est parti ! » jusqu'au chargement de la manche suivante, y compris en fin de partie : les écrans d'écoute, de prise, de résultat et de classement sont branchés par d'autres tickets (SCRUM-39, SCRUM-51...).
+- Après l'écoute, l'écran reste sur l'écran de chargement (« C'est parti ! ») jusqu'au chargement de la manche suivante, y compris en fin de partie : les écrans de prise, de résultat et de classement sont branchés par d'autres tickets (SCRUM-51...).
 - Une reconnexion pendant la partie échoue, comme dans le lobby : le token WebSocket est à usage unique (voir `connexion-perdue.md`).

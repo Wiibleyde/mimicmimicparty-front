@@ -1,0 +1,8 @@
+{
+    "path": ["src", "scripts"],
+    "format": ["typescript", "tsx"],
+    "ignore": ["**/*.test.ts", "**/*.test.tsx", "src/components/ui/**", "src/routeTree.gen.ts"],
+    "reporters": ["console", "json", "html"],
+    "output": "reports/jscpd",
+    "noTips": true
+}

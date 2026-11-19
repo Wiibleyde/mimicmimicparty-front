@@ -8,12 +8,15 @@ L'écran `/take` s'affiche quand c'est le tour du joueur d'imiter le son. Il est
 - `useTakeTimer(maxSeconds)` (`src/hooks/use-take-timer.ts`) : statut de la prise (`idle`, `recording`, `done`), instant de départ et temps écoulé. `reset()` remet à `idle` pour un nouveau tour.
 - `useMicLevel` : niveaux du micro en direct.
 - `useTakeWaveform` : dessine la waveform au fil de la prise. La durée est découpée en autant de tranches que de barres, chaque barre garde le pic de niveau (max des niveaux du micro) mesuré pendant sa tranche, la tranche étant calculée depuis l'instant de départ. Les barres futures restent à plat, et la forme finale reste affichée une fois la prise terminée.
+- `useTakeCapture` : enregistre le flux brut du micro pendant la prise via un `AudioWorklet` (voir [capture-micro.md](capture-micro.md)) et, en parallèle, un fichier audio compressé via `MediaRecorder` (voir [enregistrement-prise.md](enregistrement-prise.md)).
+- `useImitationSubmission` : en manche (G-2), une fois la prise terminée, passe l'audio à `onImitation.onAudio` (envoyé en HTTP par le lobby) puis analyse la capture et passe ses features à `onImitation.onFeatures`, que le lobby envoie dans `imitation_submitted`, voir [analyse-imitation.md](analyse-imitation.md#envoi).
+- `PitchCurve` : en manche (G-2), courbe de la hauteur de la voix en direct, avec celle du son à imiter, voir [pitch-direct.md](pitch-direct.md).
 - `Score` et `VoiceChat` : panneau des scores partagé avec les autres écrans de partie.
 
 ## Règles
 
 - Une seule prise par tour : une fois terminée, le bouton est désactivé.
-- La prise s'arrête toute seule à `maxSeconds` (5 s), ou quand le joueur appuie sur le bouton d'arrêt.
+- La prise s'arrête toute seule à `maxSeconds` (5 s sur `/take`), en manche (G-2) à la durée du son et au plus tard à la `deadline` de la phase `imitating` (voir [manche-g1-g2.md](manche-g1-g2.md)), ou quand le joueur appuie sur le bouton d'arrêt. Une fois la `deadline` passée, une prise pas encore lancée ne peut plus l'être.
 - Si le micro est déjà autorisé (voir `micro.md`), le clic sur « Commencer la prise » lance la prise directement. Sinon il demande la permission, et la prise démarre une fois le micro accordé.
 - Le micro reste ouvert pendant la partie mais ne capte que pendant la prise (`setEnabled`, voir `micro.md`) : pas de nouvelle demande à chaque tour. « Quitter » le ferme.
 - Le bouton est désactivé tant que la permission est en attente.
@@ -24,4 +27,4 @@ L'écran `/take` s'affiche quand c'est le tour du joueur d'imiter le son. Il est
 
 ## Brancher l'API
 
-Les joueurs, le numéro de manche, `echoFrom` et `maxSeconds` sont mockés dans `src/routes/take.tsx`. À remplacer par l'état de partie reçu en WebSocket. L'envoi de la prise (`imitation_submitted`) reste à brancher.
+Les joueurs, le numéro de manche, `echoFrom` et `maxSeconds` sont mockés dans `src/routes/take.tsx`. À remplacer par l'état de partie reçu en WebSocket. En manche (G-2), l'envoi complet de la prise est branché, en deux temps (voir `docs/features/takes.md` du repo back) : d'abord l'audio brut en HTTP (`POST /rooms/{code}/rounds/{roundId}/take`, en-tête `Authorization: Bearer <sessionToken>`, voir [enregistrement-prise.md](enregistrement-prise.md#envoi)), puis `imitation_submitted { roundId, features }` sur le WebSocket, au format `SoundFeatures` de `src/lib/ws/protocol.ts` (voir [analyse-imitation.md](analyse-imitation.md#envoi)). Sans l'audio, le reveal n'affiche que le score. Si les features sont invalides, le back répond par une `error` de code `INVALID_MESSAGE`. Les phases et messages de la partie (reveal, `round_results`, `leaderboard`) sont décrits dans `docs/features/game-phases.md` du repo back.

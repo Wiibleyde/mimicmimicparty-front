@@ -13,6 +13,7 @@ export type RoomAdmission = {
     hostId: string;
     players: Player[];
     token: string;
+    sessionToken: string;
 };
 
 export type RoomErrorCode =
