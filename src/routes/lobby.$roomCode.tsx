@@ -32,10 +32,12 @@ import {
     getPlayerBadge,
     playerConnectionToastTitle,
 } from "@/lib/lobby-player";
+import { imitationSubmittedMessage } from "@/lib/imitation-features";
 import { getStoredReady, setStoredReady } from "@/lib/lobby-ready";
 import { clearLobbySession, getLobbySession, markTokenConsumed } from "@/lib/lobby-session";
 import { paths } from "@/lib/paths";
 import { DEFAULT_ROUNDS } from "@/lib/rounds";
+import { submissionRoundId, takeDeadline } from "@/lib/take-submission";
 import { cn } from "@/lib/utils";
 import type {
     ClientMessage,
@@ -45,6 +47,7 @@ import type {
     ReadyProgress,
     RoomPlayer,
     ServerMessage,
+    SoundFeatures,
 } from "@/lib/ws/protocol";
 
 type RoomState = {
@@ -143,6 +146,8 @@ function LobbyPage() {
     const previousRoomStateRef = useRef<RoomState | null>(null);
     const roomStateRef = useRef<RoomState | null>(null);
     const gamePhaseRef = useRef<PhaseChange["phase"] | null>(null);
+    const gameRef = useRef<PhaseChange | null>(null);
+    gameRef.current = game;
     const nickname = pseudo ?? "Toi";
     const playerColor = color ?? "chart-1";
 
@@ -173,6 +178,14 @@ function LobbyPage() {
             setReplaying(false);
         }
     }, [connectionStatus]);
+
+    const submitImitation = useCallback(
+        (features: SoundFeatures) => {
+            const roundId = submissionRoundId(gameRef.current, you);
+            if (roundId) send(imitationSubmittedMessage(roundId, features));
+        },
+        [send, you],
+    );
 
     const applyRoomState = useCallback((next: RoomState) => {
         roomStateRef.current = next;
@@ -312,9 +325,9 @@ function LobbyPage() {
                   highlighted: true,
               },
           ];
-    const imitatingDeadline = game?.phase === "imitating" ? (game.deadline ?? null) : null;
+    const takeEndsAt = takeDeadline(game?.phase === "imitating" ? (game.deadline ?? null) : null);
     const imitatingDeadlineSeconds = useDeadlineDuration(
-        imitatingDeadline,
+        takeEndsAt,
         connection.serverNow,
         FALLBACK_IMITATING_SECONDS,
     );
@@ -426,9 +439,10 @@ function LobbyPage() {
                     roundNumber={(game.round?.index ?? 0) + 1}
                     roundTotal={game.round?.total ?? 1}
                     maxSeconds={imitatingMaxSeconds}
-                    deadline={imitatingDeadline}
+                    deadline={takeEndsAt}
                     serverNow={connection.serverNow}
                     players={scorePlayers}
+                    onImitation={submitImitation}
                 />
             ) : game && game.phase === "loading" ? (
                 <RoundLoadingScreen

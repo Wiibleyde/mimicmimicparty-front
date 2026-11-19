@@ -73,8 +73,18 @@ Une fois à la fin de la prise, dans Chromium sur PC portable : environ 145 ms p
 
 ## Envoi
 
-Pas encore branché : `/take` est une maquette sans manche ni WebSocket. Avec les écrans de jeu (SCRUM-121), à la fin de la prise :
+Branché dans l'écran de manche G-2 (SCRUM-431) :
 
-1. afficher d'abord l'état « prise terminée », puis lancer l'analyse au rendu suivant (par exemple dans un `requestAnimationFrame`), pour que la fin de prise ne paraisse pas figée pendant le calcul ;
-2. envoyer le fichier audio en HTTP (`POST /rooms/{code}/rounds/{roundId}/take`, voir `prise-joueur.md`) ;
-3. `send(imitationSubmittedMessage(roundId, features))` avec le résultat de `await extractImitationFeatures(capture)`, sauf s'il vaut `null`.
+1. `useTakeRecording` expose la capture de `useTakeCapture` une fois la prise terminée. Elle arrive de façon asynchrone (arrêt du worklet), après l'affichage de « prise terminée » : l'analyse ne fige donc pas cette transition.
+2. `useImitationSubmission` (`src/hooks/use-imitation-submission.ts`) l'analyse avec `extractImitationFeatures` et passe les features à `onImitation`, une seule fois par prise. Rien n'est passé pour une capture vide, ni si l'écran est démonté avant la fin de l'analyse (phase terminée). Une erreur d'analyse remonte à Sentry.
+3. Le lobby envoie `imitationSubmittedMessage(roundId, features)`, `roundId` venant de `submissionRoundId` (`src/lib/take-submission.ts`) : rien n'est envoyé si la phase n'est plus `imitating`, ni pour un joueur exclu de la manche (`skippedIds`), que le back refuserait.
+
+### Marge avant la fin de la phase
+
+Le back ignore toute soumission arrivée après la fin de la phase `imitating`, sans délai de grâce. La prise s'arrête donc `SUBMIT_MARGIN_MS` (2 s) avant cette fin (`takeDeadline`), pour laisser le temps d'arrêter la capture (200 ms au plus), de l'analyser et d'envoyer. Avec 15 s d'imitation, il reste 13 s de prise.
+
+Vérifié dans Chromium avec deux joueurs et un faux micro : une prise laissée jusqu'au bout s'arrête à 12,8 s et ses features partent environ 1,6 s avant la fin de la phase, acceptées par le back. Sur téléphone, l'analyse d'une prise de 13 s peut approcher 1,5 s : si des soumissions arrivent trop tard, augmenter la marge ou ajouter un délai de grâce côté back.
+
+### Reste à faire
+
+L'envoi du fichier audio en HTTP (`POST /rooms/{code}/rounds/{roundId}/take`, voir `prise-joueur.md`), avant `imitation_submitted`, viendra avec l'enregistrement `MediaRecorder` (SCRUM-44). Sans lui, le reveal n'affiche que le score.

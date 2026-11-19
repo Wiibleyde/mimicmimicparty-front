@@ -10,6 +10,7 @@ vi.mock("@/hooks/use-take-recording", () => ({
     useTakeRecording: () => ({
         status: "idle",
         elapsedSeconds: 0,
+        capture: null,
         waveform: [],
         errorMessage: null,
         starting: false,
@@ -29,6 +30,7 @@ describe("RoundTakeScreen", () => {
                 deadline={null}
                 serverNow={Date.now}
                 players={[{ name: "Toi", score: 0 }]}
+                onImitation={vi.fn()}
             />,
         );
 
