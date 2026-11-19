@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type PlayerColorId, playerColorClassName } from "@/components/custom/color-picker";
 import ConnectionLostToast from "@/components/custom/connection-lost-toast";
+import FinalRankingScreen from "@/components/custom/final-ranking-screen";
 import FormErrorBanner from "@/components/custom/form-error-banner";
 import HostChangedDialog from "@/components/custom/host-changed-dialog";
 import LobbyGameModePanel from "@/components/custom/lobby-game-mode-panel";
@@ -25,6 +26,7 @@ import { useRoundPlayback } from "@/hooks/use-round-playback";
 import { useSoundPreload } from "@/hooks/use-sound-preload";
 import { type ConnectionStatus, useWebSocket } from "@/hooks/useWebSocket";
 import { sharedAudioContext } from "@/lib/audio-context";
+import { toFinalRanking } from "@/lib/final-ranking";
 import {
     countBlockingPlayers,
     getPlayerBadge,
@@ -38,6 +40,7 @@ import { cn } from "@/lib/utils";
 import type {
     ClientMessage,
     ErrorCode,
+    LeaderboardEntry,
     PhaseChange,
     ReadyProgress,
     RoomPlayer,
@@ -78,6 +81,12 @@ function startErrorMessage(code: ErrorCode, message: string): string | undefined
     return START_ERROR_MESSAGES[code];
 }
 
+const REPLAY_ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
+    NOT_HOST: "Seul l'hôte peut relancer une partie.",
+    INVALID_PHASE: "La partie n'est plus terminée.",
+    INTERNAL_ERROR: "Le serveur n'a pas pu relancer la partie. Réessaie dans un instant.",
+};
+
 type HostChangeNotice = {
     previousHostNickname: string;
     newHostNickname: string;
@@ -108,6 +117,9 @@ function LobbyPage() {
     const [connection, setConnection] = useState<ConnectionInfo>(INITIAL_CONNECTION);
     const [hostChangeNotice, setHostChangeNotice] = useState<HostChangeNotice | null>(null);
     const [game, setGame] = useState<PhaseChange | null>(null);
+    const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+    const [replaying, setReplaying] = useState(false);
+    const [replayError, setReplayError] = useState<string | null>(null);
     const [readyProgress, setReadyProgress] = useState<ReadyProgress | null>(null);
     const [starting, setStarting] = useState(false);
     const [startError, setStartError] = useState<string | null>(null);
@@ -130,6 +142,7 @@ function LobbyPage() {
             : { ...preload, status: "loading" as const, slow: false };
     const previousRoomStateRef = useRef<RoomState | null>(null);
     const roomStateRef = useRef<RoomState | null>(null);
+    const gamePhaseRef = useRef<PhaseChange["phase"] | null>(null);
     const nickname = pseudo ?? "Toi";
     const playerColor = color ?? "chart-1";
 
@@ -155,7 +168,10 @@ function LobbyPage() {
     }, [preload.status, preload.roundId, loadingRound?.id, connectionStatus, send]);
 
     useEffect(() => {
-        if (connectionStatus !== "open") setStarting(false);
+        if (connectionStatus !== "open") {
+            setStarting(false);
+            setReplaying(false);
+        }
     }, [connectionStatus]);
 
     const applyRoomState = useCallback((next: RoomState) => {
@@ -180,9 +196,22 @@ function LobbyPage() {
                     if (title) addToast({ title, timeout: PLAYER_CONNECTION_TOAST_MS });
                     break;
                 }
-                case "phase_changed":
+                case "phase_changed": {
+                    const previousPhase = gamePhaseRef.current;
+                    gamePhaseRef.current = message.payload.phase;
                     setGame(message.payload);
                     setStarting(false);
+                    if (previousPhase === "finished" && message.payload.phase === "lobby") {
+                        setReplaying(false);
+                        setReplayError(null);
+                        setLeaderboard([]);
+                        setReady(false);
+                        setStoredReady(roomCode, you, false);
+                    }
+                    break;
+                }
+                case "leaderboard":
+                    setLeaderboard(message.payload.entries);
                     break;
                 case "ready_progress":
                     setReadyProgress(message.payload);
@@ -197,6 +226,13 @@ function LobbyPage() {
                         navigate({ to: "/" });
                         break;
                     }
+                    if (gamePhaseRef.current === "finished") {
+                        setReplaying(false);
+                        setReplayError(
+                            REPLAY_ERROR_MESSAGES[message.payload.code] ?? message.payload.message,
+                        );
+                        break;
+                    }
                     const description = startErrorMessage(
                         message.payload.code,
                         message.payload.message,
@@ -207,7 +243,7 @@ function LobbyPage() {
                 }
             }
         },
-        [playerId, roomCode, addToast, navigate, applyRoomState],
+        [playerId, roomCode, you, addToast, navigate, applyRoomState],
     );
 
     const startGame = () => {
@@ -220,6 +256,15 @@ function LobbyPage() {
             return;
         }
         setStartError("La connexion au serveur est coupée. Réessaie une fois reconnecté.");
+    };
+
+    const playAgain = () => {
+        setReplayError(null);
+        if (send({ type: "play_again" })) {
+            setReplaying(true);
+            return;
+        }
+        setReplayError("La connexion au serveur est coupée. Réessaie une fois reconnecté.");
     };
 
     const currentHostId = roomState?.hostId ?? hostId;
@@ -374,6 +419,14 @@ function LobbyPage() {
                     readyCount={roundProgress?.ready ?? 0}
                     playerCount={roundProgress?.total ?? players.length}
                     onRetry={preload.retry}
+                />
+            ) : game && game.phase === "finished" ? (
+                <FinalRankingScreen
+                    players={toFinalRanking(leaderboard, roomState?.players ?? [], playerId)}
+                    isHost={isHost}
+                    replaying={replaying}
+                    error={replayError}
+                    onPlayAgain={playAgain}
                 />
             ) : game && game.phase !== "lobby" ? (
                 <RoundIntermissionScreen

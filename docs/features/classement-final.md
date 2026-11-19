@@ -15,3 +15,11 @@
 - Bloc "Les trophées" masqué au MVP : les titres de fin de partie ne sont pas encore calculés (SCRUM-223).
 - Bouton "Partager le résultat" non intégré : hors du périmètre du ticket.
 - En dessous du breakpoint `lg`, la carte disparaît et les deux boutons passent côte à côte en bas d'écran, comme sur la maquette mobile.
+
+## Branchement (SCRUM-127)
+
+`/lobby/$roomCode` affiche G-6 quand `phase_changed` passe en `finished` (avant ce ticket, la phase tombait sur l'écran d'intermission).
+
+- **Classement** : le message `leaderboard` (envoyé par le back en `results` et en `finished`, après `phase_changed`) est gardé dans l'état de la route. `toFinalRanking` (`src/lib/final-ranking.ts`) le croise avec le dernier `players_updated` pour le pseudo et la couleur, en gardant l'ordre et le `rank` du back. Un joueur parti entre-temps est ignoré. Tant que `leaderboard` n'est pas arrivé, l'écran affiche "Partie terminée !" sans podium.
+- **Rejouer** : l'hôte envoie `play_again`. Les boutons passent en "Retour au lobby…" jusqu'au `phase_changed` en `lobby`. Socket fermé : message d'erreur, rien n'est envoyé. Une erreur du back reçue en `finished` (`NOT_HOST`, `INVALID_PHASE`, `INTERNAL_ERROR`) s'affiche sous le titre "Impossible de rejouer".
+- **Retour au lobby** (`finished` -> `lobby`) : le classement est vidé et l'état "prêt" local repasse à `false` (aussi en `sessionStorage`). Le back remet `lobbyReady` à `false` pour tous les joueurs au `play_again` : sans cette remise à zéro, un invité resterait affiché "prêt" côté front alors que l'hôte ne pourrait pas lancer.
