@@ -11,7 +11,7 @@ Avant chaque manche, chaque joueur télécharge et décode le son, puis prévien
 5. `ready_progress { ready, total }` met à jour la barre « x joueurs prêts sur N ».
 6. Quand tout le monde est prêt (ou au délai maximum), le serveur envoie `phase_changed` (`listening`) : le front passe sur l'écran d'écoute (`RoundListeningScreen`) et lance la lecture synchronisée du son, voir [lecture-synchronisee.md](lecture-synchronisee.md) (SCRUM-39). Le serveur n'envoie pas de `ready_progress` final, le décompte est donc masqué une fois la manche démarrée.
 
-À l'expiration du délai, les joueurs pas prêts sont exclus du round : leurs ids sont dans `round.skippedIds`, et leurs `imitation_submitted` et `playback_started` sont refusés avec l'erreur `PLAYER_SKIPPED`. Le front ne gère pas encore ce cas : `skippedIds` n'est pas lu et l'erreur est ignorée, un joueur exclu ne voit donc rien.
+À l'expiration du délai, les joueurs pas prêts sont exclus du round : leurs ids sont dans `round.skippedIds`, et leurs `imitation_submitted` et `playback_started` sont refusés avec l'erreur `PLAYER_SKIPPED`. En `listening` et `imitating`, un joueur exclu voit un écran d'attente au lieu de G-1/G-2 et le son ne lui est pas joué, voir [manche-g1-g2.md](manche-g1-g2.md#joueur-exclu-de-la-manche).
 
 L'écran de chargement s'affiche dans la route du lobby (`/lobby/$roomCode`) : le WebSocket y reste ouvert, et le token de connexion est à usage unique côté back.
 

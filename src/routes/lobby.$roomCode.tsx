@@ -37,7 +37,7 @@ import { getStoredReady, setStoredReady } from "@/lib/lobby-ready";
 import { clearLobbySession, getLobbySession, markTokenConsumed } from "@/lib/lobby-session";
 import { paths } from "@/lib/paths";
 import { DEFAULT_ROUNDS } from "@/lib/rounds";
-import { submissionRoundId, takeDeadline } from "@/lib/take-submission";
+import { errorReporter } from "@/lib/sentry";
 import { cn } from "@/lib/utils";
 import type {
     ClientMessage,
@@ -90,6 +90,8 @@ const REPLAY_ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
     INTERNAL_ERROR: "Le serveur n'a pas pu relancer la partie. Réessaie dans un instant.",
 };
 
+const SUBMISSION_ERROR_CODES: ErrorCode[] = ["ROUND_NOT_FOUND", "INVALID_PHASE", "PLAYER_SKIPPED"];
+
 type HostChangeNotice = {
     previousHostNickname: string;
     newHostNickname: string;
@@ -128,12 +130,15 @@ function LobbyPage() {
     const [startError, setStartError] = useState<string | null>(null);
     const [rounds, setRounds] = useState(DEFAULT_ROUNDS);
     const loadingRound = game?.phase === "loading" ? game.round : null;
-    const listeningRound = game?.phase === "listening" ? game.round : null;
+    const skippedFromRound =
+        (game?.phase === "listening" || game?.phase === "imitating") &&
+        (game.round?.skippedIds.includes(you) ?? false);
+    const listeningRound = game?.phase === "listening" && !skippedFromRound ? game.round : null;
     const playback = useRoundPlayback(listeningRound, connection.serverNow);
     const isIntermissionPhase =
         game !== null && !["lobby", "loading", "listening", "imitating"].includes(game.phase);
     const intermissionSecondsLeft = useCountdown(
-        isIntermissionPhase ? (game?.deadline ?? null) : null,
+        isIntermissionPhase || skippedFromRound ? (game?.deadline ?? null) : null,
         connection.serverNow,
     );
     const roundProgress =
@@ -148,6 +153,7 @@ function LobbyPage() {
     const gamePhaseRef = useRef<PhaseChange["phase"] | null>(null);
     const gameRef = useRef<PhaseChange | null>(null);
     gameRef.current = game;
+    const submittedRoundRef = useRef<string | null>(null);
     const nickname = pseudo ?? "Toi";
     const playerColor = color ?? "chart-1";
 
@@ -181,10 +187,16 @@ function LobbyPage() {
 
     const submitImitation = useCallback(
         (features: SoundFeatures) => {
-            const roundId = submissionRoundId(gameRef.current, you);
-            if (roundId) send(imitationSubmittedMessage(roundId, features));
+            const game = gameRef.current;
+            const roundId = game?.phase === "imitating" ? game.round?.id : undefined;
+            if (!roundId) return;
+            if (!send(imitationSubmittedMessage(roundId, features))) {
+                errorReporter.warn("Imitation not sent: connection closed", { roundId });
+                return;
+            }
+            submittedRoundRef.current = roundId;
         },
-        [send, you],
+        [send],
     );
 
     const applyRoomState = useCallback((next: RoomState) => {
@@ -220,6 +232,9 @@ function LobbyPage() {
                 case "phase_changed": {
                     const previousPhase = gamePhaseRef.current;
                     gamePhaseRef.current = message.payload.phase;
+                    if (message.payload.phase === "loading" || message.payload.phase === "lobby") {
+                        submittedRoundRef.current = null;
+                    }
                     setGame(message.payload);
                     setStarting(false);
                     if (previousPhase === "finished" && message.payload.phase === "lobby") {
@@ -248,6 +263,15 @@ function LobbyPage() {
                         clearLobbySession(roomCode);
                         addToast({ title: "La partie n'est plus disponible" });
                         navigate({ to: "/" });
+                        break;
+                    }
+                    const submittedRoundId = submittedRoundRef.current;
+                    if (submittedRoundId && SUBMISSION_ERROR_CODES.includes(message.payload.code)) {
+                        submittedRoundRef.current = null;
+                        errorReporter.warn("Imitation refused", {
+                            roundId: submittedRoundId,
+                            code: message.payload.code,
+                        });
                         break;
                     }
                     if (gamePhaseRef.current === "finished") {
@@ -325,9 +349,9 @@ function LobbyPage() {
                   highlighted: true,
               },
           ];
-    const takeEndsAt = takeDeadline(game?.phase === "imitating" ? (game.deadline ?? null) : null);
+    const imitatingDeadline = game?.phase === "imitating" ? (game.deadline ?? null) : null;
     const imitatingDeadlineSeconds = useDeadlineDuration(
-        takeEndsAt,
+        imitatingDeadline,
         connection.serverNow,
         FALLBACK_IMITATING_SECONDS,
     );
@@ -422,7 +446,16 @@ function LobbyPage() {
                     onAcknowledge={() => setHostChangeNotice(null)}
                 />
             )}
-            {game && game.phase === "listening" ? (
+            {game && skippedFromRound ? (
+                <RoundIntermissionScreen
+                    roomCode={roomCode}
+                    roundNumber={(game.round?.index ?? 0) + 1}
+                    roundTotal={game.round?.total ?? 1}
+                    players={scorePlayers}
+                    secondsLeft={intermissionSecondsLeft}
+                    message="Le son n'a pas chargé à temps : tu ne joues pas cette manche."
+                />
+            ) : game && game.phase === "listening" ? (
                 <RoundListeningScreen
                     roomCode={roomCode}
                     roundNumber={(game.round?.index ?? 0) + 1}
@@ -439,7 +472,7 @@ function LobbyPage() {
                     roundNumber={(game.round?.index ?? 0) + 1}
                     roundTotal={game.round?.total ?? 1}
                     maxSeconds={imitatingMaxSeconds}
-                    deadline={takeEndsAt}
+                    deadline={imitatingDeadline}
                     serverNow={connection.serverNow}
                     players={scorePlayers}
                     onImitation={submitImitation}

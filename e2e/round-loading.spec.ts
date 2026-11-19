@@ -30,6 +30,7 @@ const ROUND = {
     soundUrl: SOUND_URL,
     startAt: null,
     scores: {},
+    skippedIds: [],
 };
 
 type ClientMessage = { type: string; payload?: Record<string, unknown> };

@@ -14,10 +14,17 @@ export function useTakeTimer(
     const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
     const start = useCallback(() => {
+        if (deadline !== null && serverNow() >= deadline) return;
         setStartedAt(Date.now());
         setElapsedSeconds(0);
         setStatus("recording");
-    }, []);
+    }, [deadline, serverNow]);
+
+    useEffect(() => {
+        if (status !== "idle" || deadline === null) return;
+        const timeoutId = setTimeout(() => setStatus("done"), Math.max(0, deadline - serverNow()));
+        return () => clearTimeout(timeoutId);
+    }, [status, deadline, serverNow]);
 
     const stop = useCallback(() => {
         if (startedAt !== null) {

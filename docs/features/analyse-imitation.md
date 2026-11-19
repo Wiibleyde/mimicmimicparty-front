@@ -77,13 +77,18 @@ Branché dans l'écran de manche G-2 (SCRUM-431) :
 
 1. `useTakeRecording` expose la capture de `useTakeCapture` une fois la prise terminée. Elle arrive de façon asynchrone (arrêt du worklet), après l'affichage de « prise terminée » : l'analyse ne fige donc pas cette transition.
 2. `useImitationSubmission` (`src/hooks/use-imitation-submission.ts`) l'analyse avec `extractImitationFeatures` et passe les features à `onImitation`, une seule fois par prise. Rien n'est passé pour une capture vide, ni si l'écran est démonté avant la fin de l'analyse (phase terminée). Une erreur d'analyse remonte à Sentry.
-3. Le lobby envoie `imitationSubmittedMessage(roundId, features)`, `roundId` venant de `submissionRoundId` (`src/lib/take-submission.ts`) : rien n'est envoyé si la phase n'est plus `imitating`, ni pour un joueur exclu de la manche (`skippedIds`), que le back refuserait.
+3. Le lobby envoie `imitationSubmittedMessage(roundId, features)` avec l'id de la manche en cours, seulement si la phase est encore `imitating`. Un joueur exclu de la manche (`skippedIds`) ne voit pas G-2 et n'envoie donc rien (voir [manche-g1-g2.md](manche-g1-g2.md#joueur-exclu-de-la-manche)).
 
-### Marge avant la fin de la phase
+### Délai de grâce après la fin de la phase
 
-Le back refuse toute soumission arrivée après la fin de la phase `imitating`, sans délai de grâce : il répond par une `error` (`INVALID_PHASE`, ou `ROUND_NOT_FOUND` si la manche suivante a commencé), que le lobby n'affiche pas, et la prise compte pour 0. La prise s'arrête donc `SUBMIT_MARGIN_MS` (2 s) avant cette fin (`takeDeadline`), pour laisser le temps d'arrêter la capture (200 ms au plus), de l'analyser et d'envoyer. Avec 15 s d'imitation, il reste 13 s de prise : un son de plus de 13 s (jusqu'à 15 s, `limits.soundMaxDurationMs` du back) ne peut pas être imité en entier.
+La prise s'arrête au plus tard à la `deadline` de `imitating`, puis il faut encore arrêter la capture (200 ms au plus), l'analyser (jusqu'à ~1,5 s sur téléphone pour une prise de 15 s) et envoyer. Le back garde donc la phase `imitating` ouverte `submitGraceMs` (2 s) après la `deadline` diffusée (voir `game-phases.md` du repo back) : une prise de toute la durée est acceptée, et un son de 15 s peut être imité en entier. Une soumission arrivée après ce délai est refusée.
 
-Vérifié dans Chromium avec deux joueurs et un faux micro : une prise laissée jusqu'au bout s'arrête à 12,8 s et ses features partent environ 1,6 s avant la fin de la phase, acceptées par le back. Sur téléphone, l'analyse d'une prise de 13 s peut approcher 1,5 s : si des soumissions arrivent trop tard, augmenter la marge ou ajouter un délai de grâce côté back.
+### Échecs d'envoi
+
+Ils remontent à Sentry en `warning` :
+
+- `Imitation not sent: connection closed` : `send` a échoué (WebSocket fermé), les features sont perdues.
+- `Imitation refused` (tags `roundId`, `code`) : le back a répondu par une `error` `INVALID_PHASE`, `ROUND_NOT_FOUND` ou `PLAYER_SKIPPED` après un envoi. Le protocole ne relie pas une `error` au message qui l'a causée : le lobby retient le dernier round envoyé (`submittedRoundRef`) jusqu'à la phase `loading` suivante, et lui attribue ces codes. Le front n'envoie pas d'autre message qui renvoie ces codes entre la fin de `imitating` et le `loading` suivant.
 
 ### Reste à faire
 

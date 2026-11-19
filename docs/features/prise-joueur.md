@@ -15,7 +15,7 @@ L'écran `/take` s'affiche quand c'est le tour du joueur d'imiter le son. Il est
 ## Règles
 
 - Une seule prise par tour : une fois terminée, le bouton est désactivé.
-- La prise s'arrête toute seule à `maxSeconds` (5 s sur `/take`), en manche (G-2) à la durée du son (voir [manche-g1-g2.md](manche-g1-g2.md)) et au plus tard 2 s avant la fin de la phase `imitating` (`SUBMIT_MARGIN_MS`, voir [analyse-imitation.md](analyse-imitation.md#envoi)), ou quand le joueur appuie sur le bouton d'arrêt.
+- La prise s'arrête toute seule à `maxSeconds` (5 s sur `/take`), en manche (G-2) à la durée du son et au plus tard à la `deadline` de la phase `imitating` (voir [manche-g1-g2.md](manche-g1-g2.md)), ou quand le joueur appuie sur le bouton d'arrêt. Une fois la `deadline` passée, une prise pas encore lancée ne peut plus l'être.
 - Si le micro est déjà autorisé (voir `micro.md`), le clic sur « Commencer la prise » lance la prise directement. Sinon il demande la permission, et la prise démarre une fois le micro accordé.
 - Le micro reste ouvert pendant la partie mais ne capte que pendant la prise (`setEnabled`, voir `micro.md`) : pas de nouvelle demande à chaque tour. « Quitter » le ferme.
 - Le bouton est désactivé tant que la permission est en attente.

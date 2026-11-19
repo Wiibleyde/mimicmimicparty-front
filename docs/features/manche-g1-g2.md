@@ -29,21 +29,31 @@ sont optionnels et masqués quand l'information n'existe pas encore côté back.
 `maxSeconds` est la durée du son de la manche, arrondie à la seconde supérieure : celle du buffer
 décodé pour G-1 (`useRoundPlayback().duration`), dont l'état est conservé après la fin de la phase
 `listening`. Elle n'est retenue que si elle concerne la manche en cours (`playback.roundId`), et
-elle est plafonnée au temps restant avant la fin de la prise (`takeDeadline`), 2 s avant la
-`deadline` pour laisser le temps d'envoyer les features (voir `analyse-imitation.md`) : un son de
-15,2 s (tolérance `limits.soundMaxDurationMs` du back) ne doit pas afficher 16 s quand la prise est
-coupée à 13 s.
+elle est plafonnée au temps restant avant la `deadline` : un son de 15,2 s (tolérance
+`limits.soundMaxDurationMs` du back) ne doit pas afficher 16 s quand la prise est coupée à 15 s.
 
 Sans son chargé (manche sans son, erreur de chargement), `maxSeconds` vient de
-`phase_changed.deadline` au moment de l'entrée en phase (`deadline - 2 s - serverNow()`), soit
-`imitatingMs` du mode moins 2 s (voir `game-phases.md` du repo back). La valeur est figée à la
-réception de la `deadline` (`useDeadlineDuration`, voir `src/hooks/use-deadline-duration.ts`) :
-elle ne bouge plus d'un rendu à l'autre. Un joueur qui arrive en cours de phase voit donc le temps
+`phase_changed.deadline` au moment de l'entrée en phase (`deadline - serverNow()`), qui correspond
+à `imitatingMs` du mode (voir `game-phases.md` du repo back). La valeur est figée à la réception
+de la `deadline` (`useDeadlineDuration`, voir `src/hooks/use-deadline-duration.ts`) : elle ne
+bouge plus d'un rendu à l'autre. Un joueur qui arrive en cours de phase voit donc le temps
 restant, pas `imitatingMs`. Sans `deadline`, la durée retombe sur `FALLBACK_IMITATING_SECONDS`
 (15 s).
 
-La prise s'arrête aussi à la fin de prise (`serverNow() >= takeDeadline(deadline)`), même si elle a
-été lancée tard et n'a pas atteint `maxSeconds`.
+La prise s'arrête aussi à la `deadline` du serveur (`serverNow() >= deadline`), même si elle a été
+lancée tard et n'a pas atteint `maxSeconds`. Le back garde la phase `imitating` ouverte
+`submitGraceMs` (2 s) après la `deadline` pour recevoir les features des prises qui viennent de
+finir (voir [analyse-imitation.md](analyse-imitation.md#envoi)) : pendant ce délai, une prise ne
+peut plus commencer. `useTakeTimer` passe en `done` à la `deadline` si la prise n'a pas été lancée,
+et ignore `start` après.
+
+## Joueur exclu de la manche
+
+Un joueur dont l'id est dans `round.skippedIds` (son pas chargé à la fin du délai de chargement,
+voir [chargement-manche.md](chargement-manche.md)) ne joue pas la manche : en `listening` et en
+`imitating`, il voit `RoundIntermissionScreen` avec le compte à rebours de la phase et le message
+« Le son n'a pas chargé à temps : tu ne joues pas cette manche. », à la place de G-1/G-2. Il
+n'enregistre donc pas de prise, que le back refuserait (`PLAYER_SKIPPED`).
 
 ## Scores affichés
 
@@ -62,10 +72,8 @@ terminée" à la place.
 
 ## Limites (hors scope de ce ticket)
 
-- L'envoi de la prise (upload audio + `imitation_submitted`) n'est pas branché : il dépend de
-  l'extraction pitch/onset côté client (SCRUM-46, non faite). Sans soumission, la manche va au
-  bout de `imitatingMs` puis passe directement en `results` (comportement normal du back, voir
-  `game-phases.md`).
+- L'envoi de l'audio de la prise en HTTP n'est pas branché (SCRUM-44) : seules les features
+  partent dans `imitation_submitted`, voir [analyse-imitation.md](analyse-imitation.md#envoi).
 - Les phases `reveal`, `results` et `finished` n'ont pas de contenu dédié (scores, prise révélée,
   classement, bouton rejouer) : seul le compte à rebours s'affiche, voir ci-dessus. Voir SCRUM-52
   (reveal/résultats) et SCRUM-53 (classement final).
