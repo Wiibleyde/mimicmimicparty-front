@@ -59,9 +59,8 @@ export function useRoundPlayback(
 ): RoundPlayback {
     const [state, setState] = useState<PlaybackState>(INITIAL_STATE);
     const [currentTime, setCurrentTime] = useState(0);
-    const scheduledRoundIdRef = useRef<string | null>(null);
     // Évite de rejouer l'effet (et d'annuler la promesse en cours) si l'appelant passe un
-    // callback recréé à chaque rendu : seul un changement de manche doit relancer la lecture.
+    // callback recréé à chaque rendu : seuls la manche, le son ou `startAt` relancent la lecture.
     const serverNowRef = useRef(serverNow);
     serverNowRef.current = serverNow;
 
@@ -71,8 +70,7 @@ export function useRoundPlayback(
     const startAt = round?.startAt ?? null;
 
     useEffect(() => {
-        if (!roundId || startAt === null || scheduledRoundIdRef.current === roundId) return;
-        scheduledRoundIdRef.current = roundId;
+        if (!roundId || startAt === null) return;
         setCurrentTime(0);
 
         if (!soundId || !soundUrl) {
@@ -82,6 +80,7 @@ export function useRoundPlayback(
 
         setState({ roundId, status: "pending", duration: 0, peaks: [] });
         let cancelled = false;
+        let playingSource: AudioBufferSourceNode | null = null;
 
         loader.load(soundId, apiUrl(soundUrl)).then(
             (buffer) => {
@@ -95,6 +94,7 @@ export function useRoundPlayback(
                 const delaySec = (startAt - serverNowRef.current()) / 1000;
                 const target = audioContext.currentTime + delaySec - latencySec;
                 source.start(Math.max(audioContext.currentTime, target));
+                playingSource = source;
                 setState({
                     roundId,
                     status: "playing",
@@ -114,6 +114,7 @@ export function useRoundPlayback(
 
         return () => {
             cancelled = true;
+            playingSource?.stop();
         };
     }, [roundId, soundId, soundUrl, startAt, loader, audioContext, peakCount]);
 
