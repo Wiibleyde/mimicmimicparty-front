@@ -10,7 +10,6 @@ vi.mock("@/components/custom/pagelayout", () => ({
 const defaults = {
     roundNumber: 1,
     roundTotal: 3,
-    started: false,
     status: "loading" as const,
     slow: false,
     readyCount: 1,
@@ -53,14 +52,5 @@ describe("RoundLoadingScreen", () => {
         expect(screen.getByRole("alert")).toHaveTextContent("Impossible de charger le son");
         await userEvent.click(screen.getByRole("button", { name: "Réessayer" }));
         expect(onRetry).toHaveBeenCalledOnce();
-    });
-
-    it("announces the start of the round", () => {
-        render(<RoundLoadingScreen {...defaults} started status="error" readyCount={3} />);
-
-        expect(screen.getByRole("heading", { name: "C'est parti !" })).toBeInTheDocument();
-        expect(screen.getByRole("status")).toHaveTextContent("La manche commence.");
-        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-        expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
     });
 });

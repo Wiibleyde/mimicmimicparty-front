@@ -7,6 +7,10 @@
   réellement appliqués vérifiés, voir [capture-micro.md](capture-micro.md)). Ne fait aucune analyse audio.
 - `src/hooks/use-mic-level.ts` (`useMicLevel`) : s'appuie sur `useMicrophone` et calcule le niveau
   en direct via la Web Audio API (`AudioContext` + `AnalyserNode`) tant qu'un flux est disponible.
+  Amplitude RMS du signal temporel (`getByteTimeDomainData`) par tranche, plutôt que la magnitude
+  fréquentielle : plus fiable pour une voix captée à faible niveau par un micro d'ordinateur
+  portable. Un gain (`MIC_LEVEL_GAIN`) amplifie le résultat pour que les barres réagissent
+  visiblement sans son très fort.
 - `src/components/custom/mic-test.tsx` : bloc "Tester le micro" de `/join` et `/create`.
 
 ## États

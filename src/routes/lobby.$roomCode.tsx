@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { PlayerColorId } from "@/components/custom/color-picker";
+import { type PlayerColorId, playerColorClassName } from "@/components/custom/color-picker";
 import ConnectionLostToast from "@/components/custom/connection-lost-toast";
 import FormErrorBanner from "@/components/custom/form-error-banner";
 import HostChangedDialog from "@/components/custom/host-changed-dialog";
@@ -11,12 +11,19 @@ import LobbyPlayersPanel, { type LobbyPlayer } from "@/components/custom/lobby-p
 import LobbySoundPackPanel from "@/components/custom/lobby-sound-pack-panel";
 import LobbySoundPackSummary from "@/components/custom/lobby-sound-pack-summary";
 import PageLayout from "@/components/custom/pagelayout";
+import RoundIntermissionScreen from "@/components/custom/round-intermission-screen";
+import RoundListeningScreen from "@/components/custom/round-listening-screen";
 import RoundLoadingScreen from "@/components/custom/round-loading-screen";
+import RoundTakeScreen from "@/components/custom/round-take-screen";
+import type { ScorePlayer } from "@/components/custom/score";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useToastManager } from "@/components/ui/toast";
+import { useCountdown } from "@/hooks/use-countdown";
+import { useRoundPlayback } from "@/hooks/use-round-playback";
 import { useSoundPreload } from "@/hooks/use-sound-preload";
 import { type ConnectionStatus, useWebSocket } from "@/hooks/useWebSocket";
+import { sharedAudioContext } from "@/lib/audio-context";
 import {
     countBlockingPlayers,
     getPlayerBadge,
@@ -46,6 +53,7 @@ type ConnectionInfo = {
     retryInMs: number | null;
     retryNow: () => void;
     send: (message: ClientMessage) => boolean;
+    serverNow: () => number;
 };
 
 const INITIAL_CONNECTION: ConnectionInfo = {
@@ -53,6 +61,7 @@ const INITIAL_CONNECTION: ConnectionInfo = {
     retryInMs: null,
     retryNow: () => {},
     send: () => false,
+    serverNow: () => Date.now(),
 };
 
 const START_ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
@@ -101,6 +110,14 @@ function LobbyPage() {
     const [startError, setStartError] = useState<string | null>(null);
     const [rounds, setRounds] = useState(DEFAULT_ROUNDS);
     const loadingRound = game?.phase === "loading" ? game.round : null;
+    const listeningRound = game?.phase === "listening" ? game.round : null;
+    const playback = useRoundPlayback(listeningRound, connection.serverNow);
+    const isIntermissionPhase =
+        game !== null && !["lobby", "loading", "listening", "imitating"].includes(game.phase);
+    const intermissionSecondsLeft = useCountdown(
+        isIntermissionPhase ? (game?.deadline ?? null) : null,
+        connection.serverNow,
+    );
     const roundProgress =
         readyProgress && readyProgress.roundId === game?.round?.id ? readyProgress : null;
     const preload = useSoundPreload(loadingRound);
@@ -192,6 +209,9 @@ function LobbyPage() {
 
     const startGame = () => {
         setStartError(null);
+        sharedAudioContext()
+            .resume()
+            .catch(() => undefined);
         if (send({ type: "start_game", payload: { rounds } })) {
             setStarting(true);
             return;
@@ -205,6 +225,9 @@ function LobbyPage() {
     const notReadyCount = roomState ? countBlockingPlayers(roomState.players, roomState.hostId) : 0;
 
     const toggleReady = () => {
+        sharedAudioContext()
+            .resume()
+            .catch(() => undefined);
         setReady((value) => {
             const next = !value;
             setStoredReady(roomCode, you, next);
@@ -212,6 +235,27 @@ function LobbyPage() {
         });
     };
     const inviteLink = `${window.location.origin}${paths.joinRoom}?code=${roomCode}`;
+
+    // Aucun score n'est visible avant reveal/results (voir game-phases.md du repo back).
+    const scorePlayers: ScorePlayer[] = roomState
+        ? roomState.players.map((player) => ({
+              name: player.id === you ? `${player.nickname} (toi)` : player.nickname,
+              score: 0,
+              color: playerColorClassName(player.color),
+              highlighted: player.id === you,
+          }))
+        : [
+              {
+                  name: `${nickname} (toi)`,
+                  score: 0,
+                  color: playerColorClassName(playerColor),
+                  highlighted: true,
+              },
+          ];
+    const imitatingMaxSeconds =
+        game?.phase === "imitating" && game.deadline
+            ? Math.max(1, Math.round((game.deadline - connection.serverNow()) / 1000))
+            : 15;
 
     const players: LobbyPlayer[] = roomState
         ? roomState.players.map((player) => {
@@ -295,17 +339,42 @@ function LobbyPage() {
                     onAcknowledge={() => setHostChangeNotice(null)}
                 />
             )}
-            {game && game.phase !== "lobby" ? (
-                // TODO(SCRUM-39): afficher l'écran d'écoute G-1 une fois la manche démarrée.
+            {game && game.phase === "listening" ? (
+                <RoundListeningScreen
+                    roomCode={roomCode}
+                    roundNumber={(game.round?.index ?? 0) + 1}
+                    roundTotal={game.round?.total ?? 1}
+                    players={scorePlayers}
+                    status={playback.status}
+                    waveform={playback.peaks}
+                    currentTime={playback.currentTime}
+                    duration={playback.duration}
+                />
+            ) : game && game.phase === "imitating" ? (
+                <RoundTakeScreen
+                    roomCode={roomCode}
+                    roundNumber={(game.round?.index ?? 0) + 1}
+                    roundTotal={game.round?.total ?? 1}
+                    maxSeconds={imitatingMaxSeconds}
+                    players={scorePlayers}
+                />
+            ) : game && game.phase === "loading" ? (
                 <RoundLoadingScreen
                     roundNumber={(game.round?.index ?? 0) + 1}
                     roundTotal={game.round?.total ?? 1}
-                    started={game.phase !== "loading"}
                     status={roundPreload.status}
                     slow={roundPreload.slow}
                     readyCount={roundProgress?.ready ?? 0}
                     playerCount={roundProgress?.total ?? players.length}
                     onRetry={preload.retry}
+                />
+            ) : game && game.phase !== "lobby" ? (
+                <RoundIntermissionScreen
+                    roomCode={roomCode}
+                    roundNumber={(game.round?.index ?? 0) + 1}
+                    roundTotal={game.round?.total ?? 1}
+                    players={scorePlayers}
+                    secondsLeft={intermissionSecondsLeft}
                 />
             ) : (
                 <PageLayout
@@ -404,18 +473,24 @@ function LobbyRealtimeSync({
     onMessage,
     onConnectionChange,
 }: LobbyRealtimeSyncProps) {
-    const { status, retryInMs, retryNow, send } = useWebSocket(`${WS_URL}?token=${token}`, {
-        onMessage,
-        startWithReconnect: tokenConsumed,
-        reconnect: {
-            url: `${WS_URL}?rejoin`,
-            handshake: { type: "rejoin", payload: { code: roomCode, sessionToken } },
+    const { status, retryInMs, retryNow, send, serverNow } = useWebSocket(
+        `${WS_URL}?token=${token}`,
+        {
+            onMessage,
+            startWithReconnect: tokenConsumed,
+            reconnect: {
+                url: `${WS_URL}?rejoin`,
+                handshake: {
+                    type: "rejoin",
+                    payload: { code: roomCode, sessionToken },
+                },
+            },
         },
-    });
+    );
 
     useEffect(() => {
-        onConnectionChange({ status, retryInMs, retryNow, send });
-    }, [status, retryInMs, retryNow, send, onConnectionChange]);
+        onConnectionChange({ status, retryInMs, retryNow, send, serverNow });
+    }, [status, retryInMs, retryNow, send, serverNow, onConnectionChange]);
 
     useEffect(() => {
         if (status === "open") send({ type: "lobby_ready", payload: { ready } });

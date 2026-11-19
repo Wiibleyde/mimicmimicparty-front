@@ -7,7 +7,6 @@ const BAR_HEIGHTS = [6, 20, 9, 9, 8, 14];
 type RoundLoadingScreenProps = {
     roundNumber: number;
     roundTotal: number;
-    started: boolean;
     status: SoundPreloadStatus;
     slow: boolean;
     readyCount: number;
@@ -15,12 +14,7 @@ type RoundLoadingScreenProps = {
     onRetry: () => void;
 };
 
-function statusMessage({
-    started,
-    status,
-    slow,
-}: Pick<RoundLoadingScreenProps, "started" | "status" | "slow">) {
-    if (started) return "La manche commence.";
+function statusMessage({ status, slow }: Pick<RoundLoadingScreenProps, "status" | "slow">) {
     if (status === "loaded") return "Son prêt. On attend les autres joueurs…";
     if (slow) {
         return "Le chargement prend plus de temps que prévu. La manche démarrera quand même dans quelques secondes.";
@@ -31,7 +25,6 @@ function statusMessage({
 const RoundLoadingScreen = ({
     roundNumber,
     roundTotal,
-    started,
     status,
     slow,
     readyCount,
@@ -39,7 +32,7 @@ const RoundLoadingScreen = ({
     onRetry,
 }: RoundLoadingScreenProps) => {
     const percent = playerCount > 0 ? Math.round((readyCount / playerCount) * 100) : 0;
-    const failed = !started && status === "error";
+    const failed = status === "error";
 
     return (
         <PageLayout className="flex w-full flex-1 flex-col px-5 md:items-center md:justify-center md:px-12">
@@ -55,7 +48,7 @@ const RoundLoadingScreen = ({
                     ))}
                 </div>
                 <h1 className="font-grotesque text-5xl font-bold leading-[1.1] tracking-[-0.48px] text-foreground">
-                    {started ? "C'est parti !" : "Préparation de la manche"}
+                    Préparation de la manche
                 </h1>
                 <p className="font-bold text-base text-foreground">
                     Manche {roundNumber} / {roundTotal}
@@ -78,32 +71,30 @@ const RoundLoadingScreen = ({
                     </div>
                 ) : (
                     <p role="status" className="text-base text-muted-foreground">
-                        {statusMessage({ started, status, slow })}
+                        {statusMessage({ status, slow })}
                     </p>
                 )}
 
-                {!started && (
-                    <div className="flex w-full flex-col gap-2">
+                <div className="flex w-full flex-col gap-2">
+                    <div
+                        role="progressbar"
+                        aria-label="Joueurs prêts"
+                        aria-valuemin={0}
+                        aria-valuemax={playerCount}
+                        aria-valuenow={readyCount}
+                        className="h-4 w-full overflow-hidden rounded-base border-2 border-border bg-background"
+                    >
                         <div
-                            role="progressbar"
-                            aria-label="Joueurs prêts"
-                            aria-valuemin={0}
-                            aria-valuemax={playerCount}
-                            aria-valuenow={readyCount}
-                            className="h-4 w-full overflow-hidden rounded-base border-2 border-border bg-background"
-                        >
-                            <div
-                                className="h-full bg-chart-4 transition-[width] duration-300"
-                                style={{ width: `${percent}%` }}
-                            />
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                            {readyCount > 1
-                                ? `${readyCount} joueurs prêts sur ${playerCount}`
-                                : `${readyCount} joueur prêt sur ${playerCount}`}
-                        </p>
+                            className="h-full bg-chart-4 transition-[width] duration-300"
+                            style={{ width: `${percent}%` }}
+                        />
                     </div>
-                )}
+                    <p className="text-sm text-muted-foreground">
+                        {readyCount > 1
+                            ? `${readyCount} joueurs prêts sur ${playerCount}`
+                            : `${readyCount} joueur prêt sur ${playerCount}`}
+                    </p>
+                </div>
             </div>
         </PageLayout>
     );
