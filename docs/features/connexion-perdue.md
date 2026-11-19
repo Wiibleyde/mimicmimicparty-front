@@ -2,7 +2,7 @@
 
 ## Flux
 
-`useWebSocket` (`src/hooks/useWebSocket.ts`) tente une reconnexion automatique dès que le socket
+`useWebSocket` (`src/hooks/realtime/use-web-socket.ts`) tente une reconnexion automatique dès que le socket
 se ferme, avec un délai qui double à chaque tentative (jitter inclus, cf. `rooms.md`). Il expose
 désormais, en plus de `status` :
 
@@ -10,14 +10,14 @@ désormais, en plus de `status` :
   250 ms ; `null` hors statut `reconnecting`.
 - `retryNow()` : annule le délai programmé et tente une reconnexion immédiate.
 
-`ConnectionLostToast` (`src/components/custom/connection-lost-toast.tsx`) affiche un bandeau
+`ConnectionLostToast` (`src/components/custom/lobby/connection-lost-toast.tsx`) affiche un bandeau
 jaune (maquette Figma E-6) au-dessus du contenu de la page tant que `status === "reconnecting"` :
-indicateur animé (même motif que `ReadyPanel`), "On se reconnecte… nouvel essai dans N s." et
+indicateur animé (composant `SoundWaveBars`, comme le panneau prêt du lobby), "On se reconnecte… nouvel essai dans N s." et
 bouton "Réessayer" branché sur `retryNow`. Le bandeau disparaît dès que le statut repasse à
 `open`.
 
-Utilisé pour l'instant dans `src/routes/lobby.$roomCode.tsx`, seul endroit du front qui ouvre une
-connexion WebSocket.
+Utilisé pour l'instant dans `src/components/custom/lobby/lobby-realtime-sync.tsx`, seul endroit du front qui ouvre une
+connexion WebSocket. La mécanique (heartbeat, reconnexion, synchro d'horloge) est dans `src/lib/ws/socket-connection.ts` et `socket-heartbeat.ts`, le hook ne garde que l'état React.
 
 ## Reconnexion avec le token de session (SCRUM-88)
 
@@ -41,7 +41,7 @@ Le back diffuse `player_disconnected` et `player_reconnected` (`{ playerId }`) a
 - un hôte déconnecté affiche "Déconnecté·e" à la place du badge "Hôte", son sous-titre "Hôte" reste ;
 - un joueur déconnecté compte comme non prêt pour l'hôte : le bouton "Lancer la partie" reste désactivé tant qu'il n'est pas revenu ou retiré. Le back, lui, ne vérifie que `lobbyReady` : la règle n'est appliquée que par le front.
 
-La logique du badge et des toasts est dans `src/lib/lobby-player.ts` (`getPlayerBadge`, `countBlockingPlayers`, `playerConnectionToastTitle`), testée dans `lobby-player.test.ts`.
+La logique du badge et des toasts est dans `src/lib/lobby/player-status.ts` (`getPlayerBadge`, `countBlockingPlayers`, `playerConnectionToastTitle`), testée dans `player-status.test.ts`.
 
 ## Tests
 

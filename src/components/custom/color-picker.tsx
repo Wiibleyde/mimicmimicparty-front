@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { cn } from "@/lib/utils";
 
-export const PLAYER_COLORS = [
+const PLAYER_COLORS = [
     { id: "chart-1", label: "Rose", className: "bg-chart-1" },
     { id: "chart-2", label: "Jaune", className: "bg-chart-2" },
     { id: "chart-3", label: "Bleu", className: "bg-chart-3" },

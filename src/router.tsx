@@ -1,6 +1,6 @@
 import { createRouter } from "@tanstack/react-router";
-import { ErrorScreen } from "./components/custom/error-screen";
-import { errorReporter } from "./lib/sentry";
+import ErrorScreen from "@/components/custom/error-screen";
+import { errorReporter } from "@/lib/sentry";
 import { routeTree } from "./routeTree.gen";
 
 export const routeErrorHandling = {

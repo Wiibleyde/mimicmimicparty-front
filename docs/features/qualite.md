@@ -10,7 +10,7 @@ Analyse de qualité lancée par le job `quality` de la CI sur chaque PR, sur `de
 | `bun run quality:duplication` | jscpd                       | `jscpd/jscpd-report.{json,html}`        | `.jscpd.json`              |
 | `bun run quality:dead-code`   | knip                        | `knip.json`                             | `knip.json`                |
 | `bun run quality:security`    | Semgrep CE (image Docker)   | `semgrep.json`                          | règles dans `package.json` |
-| `bun run quality:report`      | `scripts/quality-report.ts` | `quality.json`, `quality.md`, `badges/` | seuils dans `QUALITY_GATE` |
+| `bun run quality:report`      | `scripts/quality-report.ts` | `quality.json`, `quality.md`, `badges/` | seuils dans `QUALITY_GATE` (`scripts/quality-report/gate.ts`) |
 
 `bun run quality` enchaîne le tout en local (Docker requis pour Semgrep), puis affiche le résultat du gate. `reports/` est ignoré par git.
 
@@ -30,7 +30,7 @@ La couverture compte tous les fichiers de `src/`, même ceux qu'aucun test n'imp
 
 Un rapport manquant (analyse plantée) fait échouer la métrique concernée. `quality:report` sort en code 1 si une métrique bloquante échoue : le job `quality` est alors rouge et `publish` ne tourne pas.
 
-Les seuils ne se modifient que dans `QUALITY_GATE` (`scripts/quality-report.ts`). Le seuil de couverture est à remonter quand la couverture progresse.
+Les seuils ne se modifient que dans `QUALITY_GATE` (`scripts/quality-report/gate.ts`, le point d'entrée `scripts/quality-report.ts` orchestre les modules de `scripts/quality-report/`). Le seuil de couverture est à remonter quand la couverture progresse.
 
 ## Rendu
 

@@ -1,11 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { type PlayerColorId, playerColorClassName } from "@/components/custom/color-picker";
-import PageLayout from "@/components/custom/pagelayout";
-import Score, { type ScorePlayer } from "@/components/custom/score";
-import SpectatorScreen from "@/components/custom/spectator-screen";
-import VoiceChat from "@/components/custom/voicechat";
+import LeaveButton from "@/components/custom/leave-button";
+import PageLayout from "@/components/custom/page-layout";
+import SpectatorScreen from "@/components/custom/round/spectator-screen";
+import VoiceChat from "@/components/custom/round/voice-chat";
+import Score, { type ScorePlayer } from "@/components/custom/scoreboard/score";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/spectate")({
     component: SpectatePage,
@@ -52,16 +52,7 @@ function SpectatePage() {
                 <Badge key="turn" className={playerColorClassName(activePlayer.color)}>
                     {activePlayer.name} joue
                 </Badge>,
-                <Button
-                    variant="noShadow"
-                    size="sm"
-                    key="quit"
-                    className="bg-secondary-background"
-                    nativeButton={false}
-                    render={<Link to="/" />}
-                >
-                    Quitter
-                </Button>,
+                <LeaveButton key="quit" variant="noShadow" className="bg-secondary-background" />,
             ]}
             className="w-full flex flex-1 flex-col gap-4 lg:flex-row lg:gap-7"
         >

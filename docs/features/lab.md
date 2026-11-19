@@ -4,13 +4,16 @@ Page de développement pour affiner le scoring sans lancer de partie : on choisi
 
 | Fichier                                      | Rôle                                                                            |
 | -------------------------------------------- | ------------------------------------------------------------------------------- |
-| `src/routes/lab.tsx`                         | page : clé admin, choix du son, prise, score, réglages, export / import         |
+| `src/routes/lab.tsx`                         | route mince, rend `LabPage`                                                     |
+| `src/components/custom/lab/`                 | `lab-page`, `lab-workspace`, `admin-key-form`, `lab-recorder`, `reference-sound-panel` (clé admin, choix du son, prise, import) |
+| `src/hooks/lab/`                             | `use-lab-trial` (essai, score, export / import), `use-lab-sounds` (catalogue et référence), `use-imitation-analysis` (analyse différée de la prise) |
 | `src/lib/api/lab.ts`                         | `GET /admin/sounds` (catalogue) et `GET /admin/sounds/{id}/features` (référence) |
-| `src/lib/lab-trial.ts`                       | réglages, `scoreLabTrial`, export et lecture d'un essai JSON                    |
+| `src/lib/lab/trial.ts`                       | réglages, `scoreLabTrial`, export et lecture d'un essai JSON                    |
+| `src/lib/lab/`                               | `admin-key-storage`, `api-error-message`, `download-trial`, `pitch-chart-layout` |
 | `src/lib/scoring/`                           | copie de `pitch.ts`, `rhythm.ts` et `take.ts` du back                           |
-| `src/components/custom/lab-pitch-chart.tsx`  | superposition des courbes de pitch et des attaques                              |
-| `src/components/custom/lab-score-panel.tsx`  | score global, sous-scores et détails                                            |
-| `src/components/custom/lab-params-panel.tsx` | réglages appliqués à chaud                                                      |
+| `src/components/custom/lab/lab-pitch-chart.tsx`  | superposition des courbes de pitch et des attaques                              |
+| `src/components/custom/lab/lab-score-panel.tsx`  | score global, sous-scores et détails                                            |
+| `src/components/custom/lab/lab-params-panel.tsx` | réglages appliqués à chaud                                                      |
 
 ## Accès
 
@@ -91,6 +94,6 @@ Puis `bunx biome format --write src/test/fixtures/scores.json` dans le repo fron
 ## Tests
 
 - `src/lib/scoring/scoring.test.ts` : parité avec le back (voir ci-dessus).
-- `src/lib/lab-trial.test.ts` : score identique au jeu avec les réglages du jeu, plus bas avec des réglages stricts, export rejouable, import et refus d'un fichier invalide.
-- `src/components/custom/lab-pitch-chart.test.tsx` : courbes coupées sur les trames non voisées, imitation recalée sur la référence.
+- `src/lib/lab/trial.test.ts` : score identique au jeu avec les réglages du jeu, plus bas avec des réglages stricts, export rejouable, import et refus d'un fichier invalide.
+- `src/components/custom/lab/lab-pitch-chart.test.tsx` : courbes coupées sur les trames non voisées, imitation recalée sur la référence.
 - `e2e/lab.spec.ts` (back simulé, faux micro) : clé envoyée en `Bearer`, prise, score, réglage à chaud, export puis import du fichier ; clé refusée.

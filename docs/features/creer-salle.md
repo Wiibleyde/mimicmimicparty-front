@@ -23,7 +23,7 @@ dans son panneau "Inviter des amis". Voir `lobby-hote.md` pour le détail de cet
 
 ## Composants réutilisables
 
-- `src/components/custom/copy-button.tsx` : bouton copier générique, réutilisable pour le code et,
+- `src/components/custom/lobby/copy-button.tsx` : bouton copier générique, réutilisable pour le code et,
   plus tard, le lien d'invitation complet.
 - `src/lib/api/rooms.ts` : `joinRoom`/`createRoom` partagent `postRoomAdmission` et la classe
   d'erreur `RoomError`.

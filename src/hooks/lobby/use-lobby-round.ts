@@ -1,0 +1,73 @@
+import { useEffect } from "react";
+import { preloadReferencePitch } from "@/hooks/audio/use-reference-pitch";
+import { useRoundPlayback } from "@/hooks/audio/use-round-playback";
+import { useSoundPreload } from "@/hooks/audio/use-sound-preload";
+import { useCountdown } from "@/hooks/realtime/use-countdown";
+import { useDeadlineDuration } from "@/hooks/realtime/use-deadline-duration";
+import { deriveRoundView, imitatingMaxSeconds } from "@/lib/lobby/round-view";
+import type { PhaseChange, ReadyProgress } from "@/lib/ws/protocol";
+import type { LobbyConnection } from "./lobby-connection";
+
+const FALLBACK_IMITATING_SECONDS = 15;
+
+type LobbyRoundOptions = {
+    game: PhaseChange | null;
+    readyProgress: ReadyProgress | null;
+    selfId: string;
+    connection: Pick<LobbyConnection, "status" | "send" | "serverNow">;
+};
+
+export function useLobbyRound({ game, readyProgress, selfId, connection }: LobbyRoundOptions) {
+    const { status: connectionStatus, send, serverNow } = connection;
+    const view = deriveRoundView(game, selfId);
+    const { loadingRound, listeningRound } = view;
+    const gameRoundId = game?.round?.id;
+
+    const playback = useRoundPlayback(listeningRound, serverNow);
+    const preload = useSoundPreload(loadingRound);
+    const roundPreload =
+        preload.roundId === gameRoundId
+            ? preload
+            : { ...preload, status: "loading" as const, slow: false };
+    const roundProgress =
+        readyProgress && readyProgress.roundId === gameRoundId ? readyProgress : null;
+
+    const intermissionSecondsLeft = useCountdown(
+        view.isIntermissionPhase || view.skippedFromRound ? (game?.deadline ?? null) : null,
+        serverNow,
+    );
+    const imitatingDeadlineSeconds = useDeadlineDuration(
+        view.imitatingDeadline,
+        serverNow,
+        FALLBACK_IMITATING_SECONDS,
+    );
+    const roundSoundSeconds =
+        playback.roundId === gameRoundId && playback.duration > 0
+            ? Math.ceil(playback.duration)
+            : null;
+
+    useEffect(() => {
+        if (preload.status !== "loaded" || !preload.roundId || connectionStatus !== "open") return;
+        if (loadingRound?.id !== preload.roundId) return;
+        send({ type: "ready", payload: { roundId: preload.roundId } });
+    }, [preload.status, preload.roundId, loadingRound?.id, connectionStatus, send]);
+
+    const listeningSoundId = listeningRound?.soundId ?? null;
+    const listeningSoundUrl = listeningRound?.soundUrl ?? null;
+    useEffect(() => {
+        if (playback.status !== "playing") return;
+        if (listeningSoundId && listeningSoundUrl) {
+            preloadReferencePitch(listeningSoundId, listeningSoundUrl);
+        }
+    }, [playback.status, listeningSoundId, listeningSoundUrl]);
+
+    return {
+        view,
+        playback,
+        preload,
+        roundPreload,
+        roundProgress,
+        intermissionSecondsLeft,
+        imitatingMaxSeconds: imitatingMaxSeconds(roundSoundSeconds, imitatingDeadlineSeconds),
+    };
+}

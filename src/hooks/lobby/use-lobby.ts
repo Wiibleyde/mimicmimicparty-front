@@ -1,0 +1,117 @@
+import { useNavigate } from "@tanstack/react-router";
+import { useCallback, useState } from "react";
+import { useToastManager } from "@/components/ui/toast";
+import { clearLobbySession, getLobbySession, markTokenConsumed } from "@/lib/lobby/session";
+import type { ServerMessage } from "@/lib/ws/protocol";
+import { INITIAL_LOBBY_CONNECTION } from "./lobby-connection";
+import { useHostChangeNotice } from "./use-host-change-notice";
+import { useImitationSubmitter } from "./use-imitation-submitter";
+import { useLobbyActions } from "./use-lobby-actions";
+import { useLobbyGame } from "./use-lobby-game";
+import { useLobbyReady } from "./use-lobby-ready";
+import { useLobbyRoom } from "./use-lobby-room";
+import { useLobbyRound } from "./use-lobby-round";
+
+export function useLobby(roomCode: string) {
+    const [session] = useState(() => getLobbySession(roomCode));
+    const playerId = session?.playerId;
+    const selfId = playerId ?? "you";
+    const navigate = useNavigate();
+    const { add: addToast } = useToastManager();
+
+    const [connection, setConnection] = useState(INITIAL_LOBBY_CONNECTION);
+    const ready = useLobbyReady(roomCode, selfId);
+    const room = useLobbyRoom(playerId);
+    const hostChange = useHostChangeNotice(room.roomState);
+    const game = useLobbyGame();
+    const actions = useLobbyActions(connection);
+    const imitation = useImitationSubmitter({
+        roomCode,
+        sessionToken: session?.sessionToken,
+        gameRef: game.gameRef,
+        send: connection.send,
+        serverNow: connection.serverNow,
+    });
+    const round = useLobbyRound({
+        game: game.game,
+        readyProgress: game.readyProgress,
+        selfId,
+        connection,
+    });
+
+    const { resetReady } = ready;
+    const { resetStandings } = game;
+    const { resetForNextGame: resetActions } = actions;
+    const resetForNextGame = useCallback(() => {
+        resetActions();
+        resetStandings();
+        resetReady();
+    }, [resetActions, resetStandings, resetReady]);
+
+    const handleServerMessage = (message: ServerMessage) => {
+        switch (message.type) {
+            case "players_updated":
+                room.applyPlayersUpdated(message.payload);
+                break;
+            case "player_disconnected":
+            case "player_reconnected":
+                room.announcePlayerConnection(message.type, message.payload.playerId);
+                break;
+            case "phase_changed": {
+                const previousPhase = game.applyPhaseChange(message.payload);
+                if (message.payload.phase === "loading" || message.payload.phase === "lobby") {
+                    imitation.reset();
+                }
+                actions.onPhaseChanged();
+                if (previousPhase === "finished" && message.payload.phase === "lobby") {
+                    resetForNextGame();
+                }
+                break;
+            }
+            case "leaderboard":
+                game.applyLeaderboard(message.payload.entries);
+                break;
+            case "ready_progress":
+                game.setReadyProgress(message.payload);
+                break;
+            case "welcome":
+                markTokenConsumed(roomCode);
+                // Le back n'envoie pas phase_changed à la reconnexion en lobby : un play_again
+                // reçu pendant la coupure ne serait jamais vu.
+                if (game.gameRef.current?.phase === "finished") {
+                    game.clearGame();
+                    resetForNextGame();
+                }
+                break;
+            case "error": {
+                if (message.payload.code === "INVALID_SESSION") {
+                    clearLobbySession(roomCode);
+                    addToast({ title: "La partie n'est plus disponible" });
+                    navigate({ to: "/" });
+                    break;
+                }
+                if (imitation.handleRefusal(message.payload.code)) break;
+                actions.onActionRefused(
+                    message.payload,
+                    game.gameRef.current?.phase === "finished",
+                );
+                break;
+            }
+        }
+    };
+
+    return {
+        session,
+        selfId,
+        connection,
+        setConnection,
+        handleServerMessage,
+        ready,
+        room,
+        hostChange,
+        game,
+        actions,
+        imitation,
+        round,
+    };
+}

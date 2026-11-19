@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest";
+import type { RoomPlayer } from "@/lib/ws/protocol";
+import type { RoomState } from "./room-state";
+import { hostStartHint, waitingRoomPlayers } from "./waiting-room";
+
+const player = (id: string, overrides: Partial<RoomPlayer> = {}): RoomPlayer => ({
+    id,
+    nickname: id,
+    color: "chart-2",
+    lobbyReady: false,
+    connected: true,
+    ...overrides,
+});
+
+const base = {
+    roomState: null,
+    selfId: "me",
+    nickname: "Moi",
+    color: "chart-3" as const,
+    ready: false,
+    isHost: false,
+    hostId: "host-1",
+};
+
+describe("waitingRoomPlayers", () => {
+    it("lists the room players with host and self sublines", () => {
+        const roomState: RoomState = {
+            hostId: "host-1",
+            players: [player("host-1"), player("me"), player("other", { lobbyReady: true })],
+        };
+        const players = waitingRoomPlayers({ ...base, roomState, ready: true });
+        expect(players.map((entry) => entry.subline)).toEqual(["Hôte", "Toi", ""]);
+        expect(players.map((entry) => entry.badge?.label)).toEqual(["Hôte", "Prêt·e", "Prêt·e"]);
+    });
+
+    it("uses the local ready flag for self instead of the server one", () => {
+        const roomState: RoomState = {
+            hostId: "host-1",
+            players: [player("host-1"), player("me")],
+        };
+        const [, self] = waitingRoomPlayers({ ...base, roomState, ready: false });
+        expect(self?.badge?.label).toBe("Toi");
+    });
+
+    it("shows only the host before the first room state when hosting", () => {
+        const players = waitingRoomPlayers({ ...base, isHost: true });
+        expect(players).toEqual([
+            expect.objectContaining({ id: "me", nickname: "Moi", subline: "Toi · hôte" }),
+        ]);
+    });
+
+    it("shows a placeholder host and self before the first room state when joining", () => {
+        const players = waitingRoomPlayers({ ...base, ready: true });
+        expect(players.map((entry) => [entry.id, entry.nickname, entry.badge?.label])).toEqual([
+            ["host-1", "L'hôte", "Hôte"],
+            ["me", "Moi", "Prêt·e"],
+        ]);
+    });
+
+    it("falls back to a generic host id without session host", () => {
+        const [host] = waitingRoomPlayers({ ...base, hostId: undefined });
+        expect(host?.id).toBe("host");
+    });
+});
+
+describe("hostStartHint", () => {
+    it("asks for another player when alone", () => {
+        expect(hostStartHint(0, 0)).toContain("Aucun autre joueur");
+    });
+
+    it("counts players that are not ready with agreement", () => {
+        expect(hostStartHint(3, 1)).toBe("1 joueur sur 3 pas encore prêt.");
+        expect(hostStartHint(3, 2)).toBe("2 joueurs sur 3 pas encore prêts.");
+    });
+
+    it("announces everyone is ready", () => {
+        expect(hostStartHint(1, 0)).toBe("1 autre joueur dans la salle, tout le monde est prêt.");
+        expect(hostStartHint(2, 0)).toBe("2 autres joueurs dans la salle, tout le monde est prêt.");
+    });
+});

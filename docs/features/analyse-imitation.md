@@ -5,7 +5,7 @@
 | Fichier                         | Rôle                                                                                        |
 | ------------------------------- | ------------------------------------------------------------------------------------------- |
 | `src/lib/sound-features.ts`     | `extractFeatures(samples, sampleRate)` : copie de l'extraction du back                      |
-| `src/lib/imitation-features.ts` | `extractImitationFeatures(capture)` (avec `resampleForAnalysis`) et `imitationSubmittedMessage` |
+| `src/lib/take/imitation-features.ts` | `extractImitationFeatures(capture)` (avec `resampleForAnalysis`) et `imitationSubmittedMessage` |
 
 ## Même extraction que la référence
 
@@ -76,7 +76,7 @@ Une fois à la fin de la prise, dans Chromium sur PC portable : environ 145 ms p
 Branché dans l'écran de manche G-2 (SCRUM-431) :
 
 1. `useTakeRecording` expose la capture de `useTakeCapture` une fois la prise terminée : la capture PCM et le fichier audio de `MediaRecorder` (voir [enregistrement-prise.md](enregistrement-prise.md)). Elle arrive de façon asynchrone (arrêt du worklet), après l'affichage de « prise terminée » : l'analyse ne fige donc pas cette transition.
-2. `useImitationSubmission` (`src/hooks/use-imitation-submission.ts`) passe d'abord l'audio à `onImitation.onAudio`, qui lance son envoi en HTTP, puis analyse la capture PCM avec `extractImitationFeatures` et passe les features à `onImitation.onFeatures`, une seule fois par prise. Rien n'est passé pour une capture vide, ni si l'écran est démonté avant la fin de l'analyse (phase terminée). Une erreur d'analyse remonte à Sentry.
+2. `useImitationSubmission` (`src/hooks/take/use-imitation-submission.ts`) passe d'abord l'audio à `onImitation.onAudio`, qui lance son envoi en HTTP, puis analyse la capture PCM avec `extractImitationFeatures` et passe les features à `onImitation.onFeatures`, une seule fois par prise. Rien n'est passé pour une capture vide, ni si l'écran est démonté avant la fin de l'analyse (phase terminée). Une erreur d'analyse remonte à Sentry.
 3. Le lobby attend la fin de l'envoi de l'audio (au plus 1,5 s, et jamais au-delà de 1 s après la `deadline`, voir [enregistrement-prise.md](enregistrement-prise.md#envoi)), puis envoie `imitationSubmittedMessage(roundId, features)` avec l'id de la manche en cours, seulement si la phase est encore `imitating`. Un joueur exclu de la manche (`skippedIds`) ne voit pas G-2 et n'envoie donc rien (voir [manche-g1-g2.md](manche-g1-g2.md#joueur-exclu-de-la-manche)).
 
 ### Délai de grâce après la fin de la phase

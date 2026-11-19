@@ -2,16 +2,16 @@
 
 ## Hooks
 
-- `src/hooks/use-microphone.ts` (`useMicrophone`) : permission et cycle de vie du flux micro
+- `src/hooks/mic/use-microphone.ts` (`useMicrophone`) : permission et cycle de vie du flux micro
   (`getUserMedia` en mono, sans annulation d'écho, réduction de bruit ni gain automatique, réglages
   réellement appliqués vérifiés, voir [capture-micro.md](capture-micro.md)). Ne fait aucune analyse audio.
-- `src/hooks/use-mic-level.ts` (`useMicLevel`) : s'appuie sur `useMicrophone` et calcule le niveau
+- `src/hooks/mic/use-mic-level.ts` (`useMicLevel`) : s'appuie sur `useMicrophone` et calcule le niveau
   en direct via la Web Audio API (`AudioContext` + `AnalyserNode`) tant qu'un flux est disponible.
   Amplitude RMS du signal temporel (`getByteTimeDomainData`) par tranche, plutôt que la magnitude
   fréquentielle : plus fiable pour une voix captée à faible niveau par un micro d'ordinateur
   portable. Un gain (`MIC_LEVEL_GAIN`) amplifie le résultat pour que les barres réagissent
   visiblement sans son très fort.
-- `src/components/custom/mic-test.tsx` : bloc "Tester le micro" de `/join` et `/create`.
+- `src/components/custom/room-entry/mic-test.tsx` : bloc "Tester le micro" de `/join` et `/create`.
 
 ## États
 
@@ -62,13 +62,13 @@ contexte sécurisé : utiliser `localhost` ou un tunnel HTTPS.
   message de déconnexion. Le listener `ended` est retiré à la libération.
 - Une réponse de `getUserMedia` qui arrive après un `release()` ou un nouveau `request()` est
   ignorée et ses pistes sont arrêtées immédiatement, pour ne pas laisser le micro allumé.
-- `useMicLevel` utilise l'`AudioContext` partagé (`src/lib/audio-context.ts`), le même que le
+- `useMicLevel` utilise l'`AudioContext` partagé (`src/lib/audio/audio-context.ts`), le même que le
   préchargement des sons. Son `request()` relance le contexte (`resume()`) dans le geste de
   l'utilisateur, ce que Safari exige.
 
 ## Conseil casque
 
-`src/hooks/use-headphones-tip.ts` (`useHeadphonesTip`) affiche, à l'ouverture de `/join` et
+`src/hooks/mic/use-headphones-tip.ts` (`useHeadphonesTip`) affiche, à l'ouverture de `/join` et
 `/create`, une notification (toast) recommandant un casque pour que le son à imiter ne repasse pas
 dans le micro. Le `Toaster` est monté dans `src/routes/__root.tsx`.
 
@@ -78,7 +78,7 @@ dans le micro. Le `Toaster` est monté dans `src/routes/__root.tsx`.
   et quand la fenêtre perd le focus (comportement du `Toast` de Base UI). Au clavier, `F6` place le
   focus sur la notification pour atteindre le bouton "J'utilise un casque".
 - Le bouton "J'utilise un casque" ferme la notification et mémorise le choix dans le `localStorage`
-  (clé `uses-headphones`, voir `src/lib/headphones-preference.ts`). Elle ne réapparaît plus sur ce
+  (clé `uses-headphones`, voir `src/lib/mic/headphones-preference.ts`). Elle ne réapparaît plus sur ce
   navigateur.
 - Si le stockage est indisponible (navigation privée, données de site bloquées), la notification
   réapparaît à chaque visite.

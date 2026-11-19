@@ -6,10 +6,10 @@ import {
 } from "@tanstack/react-router";
 import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { errorReporter } from "./lib/sentry";
+import { errorReporter } from "@/lib/sentry";
 import { routeErrorHandling } from "./router";
 
-vi.mock("./lib/sentry", () => ({ errorReporter: { capture: vi.fn(), warn: vi.fn() } }));
+vi.mock("@/lib/sentry", () => ({ errorReporter: { capture: vi.fn(), warn: vi.fn() } }));
 
 describe("routeErrorHandling", () => {
     afterEach(() => {

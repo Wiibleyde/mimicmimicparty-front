@@ -35,7 +35,7 @@ L'écran de repli (`src/components/custom/error-screen.tsx`) propose de recharge
 
 ## Données personnelles
 
-Les query strings sont retirées de tout ce qui part chez Sentry (`beforeSend`, `beforeSendTransaction`, `beforeBreadcrumb` dans `src/lib/sentry.ts`) : URL de la requête, en-tête `Referer`, fil d'Ariane de navigation (`from`, `to`) et des appels réseau (`url`), attribut `url` des spans. Une donnée passée en query string (code de salle, et tout ce qui pourrait y être ajouté) ne quitte donc jamais le navigateur. Le token de session et le pseudo ne sont de toute façon pas dans l'URL (`sessionStorage`, voir `src/lib/lobby-session.ts`).
+Les query strings sont retirées de tout ce qui part chez Sentry (`beforeSend`, `beforeSendTransaction`, `beforeBreadcrumb` dans `src/lib/sentry.ts`) : URL de la requête, en-tête `Referer`, fil d'Ariane de navigation (`from`, `to`) et des appels réseau (`url`), attribut `url` des spans. Une donnée passée en query string (code de salle, et tout ce qui pourrait y être ajouté) ne quitte donc jamais le navigateur. Le token de session et le pseudo ne sont de toute façon pas dans l'URL (`sessionStorage`, voir `src/lib/lobby/session.ts`).
 
 ## Source maps
 

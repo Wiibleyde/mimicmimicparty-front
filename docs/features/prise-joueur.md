@@ -4,8 +4,8 @@
 
 L'écran `/take` s'affiche quand c'est le tour du joueur d'imiter le son. Il est composé de :
 
-- `TakeScreen` (`src/components/custom/take-screen.tsx`) : écran présentationnel (badge d'écho optionnel, chrono, bouton d'enregistrement, waveform, barre de progression, message d'aide).
-- `useTakeTimer(maxSeconds)` (`src/hooks/use-take-timer.ts`) : statut de la prise (`idle`, `recording`, `done`), instant de départ et temps écoulé. `reset()` remet à `idle` pour un nouveau tour.
+- `TakeScreen` (`src/components/custom/round/take-screen.tsx`) : écran présentationnel (badge d'écho optionnel, chrono, bouton d'enregistrement, waveform, barre de progression, message d'aide).
+- `useTakeTimer(maxSeconds)` (`src/hooks/take/use-take-timer.ts`) : statut de la prise (`idle`, `recording`, `done`), instant de départ et temps écoulé. `reset()` remet à `idle` pour un nouveau tour.
 - `useMicLevel` : niveaux du micro en direct.
 - `useTakeWaveform` : dessine la waveform au fil de la prise. La durée est découpée en autant de tranches que de barres, chaque barre garde le pic de niveau (max des niveaux du micro) mesuré pendant sa tranche, la tranche étant calculée depuis l'instant de départ. Les barres futures restent à plat, et la forme finale reste affichée une fois la prise terminée.
 - `useTakeCapture` : enregistre le flux brut du micro pendant la prise via un `AudioWorklet` (voir [capture-micro.md](capture-micro.md)) et, en parallèle, un fichier audio compressé via `MediaRecorder` (voir [enregistrement-prise.md](enregistrement-prise.md)).

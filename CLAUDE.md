@@ -14,17 +14,36 @@ Client web React 19 + Vite + TypeScript, géré avec Bun. Voir `README.md` pour 
 - Routing par fichiers avec TanStack Router : les routes vivent dans `src/routes/` (`__root.tsx` pour le layout racine, `index.tsx` pour `/`). L'arbre `src/routeTree.gen.ts` est **généré automatiquement** par le plugin Vite `@tanstack/router-plugin` (configuré dans `vite.config.ts`) : ne jamais l'éditer à la main.
 - Alias d'import `@/` -> `src/` (défini dans `tsconfig.app.json` et `vite.config.ts`).
 - `src/components/ui/` : composants installés via la CLI shadcn à partir de [neobrutalism.dev](https://www.neobrutalism.dev/docs) (voir `README.md`). Code généré, **exclu** du typecheck strict (`tsconfig.app.json`) et du lint Biome (`biome.json`) : ne pas le modifier à la main, repasser par la CLI.
-- `src/components/custom/` : composants métier propres au projet. Les pages utilisent `PageLayout`/`Header` pour la structure commune (logo, boutons d'en-tête) ; composants réutilisables ex. `room-code-input.tsx` (saisie du code de salle), `form-error-banner.tsx`, `mic-test.tsx` (test micro, piloté par le hook `useMicLevel`, ne demande la permission que sur action explicite de l'utilisateur).
-- `src/hooks/` : hooks React (ex. `useWebSocket` pour la connexion temps réel et l'heure serveur `serverNow`, `useMicrophone` pour la permission et le flux micro, `useMicLevel` pour le niveau du micro, `useSoundPreload` pour le préchargement du son d'une manche).
-- `src/lib/sound-loader.ts` : téléchargement et décodage des sons avec cache, via l'`AudioContext` partagé de `src/lib/audio-context.ts`, voir `docs/features/chargement-manche.md`.
-- `src/lib/take-recorder.ts` : enregistrement de la prise avec `MediaRecorder` (format selon le navigateur), envoyé au back par `src/lib/api/takes.ts` avant `imitation_submitted`, voir `docs/features/enregistrement-prise.md`.
-- `src/lib/ws/protocol.ts` : types des messages WebSocket. **Doit rester synchronisé** avec `src/ws/protocol.ts` du repo back : toute modification du protocole se fait dans les deux repos.
+- `src/components/custom/` : composants métier. Racine = composants partagés par plusieurs écrans (`page-layout`, `header`, `centered-page`, `page-title`, `leave-button`, `form-error-banner`, `sound-wave-bars`, `color-picker`, `player-avatar`...), un sous-dossier par feature : `home/`, `room-entry/` (créer/rejoindre une salle, dont `mic-test.tsx` piloté par `useMicLevel`, qui ne demande la permission que sur action explicite), `lobby/` (salle d'attente et `lobby-page.tsx`), `round/` (écrans de manche), `scoreboard/` (scores, résultat, classement final), `lab/`.
+- `src/hooks/` : hooks React par domaine : `audio/`, `mic/` (`useMicrophone`, `useMicLevel`), `take/`, `realtime/` (`useWebSocket` pour la connexion temps réel et `serverNow`, compteurs liés à l'heure serveur), `lobby/` (état de la partie côté client, composé dans `use-lobby.ts`), `room-entry/`, `lab/`.
+- `src/lib/` : logique pure et accès aux API par domaine : `audio/`, `mic/`, `take/`, `lobby/`, `lab/`, `room-entry/`, `ws/`, `api/`, `scoring/`. À la racine seulement les modules transverses (`sentry`, `paths`, `format-time`, `query-client`, `sound-features`, `utils`).
+- `src/lib/utils.ts` : `cn`, seule source du helper (exigé par la CLI shadcn, alias `utils` de `components.json`, importé par `components/ui/`).
+- `src/lib/audio/sound-loader.ts` : téléchargement et décodage des sons avec cache, via l'`AudioContext` partagé de `src/lib/audio/audio-context.ts`, voir `docs/features/chargement-manche.md`.
+- `src/lib/take/take-recorder.ts` : enregistrement de la prise avec `MediaRecorder` (format selon le navigateur), envoyé au back par `src/lib/api/takes.ts` avant `imitation_submitted`, voir `docs/features/enregistrement-prise.md`.
+- `src/lib/ws/protocol.ts` : types des messages WebSocket (importe `PlayerColorId` depuis `components/custom/color-picker.tsx`, qui ne doit donc pas bouger). **Doit rester synchronisé** avec `src/ws/protocol.ts` du repo back : toute modification du protocole se fait dans les deux repos.
 - `src/lib/sound-features.ts` : extraction du pitch et des attaques, copie de `src/game/scoring/features.ts` du repo back. **Doit rester synchronisé** avec lui (test de parité et régénération décrits dans `docs/features/analyse-imitation.md`).
 - `src/lib/scoring/` : copie de `pitch.ts`, `rhythm.ts` et `take.ts` de `src/game/scoring/` du repo back, pour la page de test du scoring `/lab` (protégée par la clé admin du back). **Doit rester synchronisé** de la même façon (parité et régénération dans `docs/features/lab.md`).
+- `src/lib/ws/socket-connection.ts` : connexion, heartbeat, reconnexion et synchro d'horloge du WebSocket, sans React ; `useWebSocket` n'en garde que l'état.
 - `src/lib/sentry.ts` : init Sentry (désactivé sans `VITE_SENTRY_DSN`) et `errorReporter`, seul point d'envoi des erreurs. Les erreurs de route remontent par `defaultOnCatch` du routeur (`src/router.tsx`), les query strings sont retirées avant envoi, voir `docs/features/sentry.md`.
 - Configuration via variables `VITE_*` (voir `.env.example`).
 - CI GitHub Actions (`.github/workflows/ci.yml`) : exécute `biome ci .`, `bun run build` et `scripts/check-bun-version.sh` (versions de Bun alignées sur `.bun-version`) sur chaque PR et sur `dev`. Voir `docs/features/ci.md`.
-- Qualité : job `quality` (couverture Vitest, jscpd, knip, Semgrep) et quality gate de `scripts/quality-report.ts`, voir `docs/features/qualite.md`.
+- Qualité : job `quality` (couverture Vitest, jscpd, knip, Semgrep) et quality gate de `scripts/quality-report.ts` (modules dans `scripts/quality-report/`), voir `docs/features/qualite.md`.
+
+## Organisation du code
+
+Erreurs constatées lors de la repasse de refactoring : ne les refais pas.
+
+- **Routes minces** : un fichier de `src/routes/` ne contient que `createFileRoute`, `validateSearch` et le rendu d'un composant de page de feature. Une route avait atteint 757 lignes en mêlant état, fetch, logique métier et UI. Le contenu va dans `components/custom/<feature>/`, l'état et les effets dans `hooks/<domaine>/`, la logique pure dans `lib/<domaine>/`.
+- **Taille** : au-delà de ~150 lignes hors tests (~200 pour un fichier de test), découpe avant d'ajouter. Un fichier = une responsabilité, nommé d'après ce qu'il contient. Un test de 400 lignes se découpe par thème (`use-x.test.ts`, `use-x-reconnect.test.ts`), avec le faux partagé dans `src/test/`.
+- **Pas de barrel files** : aucun `index.ts` de ré-export, `export * from`, `export { x } from`. Ils cachent le vrai emplacement des symboles et facilitent les cycles d'import. Importe le fichier qui définit le symbole. Pas d'alias ni de shim quand tu déplaces un fichier : migre tous les importeurs.
+- **Pas de dossier plat** : dès que `components/custom/`, `hooks/` ou `lib/` accumule des fichiers d'un même domaine (`lobby-*`, `lab-*`, `round-*`, `mic-*`), crée le sous-dossier. Le préfixe de domaine reste dans le nom du fichier (`lobby-page.tsx`) pour garder des onglets lisibles.
+- **Nommage** : fichiers en kebab-case partout, y compris les hooks (`use-web-socket.ts`, pas `useWebSocket.ts`), deux mots séparés (`page-layout`, `voice-chat`, pas `pagelayout`). Pas de nom vague (`game.tsx`, `player.tsx`, `data`, `handle*`, `utils`, `helpers`) : nomme le rôle (`listening-card`, `score-row`). Composants React en `export default`, hooks et fonctions en exports nommés.
+- **Dépendances** : `lib/` ne dépend jamais de `components/` ni de `hooks/` (un type partagé vit dans `lib/`, le composant l'importe). Un hook ne dépend pas d'un composant. Exception historique : `lib/ws/protocol.ts` importe `PlayerColorId`.
+- **Pas de doublon** : cherche avant de créer (`cn` existait deux fois, la barre d'ondes animée trois fois, la carte centrée six fois, le bouton « Quitter » une dizaine de fois). Réutilise `centered-page`, `page-title`, `leave-button`, `sound-wave-bars`, `round-layout`. Une copie volontaire (synchronisée avec le back) est documentée comme telle, jamais une copie accidentelle.
+- **Alias `@/`** dès qu'on sort du dossier du fichier ; jamais de `../`. `./x` seulement pour un voisin direct.
+- **Constantes nommées** pour les nombres et textes magiques (délais, tailles, codes d'erreur, messages), dans le module qui les utilise. Pas de drapeau figé à `true`.
+- **Code mort** : supprime-le (une page `Preview.tsx` et un composant `blob.tsx` jamais importés sont restés des mois). `bun run quality:dead-code` (knip) ne doit pas signaler de nouvel export ou fichier orphelin ; n'exporte pas ce que seul le fichier utilise.
+- **Un test à côté du code testé**, y compris pour la logique extraite d'un composant ou d'une route.
 
 ## Commentaires
 
@@ -63,3 +82,5 @@ Crée le dossier s'il n'existe pas. Mets à jour la doc concernée dans la même
 - Titre de PR : `[SCRUM-XX] Description`.
 - Pas de ligne `Co-Authored-By` ni de mention "Generated with" dans les commits et PR.
 - Une PR = un ticket, garde-la petite.
+- Tout ce que la CI vérifie (`.github/workflows/ci.yml`) doit passer en local avant de pousser : `./scripts/check-bun-version.sh`, `bunx biome ci .`, `bun run build`, `bun run test`, `bun run test:e2e` (Chromium requis), `bun run audit`, `bun run quality:coverage`, `quality:duplication` et `quality:dead-code`. Pas de push « pour voir si la CI passe » : regroupe les changements pour limiter le nombre de runs.
+- Si tu modifies un workflow, vérifie-le en local (`actionlint` ou `act` si disponibles). Ne propose que des économies sûres (`concurrency` avec `cancel-in-progress`, `paths-ignore` pour la doc, cache des dépendances) sans affaiblir les gates.
