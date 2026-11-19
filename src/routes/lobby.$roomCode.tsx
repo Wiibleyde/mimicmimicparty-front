@@ -32,6 +32,7 @@ import {
 import { getStoredReady, setStoredReady } from "@/lib/lobby-ready";
 import { clearLobbySession, getLobbySession, markTokenConsumed } from "@/lib/lobby-session";
 import { paths } from "@/lib/paths";
+import { DEFAULT_ROUNDS } from "@/lib/rounds";
 import { cn } from "@/lib/utils";
 import type {
     ClientMessage,
@@ -71,7 +72,8 @@ const START_ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
 };
 
 function startErrorMessage(code: ErrorCode, message: string): string | undefined {
-    if (code === "NOT_ENOUGH_SOUNDS") return `${message.replace(/\.$/, "")}.`;
+    if (code === "NOT_ENOUGH_SOUNDS")
+        return `${message.replace(/\.$/, "")}. Réduis le nombre de manches.`;
     return START_ERROR_MESSAGES[code];
 }
 
@@ -106,6 +108,7 @@ function LobbyPage() {
     const [readyProgress, setReadyProgress] = useState<ReadyProgress | null>(null);
     const [starting, setStarting] = useState(false);
     const [startError, setStartError] = useState<string | null>(null);
+    const [rounds, setRounds] = useState(DEFAULT_ROUNDS);
     const loadingRound = game?.phase === "loading" ? game.round : null;
     const listeningRound = game?.phase === "listening" ? game.round : null;
     const playback = useRoundPlayback(listeningRound, connection.serverNow);
@@ -209,7 +212,7 @@ function LobbyPage() {
         sharedAudioContext()
             .resume()
             .catch(() => undefined);
-        if (send({ type: "start_game" })) {
+        if (send({ type: "start_game", payload: { rounds } })) {
             setStarting(true);
             return;
         }
@@ -396,7 +399,11 @@ function LobbyPage() {
                     <div className="flex w-full min-w-0 flex-col gap-5 lg:flex-1">
                         {isHost ? (
                             <>
-                                <LobbyGameModePanel />
+                                <LobbyGameModePanel
+                                    rounds={rounds}
+                                    onRoundsChange={setRounds}
+                                    disabled={starting}
+                                />
                                 <LobbySoundPackPanel />
                             </>
                         ) : (

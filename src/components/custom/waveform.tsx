@@ -7,6 +7,8 @@ type WaveformProps = {
     progress: number;
     className?: string;
     playedClassName?: string;
+    maxBarHeight?: number;
+    label?: string;
 };
 
 export function Waveform({
@@ -14,6 +16,8 @@ export function Waveform({
     progress,
     className,
     playedClassName = "bg-main",
+    maxBarHeight = MAX_BAR_HEIGHT,
+    label,
 }: WaveformProps) {
     const played = Math.round(Math.min(Math.max(progress, 0), 1) * bars.length);
 
@@ -24,6 +28,7 @@ export function Waveform({
                 className,
             )}
             role="progressbar"
+            aria-label={label}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(progress * 100)}
@@ -32,7 +37,7 @@ export function Waveform({
                 <span
                     // biome-ignore lint/suspicious/noArrayIndexKey: barres à position fixe, des hauteurs peuvent se répéter
                     key={i}
-                    style={{ height: `${(h / MAX_BAR_HEIGHT) * 100}%` }}
+                    style={{ height: `${(h / maxBarHeight) * 100}%` }}
                     className={cn(
                         "max-w-1.75 min-w-0 flex-1 rounded-[3.5px]",
                         i < played ? playedClassName : "bg-muted-foreground opacity-35",
