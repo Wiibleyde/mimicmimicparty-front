@@ -1,29 +1,47 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { MicCaptureMessage } from "./mic-capture-protocol";
+import type { MicCaptureCommand, MicCaptureMessage } from "./mic-capture-protocol";
 
 type Processor = {
-    port: { onmessage: ((event: { data: unknown }) => void) | null };
+    port: { onmessage: ((event: { data: MicCaptureCommand }) => void) | null };
     process: (inputs: Float32Array[][]) => boolean;
 };
 
+type Posted = { message: MicCaptureMessage; transfer: Transferable[] };
+
 let ProcessorCtor: new () => Processor;
 let registeredName: string;
-let posted: MicCaptureMessage[];
+let posted: Posted[];
 
 class FakeAudioWorkletProcessor {
     port = {
         onmessage: null,
-        postMessage: (message: MicCaptureMessage) => posted.push(message),
+        postMessage: (message: MicCaptureMessage, transfer: Transferable[] = []) =>
+            posted.push({ message, transfer }),
     };
 }
 
 const quantum = (start: number, length = 128) =>
     Float32Array.from({ length }, (_, index) => start + index);
 
-const stop = (processor: Processor) => processor.port.onmessage?.({ data: { type: "stop" } });
+const feed = (processor: Processor, frames: number, quantumFrames = 128) => {
+    for (let start = 0; start < frames; start += quantumFrames) {
+        processor.process([[quantum(start, Math.min(quantumFrames, frames - start))]]);
+    }
+};
 
-const chunks = () =>
-    posted.flatMap((message) => (message.type === "chunk" ? [Array.from(message.samples)] : []));
+const send = (processor: Processor, command: MicCaptureCommand) =>
+    processor.port.onmessage?.({ data: command });
+
+const chunkMessages = () =>
+    posted.flatMap(({ message, transfer }) =>
+        message.type === "chunk" ? [{ ...message, transfer }] : [],
+    );
+
+const chunkValues = () =>
+    chunkMessages().map(({ samples, length }) => Array.from(samples.subarray(0, length)));
+
+const range = (start: number, end: number) =>
+    Array.from({ length: end - start }, (_, index) => start + index);
 
 describe("mic capture processor", () => {
     beforeAll(async () => {
@@ -33,11 +51,11 @@ describe("mic capture processor", () => {
             ProcessorCtor = ctor;
         });
         await import("./mic-capture-processor");
-        vi.unstubAllGlobals();
     });
 
     beforeEach(() => {
         posted = [];
+        vi.stubGlobal("currentFrame", 0);
     });
 
     it("registers under the shared processor name", () => {
@@ -46,20 +64,72 @@ describe("mic capture processor", () => {
 
     it("posts a chunk every 2048 frames", () => {
         const processor = new ProcessorCtor();
-        for (let index = 0; index < 16; index += 1) {
-            expect(processor.process([[quantum(index * 128)]])).toBe(true);
+        feed(processor, 2048);
+
+        expect(chunkValues()).toEqual([range(0, 2048)]);
+    });
+
+    it("cuts chunks at 2048 frames when quanta do not divide it", () => {
+        const processor = new ProcessorCtor();
+        feed(processor, 2100, 100);
+
+        expect(chunkValues()).toEqual([range(0, 2048)]);
+        send(processor, { type: "stop" });
+        expect(chunkValues()).toEqual([range(0, 2048), range(2048, 2100)]);
+    });
+
+    it("transfers the chunk buffer instead of copying it", () => {
+        const processor = new ProcessorCtor();
+        feed(processor, 2048);
+
+        const [chunk] = chunkMessages();
+        expect(chunk.transfer).toEqual([chunk.samples.buffer]);
+    });
+
+    it("reuses the buffers sent back by the page", () => {
+        const processor = new ProcessorCtor();
+        for (let round = 0; round < 4; round += 1) {
+            const before = posted.length;
+            feed(processor, 2048 * 3);
+            for (const { message } of posted.slice(before)) {
+                if (message.type === "chunk") {
+                    send(processor, { type: "recycle", samples: message.samples });
+                }
+            }
         }
 
-        expect(chunks()).toEqual([Array.from({ length: 2048 }, (_, index) => index)]);
+        expect(chunkMessages()).toHaveLength(12);
+        expect(new Set(chunkMessages().map(({ samples }) => samples)).size).toBe(4);
+    });
+
+    it("ignores a recycled buffer of the wrong size", () => {
+        const processor = new ProcessorCtor();
+        const wrong = new Float32Array(10);
+        send(processor, { type: "recycle", samples: wrong });
+        feed(processor, 2048 * 5);
+
+        for (const { samples } of chunkMessages()) expect(samples).not.toBe(wrong);
+    });
+
+    it("reports the frame of the first captured sample once", () => {
+        const processor = new ProcessorCtor();
+        processor.process([[]]);
+        vi.stubGlobal("currentFrame", 4096);
+        feed(processor, 256);
+
+        expect(posted.filter(({ message }) => message.type === "start")).toEqual([
+            { message: { type: "start", frame: 4096 }, transfer: [] },
+        ]);
+        expect(posted[0].message.type).toBe("start");
     });
 
     it("flushes the partial chunk then ends on stop", () => {
         const processor = new ProcessorCtor();
-        processor.process([[quantum(0)]]);
-        stop(processor);
+        feed(processor, 128);
+        send(processor, { type: "stop" });
 
-        expect(chunks()).toEqual([Array.from(quantum(0))]);
-        expect(posted.at(-1)).toEqual({ type: "end" });
+        expect(chunkValues()).toEqual([range(0, 128)]);
+        expect(posted.at(-1)?.message).toEqual({ type: "end" });
         expect(processor.process([[quantum(128)]])).toBe(false);
     });
 
@@ -73,9 +143,9 @@ describe("mic capture processor", () => {
 
     it("ignores a second stop", () => {
         const processor = new ProcessorCtor();
-        stop(processor);
-        stop(processor);
+        send(processor, { type: "stop" });
+        send(processor, { type: "stop" });
 
-        expect(posted).toEqual([{ type: "end" }]);
+        expect(posted.map(({ message }) => message)).toEqual([{ type: "end" }]);
     });
 });
