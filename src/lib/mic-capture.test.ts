@@ -144,6 +144,21 @@ describe("mic capture", () => {
         expect(session.stop()).toBe(stopping);
     });
 
+    it("hands a copy of each chunk to the listener while capturing", async () => {
+        const { startMicCapture } = await loadModule();
+        const onChunk = vi.fn();
+        await startMicCapture(stream, onChunk);
+        const node = FakeAudioWorkletNode.last;
+
+        node.emitChunk([1, 2]);
+        node.emitChunk([3]);
+
+        expect(onChunk.mock.calls.map(([samples, rate]) => [Array.from(samples), rate])).toEqual([
+            [[1, 2], 48000],
+            [[3], 48000],
+        ]);
+    });
+
     it("sends each chunk buffer back to the processor", async () => {
         const { startMicCapture } = await loadModule();
         await startMicCapture(stream);

@@ -20,6 +20,8 @@ export type MicCapture = {
 
 export type MicCaptureSession = { stop: () => Promise<MicCapture> };
 
+export type MicChunkListener = (samples: Float32Array, sampleRate: number) => void;
+
 export class AudioWorkletUnsupportedError extends Error {
     constructor() {
         super("AudioWorklet is not supported");
@@ -63,7 +65,10 @@ const concat = (chunks: Float32Array[]) => {
 const send = (node: AudioWorkletNode, command: MicCaptureCommand, transfer: Transferable[] = []) =>
     node.port.postMessage(command, transfer);
 
-export async function startMicCapture(stream: MediaStream): Promise<MicCaptureSession> {
+export async function startMicCapture(
+    stream: MediaStream,
+    onChunk?: MicChunkListener,
+): Promise<MicCaptureSession> {
     await loadMicCaptureWorklet();
     const context = sharedAudioContext();
     context.resume().catch(() => undefined);
@@ -84,8 +89,10 @@ export async function startMicCapture(stream: MediaStream): Promise<MicCaptureSe
         if (message.type === "start") {
             startFrame = message.frame;
         } else if (message.type === "chunk") {
-            chunks.push(message.samples.slice(0, message.length));
+            const chunk = message.samples.slice(0, message.length);
+            chunks.push(chunk);
             send(node, { type: "recycle", samples: message.samples }, [message.samples.buffer]);
+            onChunk?.(chunk, context.sampleRate);
         } else {
             onEnd();
         }

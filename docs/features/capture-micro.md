@@ -29,7 +29,9 @@ fois, donc toujours brut. Conséquences :
   audio.
 - `src/lib/mic-capture-protocol.ts` : nom du processor, taille des blocs et messages échangés,
   partagés par les deux côtés.
-- `src/lib/mic-capture.ts` : côté page, `loadMicCaptureWorklet()` et `startMicCapture(stream)`.
+- `src/lib/mic-capture.ts` : côté page, `loadMicCaptureWorklet()` et `startMicCapture(stream, onChunk?)`.
+  `onChunk` reçoit une copie de chaque bloc pendant la prise, pour le pitch en direct (voir
+  [pitch-direct.md](pitch-direct.md)).
 - `src/hooks/use-take-capture.ts` (`useTakeCapture`) : pilote la capture selon le statut de la prise.
 
 ## Processor

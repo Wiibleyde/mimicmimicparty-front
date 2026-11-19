@@ -4,6 +4,7 @@ import {
     AudioWorkletUnsupportedError,
     loadMicCaptureWorklet,
     type MicCapture,
+    type MicChunkListener,
     startMicCapture,
 } from "@/lib/mic-capture";
 import { errorReporter } from "@/lib/sentry";
@@ -37,9 +38,15 @@ const startRecorder = (stream: MediaStream): TakeRecorderSession | null => {
     }
 };
 
-export function useTakeCapture(stream: MediaStream | null, status: TakeStatus): TakeCapture | null {
+export function useTakeCapture(
+    stream: MediaStream | null,
+    status: TakeStatus,
+    onChunk?: MicChunkListener,
+): TakeCapture | null {
     const [capture, setCapture] = useState<TakeCapture | null>(null);
     const pendingCapture = useRef<Promise<TakeCapture> | null>(null);
+    const onChunkRef = useRef(onChunk);
+    onChunkRef.current = onChunk;
 
     useEffect(() => {
         loadMicCaptureWorklet().catch(() => undefined);
@@ -47,7 +54,9 @@ export function useTakeCapture(stream: MediaStream | null, status: TakeStatus): 
 
     useEffect(() => {
         if (status !== "recording" || !stream) return;
-        const session = startMicCapture(stream);
+        const session = startMicCapture(stream, (samples, sampleRate) =>
+            onChunkRef.current?.(samples, sampleRate),
+        );
         const recorder = startRecorder(stream);
         return () => {
             const pcm = session.then((started) => started.stop()).catch(reportFailure);
