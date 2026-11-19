@@ -53,7 +53,10 @@ export type PhaseRound = {
     skippedIds: string[];
     revealOrder: string[];
     revealedPlayerId: string | null;
-    /** Chemin relatif du MP3 de la prise révélée, à préfixer par l'URL de l'API. */
+    /**
+     * Chemin relatif du MP3 de la prise révélée, à préfixer par l'URL de l'API.
+     * `null` hors `reveal`, ou si le joueur révélé n'a pas envoyé d'audio : le reveal n'affiche alors que le score.
+     */
     takeUrl: string | null;
     revealedScore: TakeScore | null;
     scores: Record<string, number>;

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { parseServerMessage } from "./protocol";
+import {
+    type LeaderboardEntry,
+    type PhaseChange,
+    parseServerMessage,
+    type RoundResults,
+} from "./protocol";
 
 describe("parseServerMessage", () => {
     it("parses a known server message", () => {
@@ -28,7 +33,7 @@ describe("parseServerMessage", () => {
                 scores: {},
             },
             deadline: 1_000,
-        };
+        } satisfies PhaseChange;
         expect(parseServerMessage(JSON.stringify({ type: "phase_changed", payload }))).toEqual({
             type: "phase_changed",
             payload,
@@ -61,7 +66,7 @@ describe("parseServerMessage", () => {
                 scores: { p2: 72 },
             },
             deadline: 9_000,
-        };
+        } satisfies PhaseChange;
         expect(parseServerMessage(JSON.stringify({ type: "phase_changed", payload }))).toEqual({
             type: "phase_changed",
             payload,
@@ -75,7 +80,7 @@ describe("parseServerMessage", () => {
                 p1: { total: 64, pitch: 70, rhythm: 50 },
                 p2: { total: 0, pitch: null, rhythm: null },
             },
-        };
+        } satisfies RoundResults;
         expect(parseServerMessage(JSON.stringify({ type: "round_results", payload }))).toEqual({
             type: "round_results",
             payload,
@@ -88,7 +93,7 @@ describe("parseServerMessage", () => {
                 { playerId: "p1", total: 140, bestRound: 80, rank: 1 },
                 { playerId: "p2", total: 90, bestRound: 64, rank: 2 },
             ],
-        };
+        } satisfies { entries: LeaderboardEntry[] };
         expect(parseServerMessage(JSON.stringify({ type: "leaderboard", payload }))).toEqual({
             type: "leaderboard",
             payload,
