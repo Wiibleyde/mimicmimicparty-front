@@ -2,10 +2,14 @@ import { describe, expect, it } from "vitest";
 import type { LeaderboardEntry, RoomPlayer } from "@/lib/ws/protocol";
 import { toFinalRanking } from "./final-ranking";
 
-const player = (id: string, nickname: string): RoomPlayer => ({
+const player = (
+    id: string,
+    nickname: string,
+    color: RoomPlayer["color"] = "chart-3",
+): RoomPlayer => ({
     id,
     nickname,
-    color: "chart-3",
+    color,
     lobbyReady: false,
     connected: true,
 });
@@ -21,13 +25,13 @@ describe("toFinalRanking", () => {
     it("keeps the leaderboard order and ranks with the room nicknames", () => {
         const ranking = toFinalRanking(
             [entry("b", 300, 1), entry("a", 300, 1), entry("c", 10, 3)],
-            [player("a", "Léa"), player("b", "Tom"), player("c", "Inès")],
+            [player("a", "Léa", "chart-1"), player("b", "Tom", "chart-2"), player("c", "Inès")],
             "a",
         );
 
         expect(ranking).toEqual([
-            { id: "b", nickname: "Tom", color: "chart-3", total: 300, rank: 1, isSelf: false },
-            { id: "a", nickname: "Léa", color: "chart-3", total: 300, rank: 1, isSelf: true },
+            { id: "b", nickname: "Tom", color: "chart-2", total: 300, rank: 1, isSelf: false },
+            { id: "a", nickname: "Léa", color: "chart-1", total: 300, rank: 1, isSelf: true },
             { id: "c", nickname: "Inès", color: "chart-3", total: 10, rank: 3, isSelf: false },
         ]);
     });

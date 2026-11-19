@@ -181,6 +181,14 @@ function LobbyPage() {
 
     const handleServerMessage = useCallback(
         (message: ServerMessage) => {
+            const resetForNextGame = () => {
+                setReplaying(false);
+                setReplayError(null);
+                setStartError(null);
+                setLeaderboard([]);
+                setReady(false);
+                setStoredReady(roomCode, you, false);
+            };
             switch (message.type) {
                 case "players_updated":
                     applyRoomState(message.payload);
@@ -202,11 +210,7 @@ function LobbyPage() {
                     setGame(message.payload);
                     setStarting(false);
                     if (previousPhase === "finished" && message.payload.phase === "lobby") {
-                        setReplaying(false);
-                        setReplayError(null);
-                        setLeaderboard([]);
-                        setReady(false);
-                        setStoredReady(roomCode, you, false);
+                        resetForNextGame();
                     }
                     break;
                 }
@@ -218,6 +222,13 @@ function LobbyPage() {
                     break;
                 case "welcome":
                     markTokenConsumed(roomCode);
+                    // Le back n'envoie pas phase_changed à la reconnexion en lobby : un play_again
+                    // reçu pendant la coupure ne serait jamais vu.
+                    if (gamePhaseRef.current === "finished") {
+                        gamePhaseRef.current = null;
+                        setGame(null);
+                        resetForNextGame();
+                    }
                     break;
                 case "error": {
                     if (message.payload.code === "INVALID_SESSION") {
@@ -227,10 +238,11 @@ function LobbyPage() {
                         break;
                     }
                     if (gamePhaseRef.current === "finished") {
-                        setReplaying(false);
-                        setReplayError(
-                            REPLAY_ERROR_MESSAGES[message.payload.code] ?? message.payload.message,
-                        );
+                        const replayError = REPLAY_ERROR_MESSAGES[message.payload.code];
+                        if (replayError) {
+                            setReplaying(false);
+                            setReplayError(replayError);
+                        }
                         break;
                     }
                     const description = startErrorMessage(
