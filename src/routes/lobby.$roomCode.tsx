@@ -26,6 +26,7 @@ import { useDeadlineDuration } from "@/hooks/use-deadline-duration";
 import { useRoundPlayback } from "@/hooks/use-round-playback";
 import { useSoundPreload } from "@/hooks/use-sound-preload";
 import { type ConnectionStatus, useWebSocket } from "@/hooks/useWebSocket";
+import { TakeUploadError, uploadTake } from "@/lib/api/takes";
 import { apiUrl } from "@/lib/api/url";
 import { sharedAudioContext } from "@/lib/audio-context";
 import { toFinalRanking } from "@/lib/final-ranking";
@@ -41,6 +42,7 @@ import { paths } from "@/lib/paths";
 import { DEFAULT_ROUNDS } from "@/lib/rounds";
 import { EMPTY_STANDINGS, type ScoreBoardRow, type Standings, scoreBoard } from "@/lib/score-board";
 import { errorReporter } from "@/lib/sentry";
+import type { TakeAudio } from "@/lib/take-recorder";
 import { cn } from "@/lib/utils";
 import type {
     ClientMessage,
@@ -112,6 +114,11 @@ const PLAYER_CONNECTION_TOAST_MS = 4000;
 
 const FALLBACK_IMITATING_SECONDS = 15;
 
+const TAKE_UPLOAD_WAIT_MS = 1500;
+
+const imitatingRoundId = (game: PhaseChange | null) =>
+    game?.phase === "imitating" ? game.round?.id : undefined;
+
 const WAIT_INDICATOR_BAR_HEIGHTS = [6, 20, 9, 9, 8, 14];
 
 const WS_URL = import.meta.env.VITE_WS_URL ?? "ws://localhost:3000/ws";
@@ -162,6 +169,7 @@ function LobbyPage() {
     const roomStateRef = useRef<RoomState | null>(null);
     const gameRef = useRef<PhaseChange | null>(null);
     const submittedRoundRef = useRef<string | null>(null);
+    const takeUploadRef = useRef<{ roundId: string; settled: Promise<unknown> } | null>(null);
     const nickname = pseudo ?? "Toi";
     const playerColor = color ?? "chart-1";
 
@@ -193,11 +201,39 @@ function LobbyPage() {
         }
     }, [connectionStatus]);
 
+    const uploadTakeAudio = useCallback(
+        (audio: TakeAudio) => {
+            const roundId = imitatingRoundId(gameRef.current);
+            if (!roundId || !sessionToken) return;
+            const upload = uploadTake({ code: roomCode, roundId, sessionToken, audio }).catch(
+                (error: unknown) => {
+                    errorReporter.warn("Take audio not uploaded", {
+                        roundId,
+                        code: error instanceof TakeUploadError ? error.code : "UNKNOWN",
+                    });
+                },
+            );
+            takeUploadRef.current = {
+                roundId,
+                settled: Promise.race([
+                    upload,
+                    new Promise((resolve) => setTimeout(resolve, TAKE_UPLOAD_WAIT_MS)),
+                ]),
+            };
+        },
+        [roomCode, sessionToken],
+    );
+
     const submitImitation = useCallback(
-        (features: SoundFeatures) => {
-            const game = gameRef.current;
-            const roundId = game?.phase === "imitating" ? game.round?.id : undefined;
+        async (features: SoundFeatures) => {
+            const roundId = imitatingRoundId(gameRef.current);
             if (!roundId) return;
+            const upload = takeUploadRef.current;
+            if (upload?.roundId === roundId) await upload.settled;
+            if (imitatingRoundId(gameRef.current) !== roundId) {
+                errorReporter.warn("Imitation not sent: phase over", { roundId });
+                return;
+            }
             if (!send(imitationSubmittedMessage(roundId, features))) {
                 errorReporter.warn("Imitation not sent: connection closed", { roundId });
                 return;
@@ -242,6 +278,7 @@ function LobbyPage() {
                     gameRef.current = message.payload;
                     if (message.payload.phase === "loading" || message.payload.phase === "lobby") {
                         submittedRoundRef.current = null;
+                        takeUploadRef.current = null;
                     }
                     setGame(message.payload);
                     setStarting(false);
@@ -498,7 +535,7 @@ function LobbyPage() {
                     deadline={imitatingDeadline}
                     serverNow={connection.serverNow}
                     players={scorePlayers}
-                    onImitation={submitImitation}
+                    onImitation={{ onAudio: uploadTakeAudio, onFeatures: submitImitation }}
                 />
             ) : game && game.phase === "loading" ? (
                 <RoundLoadingScreen

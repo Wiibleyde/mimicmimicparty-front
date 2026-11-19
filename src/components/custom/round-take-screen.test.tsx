@@ -30,7 +30,7 @@ describe("RoundTakeScreen", () => {
                 deadline={null}
                 serverNow={Date.now}
                 players={[{ name: "Toi", score: 0 }]}
-                onImitation={vi.fn()}
+                onImitation={{ onAudio: vi.fn(), onFeatures: vi.fn() }}
             />,
         );
 

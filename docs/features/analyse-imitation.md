@@ -75,9 +75,9 @@ Une fois à la fin de la prise, dans Chromium sur PC portable : environ 145 ms p
 
 Branché dans l'écran de manche G-2 (SCRUM-431) :
 
-1. `useTakeRecording` expose la capture de `useTakeCapture` une fois la prise terminée. Elle arrive de façon asynchrone (arrêt du worklet), après l'affichage de « prise terminée » : l'analyse ne fige donc pas cette transition.
-2. `useImitationSubmission` (`src/hooks/use-imitation-submission.ts`) l'analyse avec `extractImitationFeatures` et passe les features à `onImitation`, une seule fois par prise. Rien n'est passé pour une capture vide, ni si l'écran est démonté avant la fin de l'analyse (phase terminée). Une erreur d'analyse remonte à Sentry.
-3. Le lobby envoie `imitationSubmittedMessage(roundId, features)` avec l'id de la manche en cours, seulement si la phase est encore `imitating`. Un joueur exclu de la manche (`skippedIds`) ne voit pas G-2 et n'envoie donc rien (voir [manche-g1-g2.md](manche-g1-g2.md#joueur-exclu-de-la-manche)).
+1. `useTakeRecording` expose la capture de `useTakeCapture` une fois la prise terminée : la capture PCM et le fichier audio de `MediaRecorder` (voir [enregistrement-prise.md](enregistrement-prise.md)). Elle arrive de façon asynchrone (arrêt du worklet), après l'affichage de « prise terminée » : l'analyse ne fige donc pas cette transition.
+2. `useImitationSubmission` (`src/hooks/use-imitation-submission.ts`) passe d'abord l'audio à `onImitation.onAudio`, qui lance son envoi en HTTP, puis analyse la capture PCM avec `extractImitationFeatures` et passe les features à `onImitation.onFeatures`, une seule fois par prise. Rien n'est passé pour une capture vide, ni si l'écran est démonté avant la fin de l'analyse (phase terminée). Une erreur d'analyse remonte à Sentry.
+3. Le lobby attend la fin de l'envoi de l'audio (1,5 s au plus, voir [enregistrement-prise.md](enregistrement-prise.md#envoi)), puis envoie `imitationSubmittedMessage(roundId, features)` avec l'id de la manche en cours, seulement si la phase est encore `imitating`. Un joueur exclu de la manche (`skippedIds`) ne voit pas G-2 et n'envoie donc rien (voir [manche-g1-g2.md](manche-g1-g2.md#joueur-exclu-de-la-manche)).
 
 ### Délai de grâce après la fin de la phase
 
@@ -88,8 +88,5 @@ La prise s'arrête au plus tard à la `deadline` de `imitating`, puis il faut en
 Ils remontent à Sentry en `warning` :
 
 - `Imitation not sent: connection closed` : `send` a échoué (WebSocket fermé), les features sont perdues.
+- `Imitation not sent: phase over` : la phase `imitating` de ce round s'est terminée pendant l'attente de l'envoi de l'audio.
 - `Imitation refused` (tags `roundId`, `code`) : le back a répondu par une `error` `INVALID_PHASE`, `ROUND_NOT_FOUND` ou `PLAYER_SKIPPED` après un envoi. Le protocole ne relie pas une `error` au message qui l'a causée : le lobby retient le dernier round envoyé (`submittedRoundRef`) jusqu'à la phase `loading` suivante, et lui attribue ces codes. Le front n'envoie pas d'autre message qui renvoie ces codes entre la fin de `imitating` et le `loading` suivant.
-
-### Reste à faire
-
-L'envoi du fichier audio en HTTP (`POST /rooms/{code}/rounds/{roundId}/take`, voir `prise-joueur.md`), avant `imitation_submitted`, viendra avec l'enregistrement `MediaRecorder` (SCRUM-44). Sans lui, le reveal n'affiche que le score.

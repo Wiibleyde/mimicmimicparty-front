@@ -84,8 +84,9 @@ lever une erreur.
   attendre le réseau au clic.
 - La capture démarre quand la prise passe à `recording` (en même temps que la piste est activée) et
   s'arrête quand elle en sort.
-- Prise terminée (`done`) : la capture est exposée par `useTakeCapture`. Prise annulée (`idle`,
-  micro perdu) : elle est jetée.
+- Prise terminée (`done`) : la capture est exposée par `useTakeCapture`, avec le fichier de
+  `MediaRecorder` démarré en même temps (voir [enregistrement-prise.md](enregistrement-prise.md)).
+  Prise annulée (`idle`, micro perdu) : elle est jetée.
 - Quitter la page pendant la prise arrête la capture.
 - AudioWorklet non supporté : avertissement Sentry, la prise se déroule sans capture. Autre échec du
   démarrage : erreur Sentry, même conséquence.
@@ -93,5 +94,6 @@ lever une erreur.
 ## Utilisation de la capture
 
 La capture PCM sert à calculer les `features` d'`imitation_submitted` (pitch et attaques, au format
-`SoundFeatures`), voir [analyse-imitation.md](analyse-imitation.md). Elle n'est pas envoyée telle quelle : le fichier audio de la prise, attendu en HTTP
-par le back, vient d'un `MediaRecorder` sur le même flux (voir [prise-joueur.md](prise-joueur.md)).
+`SoundFeatures`), voir [analyse-imitation.md](analyse-imitation.md). Elle n'est pas envoyée telle
+quelle : le fichier audio de la prise, attendu en HTTP par le back, vient d'un `MediaRecorder` sur un
+clone du même flux (voir [enregistrement-prise.md](enregistrement-prise.md)).
