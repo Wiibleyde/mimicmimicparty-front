@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { useToastManager } from "@/components/ui/toast";
 import { useCountdown } from "@/hooks/use-countdown";
 import { useDeadlineDuration } from "@/hooks/use-deadline-duration";
+import { preloadReferencePitch } from "@/hooks/use-reference-pitch";
 import { useRoundPlayback } from "@/hooks/use-round-playback";
 import { useSoundPreload } from "@/hooks/use-sound-preload";
 import { type ConnectionStatus, useWebSocket } from "@/hooks/useWebSocket";
@@ -115,6 +116,8 @@ const PLAYER_CONNECTION_TOAST_MS = 4000;
 
 const FALLBACK_IMITATING_SECONDS = 15;
 
+const SHOW_REFERENCE_PITCH = true;
+
 const imitatingRoundId = (game: PhaseChange | null) =>
     game?.phase === "imitating" ? game.round?.id : undefined;
 
@@ -192,6 +195,15 @@ function LobbyPage() {
         if (loadingRound?.id !== preload.roundId) return;
         send({ type: "ready", payload: { roundId: preload.roundId } });
     }, [preload.status, preload.roundId, loadingRound?.id, connectionStatus, send]);
+
+    const listeningSoundId = listeningRound?.soundId ?? null;
+    const listeningSoundUrl = listeningRound?.soundUrl ?? null;
+    useEffect(() => {
+        if (!SHOW_REFERENCE_PITCH || playback.status !== "playing") return;
+        if (listeningSoundId && listeningSoundUrl) {
+            preloadReferencePitch(listeningSoundId, listeningSoundUrl);
+        }
+    }, [playback.status, listeningSoundId, listeningSoundUrl]);
 
     useEffect(() => {
         if (connectionStatus !== "open") {
@@ -532,6 +544,12 @@ function LobbyPage() {
                     deadline={imitatingDeadline}
                     serverNow={connection.serverNow}
                     players={scorePlayers}
+                    sound={
+                        game.round?.soundId && game.round.soundUrl
+                            ? { id: game.round.soundId, url: game.round.soundUrl }
+                            : null
+                    }
+                    showReferencePitch={SHOW_REFERENCE_PITCH}
                     onImitation={{ onAudio: uploadTakeAudio, onFeatures: submitImitation }}
                 />
             ) : game && game.phase === "loading" ? (

@@ -1,11 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import PageLayout from "@/components/custom/pagelayout";
+import PitchCurve from "@/components/custom/pitch-curve";
 import Score, { type ScorePlayer } from "@/components/custom/score";
 import TakeScreen from "@/components/custom/take-screen";
 import VoiceChat from "@/components/custom/voicechat";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { type ImitationHandlers, useImitationSubmission } from "@/hooks/use-imitation-submission";
+import { useReferencePitch } from "@/hooks/use-reference-pitch";
 import { useTakeRecording } from "@/hooks/use-take-recording";
 
 const WAVEFORM_BAR_COUNT = 40;
@@ -18,6 +20,8 @@ type RoundTakeScreenProps = {
     deadline: number | null;
     serverNow: () => number;
     players: ScorePlayer[];
+    sound: { id: string; url: string } | null;
+    showReferencePitch: boolean;
     onImitation: ImitationHandlers;
 };
 
@@ -29,11 +33,26 @@ const RoundTakeScreen = ({
     deadline,
     serverNow,
     players,
+    sound,
+    showReferencePitch,
     onImitation,
 }: RoundTakeScreenProps) => {
-    const { status, elapsedSeconds, capture, waveform, errorMessage, starting, onStart, onStop } =
-        useTakeRecording(maxSeconds, WAVEFORM_BAR_COUNT, deadline, serverNow);
+    const {
+        status,
+        elapsedSeconds,
+        capture,
+        pitchTrack,
+        waveform,
+        errorMessage,
+        starting,
+        onStart,
+        onStop,
+    } = useTakeRecording(maxSeconds, WAVEFORM_BAR_COUNT, deadline, serverNow);
     useImitationSubmission(capture, onImitation);
+    const referencePitch = useReferencePitch(
+        showReferencePitch ? (sound?.id ?? null) : null,
+        sound?.url ?? null,
+    );
 
     return (
         <PageLayout
@@ -66,6 +85,14 @@ const RoundTakeScreen = ({
                 starting={starting}
                 onStart={onStart}
                 onStop={onStop}
+                pitchCurve={
+                    <PitchCurve
+                        track={pitchTrack}
+                        reference={referencePitch}
+                        durationSeconds={maxSeconds}
+                        live={status === "recording" || (status === "done" && capture === null)}
+                    />
+                }
             />
             <VoiceChat
                 enabled={false}

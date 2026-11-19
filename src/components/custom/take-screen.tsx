@@ -18,6 +18,7 @@ interface TakeScreenProps {
     starting?: boolean;
     onStart: () => void;
     onStop: () => void;
+    pitchCurve?: React.ReactNode;
 }
 
 const BUTTON_LABELS: Record<TakeStatus, string> = {
@@ -36,6 +37,7 @@ const TakeScreen = ({
     starting = false,
     onStart,
     onStop,
+    pitchCurve,
 }: TakeScreenProps) => {
     const progress = maxSeconds > 0 ? Math.min(elapsedSeconds / maxSeconds, 1) : 0;
     const bars = levels.map((level) => Math.max(MIN_BAR_HEIGHT, level * MAX_BAR_HEIGHT));
@@ -81,6 +83,7 @@ const TakeScreen = ({
                     playedClassName="bg-chart-4"
                     className="h-14 max-w-130 lg:h-14"
                 />
+                {pitchCurve}
                 <div
                     role="progressbar"
                     aria-label="Progression de la prise"

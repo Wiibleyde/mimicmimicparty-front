@@ -11,6 +11,7 @@ vi.mock("@/hooks/use-take-recording", () => ({
         status: "idle",
         elapsedSeconds: 0,
         capture: null,
+        pitchTrack: { push: vi.fn(), points: () => [] },
         waveform: [],
         errorMessage: null,
         starting: false,
@@ -30,6 +31,8 @@ describe("RoundTakeScreen", () => {
                 deadline={null}
                 serverNow={Date.now}
                 players={[{ name: "Toi", score: 0 }]}
+                sound={null}
+                showReferencePitch
                 onImitation={{ onAudio: vi.fn(), onFeatures: vi.fn() }}
             />,
         );

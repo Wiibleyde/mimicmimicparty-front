@@ -10,6 +10,7 @@ L'écran `/take` s'affiche quand c'est le tour du joueur d'imiter le son. Il est
 - `useTakeWaveform` : dessine la waveform au fil de la prise. La durée est découpée en autant de tranches que de barres, chaque barre garde le pic de niveau (max des niveaux du micro) mesuré pendant sa tranche, la tranche étant calculée depuis l'instant de départ. Les barres futures restent à plat, et la forme finale reste affichée une fois la prise terminée.
 - `useTakeCapture` : enregistre le flux brut du micro pendant la prise via un `AudioWorklet` (voir [capture-micro.md](capture-micro.md)) et, en parallèle, un fichier audio compressé via `MediaRecorder` (voir [enregistrement-prise.md](enregistrement-prise.md)).
 - `useImitationSubmission` : en manche (G-2), une fois la prise terminée, passe l'audio à `onImitation.onAudio` (envoyé en HTTP par le lobby) puis analyse la capture et passe ses features à `onImitation.onFeatures`, que le lobby envoie dans `imitation_submitted`, voir [analyse-imitation.md](analyse-imitation.md#envoi).
+- `PitchCurve` : en manche (G-2), courbe de la hauteur de la voix en direct, avec celle du son à imiter, voir [pitch-direct.md](pitch-direct.md).
 - `Score` et `VoiceChat` : panneau des scores partagé avec les autres écrans de partie.
 
 ## Règles

@@ -74,8 +74,29 @@ describe("useTakeCapture", () => {
         const { rerender } = renderCapture("idle");
         rerender({ status: "recording", micStream: stream });
 
-        expect(startMicCapture).toHaveBeenCalledWith(stream);
+        expect(startMicCapture).toHaveBeenCalledWith(stream, expect.any(Function));
         expect(startTakeRecorder).toHaveBeenCalledWith(stream);
+    });
+
+    it("forwards the capture chunks to the latest listener", () => {
+        const first = vi.fn();
+        const latest = vi.fn();
+        const { rerender } = renderHook(
+            ({ onChunk }) => useTakeCapture(stream, "recording", onChunk),
+            { initialProps: { onChunk: first } },
+        );
+        rerender({ onChunk: latest });
+        const forward = startMicCapture.mock.calls[0]?.[1] as (
+            samples: Float32Array,
+            sampleRate: number,
+        ) => void;
+        const chunk = Float32Array.of(0.1, 0.2);
+
+        forward(chunk, 48_000);
+
+        expect(startMicCapture).toHaveBeenCalledOnce();
+        expect(first).not.toHaveBeenCalled();
+        expect(latest).toHaveBeenCalledWith(chunk, 48_000);
     });
 
     it("waits for the stream before capturing", () => {

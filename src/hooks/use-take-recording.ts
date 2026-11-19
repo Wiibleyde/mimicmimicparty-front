@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMicLevel } from "@/hooks/use-mic-level";
 import { useTakeCapture } from "@/hooks/use-take-capture";
 import { useTakeTimer } from "@/hooks/use-take-timer";
 import { useTakeWaveform } from "@/hooks/use-take-waveform";
+import { createLivePitchTrack } from "@/lib/live-pitch";
 
 /** Orchestre micro, chrono et waveform d'une prise (voir `prise-joueur.md`). */
 export function useTakeRecording(
@@ -26,7 +27,16 @@ export function useTakeRecording(
     });
     const [startRequested, setStartRequested] = useState(false);
 
-    const capture = useTakeCapture(mic.stream, status);
+    // biome-ignore lint/correctness/useExhaustiveDependencies: une piste neuve à chaque prise (nouveau `startedAt`)
+    const pitchTrack = useMemo(() => createLivePitchTrack(), [startedAt]);
+    const pitchTrackRef = useRef(pitchTrack);
+    pitchTrackRef.current = pitchTrack;
+    const onChunk = useCallback(
+        (samples: Float32Array, sampleRate: number) =>
+            pitchTrackRef.current.push(samples, sampleRate),
+        [],
+    );
+    const capture = useTakeCapture(mic.stream, status, onChunk);
 
     const { stream, setEnabled } = mic;
     useEffect(() => {
@@ -54,6 +64,7 @@ export function useTakeRecording(
         status,
         elapsedSeconds,
         capture,
+        pitchTrack,
         waveform,
         errorMessage: mic.errorMessage,
         starting: startRequested || mic.status === "prompting",
