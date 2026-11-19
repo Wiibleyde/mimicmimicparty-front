@@ -38,7 +38,7 @@ Variables (*Environment variables* de la stack Portainer, environnement ou fichi
 
 | Variable             | Défaut                                                   | Rôle                                             |
 | -------------------- | -------------------------------------------------------- | ------------------------------------------------ |
-| `FRONT_IMAGE`        | `ghcr.io/mimicmimicparty/mimicmimicparty-front:latest`   | Image du front. Garder `latest` pour que Watchtower déploie les releases |
+| `FRONT_IMAGE`        | `ghcr.io/wiibleyde/mimicmimicparty-front:latest`   | Image du front. Garder `latest` pour que Watchtower déploie les releases |
 | `WATCHTOWER_INTERVAL`| `300`                                                    | Intervalle de vérification de GHCR, en secondes  |
 | `GHCR_USER`          | Obligatoire                                              | Compte GitHub utilisé par Watchtower pour lire GHCR |
 | `GHCR_TOKEN`         | Obligatoire                                              | Jeton `read:packages` de ce compte               |
@@ -59,11 +59,11 @@ Watchtower ne revient pas en arrière : il suit `latest`. Pour annuler une relea
 
 ```bash
 docker buildx imagetools create \
-  --tag ghcr.io/mimicmimicparty/mimicmimicparty-front:latest \
-  ghcr.io/mimicmimicparty/mimicmimicparty-front:<version précédente>
+  --tag ghcr.io/wiibleyde/mimicmimicparty-front:latest \
+  ghcr.io/wiibleyde/mimicmimicparty-front:<version précédente>
 ```
 
-Pour figer le serveur sur une version précise sans attendre, utiliser `FRONT_IMAGE=ghcr.io/mimicmimicparty/mimicmimicparty-front:X.Y.Z`. Watchtower ne remplace pas une image à tag fixe tant que ce tag ne change pas.
+Pour figer le serveur sur une version précise sans attendre, utiliser `FRONT_IMAGE=ghcr.io/wiibleyde/mimicmimicparty-front:X.Y.Z`. Watchtower ne remplace pas une image à tag fixe tant que ce tag ne change pas.
 
 ## Mise à jour de Watchtower
 

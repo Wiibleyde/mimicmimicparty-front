@@ -3,7 +3,7 @@ name: mimicmimicparty-front-prod
 services:
   front:
     container_name: mimicmimicparty-front
-    image: ${FRONT_IMAGE:-ghcr.io/mimicmimicparty/mimicmimicparty-front:latest}
+    image: ${FRONT_IMAGE:-ghcr.io/wiibleyde/mimicmimicparty-front:latest}
     restart: unless-stopped
     labels:
       com.centurylinklabs.watchtower.enable: "true"
