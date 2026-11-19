@@ -1,14 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 import PageLayout from "@/components/custom/pagelayout";
 import Score, { type ScorePlayer } from "@/components/custom/score";
 import TakeScreen from "@/components/custom/take-screen";
 import VoiceChat from "@/components/custom/voicechat";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useMicLevel } from "@/hooks/use-mic-level";
-import { useTakeTimer } from "@/hooks/use-take-timer";
-import { useTakeWaveform } from "@/hooks/use-take-waveform";
+import { useTakeRecording } from "@/hooks/use-take-recording";
 
 export const Route = createFileRoute("/take")({
     component: TakePage,
@@ -40,45 +37,8 @@ const players: ScorePlayer[] = [
 ];
 
 function TakePage() {
-    const { status, startedAt, elapsedSeconds, start, stop, reset } =
-        useTakeTimer(MAX_TAKE_SECONDS);
-    const mic = useMicLevel(WAVEFORM_BAR_COUNT);
-    const waveform = useTakeWaveform({
-        status,
-        startedAt,
-        maxSeconds: MAX_TAKE_SECONDS,
-        levels: mic.levels,
-        barCount: WAVEFORM_BAR_COUNT,
-    });
-
-    const [startRequested, setStartRequested] = useState(false);
-
-    const handleStart = () => {
-        setStartRequested(true);
-        mic.request();
-    };
-
-    const { stream, setEnabled } = mic;
-    useEffect(() => {
-        if (!stream) return;
-        setEnabled(status === "recording");
-        return () => setEnabled(false);
-    }, [status, stream, setEnabled]);
-
-    useEffect(() => {
-        if (!startRequested) return;
-        if (mic.status === "granted") {
-            start();
-            setStartRequested(false);
-        } else if (mic.status === "denied" || mic.status === "error") {
-            setStartRequested(false);
-        }
-    }, [startRequested, mic.status, start]);
-
-    // Micro perdu pendant la prise : on l'annule pour que le joueur puisse la relancer.
-    useEffect(() => {
-        if (status === "recording" && mic.status !== "granted") reset();
-    }, [status, mic.status, reset]);
+    const { status, elapsedSeconds, waveform, errorMessage, starting, onStart, onStop } =
+        useTakeRecording(MAX_TAKE_SECONDS, WAVEFORM_BAR_COUNT);
 
     return (
         <PageLayout
@@ -109,10 +69,10 @@ function TakePage() {
                 maxSeconds={MAX_TAKE_SECONDS}
                 levels={waveform}
                 echoFrom="Tom"
-                errorMessage={mic.errorMessage}
-                starting={startRequested || mic.status === "prompting"}
-                onStart={handleStart}
-                onStop={stop}
+                errorMessage={errorMessage}
+                starting={starting}
+                onStart={onStart}
+                onStop={onStop}
             />
             <VoiceChat
                 enabled={false}

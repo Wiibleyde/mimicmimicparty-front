@@ -9,11 +9,11 @@ Avant chaque manche, chaque joueur télécharge et décode le son, puis prévien
 3. Tous les joueurs passent sur l'écran de chargement (`RoundLoadingScreen`) et le son est préchargé (`useSoundPreload`).
 4. Une fois le son décodé, le front envoie `ready { roundId }`. Il le renvoie à la reconnexion, le serveur ignore les doublons.
 5. `ready_progress { ready, total }` met à jour la barre « x joueurs prêts sur N ».
-6. Quand tout le monde est prêt (ou au délai maximum), le serveur envoie `phase_changed` (`listening`) : l'écran affiche « C'est parti ! ». Le serveur n'envoie pas de `ready_progress` final, le décompte est donc masqué une fois la manche démarrée.
+6. Quand tout le monde est prêt (ou au délai maximum), le serveur envoie `phase_changed` (`listening`) : le front passe sur l'écran d'écoute (`RoundListeningScreen`) et lance la lecture synchronisée du son, voir [lecture-synchronisee.md](lecture-synchronisee.md) (SCRUM-39). Le serveur n'envoie pas de `ready_progress` final, le décompte est donc masqué une fois la manche démarrée.
 
 À l'expiration du délai, les joueurs pas prêts sont exclus du round : leurs ids sont dans `round.skippedIds`, et leurs `imitation_submitted` et `playback_started` sont refusés avec l'erreur `PLAYER_SKIPPED`. Le front ne gère pas encore ce cas : `skippedIds` n'est pas lu et l'erreur est ignorée, un joueur exclu ne voit donc rien.
 
-L'écran de chargement s'affiche dans la route du lobby (`/lobby/$roomCode`) : le WebSocket y reste ouvert, et le token de connexion est à usage unique côté back. L'écran d'écoute (G-1) prendra le relais avec SCRUM-39.
+L'écran de chargement s'affiche dans la route du lobby (`/lobby/$roomCode`) : le WebSocket y reste ouvert, et le token de connexion est à usage unique côté back.
 
 ## Préchargement
 
@@ -47,5 +47,5 @@ Les erreurs renvoyées après `start_game` s'affichent dans un bandeau « Imposs
 
 ## Limites
 
-- Après la manche, l'écran reste sur « C'est parti ! » jusqu'au chargement de la manche suivante, y compris en fin de partie : les écrans d'écoute, de prise, de résultat et de classement sont branchés par d'autres tickets (SCRUM-39, SCRUM-51...).
+- Après l'écoute, l'écran reste sur l'écran de chargement (« C'est parti ! ») jusqu'au chargement de la manche suivante, y compris en fin de partie : les écrans de prise, de résultat et de classement sont branchés par d'autres tickets (SCRUM-51...).
 - Une reconnexion pendant la partie échoue, comme dans le lobby : le token WebSocket est à usage unique (voir `connexion-perdue.md`).

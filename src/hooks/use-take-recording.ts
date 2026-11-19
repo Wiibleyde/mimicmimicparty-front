@@ -1,0 +1,47 @@
+import { useEffect, useState } from "react";
+import { useMicLevel } from "@/hooks/use-mic-level";
+import { useTakeTimer } from "@/hooks/use-take-timer";
+import { useTakeWaveform } from "@/hooks/use-take-waveform";
+
+/** Orchestre micro, chrono et waveform d'une prise (voir `prise-joueur.md`). */
+export function useTakeRecording(maxSeconds: number, barCount: number) {
+    const { status, elapsedSeconds, start, stop, reset } = useTakeTimer(maxSeconds);
+    const mic = useMicLevel(barCount);
+    const waveform = useTakeWaveform({ status, levels: mic.levels, barCount });
+    const [startRequested, setStartRequested] = useState(false);
+
+    const { stream, setEnabled } = mic;
+    useEffect(() => {
+        if (!stream) return;
+        setEnabled(status === "recording");
+        return () => setEnabled(false);
+    }, [status, stream, setEnabled]);
+
+    useEffect(() => {
+        if (!startRequested) return;
+        if (mic.status === "granted") {
+            start();
+            setStartRequested(false);
+        } else if (mic.status === "denied" || mic.status === "error") {
+            setStartRequested(false);
+        }
+    }, [startRequested, mic.status, start]);
+
+    // Micro perdu pendant la prise : on l'annule pour que le joueur puisse la relancer.
+    useEffect(() => {
+        if (status === "recording" && mic.status !== "granted") reset();
+    }, [status, mic.status, reset]);
+
+    return {
+        status,
+        elapsedSeconds,
+        waveform,
+        errorMessage: mic.errorMessage,
+        starting: startRequested || mic.status === "prompting",
+        onStart: () => {
+            setStartRequested(true);
+            mic.request();
+        },
+        onStop: stop,
+    };
+}

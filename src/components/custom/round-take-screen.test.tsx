@@ -1,0 +1,35 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import RoundTakeScreen from "./round-take-screen";
+
+vi.mock("@/components/custom/pagelayout", () => ({
+    default: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
+}));
+
+vi.mock("@/hooks/use-take-recording", () => ({
+    useTakeRecording: () => ({
+        status: "idle",
+        elapsedSeconds: 0,
+        waveform: [],
+        errorMessage: null,
+        starting: false,
+        onStart: vi.fn(),
+        onStop: vi.fn(),
+    }),
+}));
+
+describe("RoundTakeScreen", () => {
+    it("shows the take screen for the current round", () => {
+        render(
+            <RoundTakeScreen
+                roomCode="12345"
+                roundNumber={2}
+                roundTotal={3}
+                maxSeconds={15}
+                players={[{ name: "Toi", score: 0 }]}
+            />,
+        );
+
+        expect(screen.getByRole("button", { name: "Commencer la prise" })).toBeInTheDocument();
+    });
+});
