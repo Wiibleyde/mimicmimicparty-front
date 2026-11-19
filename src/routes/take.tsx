@@ -7,6 +7,7 @@ import VoiceChat from "@/components/custom/voicechat";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useMicLevel } from "@/hooks/use-mic-level";
+import { useTakeCapture } from "@/hooks/use-take-capture";
 import { useTakeTimer } from "@/hooks/use-take-timer";
 import { useTakeWaveform } from "@/hooks/use-take-waveform";
 
@@ -50,6 +51,8 @@ function TakePage() {
         levels: mic.levels,
         barCount: WAVEFORM_BAR_COUNT,
     });
+
+    useTakeCapture(mic.stream, status);
 
     const [startRequested, setStartRequested] = useState(false);
 

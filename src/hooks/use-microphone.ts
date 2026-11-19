@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from "react";
+import { sharedAudioContext } from "@/lib/audio-context";
+import { errorReporter } from "@/lib/sentry";
 
 export type MicrophoneStatus = "idle" | "prompting" | "granted" | "denied" | "error";
 
@@ -21,6 +23,38 @@ const ERROR_MESSAGES = {
     notFound: "Aucun micro détecté. Branche un micro puis réessaie.",
     unknown: "Impossible d'accéder au micro.",
     disconnected: "Le micro s'est déconnecté. Branche-le puis réessaie.",
+};
+
+const BROWSER_PROCESSING = ["echoCancellation", "noiseSuppression", "autoGainControl"] as const;
+
+const rawAudioConstraints = (sampleRate: number | undefined): MediaTrackConstraints => ({
+    echoCancellation: false,
+    noiseSuppression: false,
+    autoGainControl: false,
+    channelCount: 1,
+    sampleRate,
+});
+
+const reportIgnoredConstraints = (stream: MediaStream, contextSampleRate: number | undefined) => {
+    for (const track of stream.getAudioTracks()) {
+        const settings = track.getSettings();
+        const active = BROWSER_PROCESSING.filter((name) => settings[name] === true);
+        if (active.length > 0) {
+            errorReporter.warn("Microphone browser processing still active", {
+                processing: active.join(","),
+            });
+        }
+        if (
+            contextSampleRate !== undefined &&
+            settings.sampleRate !== undefined &&
+            settings.sampleRate !== contextSampleRate
+        ) {
+            errorReporter.warn("Microphone sample rate differs from AudioContext", {
+                microphone: String(settings.sampleRate),
+                context: String(contextSampleRate),
+            });
+        }
+    }
 };
 
 const stopTracks = (stream: MediaStream | null) => {
@@ -81,15 +115,18 @@ const request = () => {
     if (!navigator.mediaDevices?.getUserMedia) return fail("error", ERROR_MESSAGES.unsupported);
 
     const current = session;
+    const contextSampleRate =
+        typeof AudioContext === "undefined" ? undefined : sharedAudioContext().sampleRate;
     setState({ status: "prompting", stream: null, errorMessage: null, enabled: false });
 
     navigator.mediaDevices
-        .getUserMedia({ audio: true })
+        .getUserMedia({ audio: rawAudioConstraints(contextSampleRate) })
         .then((stream) => {
             if (session !== current) {
                 stopTracks(stream);
                 return;
             }
+            reportIgnoredConstraints(stream, contextSampleRate);
             const onEnded = () => {
                 if (state.stream !== stream) return;
                 release();
