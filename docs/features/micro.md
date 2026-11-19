@@ -3,7 +3,8 @@
 ## Hooks
 
 - `src/hooks/use-microphone.ts` (`useMicrophone`) : permission et cycle de vie du flux micro
-  (`getUserMedia`). Ne fait aucune analyse audio.
+  (`getUserMedia`, sans annulation d'écho, réduction de bruit ni gain automatique, voir
+  [capture-micro.md](capture-micro.md)). Ne fait aucune analyse audio.
 - `src/hooks/use-mic-level.ts` (`useMicLevel`) : s'appuie sur `useMicrophone` et calcule le niveau
   en direct via la Web Audio API (`AudioContext` + `AnalyserNode`) tant qu'un flux est disponible.
 - `src/components/custom/mic-test.tsx` : bloc "Tester le micro" de `/join` et `/create`.

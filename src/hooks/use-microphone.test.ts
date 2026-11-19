@@ -63,7 +63,9 @@ describe("useMicrophone", () => {
 
         act(() => result.current.request());
         expect(result.current.status).toBe("prompting");
-        expect(getUserMedia).toHaveBeenCalledWith({ audio: true });
+        expect(getUserMedia).toHaveBeenCalledWith({
+            audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+        });
 
         await act(async () => pending.resolve(stream));
         expect(result.current.status).toBe("granted");

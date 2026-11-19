@@ -23,6 +23,12 @@ const ERROR_MESSAGES = {
     disconnected: "Le micro s'est déconnecté. Branche-le puis réessaie.",
 };
 
+const RAW_AUDIO_CONSTRAINTS: MediaTrackConstraints = {
+    echoCancellation: false,
+    noiseSuppression: false,
+    autoGainControl: false,
+};
+
 const stopTracks = (stream: MediaStream | null) => {
     for (const track of stream?.getTracks() ?? []) track.stop();
 };
@@ -84,7 +90,7 @@ const request = () => {
     setState({ status: "prompting", stream: null, errorMessage: null, enabled: false });
 
     navigator.mediaDevices
-        .getUserMedia({ audio: true })
+        .getUserMedia({ audio: RAW_AUDIO_CONSTRAINTS })
         .then((stream) => {
             if (session !== current) {
                 stopTracks(stream);
