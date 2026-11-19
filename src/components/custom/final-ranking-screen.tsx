@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useId } from "react";
 import type { PlayerColorId } from "@/components/custom/color-picker";
 import FormErrorBanner from "@/components/custom/form-error-banner";
 import PageLayout from "@/components/custom/pagelayout";
@@ -51,10 +52,6 @@ function winnerTitle(players: FinalRankingPlayer[]) {
     return winner.isSelf ? "Tu gagnes la partie !" : `${winner.nickname} gagne la partie !`;
 }
 
-const WinnerBlob = () => (
-    <img src="/blob/win.svg" alt="" className="size-16 select-none lg:size-24" draggable={false} />
-);
-
 const FinalRankingScreen = ({
     players,
     isHost,
@@ -64,6 +61,7 @@ const FinalRankingScreen = ({
 }: FinalRankingScreenProps) => {
     const podium = players.slice(0, PODIUM_ORDERS.length);
     const others = players.slice(PODIUM_ORDERS.length);
+    const hostOnlyHintId = useId();
 
     return (
         <PageLayout
@@ -86,10 +84,9 @@ const FinalRankingScreen = ({
         >
             <Card className="w-full flex-1 bg-white max-lg:border-0 max-lg:bg-transparent max-lg:py-0 max-lg:shadow-none">
                 <CardContent className="flex h-full flex-col items-center gap-5 max-lg:px-0 lg:gap-6">
-                    <h1 className="text-center font-grotesque text-4xl font-extrabold leading-[1.1] tracking-[-0.02em] text-foreground lg:text-6xl">
+                    <h1 className="text-center break-words font-grotesque text-4xl font-extrabold leading-[1.1] tracking-[-0.02em] text-foreground lg:text-6xl">
                         {winnerTitle(players)}
                     </h1>
-                    {podium.length === 0 && <WinnerBlob />}
                     {podium.length > 0 && (
                         <ol
                             aria-label="Podium"
@@ -103,7 +100,14 @@ const FinalRankingScreen = ({
                                         PODIUM_ORDERS[index],
                                     )}
                                 >
-                                    {index === 0 && <WinnerBlob />}
+                                    {index === 0 && (
+                                        <img
+                                            src="/blob/win.svg"
+                                            alt=""
+                                            className="size-16 select-none lg:size-24"
+                                            draggable={false}
+                                        />
+                                    )}
                                     <PlayerAvatar nickname={player.nickname} color={player.color} />
                                     <p className="max-w-full truncate text-sm font-bold text-foreground lg:text-xl">
                                         {displayName(player)}
@@ -157,7 +161,7 @@ const FinalRankingScreen = ({
             <div className="flex w-full shrink-0 flex-col justify-end gap-3 lg:w-85">
                 {error && <FormErrorBanner title="Impossible de rejouer" description={error} />}
                 {!isHost && (
-                    <p className="text-sm text-muted-foreground">
+                    <p id={hostOnlyHintId} className="text-sm text-muted-foreground">
                         Seul l'hôte peut relancer une partie.
                     </p>
                 )}
@@ -167,6 +171,7 @@ const FinalRankingScreen = ({
                         size="lg"
                         className="flex-1 text-base lg:w-full"
                         disabled={!isHost || replaying}
+                        aria-describedby={isHost ? undefined : hostOnlyHintId}
                         onClick={onPlayAgain}
                     >
                         {replaying ? "Retour au lobby…" : "Rejouer"}
@@ -177,6 +182,7 @@ const FinalRankingScreen = ({
                         size="lg"
                         className="flex-1 text-base lg:w-full"
                         disabled={!isHost || replaying}
+                        aria-describedby={isHost ? undefined : hostOnlyHintId}
                         onClick={onPlayAgain}
                     >
                         Retour au lobby

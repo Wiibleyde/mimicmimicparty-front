@@ -62,6 +62,16 @@ describe("FinalRankingScreen", () => {
         expect(
             screen.getByRole("heading", { name: "Égalité ! Léa et Tom gagnent la partie !" }),
         ).toBeInTheDocument();
+        const podium = within(screen.getByRole("list", { name: "Podium" }));
+        expect(podium.getAllByText("1")).toHaveLength(2);
+        expect(podium.getByText("3")).toBeInTheDocument();
+    });
+
+    it("waits for the leaderboard without a podium", () => {
+        render(<FinalRankingScreen {...defaults} players={[]} />);
+
+        expect(screen.getByRole("heading", { name: "Partie terminée !" })).toBeInTheDocument();
+        expect(screen.queryByRole("list", { name: "Podium" })).not.toBeInTheDocument();
     });
 
     it("congratulates the current player when they win", () => {
@@ -91,13 +101,29 @@ describe("FinalRankingScreen", () => {
         expect(onPlayAgain).toHaveBeenCalledOnce();
     });
 
+    it("locks the actions and shows the error while going back to the lobby", () => {
+        render(
+            <FinalRankingScreen
+                {...defaults}
+                replaying
+                error="La partie n'est plus terminée."
+                players={[player("Léa", 1, 10)]}
+            />,
+        );
+
+        expect(screen.getByRole("button", { name: "Retour au lobby…" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Retour au lobby" })).toBeDisabled();
+        expect(screen.getByText("La partie n'est plus terminée.")).toBeInTheDocument();
+    });
+
     it("keeps the replay actions for the host only", () => {
         render(
             <FinalRankingScreen {...defaults} isHost={false} players={[player("Léa", 1, 10)]} />,
         );
 
-        expect(screen.getByRole("button", { name: "Rejouer" })).toBeDisabled();
+        const replay = screen.getByRole("button", { name: "Rejouer" });
+        expect(replay).toBeDisabled();
+        expect(replay).toHaveAccessibleDescription("Seul l'hôte peut relancer une partie.");
         expect(screen.getByRole("button", { name: "Retour au lobby" })).toBeDisabled();
-        expect(screen.getByText("Seul l'hôte peut relancer une partie.")).toBeInTheDocument();
     });
 });
