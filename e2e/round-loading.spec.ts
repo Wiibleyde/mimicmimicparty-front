@@ -113,9 +113,10 @@ test("the host starts the game, preloads the sound and tells the server it is re
 test("the host chooses the number of rounds and start_game carries it", async ({ page }) => {
     const { received } = await openLobbyAsHost(page, () => {});
 
-    await expect(page.getByText("3 manches", { exact: false }).first()).toBeVisible();
+    await expect(page.getByRole("status", { name: "3 manches" })).toBeVisible();
     await page.getByRole("button", { name: "Une manche de plus" }).click();
     await page.getByRole("button", { name: "Une manche de plus" }).click();
+    await expect(page.getByRole("status", { name: "5 manches" })).toBeVisible();
     await page.getByRole("button", { name: "Lancer la partie" }).click();
 
     await expect

@@ -17,7 +17,7 @@ const LobbyGameModeSummary = ({ hostLabel }: LobbyGameModeSummaryProps) => {
                     Une roue à chaque fin de manche : points, multiplicateurs et un sabotage.
                 </p>
                 <p className="font-mono text-xs uppercase tracking-[1.44px] text-muted-foreground">
-                    ~10 min · 2 à 8 joueurs
+                    2 à 8 joueurs
                 </p>
             </div>
             <p className="text-sm text-muted-foreground">

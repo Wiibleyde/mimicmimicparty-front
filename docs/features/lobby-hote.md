@@ -32,11 +32,14 @@ par défaut.
 - **Inviter des amis** : code de la salle (réel, depuis l'URL) et lien d'invitation construit en
   `${origin}/join?code={roomCode}` — compatible avec le pré-remplissage déjà géré par `/join`.
   Copie via `copy-button.tsx`.
-- **Nombre de manches** : sélecteur `-` / `+` (`rounds-selector.tsx`) sous le mode de jeu, de 1 à 10, 3 par défaut (`src/lib/rounds.ts`). Le choix vit dans l'état de la route du lobby et n'est pas persisté.
-- **"Lancer la partie"** : envoie `start_game` avec `payload.rounds` (le nombre choisi) sur le WebSocket, puis tous les joueurs passent sur
-  l'écran de chargement de la manche. Un refus du serveur s'affiche dans un bandeau au-dessus du
-  bouton, voir [`chargement-manche.md`](chargement-manche.md). Désactivé
-  tant qu'il n'y a aucun autre joueur dans la salle (minimum 2 joueurs pour lancer), ou tant qu'un
+- **Nombre de manches** : sélecteur `-` / `+` (`rounds-selector.tsx`) sous le mode de jeu, de 1
+  à 10, 3 par défaut (`src/lib/rounds.ts`). Le choix vit dans l'état de la route du lobby et n'est
+  pas persisté ; le sélecteur est désactivé dès que "Lancer la partie" est cliqué. La durée n'est
+  plus affichée sur les modes : elle dépend du nombre de manches.
+- **"Lancer la partie"** : envoie `start_game` avec `payload.rounds` (le nombre choisi) sur le
+  WebSocket, puis tous les joueurs passent sur l'écran de chargement de la manche. Un refus du
+  serveur s'affiche dans un bandeau au-dessus du bouton, voir
+  [`chargement-manche.md`](chargement-manche.md). Désactivé tant qu'il n'y a aucun autre joueur dans la salle (minimum 2 joueurs pour lancer), ou tant qu'un
   invité n'est pas prêt (`lobbyReady` de `players_updated`, SCRUM-406), le back refusant alors
   `start_game` avec `PLAYERS_NOT_READY`. Le texte au-dessus indique le cas (seul, ou combien
   d'invités ne sont pas encore prêts).

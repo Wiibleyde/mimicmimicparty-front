@@ -21,4 +21,11 @@ describe("RoundsSelector", () => {
         rerender(<RoundsSelector value={10} onChange={() => {}} />);
         expect(screen.getByRole("button", { name: "Une manche de plus" })).toBeDisabled();
     });
+
+    it("disables both buttons when the whole selector is disabled", () => {
+        render(<RoundsSelector value={3} onChange={() => {}} disabled />);
+
+        expect(screen.getByRole("button", { name: "Une manche de moins" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Une manche de plus" })).toBeDisabled();
+    });
 });

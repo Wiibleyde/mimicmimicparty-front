@@ -330,7 +330,11 @@ function LobbyPage() {
                     <div className="flex w-full min-w-0 flex-col gap-5 lg:flex-1">
                         {isHost ? (
                             <>
-                                <LobbyGameModePanel rounds={rounds} onRoundsChange={setRounds} />
+                                <LobbyGameModePanel
+                                    rounds={rounds}
+                                    onRoundsChange={setRounds}
+                                    disabled={starting}
+                                />
                                 <LobbySoundPackPanel />
                             </>
                         ) : (
