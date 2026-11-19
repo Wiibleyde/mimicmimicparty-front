@@ -110,6 +110,20 @@ test("the host starts the game, preloads the sound and tells the server it is re
     await expect(page.getByRole("progressbar")).toBeHidden();
 });
 
+test("the host chooses the number of rounds and start_game carries it", async ({ page }) => {
+    const { received } = await openLobbyAsHost(page, () => {});
+
+    await expect(page.getByRole("status", { name: "3 manches" })).toBeVisible();
+    await page.getByRole("button", { name: "Une manche de plus" }).click();
+    await page.getByRole("button", { name: "Une manche de plus" }).click();
+    await expect(page.getByRole("status", { name: "5 manches" })).toBeVisible();
+    await page.getByRole("button", { name: "Lancer la partie" }).click();
+
+    await expect
+        .poll(() => received.find((message) => message.type === "start_game"))
+        .toEqual({ type: "start_game", payload: { rounds: 5 } });
+});
+
 test("a refused start shows the server reason and lets the host try again", async ({ page }) => {
     await openLobbyAsHost(page, (ws) =>
         send(ws, {
@@ -126,7 +140,9 @@ test("a refused start shows the server reason and lets the host try again", asyn
 
     await expect(page.getByText("Impossible de lancer la partie")).toBeVisible();
     await expect(
-        page.getByText("Pas assez de sons actifs dans le catalogue : 2 pour 3 nécessaires."),
+        page.getByText(
+            "Pas assez de sons actifs dans le catalogue : 2 pour 3 nécessaires. Réduis le nombre de manches.",
+        ),
     ).toBeVisible();
     await expect(start).toBeEnabled();
 });
