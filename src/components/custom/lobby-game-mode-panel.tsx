@@ -1,4 +1,5 @@
 import { useState } from "react";
+import RoundsSelector from "@/components/custom/rounds-selector";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -6,16 +7,15 @@ const GAME_MODES = [
     {
         id: "classic",
         label: "Classique",
-        description:
-            "5 manches, une roue à chaque fin de manche : points, multiplicateurs et un sabotage.",
-        meta: "~10 min · 2 à 8 joueurs",
+        description: "Une roue à chaque fin de manche : points, multiplicateurs et un sabotage.",
+        meta: "2 à 8 joueurs",
         disabled: false,
     },
     {
         id: "chaos",
         label: "Chaos",
         description: "Deux sabotages par roue, et ils se cumulent. Pour les groupes sans dignité.",
-        meta: "~10 min · 2 à 8 joueurs",
+        meta: "2 à 8 joueurs",
         disabled: true,
     },
     {
@@ -29,7 +29,13 @@ const GAME_MODES = [
 
 type GameModeId = (typeof GAME_MODES)[number]["id"];
 
-const LobbyGameModePanel = () => {
+type LobbyGameModePanelProps = {
+    rounds: number;
+    onRoundsChange: (rounds: number) => void;
+    disabled?: boolean;
+};
+
+const LobbyGameModePanel = ({ rounds, onRoundsChange, disabled }: LobbyGameModePanelProps) => {
     const [selected, setSelected] = useState<GameModeId>("classic");
 
     return (
@@ -74,6 +80,8 @@ const LobbyGameModePanel = () => {
                     </button>
                 );
             })}
+            <RoundsSelector value={rounds} onChange={onRoundsChange} disabled={disabled} />
+            <p className="text-sm text-muted-foreground">Chaque manche utilise un son différent.</p>
         </div>
     );
 };
