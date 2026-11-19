@@ -60,7 +60,7 @@ export function useRoundPlayback(
     const [state, setState] = useState<PlaybackState>(INITIAL_STATE);
     const [currentTime, setCurrentTime] = useState(0);
     // Évite de rejouer l'effet (et d'annuler la promesse en cours) si l'appelant passe un
-    // callback recréé à chaque rendu : seul un changement de manche doit relancer la lecture.
+    // callback recréé à chaque rendu : seuls la manche, le son ou `startAt` relancent la lecture.
     const serverNowRef = useRef(serverNow);
     serverNowRef.current = serverNow;
 
