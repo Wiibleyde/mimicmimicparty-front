@@ -14,6 +14,8 @@ type RoundTakeScreenProps = {
     roundNumber: number;
     roundTotal: number;
     maxSeconds: number;
+    deadline: number | null;
+    serverNow: () => number;
     players: ScorePlayer[];
 };
 
@@ -22,10 +24,12 @@ const RoundTakeScreen = ({
     roundNumber,
     roundTotal,
     maxSeconds,
+    deadline,
+    serverNow,
     players,
 }: RoundTakeScreenProps) => {
     const { status, elapsedSeconds, waveform, errorMessage, starting, onStart, onStop } =
-        useTakeRecording(maxSeconds, WAVEFORM_BAR_COUNT);
+        useTakeRecording(maxSeconds, WAVEFORM_BAR_COUNT, deadline, serverNow);
 
     return (
         <PageLayout

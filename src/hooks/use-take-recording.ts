@@ -5,8 +5,17 @@ import { useTakeTimer } from "@/hooks/use-take-timer";
 import { useTakeWaveform } from "@/hooks/use-take-waveform";
 
 /** Orchestre micro, chrono et waveform d'une prise (voir `prise-joueur.md`). */
-export function useTakeRecording(maxSeconds: number, barCount: number) {
-    const { status, elapsedSeconds, start, stop, reset } = useTakeTimer(maxSeconds);
+export function useTakeRecording(
+    maxSeconds: number,
+    barCount: number,
+    deadline: number | null = null,
+    serverNow: () => number = Date.now,
+) {
+    const { status, elapsedSeconds, start, stop, reset } = useTakeTimer(
+        maxSeconds,
+        deadline,
+        serverNow,
+    );
     const mic = useMicLevel(barCount);
     const waveform = useTakeWaveform({ status, levels: mic.levels, barCount });
     const [startRequested, setStartRequested] = useState(false);

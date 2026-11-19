@@ -50,4 +50,13 @@ describe("useTakeTimer", () => {
         expect(result.current.elapsedSeconds).toBe(0);
         expect(result.current.startedAt).toBeNull();
     });
+
+    it("stops at the server deadline before the max duration", () => {
+        const deadline = Date.now() + 3000;
+        const { result } = renderHook(() => useTakeTimer(15, deadline, Date.now));
+        act(() => result.current.start());
+        act(() => vi.advanceTimersByTime(3000));
+        expect(result.current.status).toBe("done");
+        expect(result.current.elapsedSeconds).toBeCloseTo(3);
+    });
 });
