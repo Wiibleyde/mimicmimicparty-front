@@ -4,17 +4,30 @@ import type { TakeStatus } from "@/hooks/use-take-timer";
 import type { MicCapture } from "@/lib/mic-capture";
 import { useTakeCapture } from "./use-take-capture";
 
-const { startMicCapture, loadMicCaptureWorklet, capture } = vi.hoisted(() => ({
-    startMicCapture: vi.fn(),
-    loadMicCaptureWorklet: vi.fn(),
-    capture: vi.fn(),
-}));
+const { startMicCapture, loadMicCaptureWorklet, capture, warn, UnsupportedError } = vi.hoisted(
+    () => ({
+        startMicCapture: vi.fn(),
+        loadMicCaptureWorklet: vi.fn(),
+        capture: vi.fn(),
+        warn: vi.fn(),
+        UnsupportedError: class extends Error {},
+    }),
+);
 
-vi.mock("@/lib/mic-capture", () => ({ startMicCapture, loadMicCaptureWorklet }));
-vi.mock("@/lib/sentry", () => ({ errorReporter: { capture } }));
+vi.mock("@/lib/mic-capture", () => ({
+    startMicCapture,
+    loadMicCaptureWorklet,
+    AudioWorkletUnsupportedError: UnsupportedError,
+}));
+vi.mock("@/lib/sentry", () => ({ errorReporter: { capture, warn } }));
 
 const stream = {} as MediaStream;
-const recorded: MicCapture = { samples: Float32Array.of(0.5), sampleRate: 48000 };
+const recorded: MicCapture = {
+    samples: Float32Array.of(0.5),
+    sampleRate: 48000,
+    startTime: 1.5,
+    complete: true,
+};
 
 const renderCapture = (status: TakeStatus, micStream: MediaStream | null = stream) =>
     renderHook(({ status, micStream }) => useTakeCapture(micStream, status), {
@@ -29,6 +42,7 @@ describe("useTakeCapture", () => {
         startMicCapture.mockReset().mockResolvedValue({ stop });
         loadMicCaptureWorklet.mockReset().mockResolvedValue(undefined);
         capture.mockReset();
+        warn.mockReset();
     });
 
     it("preloads the worklet without starting a capture", () => {
@@ -69,6 +83,15 @@ describe("useTakeCapture", () => {
         expect(result.current).toBeNull();
     });
 
+    it("stops and drops the capture when the microphone is lost during the take", async () => {
+        const { result, rerender } = renderCapture("recording");
+        rerender({ status: "recording", micStream: null });
+
+        await waitFor(() => expect(stop).toHaveBeenCalled());
+        rerender({ status: "idle", micStream: null });
+        expect(result.current).toBeNull();
+    });
+
     it("clears the previous capture when a new take starts", async () => {
         const { result, rerender } = renderCapture("recording");
         rerender({ status: "done", micStream: stream });
@@ -93,6 +116,19 @@ describe("useTakeCapture", () => {
         rerender({ status: "done", micStream: stream });
 
         await waitFor(() => expect(capture).toHaveBeenCalledWith(error));
+        expect(result.current).toBeNull();
+    });
+
+    it("only warns when AudioWorklet is not supported", async () => {
+        loadMicCaptureWorklet.mockRejectedValue(
+            new UnsupportedError("AudioWorklet is not supported"),
+        );
+        startMicCapture.mockRejectedValue(new UnsupportedError("AudioWorklet is not supported"));
+        const { result, rerender } = renderCapture("recording");
+        rerender({ status: "done", micStream: stream });
+
+        await waitFor(() => expect(warn).toHaveBeenCalledWith("AudioWorklet is not supported"));
+        expect(capture).not.toHaveBeenCalled();
         expect(result.current).toBeNull();
     });
 });

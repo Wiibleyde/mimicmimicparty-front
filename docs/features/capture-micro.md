@@ -1,39 +1,82 @@
 # Capture du micro pendant la prise
 
-La prise du joueur actif est enregistrée telle que le micro la capte, pour que l'analyse du pitch
-travaille sur le signal brut.
+Pendant la phase `imitating`, tous les joueurs imitent le son en même temps. Chacun enregistre sa
+prise telle que le micro la capte, pour que l'analyse du pitch travaille sur le signal brut.
 
 ## Flux sans traitement navigateur
 
 `useMicrophone` (voir [micro.md](micro.md)) demande le micro avec `echoCancellation`,
-`noiseSuppression` et `autoGainControl` à `false`. Ces traitements modifient le signal (suppression
-de bandes de fréquence, variations de volume, coupures) et fausseraient l'analyse.
+`noiseSuppression` et `autoGainControl` à `false`, `channelCount: 1` et la fréquence de l'`AudioContext`
+partagé. Ces traitements modifient le signal (suppression de bandes de fréquence, variations de
+volume, coupures) et fausseraient l'analyse.
+
+Ces contraintes ne sont que des préférences : un navigateur peut les ignorer sans erreur. Une fois le
+micro accordé, `track.getSettings()` est relu et un avertissement Sentry part si un des trois
+traitements est encore actif ou si la fréquence du micro diffère de celle de l'`AudioContext` (le
+navigateur rééchantillonne alors le flux). Le micro reste utilisable dans les deux cas.
 
 Le même flux sert au test micro de `/join` et `/create` et à la prise : il est demandé une seule
-fois, donc toujours avec ces contraintes. Conséquence : sans casque, le son à imiter peut repasser
-dans le micro (pas d'annulation d'écho), d'où le conseil casque.
+fois, donc toujours brut. Conséquences :
+
+- sans casque, le son à imiter peut repasser dans le micro (pas d'annulation d'écho), d'où le
+  conseil casque ;
+- sans gain automatique, les barres de niveau de `useMicLevel` sont plus basses ;
+- le chat vocal aura besoin d'un flux avec annulation d'écho : il devra demander son propre flux.
 
 ## Fichiers
 
-- `src/lib/mic-capture-processor.ts` : l'`AudioWorkletProcessor` (nom `mic-capture`). Il tourne sur
-  le thread audio, accumule le canal mono par blocs de 2048 frames et les envoie au thread principal
-  par son `port`. À la commande `stop`, il envoie le bloc partiel puis `end` et s'arrête.
-- `src/lib/mic-capture-protocol.ts` : nom du processor et messages échangés, partagés par les deux
-  côtés.
-- `src/lib/mic-capture.ts` : côté page. `loadMicCaptureWorklet()` charge le module une seule fois
-  sur l'`AudioContext` partagé (nouvel essai possible après un échec). `startMicCapture(stream)`
-  branche `MediaStreamSource -> AudioWorkletNode -> destination` et renvoie une session dont
-  `stop()` donne `{ samples, sampleRate }`.
+- `src/lib/mic-capture-processor.ts` : l'`AudioWorkletProcessor` (nom `mic-capture`), sur le thread
+  audio.
+- `src/lib/mic-capture-protocol.ts` : nom du processor, taille des blocs et messages échangés,
+  partagés par les deux côtés.
+- `src/lib/mic-capture.ts` : côté page, `loadMicCaptureWorklet()` et `startMicCapture(stream)`.
 - `src/hooks/use-take-capture.ts` (`useTakeCapture`) : pilote la capture selon le statut de la prise.
+
+## Processor
+
+- Copie le canal mono (le nœud mixe l'entrée en mono : `channelCount: 1`, `explicit`) échantillon
+  par échantillon dans un bloc de 2048 frames, quelle que soit la taille des quanta.
+- Un bloc plein est transféré à la page (`postMessage` avec le buffer en liste de transfert, sans
+  copie), avec sa longueur utile.
+- Pas d'allocation de buffer dans `process()` : le processor démarre avec un pool de 4 blocs et la
+  page lui renvoie chaque buffer (`recycle`) après en avoir copié le contenu. Un bloc n'est alloué
+  qu'en secours, si la page tarde à renvoyer les buffers. Les messages eux-mêmes (petits objets
+  clonés par `postMessage`) restent alloués.
+- Au premier quantum qui contient du son, il envoie `start` avec `currentFrame`.
+- À la commande `stop`, il envoie le bloc partiel puis `end` et s'arrête.
+
+## Capture
+
+`stop()` renvoie `{ samples, sampleRate, startTime, complete }` :
+
+- `samples` : PCM mono en `Float32Array`, à `sampleRate` (celle de l'`AudioContext`, souvent
+  48 kHz). 5 s représentent environ 240 000 échantillons, moins de 1 Mo.
+- `startTime` : instant du premier échantillon, en secondes sur l'horloge de l'`AudioContext`
+  (`currentFrame / sampleRate`), `null` si aucun son n'est arrivé. Pour l'aligner sur l'heure
+  serveur (`startAt`), passer par `getOutputTimestamp()` de l'`AudioContext` puis l'offset d'horloge
+  du WebSocket.
+- `complete` : `false` si le processor n'a pas répondu au `stop` sous 200 ms (contexte audio
+  suspendu ou `interrupted` sur iOS). La capture garde alors ce qui a été reçu, la fin peut manquer.
+
+`startMicCapture` relance l'`AudioContext` (`resume()`) au démarrage, sans attendre : hors d'un geste
+utilisateur, la promesse peut ne jamais se résoudre.
 
 ## Chargement du worklet avec Vite
 
 Le processor est importé avec le suffixe `?worker&url` : Vite le compile (TypeScript, imports
 inclus) en un fichier JS autonome et renvoie son URL, passée à `audioWorklet.addModule`. Un simple
-`?url` copierait le `.ts` sans le compiler.
+`?url` copierait le `.ts` sans le compiler, et `new URL("./processor.ts", import.meta.url)` ne le
+compile pas non plus au build.
 
-Les globaux du scope worklet (`AudioWorkletProcessor`, `registerProcessor`) ne sont pas dans la lib
-DOM de TypeScript : ils sont déclarés dans le fichier du processor.
+Les globaux du scope worklet (`AudioWorkletProcessor`, `registerProcessor`, `currentFrame`) ne sont
+pas dans la lib DOM de TypeScript : ils sont déclarés dans le fichier du processor. Un tsconfig
+dédié avec `@types/audioworklet` ne suffirait pas à isoler le fichier : le test du processor
+l'importe, il serait donc aussi vérifié avec la config de l'application.
+
+`loadMicCaptureWorklet()` charge le module une seule fois, avec un nouvel essai possible après un
+échec. Sans `audioWorklet` sur le contexte ou sans `AudioWorkletNode` (contexte non sécurisé, vieux
+Safari, certaines webviews), la promesse est rejetée avec `AudioWorkletUnsupportedError` au lieu de
+lever une erreur.
 
 ## Cycle de vie sur `/take`
 
@@ -44,15 +87,11 @@ DOM de TypeScript : ils sont déclarés dans le fichier du processor.
 - Prise terminée (`done`) : la capture est exposée par `useTakeCapture`. Prise annulée (`idle`,
   micro perdu) : elle est jetée.
 - Quitter la page pendant la prise arrête la capture.
-- Si le processor ne répond pas au `stop` sous 200 ms (contexte audio suspendu), la capture garde
-  les échantillons déjà reçus.
-- Un échec du démarrage (module introuvable, navigateur sans `AudioWorklet`) remonte à Sentry et la
-  prise se déroule sans capture.
+- AudioWorklet non supporté : avertissement Sentry, la prise se déroule sans capture. Autre échec du
+  démarrage : erreur Sentry, même conséquence.
 
-Un canal mono à la fréquence de l'`AudioContext` (souvent 48 kHz) pendant 5 s représente environ
-240 000 échantillons, soit moins de 1 Mo.
+## Utilisation de la capture
 
-## Reste à brancher
-
-La capture n'est pas encore exploitée : l'analyse du pitch et l'envoi de la prise
-(`imitation_submitted`) la consommeront.
+La capture PCM sert à calculer les `features` d'`imitation_submitted` (pitch et attaques, au format
+`SoundFeatures`). Elle n'est pas envoyée telle quelle : le fichier audio de la prise, attendu en HTTP
+par le back, vient d'un `MediaRecorder` sur le même flux (voir [prise-joueur.md](prise-joueur.md)).

@@ -6,17 +6,42 @@ import {
     type MicCaptureMessage,
 } from "@/lib/mic-capture-protocol";
 
-export type MicCapture = { samples: Float32Array; sampleRate: number };
+/**
+ * `startTime` : instant du premier échantillon en secondes sur l'horloge de l'`AudioContext`
+ * (`null` si aucun son n'a été reçu). `complete` : `false` si le processor n'a pas confirmé la fin,
+ * la fin de la prise peut alors manquer.
+ */
+export type MicCapture = {
+    samples: Float32Array;
+    sampleRate: number;
+    startTime: number | null;
+    complete: boolean;
+};
 
 export type MicCaptureSession = { stop: () => Promise<MicCapture> };
+
+export class AudioWorkletUnsupportedError extends Error {
+    constructor() {
+        super("AudioWorklet is not supported");
+        this.name = "AudioWorkletUnsupportedError";
+    }
+}
 
 const STOP_TIMEOUT_MS = 200;
 
 let workletLoading: Promise<void> | null = null;
 
+const addCaptureModule = async () => {
+    const context = sharedAudioContext();
+    if (!context.audioWorklet || typeof AudioWorkletNode === "undefined") {
+        throw new AudioWorkletUnsupportedError();
+    }
+    await context.audioWorklet.addModule(processorUrl);
+};
+
 export function loadMicCaptureWorklet(): Promise<void> {
     if (!workletLoading) {
-        const loading = sharedAudioContext().audioWorklet.addModule(processorUrl);
+        const loading = addCaptureModule();
         workletLoading = loading;
         loading.catch(() => {
             if (workletLoading === loading) workletLoading = null;
@@ -35,9 +60,13 @@ const concat = (chunks: Float32Array[]) => {
     return samples;
 };
 
+const send = (node: AudioWorkletNode, command: MicCaptureCommand, transfer: Transferable[] = []) =>
+    node.port.postMessage(command, transfer);
+
 export async function startMicCapture(stream: MediaStream): Promise<MicCaptureSession> {
-    const context = sharedAudioContext();
     await loadMicCaptureWorklet();
+    const context = sharedAudioContext();
+    context.resume().catch(() => undefined);
 
     const source = context.createMediaStreamSource(stream);
     const node = new AudioWorkletNode(context, MIC_CAPTURE_PROCESSOR, {
@@ -45,31 +74,49 @@ export async function startMicCapture(stream: MediaStream): Promise<MicCaptureSe
         channelCountMode: "explicit",
     });
     const chunks: Float32Array[] = [];
+    let startFrame: number | null = null;
     let onEnd = () => {};
     const ended = new Promise<void>((resolve) => {
         onEnd = resolve;
     });
     node.port.onmessage = (event: MessageEvent<MicCaptureMessage>) => {
-        if (event.data.type === "chunk") chunks.push(event.data.samples);
-        else onEnd();
+        const message = event.data;
+        if (message.type === "start") {
+            startFrame = message.frame;
+        } else if (message.type === "chunk") {
+            chunks.push(message.samples.slice(0, message.length));
+            send(node, { type: "recycle", samples: message.samples }, [message.samples.buffer]);
+        } else {
+            onEnd();
+        }
     };
     // Relié à la destination pour que le graphe appelle `process()` dans tous les navigateurs.
     // Le processor n'écrit rien sur sa sortie : seul du silence est joué.
     source.connect(node).connect(context.destination);
 
+    const waitForEnd = () =>
+        new Promise<boolean>((resolve) => {
+            const timeoutId = setTimeout(() => resolve(false), STOP_TIMEOUT_MS);
+            ended.then(() => {
+                clearTimeout(timeoutId);
+                resolve(true);
+            });
+        });
+
     let stopping: Promise<MicCapture> | null = null;
     const stop = () => {
         stopping ??= (async () => {
-            node.port.postMessage({ type: "stop" } satisfies MicCaptureCommand);
-            // Contexte suspendu : le processor peut ne jamais répondre, on garde ce qui est reçu.
-            await Promise.race([
-                ended,
-                new Promise((resolve) => setTimeout(resolve, STOP_TIMEOUT_MS)),
-            ]);
+            send(node, { type: "stop" });
+            const complete = await waitForEnd();
             source.disconnect();
             node.disconnect();
             node.port.close();
-            return { samples: concat(chunks), sampleRate: context.sampleRate };
+            return {
+                samples: concat(chunks),
+                sampleRate: context.sampleRate,
+                startTime: startFrame === null ? null : startFrame / context.sampleRate,
+                complete,
+            };
         })();
         return stopping;
     };

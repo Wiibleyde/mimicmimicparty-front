@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { TakeStatus } from "@/hooks/use-take-timer";
-import { loadMicCaptureWorklet, type MicCapture, startMicCapture } from "@/lib/mic-capture";
+import {
+    AudioWorkletUnsupportedError,
+    loadMicCaptureWorklet,
+    type MicCapture,
+    startMicCapture,
+} from "@/lib/mic-capture";
 import { errorReporter } from "@/lib/sentry";
 
 export function useTakeCapture(stream: MediaStream | null, status: TakeStatus): MicCapture | null {
@@ -18,7 +23,11 @@ export function useTakeCapture(stream: MediaStream | null, status: TakeStatus): 
             pendingCapture.current = session
                 .then((started) => started.stop())
                 .catch((error: unknown) => {
-                    errorReporter.capture(error);
+                    if (error instanceof AudioWorkletUnsupportedError) {
+                        errorReporter.warn(error.message);
+                    } else {
+                        errorReporter.capture(error);
+                    }
                     return null;
                 });
         };
