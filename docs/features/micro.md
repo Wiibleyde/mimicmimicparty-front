@@ -3,7 +3,8 @@
 ## Hooks
 
 - `src/hooks/use-microphone.ts` (`useMicrophone`) : permission et cycle de vie du flux micro
-  (`getUserMedia`). Ne fait aucune analyse audio.
+  (`getUserMedia` en mono, sans annulation d'écho, réduction de bruit ni gain automatique, réglages
+  réellement appliqués vérifiés, voir [capture-micro.md](capture-micro.md)). Ne fait aucune analyse audio.
 - `src/hooks/use-mic-level.ts` (`useMicLevel`) : s'appuie sur `useMicrophone` et calcule le niveau
   en direct via la Web Audio API (`AudioContext` + `AnalyserNode`) tant qu'un flux est disponible.
   Amplitude RMS du signal temporel (`getByteTimeDomainData`) par tranche, plutôt que la magnitude

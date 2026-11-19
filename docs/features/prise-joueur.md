@@ -6,10 +6,9 @@ L'écran `/take` s'affiche quand c'est le tour du joueur d'imiter le son. Il est
 
 - `TakeScreen` (`src/components/custom/take-screen.tsx`) : écran présentationnel (badge d'écho optionnel, chrono, bouton d'enregistrement, waveform, barre de progression, message d'aide).
 - `useTakeTimer(maxSeconds)` (`src/hooks/use-take-timer.ts`) : statut de la prise (`idle`, `recording`, `done`), instant de départ et temps écoulé. `reset()` remet à `idle` pour un nouveau tour.
-- `useMicLevel` : niveaux du micro en direct (amplitude RMS du signal temporel par tranche de
-  fréquence, voir `micro.md`) — même source que les barres de `MicTest`.
-- `useTakeWaveform` : reflète ces niveaux en direct pendant la prise (même logique que `MicTest`),
-  et garde la dernière forme affichée une fois la prise terminée (`done`) ou vidée à `idle`.
+- `useMicLevel` : niveaux du micro en direct.
+- `useTakeWaveform` : dessine la waveform au fil de la prise. La durée est découpée en autant de tranches que de barres, chaque barre garde le pic de niveau (max des niveaux du micro) mesuré pendant sa tranche, la tranche étant calculée depuis l'instant de départ. Les barres futures restent à plat, et la forme finale reste affichée une fois la prise terminée.
+- `useTakeCapture` : enregistre le flux brut du micro pendant la prise via un `AudioWorklet`, voir [capture-micro.md](capture-micro.md).
 - `Score` et `VoiceChat` : panneau des scores partagé avec les autres écrans de partie.
 
 ## Règles
@@ -26,4 +25,4 @@ L'écran `/take` s'affiche quand c'est le tour du joueur d'imiter le son. Il est
 
 ## Brancher l'API
 
-Les joueurs, le numéro de manche, `echoFrom` et `maxSeconds` sont mockés dans `src/routes/take.tsx`. À remplacer par l'état de partie reçu en WebSocket. L'envoi de la prise reste à brancher, en deux temps (voir `docs/features/takes.md` du repo back) : d'abord l'audio brut en HTTP (`POST /rooms/{code}/rounds/{roundId}/take`, en-tête `Authorization: Bearer <sessionToken>`), puis `imitation_submitted { roundId, features }` sur le WebSocket, au format `SoundFeatures` de `src/lib/ws/protocol.ts`. Sans l'audio, le reveal n'affiche que le score. Si les features sont invalides, le back répond par une `error` de code `INVALID_MESSAGE`. Les phases et messages de la partie (reveal, `round_results`, `leaderboard`) sont décrits dans `docs/features/game-phases.md` du repo back.
+Les joueurs, le numéro de manche, `echoFrom` et `maxSeconds` sont mockés dans `src/routes/take.tsx`. À remplacer par l'état de partie reçu en WebSocket. L'envoi de la prise reste à brancher, en deux temps (voir `docs/features/takes.md` du repo back) : d'abord l'audio brut en HTTP (`POST /rooms/{code}/rounds/{roundId}/take`, en-tête `Authorization: Bearer <sessionToken>`), puis `imitation_submitted { roundId, features }` sur le WebSocket, au format `SoundFeatures` de `src/lib/ws/protocol.ts`. Les `features` se calculent à partir de la capture PCM de `useTakeCapture`, alors que le fichier envoyé en HTTP vient d'un `MediaRecorder` sur le même flux. Sans l'audio, le reveal n'affiche que le score. Si les features sont invalides, le back répond par une `error` de code `INVALID_MESSAGE`. Les phases et messages de la partie (reveal, `round_results`, `leaderboard`) sont décrits dans `docs/features/game-phases.md` du repo back.
