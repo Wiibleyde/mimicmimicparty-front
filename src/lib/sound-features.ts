@@ -1,7 +1,7 @@
 import type { SoundFeatures } from "@/lib/ws/protocol";
 
 const FEATURES_VERSION = 1;
-const FEATURES_SAMPLE_RATE = 16_000;
+export const FEATURES_SAMPLE_RATE = 16_000;
 const HOP_MS = 10;
 
 const MIN_INPUT_SAMPLE_RATE = 8_000;
