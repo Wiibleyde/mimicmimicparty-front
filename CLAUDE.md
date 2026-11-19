@@ -18,6 +18,7 @@ Client web React 19 + Vite + TypeScript, géré avec Bun. Voir `README.md` pour 
 - `src/hooks/` : hooks React (ex. `useWebSocket` pour la connexion temps réel et l'heure serveur `serverNow`, `useMicrophone` pour la permission et le flux micro, `useMicLevel` pour le niveau du micro, `useSoundPreload` pour le préchargement du son d'une manche).
 - `src/lib/sound-loader.ts` : téléchargement et décodage des sons avec cache, via l'`AudioContext` partagé de `src/lib/audio-context.ts`, voir `docs/features/chargement-manche.md`.
 - `src/lib/ws/protocol.ts` : types des messages WebSocket. **Doit rester synchronisé** avec `src/ws/protocol.ts` du repo back : toute modification du protocole se fait dans les deux repos.
+- `src/lib/sound-features.ts` : extraction du pitch et des attaques, copie de `src/game/scoring/features.ts` du repo back. **Doit rester synchronisé** avec lui (test de parité et régénération décrits dans `docs/features/analyse-imitation.md`).
 - `src/lib/sentry.ts` : init Sentry (désactivé sans `VITE_SENTRY_DSN`) et `errorReporter`, seul point d'envoi des erreurs. Les erreurs de route remontent par `defaultOnCatch` du routeur (`src/router.tsx`), les query strings sont retirées avant envoi, voir `docs/features/sentry.md`.
 - Configuration via variables `VITE_*` (voir `.env.example`).
 - CI GitHub Actions (`.github/workflows/ci.yml`) : exécute `biome ci .`, `bun run build` et `scripts/check-bun-version.sh` (versions de Bun alignées sur `.bun-version`) sur chaque PR et sur `dev`. Voir `docs/features/ci.md`.
