@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { type PlayerColorId, playerColorClassName } from "@/components/custom/color-picker";
 import PageLayout from "@/components/custom/pagelayout";
 import Score, { type ScorePlayer } from "@/components/custom/score";
 import SpectatorScreen from "@/components/custom/spectator-screen";
@@ -10,7 +11,7 @@ export const Route = createFileRoute("/spectate")({
     component: SpectatePage,
 });
 
-const activePlayer = { name: "Inès", color: "bg-chart-2" };
+const activePlayer: { name: string; color: PlayerColorId } = { name: "Inès", color: "chart-2" };
 
 const players: ScorePlayer[] = [
     {
@@ -29,16 +30,17 @@ const players: ScorePlayer[] = [
     {
         name: activePlayer.name,
         score: 870,
-        color: activePlayer.color,
-        badge: <Badge className="bg-chart-2">En train</Badge>,
+        color: playerColorClassName(activePlayer.color),
+        badge: <Badge className={playerColorClassName(activePlayer.color)}>En train</Badge>,
     },
 ];
 
 const LIVE_LEVELS = [
-    6, 70, 17, 21, 14, 42, 52, 51, 61, 24, 21, 9, 52, 13, 76, 29, 45, 15, 19, 42, 41, 71, 25, 49, 7,
-    24, 16, 68, 39, 58, 35, 15, 22, 26, 69, 20, 69, 9, 19, 12, 49, 43, 60, 53, 30, 17, 13, 53,
-].map((height) => height / 76);
-const LIVE_PROGRESS = 30 / LIVE_LEVELS.length;
+    0.08, 0.92, 0.22, 0.28, 0.18, 0.55, 0.68, 0.67, 0.8, 0.32, 0.28, 0.12, 0.68, 0.17, 1, 0.38,
+    0.59, 0.2, 0.25, 0.55, 0.54, 0.93, 0.33, 0.64, 0.09, 0.32, 0.21, 0.89, 0.51, 0.76, 0.46, 0.2,
+    0.29, 0.34, 0.91, 0.26, 0.91, 0.12, 0.25, 0.16, 0.64, 0.57, 0.79, 0.7, 0.39, 0.22, 0.17, 0.7,
+];
+const LIVE_PROGRESS = 0.625;
 
 function SpectatePage() {
     return (
@@ -47,7 +49,7 @@ function SpectatePage() {
                 <Badge key="round" className="bg-secondary-background">
                     Manche 2 / 5
                 </Badge>,
-                <Badge key="turn" className="bg-chart-2">
+                <Badge key="turn" className={playerColorClassName(activePlayer.color)}>
                     {activePlayer.name} joue
                 </Badge>,
                 <Button
@@ -65,7 +67,7 @@ function SpectatePage() {
         >
             <Score
                 chatEnabled={false}
-                chatDescription="Coupé pendant la prise d'Inès."
+                chatDescription={`Coupé pendant la prise de ${activePlayer.name}.`}
                 players={players}
             />
             <SpectatorScreen

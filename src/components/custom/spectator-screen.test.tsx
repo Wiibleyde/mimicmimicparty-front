@@ -4,7 +4,7 @@ import SpectatorScreen from "./spectator-screen";
 
 const defaults = {
     playerName: "Inès",
-    playerColor: "bg-chart-2",
+    playerColor: "chart-2" as const,
     levels: [0.2, 0.8, 0.5, 1],
     progress: 0.5,
 };

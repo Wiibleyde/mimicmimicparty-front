@@ -1,14 +1,15 @@
+import { type PlayerColorId, playerColorClassName } from "@/components/custom/color-picker";
+import { Waveform } from "@/components/custom/waveform";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { Badge } from "../ui/badge";
-import { Card, CardContent } from "../ui/card";
-import { Waveform } from "./waveform";
 
 const LIVE_WAVEFORM_HEIGHT = 76;
 const MIN_BAR_HEIGHT = 5;
 
 interface SpectatorScreenProps {
     playerName: string;
-    playerColor: string;
+    playerColor: PlayerColorId;
     sabotage?: string;
     levels: number[];
     progress: number;
@@ -29,7 +30,7 @@ const SpectatorScreen = ({
                 <div
                     className={cn(
                         "flex size-27.5 shrink-0 items-center justify-center rounded-full border-2 border-border lg:size-32 lg:shadow-shadow",
-                        playerColor,
+                        playerColorClassName(playerColor),
                     )}
                     aria-hidden
                 >
