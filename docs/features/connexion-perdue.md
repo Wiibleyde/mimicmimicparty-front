@@ -42,3 +42,7 @@ Le back diffuse `player_disconnected` et `player_reconnected` (`{ playerId }`) a
 - un joueur déconnecté compte comme non prêt pour l'hôte : le bouton "Lancer la partie" reste désactivé tant qu'il n'est pas revenu ou retiré. Le back, lui, ne vérifie que `lobbyReady` : la règle n'est appliquée que par le front.
 
 La logique du badge et des toasts est dans `src/lib/lobby-player.ts` (`getPlayerBadge`, `countBlockingPlayers`, `playerConnectionToastTitle`), testée dans `lobby-player.test.ts`.
+
+## Tests
+
+`e2e/reconnexion.spec.ts` (faux serveur WebSocket) : rechargement de la page reconnecté par `rejoin`, session expirée (`INVALID_SESSION`) renvoyée sur l'accueil, et bandeau E-6 : affiché à la coupure avec le délai avant le prochain essai, la page reste visible dessous, « Réessayer » relance la connexion et le bandeau disparaît quand elle revient.
