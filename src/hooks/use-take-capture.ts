@@ -7,10 +7,39 @@ import {
     startMicCapture,
 } from "@/lib/mic-capture";
 import { errorReporter } from "@/lib/sentry";
+import {
+    MediaRecorderUnsupportedError,
+    startTakeRecorder,
+    type TakeAudio,
+    type TakeRecorderSession,
+} from "@/lib/take-recorder";
 
-export function useTakeCapture(stream: MediaStream | null, status: TakeStatus): MicCapture | null {
-    const [capture, setCapture] = useState<MicCapture | null>(null);
-    const pendingCapture = useRef<Promise<MicCapture | null> | null>(null);
+/** `pcm` sert à l'analyse, `audio` (fichier encodé) au reveal. `null` si leur capture a échoué. */
+export type TakeCapture = { pcm: MicCapture | null; audio: TakeAudio | null };
+
+const reportFailure = (error: unknown) => {
+    if (
+        error instanceof AudioWorkletUnsupportedError ||
+        error instanceof MediaRecorderUnsupportedError
+    ) {
+        errorReporter.warn(error.message);
+    } else {
+        errorReporter.capture(error);
+    }
+    return null;
+};
+
+const startRecorder = (stream: MediaStream): TakeRecorderSession | null => {
+    try {
+        return startTakeRecorder(stream);
+    } catch (error) {
+        return reportFailure(error);
+    }
+};
+
+export function useTakeCapture(stream: MediaStream | null, status: TakeStatus): TakeCapture | null {
+    const [capture, setCapture] = useState<TakeCapture | null>(null);
+    const pendingCapture = useRef<Promise<TakeCapture> | null>(null);
 
     useEffect(() => {
         loadMicCaptureWorklet().catch(() => undefined);
@@ -19,17 +48,14 @@ export function useTakeCapture(stream: MediaStream | null, status: TakeStatus): 
     useEffect(() => {
         if (status !== "recording" || !stream) return;
         const session = startMicCapture(stream);
+        const recorder = startRecorder(stream);
         return () => {
-            pendingCapture.current = session
-                .then((started) => started.stop())
-                .catch((error: unknown) => {
-                    if (error instanceof AudioWorkletUnsupportedError) {
-                        errorReporter.warn(error.message);
-                    } else {
-                        errorReporter.capture(error);
-                    }
-                    return null;
-                });
+            const pcm = session.then((started) => started.stop()).catch(reportFailure);
+            const audio = recorder ? recorder.stop().catch(reportFailure) : null;
+            pendingCapture.current = Promise.all([pcm, audio]).then(([pcm, audio]) => ({
+                pcm,
+                audio,
+            }));
         };
     }, [status, stream]);
 

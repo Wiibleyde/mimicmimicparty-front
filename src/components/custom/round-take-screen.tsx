@@ -5,9 +5,8 @@ import TakeScreen from "@/components/custom/take-screen";
 import VoiceChat from "@/components/custom/voicechat";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useImitationSubmission } from "@/hooks/use-imitation-submission";
+import { type ImitationHandlers, useImitationSubmission } from "@/hooks/use-imitation-submission";
 import { useTakeRecording } from "@/hooks/use-take-recording";
-import type { SoundFeatures } from "@/lib/ws/protocol";
 
 const WAVEFORM_BAR_COUNT = 40;
 
@@ -19,7 +18,7 @@ type RoundTakeScreenProps = {
     deadline: number | null;
     serverNow: () => number;
     players: ScorePlayer[];
-    onImitation: (features: SoundFeatures) => void;
+    onImitation: ImitationHandlers;
 };
 
 const RoundTakeScreen = ({

@@ -2,22 +2,35 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TakeStatus } from "@/hooks/use-take-timer";
 import type { MicCapture } from "@/lib/mic-capture";
+import type { TakeAudio } from "@/lib/take-recorder";
 import { useTakeCapture } from "./use-take-capture";
 
-const { startMicCapture, loadMicCaptureWorklet, capture, warn, UnsupportedError } = vi.hoisted(
-    () => ({
-        startMicCapture: vi.fn(),
-        loadMicCaptureWorklet: vi.fn(),
-        capture: vi.fn(),
-        warn: vi.fn(),
-        UnsupportedError: class extends Error {},
-    }),
-);
+const {
+    startMicCapture,
+    loadMicCaptureWorklet,
+    startTakeRecorder,
+    capture,
+    warn,
+    UnsupportedError,
+    RecorderUnsupportedError,
+} = vi.hoisted(() => ({
+    startMicCapture: vi.fn(),
+    loadMicCaptureWorklet: vi.fn(),
+    startTakeRecorder: vi.fn(),
+    capture: vi.fn(),
+    warn: vi.fn(),
+    UnsupportedError: class extends Error {},
+    RecorderUnsupportedError: class extends Error {},
+}));
 
 vi.mock("@/lib/mic-capture", () => ({
     startMicCapture,
     loadMicCaptureWorklet,
     AudioWorkletUnsupportedError: UnsupportedError,
+}));
+vi.mock("@/lib/take-recorder", () => ({
+    startTakeRecorder,
+    MediaRecorderUnsupportedError: RecorderUnsupportedError,
 }));
 vi.mock("@/lib/sentry", () => ({ errorReporter: { capture, warn } }));
 
@@ -28,6 +41,7 @@ const recorded: MicCapture = {
     startTime: 1.5,
     complete: true,
 };
+const audio: TakeAudio = { blob: new Blob(["take"]), mimeType: "audio/webm;codecs=opus" };
 
 const renderCapture = (status: TakeStatus, micStream: MediaStream | null = stream) =>
     renderHook(({ status, micStream }) => useTakeCapture(micStream, status), {
@@ -36,10 +50,13 @@ const renderCapture = (status: TakeStatus, micStream: MediaStream | null = strea
 
 describe("useTakeCapture", () => {
     let stop: ReturnType<typeof vi.fn>;
+    let stopRecorder: ReturnType<typeof vi.fn>;
 
     beforeEach(() => {
         stop = vi.fn().mockResolvedValue(recorded);
+        stopRecorder = vi.fn().mockResolvedValue(audio);
         startMicCapture.mockReset().mockResolvedValue({ stop });
+        startTakeRecorder.mockReset().mockReturnValue({ stop: stopRecorder });
         loadMicCaptureWorklet.mockReset().mockResolvedValue(undefined);
         capture.mockReset();
         warn.mockReset();
@@ -50,29 +67,33 @@ describe("useTakeCapture", () => {
 
         expect(loadMicCaptureWorklet).toHaveBeenCalled();
         expect(startMicCapture).not.toHaveBeenCalled();
+        expect(startTakeRecorder).not.toHaveBeenCalled();
     });
 
-    it("starts capturing when the take starts", () => {
+    it("starts capturing and recording when the take starts", () => {
         const { rerender } = renderCapture("idle");
         rerender({ status: "recording", micStream: stream });
 
         expect(startMicCapture).toHaveBeenCalledWith(stream);
+        expect(startTakeRecorder).toHaveBeenCalledWith(stream);
     });
 
     it("waits for the stream before capturing", () => {
         renderCapture("recording", null);
 
         expect(startMicCapture).not.toHaveBeenCalled();
+        expect(startTakeRecorder).not.toHaveBeenCalled();
     });
 
-    it("exposes the capture once the take is done", async () => {
+    it("exposes the capture and the audio once the take is done", async () => {
         const { result, rerender } = renderCapture("recording");
         expect(result.current).toBeNull();
 
         rerender({ status: "done", micStream: stream });
 
-        await waitFor(() => expect(result.current).toBe(recorded));
+        await waitFor(() => expect(result.current).toEqual({ pcm: recorded, audio }));
         expect(stop).toHaveBeenCalledTimes(1);
+        expect(stopRecorder).toHaveBeenCalledTimes(1);
     });
 
     it("drops the capture of a cancelled take", async () => {
@@ -80,6 +101,7 @@ describe("useTakeCapture", () => {
         rerender({ status: "idle", micStream: stream });
 
         await waitFor(() => expect(stop).toHaveBeenCalled());
+        expect(stopRecorder).toHaveBeenCalled();
         expect(result.current).toBeNull();
     });
 
@@ -95,28 +117,29 @@ describe("useTakeCapture", () => {
     it("clears the previous capture when a new take starts", async () => {
         const { result, rerender } = renderCapture("recording");
         rerender({ status: "done", micStream: stream });
-        await waitFor(() => expect(result.current).toBe(recorded));
+        await waitFor(() => expect(result.current).not.toBeNull());
 
         rerender({ status: "idle", micStream: stream });
 
         expect(result.current).toBeNull();
     });
 
-    it("stops the capture on unmount", async () => {
+    it("stops the capture and the recorder on unmount", async () => {
         const { unmount } = renderCapture("recording");
         unmount();
 
         await waitFor(() => expect(stop).toHaveBeenCalled());
+        expect(stopRecorder).toHaveBeenCalled();
     });
 
-    it("reports a capture that fails to start", async () => {
+    it("reports a capture that fails to start and keeps the audio", async () => {
         const error = new Error("worklet");
         startMicCapture.mockRejectedValue(error);
         const { result, rerender } = renderCapture("recording");
         rerender({ status: "done", micStream: stream });
 
-        await waitFor(() => expect(capture).toHaveBeenCalledWith(error));
-        expect(result.current).toBeNull();
+        await waitFor(() => expect(result.current).toEqual({ pcm: null, audio }));
+        expect(capture).toHaveBeenCalledWith(error);
     });
 
     it("only warns when AudioWorklet is not supported", async () => {
@@ -127,8 +150,30 @@ describe("useTakeCapture", () => {
         const { result, rerender } = renderCapture("recording");
         rerender({ status: "done", micStream: stream });
 
-        await waitFor(() => expect(warn).toHaveBeenCalledWith("AudioWorklet is not supported"));
+        await waitFor(() => expect(result.current).toEqual({ pcm: null, audio }));
+        expect(warn).toHaveBeenCalledWith("AudioWorklet is not supported");
         expect(capture).not.toHaveBeenCalled();
-        expect(result.current).toBeNull();
+    });
+
+    it("keeps the analysis when MediaRecorder is not supported", async () => {
+        startTakeRecorder.mockImplementation(() => {
+            throw new RecorderUnsupportedError("MediaRecorder is not supported");
+        });
+        const { result, rerender } = renderCapture("recording");
+        rerender({ status: "done", micStream: stream });
+
+        await waitFor(() => expect(result.current).toEqual({ pcm: recorded, audio: null }));
+        expect(warn).toHaveBeenCalledWith("MediaRecorder is not supported");
+        expect(capture).not.toHaveBeenCalled();
+    });
+
+    it("reports a recording that fails to stop", async () => {
+        const error = new Error("recorder");
+        stopRecorder.mockRejectedValue(error);
+        const { result, rerender } = renderCapture("recording");
+        rerender({ status: "done", micStream: stream });
+
+        await waitFor(() => expect(result.current).toEqual({ pcm: recorded, audio: null }));
+        expect(capture).toHaveBeenCalledWith(error);
     });
 });
