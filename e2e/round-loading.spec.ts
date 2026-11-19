@@ -29,8 +29,12 @@ const ROUND = {
     soundId: "s1",
     soundUrl: SOUND_URL,
     startAt: null,
-    scores: {},
     skippedIds: [],
+    revealOrder: [],
+    revealedPlayerId: null,
+    takeUrl: null,
+    revealedScore: null,
+    scores: {},
 };
 
 type ClientMessage = { type: string; payload?: Record<string, unknown> };

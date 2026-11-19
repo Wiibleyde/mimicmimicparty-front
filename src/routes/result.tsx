@@ -79,13 +79,18 @@ function ResultPage() {
                 players={players}
             />
             <ResultCard
+                label="Ta prise"
                 score={82}
                 maxScore={100}
                 verdict="Belle imitation, malgré l'écho"
                 criteria={criteria}
                 original={{ peaks: originalPeaks, player: originalPlayer }}
-                take={{ peaks: takePeaks, player: takePlayer }}
-                takeLabel="Ta prise (avec écho)"
+                take={{
+                    peaks: takePeaks,
+                    player: takePlayer,
+                    label: "Ta prise (avec écho)",
+                    replayLabel: "Réécouter ta prise",
+                }}
             />
         </PageLayout>
     );

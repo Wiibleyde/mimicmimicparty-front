@@ -57,23 +57,20 @@ n'enregistre donc pas de prise, que le back refuserait (`PLAYER_SKIPPED`).
 
 ## Scores affichés
 
-Aucun score n'est visible avant `reveal`/`results` (voir `game-phases.md#scores-et-classement` du
-repo back) : la liste de joueurs passée à `Score` sur ces deux écrans affiche donc `0 pts` pour
-tout le monde, dérivée de `players_updated`.
+Le panneau `Score` de tous les écrans de manche affiche le total cumulé de chaque joueur, calculé
+par `scoreBoard` (`src/lib/score-board.ts`), et les scores de la manche en cours une fois révélés.
+Détail dans [resultat-prise.md](resultat-prise.md#panneau-des-scores-scrum-124).
 
-## Entre les manches (`reveal`, `results`, `finished`)
+## Entre les manches (`reveal`, `results`)
 
-Ces trois phases n'ont pas encore d'écran dédié (voir Limites ci-dessous) : en attendant,
-`RoundIntermissionScreen` (`src/components/custom/round-intermission-screen.tsx`) reprend le même
-gabarit que G-1/G-2 (`Score` + carte + `VoiceChat`) et affiche juste le compte à rebours jusqu'à
-`phase_changed.deadline` (`useCountdown`, voir `src/hooks/use-countdown.ts`), plutôt qu'un texte
-générique. `secondsLeft` vaut `null` en `finished` (pas de `deadline`) : affiche "Partie
-terminée" à la place.
+`reveal` affiche l'écran G-4 (voir [resultat-prise.md](resultat-prise.md)) et `finished` l'écran
+G-6 (voir [classement-final.md](classement-final.md)). `results`, et un `reveal` sans score
+(cas qui ne devrait pas arriver), retombent sur `RoundIntermissionScreen`
+(`src/components/custom/round-intermission-screen.tsx`) : même gabarit que G-1/G-2 (`Score` +
+carte + `VoiceChat`) avec le compte à rebours jusqu'à `phase_changed.deadline` (`useCountdown`,
+voir `src/hooks/use-countdown.ts`).
 
 ## Limites (hors scope de ce ticket)
 
 - L'envoi de l'audio de la prise en HTTP n'est pas branché (SCRUM-44) : seules les features
   partent dans `imitation_submitted`, voir [analyse-imitation.md](analyse-imitation.md#envoi).
-- Les phases `reveal`, `results` et `finished` n'ont pas de contenu dédié (scores, prise révélée,
-  classement, bouton rejouer) : seul le compte à rebours s'affiche, voir ci-dessus. Voir SCRUM-52
-  (reveal/résultats) et SCRUM-53 (classement final).
