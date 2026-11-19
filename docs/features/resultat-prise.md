@@ -10,6 +10,7 @@ En phase `reveal`, `/lobby/$roomCode` affiche `RoundRevealScreen` (`src/componen
 - **Comparaison** : formes d'onde et lecture de l'original (`round.soundUrl`) et de la prise (`round.takeUrl`), via `useAudioPlayer` et `useAudioPeaks` (voir [lecture-audio.md](lecture-audio.md)). Sans `takeUrl` (le joueur n'a pas envoyé d'audio), la ligne et le bouton « Réécouter » de la prise sont masqués : seul le score s'affiche.
 - **En-tête** : manche en cours et compte à rebours jusqu'à la fin du reveal (`phase_changed.deadline`) : « <prochain joueur> dans N s », ou « Résultats dans N s » pour la dernière prise.
 - Sur mobile, la carte passe au-dessus du panneau des scores, comme sur la maquette.
+- L'écran est remonté à chaque nouvelle prise révélée (clé manche + joueur) : la lecture en cours s'arrête et les formes d'onde de la prise précédente ne s'affichent pas sous le nom du joueur suivant.
 
 `results` garde l'écran d'intermission (`RoundIntermissionScreen`), avec le panneau des scores à jour.
 
@@ -18,7 +19,7 @@ En phase `reveal`, `/lobby/$roomCode` affiche `RoundRevealScreen` (`src/componen
 `scoreBoard` (`src/lib/score-board.ts`) calcule, pour chaque joueur de `players_updated` :
 
 - **Total** : le total du dernier `leaderboard` reçu, plus le score de la manche en cours visible dans `round.scores`. Un `leaderboard` reçu en `results` ou `finished` inclut déjà la manche : la route garde avec lui l'id de cette manche (`Standings.roundId`), et son score n'est pas ajouté une seconde fois. Reçu dans une autre phase, il ne compte que les manches précédentes (`roundId` à `null`).
-- **Badge** (en `reveal` et `results` seulement) : `+<score>` une fois la prise du joueur révélée, « À venir » s'il est dans `revealOrder` sans être encore révélé, « Pas de prise » sinon. Dans les autres phases, le badge par défaut de `Player` reste affiché.
+- **Badge** (en `reveal` et `results` seulement) : `+<score>` une fois la prise du joueur révélée, « À venir » s'il est dans `revealOrder` sans être encore révélé, « Pas de prise » s'il n'est pas dans `revealOrder` (pas de soumission, ou exclu au chargement). En `results`, le back met un 0 dans `round.scores` pour ces joueurs : c'est `revealOrder` qui les distingue d'une prise notée 0. Dans les autres phases, le badge par défaut de `Player` reste affiché.
 
 Le back ne met dans `round.scores` que les prises déjà révélées (aucune avant `reveal`) : le panneau ne dévoile donc rien avant le reveal.
 

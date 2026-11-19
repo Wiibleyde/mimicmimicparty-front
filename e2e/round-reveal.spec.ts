@@ -9,6 +9,7 @@ const AUDIO_FILE = readFileSync(new URL("../public/audio/original.mp3", import.m
 const PLAYERS = [
     { id: "p1", nickname: "Alice", color: "chart-1", lobbyReady: false, connected: true },
     { id: "p2", nickname: "Bob", color: "chart-2", lobbyReady: true, connected: true },
+    { id: "p3", nickname: "Chloé", color: "chart-4", lobbyReady: true, connected: true },
 ];
 
 const round = (id: string, index: number, overrides: Record<string, unknown> = {}) => ({
@@ -132,14 +133,20 @@ test("the own reveal without audio shows the score only", async ({ page }) => {
 
 test("the round results do not count the round twice", async ({ page }) => {
     const ws = await openRevealAsHost(page);
+    await expect(page.getByText("Pas de prise")).toBeVisible();
 
-    phase(ws, "results", round("r2", 1, { scores: { p1: 40, p2: 82 } }));
+    phase(
+        ws,
+        "results",
+        round("r2", 1, { revealOrder: ["p2", "p1"], scores: { p1: 40, p2: 82, p3: 0 } }),
+    );
     send(ws, {
         type: "leaderboard",
         payload: {
             entries: [
                 { playerId: "p1", total: 140, bestRound: 100, rank: 1 },
                 { playerId: "p2", total: 132, bestRound: 82, rank: 2 },
+                { playerId: "p3", total: 0, bestRound: 0, rank: 3 },
             ],
         },
     });
@@ -147,4 +154,6 @@ test("the round results do not count the round twice", async ({ page }) => {
     await expect(page.getByText("140 pts")).toBeVisible();
     await expect(page.getByText("132 pts")).toBeVisible();
     await expect(page.getByText("+40")).toBeVisible();
+    await expect(page.getByText("Pas de prise")).toBeVisible();
+    await expect(page.getByText("+0")).toHaveCount(0);
 });

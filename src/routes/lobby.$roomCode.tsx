@@ -475,6 +475,7 @@ function LobbyPage() {
                 />
             ) : revealRound?.revealedPlayerId && revealRound.revealedScore ? (
                 <RoundRevealScreen
+                    key={`${revealRound.id}:${revealRound.revealedPlayerId}`}
                     roundNumber={revealRound.index + 1}
                     roundTotal={revealRound.total}
                     players={scorePlayers}

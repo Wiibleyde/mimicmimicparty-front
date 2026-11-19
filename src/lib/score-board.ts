@@ -26,7 +26,8 @@ export function scoreBoard(
     return players.map((player) => {
         const cumulative =
             standings.entries.find((entry) => entry.playerId === player.id)?.total ?? 0;
-        const roundScore = roundScores[player.id] ?? null;
+        const hasTake = round?.revealOrder.includes(player.id) ?? false;
+        const roundScore = hasTake ? (roundScores[player.id] ?? null) : null;
         return {
             id: player.id,
             nickname: player.nickname,
@@ -34,8 +35,7 @@ export function scoreBoard(
             isSelf: player.id === selfId,
             total: standingsIncludeRound ? cumulative : cumulative + (roundScore ?? 0),
             roundScore,
-            awaitingReveal:
-                roundScore === null && (round?.revealOrder.includes(player.id) ?? false),
+            awaitingReveal: hasTake && roundScore === null,
         };
     });
 }

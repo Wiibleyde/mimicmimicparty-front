@@ -57,7 +57,7 @@ describe("scoreBoard", () => {
         expect(rows[0].isSelf).toBe(true);
     });
 
-    it("does not count the round twice once the leaderboard of the round arrived", () => {
+    it("does not count the round twice and keeps players without a take apart in results", () => {
         const rows = scoreBoard(
             players,
             {
@@ -68,14 +68,20 @@ describe("scoreBoard", () => {
                     { playerId: "c", total: 0, bestRound: 0, rank: 3 },
                 ],
             },
-            round("r2", { scores: { a: 60, b: 80, c: 0 } }),
+            round("r2", { revealOrder: ["b", "a"], scores: { a: 60, b: 80, c: 0 } }),
             undefined,
         );
 
-        expect(rows.map(({ total, roundScore }) => [total, roundScore])).toEqual([
-            [160, 60],
-            [130, 80],
-            [0, 0],
+        expect(
+            rows.map(({ total, roundScore, awaitingReveal }) => [
+                total,
+                roundScore,
+                awaitingReveal,
+            ]),
+        ).toEqual([
+            [160, 60, false],
+            [130, 80, false],
+            [0, null, false],
         ]);
     });
 
