@@ -32,10 +32,38 @@ test("the submit button stays disabled until the code, the nickname and the mic 
     await expect(submit).toBeEnabled();
 });
 
-test("an invitation link prefills the room code", async ({ page }) => {
+test("an invitation link shows the invitation view with the room code", async ({ page }) => {
     await page.goto(`/join?code=${ROOM_CODE}`);
 
-    await expect(page.getByRole("textbox", { name: "Code de la salle" })).toHaveValue(ROOM_CODE);
+    await expect(page.getByText("Invitation", { exact: true })).toBeVisible();
+    await expect(page.getByText(`Salle ${ROOM_CODE}`)).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Code de la salle" })).toHaveCount(0);
+});
+
+test("joining through an invitation link opens the lobby", async ({ page }) => {
+    await page.route(JOIN_URL, (route) =>
+        route.fulfill({
+            status: 201,
+            json: {
+                code: ROOM_CODE,
+                playerId: "p2",
+                hostId: "p1",
+                players: [
+                    { id: "p1", nickname: "Host" },
+                    { id: "p2", nickname: "Alice" },
+                ],
+                token: "token-1",
+            },
+        }),
+    );
+    await page.goto(`/join?code=${ROOM_CODE}`);
+
+    await page.getByLabel("Ton pseudo").fill("Alice");
+    await page.getByRole("button", { name: "Tester" }).click();
+    await expect(page.getByRole("button", { name: "Couper" })).toBeVisible();
+    await page.getByRole("button", { name: "Rejoindre la salle" }).click();
+
+    await expect(page).toHaveURL(new RegExp(`/lobby/${ROOM_CODE}`));
 });
 
 test("joining an existing room opens the lobby", async ({ page }) => {
