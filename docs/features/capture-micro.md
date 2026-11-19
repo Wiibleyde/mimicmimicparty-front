@@ -93,5 +93,5 @@ lever une erreur.
 ## Utilisation de la capture
 
 La capture PCM sert à calculer les `features` d'`imitation_submitted` (pitch et attaques, au format
-`SoundFeatures`). Elle n'est pas envoyée telle quelle : le fichier audio de la prise, attendu en HTTP
+`SoundFeatures`), voir [analyse-imitation.md](analyse-imitation.md). Elle n'est pas envoyée telle quelle : le fichier audio de la prise, attendu en HTTP
 par le back, vient d'un `MediaRecorder` sur le même flux (voir [prise-joueur.md](prise-joueur.md)).
