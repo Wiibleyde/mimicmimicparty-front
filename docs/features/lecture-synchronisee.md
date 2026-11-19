@@ -21,8 +21,10 @@ serveur) et `serverNow()` (offset d'horloge, voir `synchro-horloge.md`) :
    immédiatement (`Math.max(audioContext.currentTime, …)`), avec un léger retard.
 4. Une manche sans son (`soundUrl` à `null`) passe directement à l'état `playing`.
 
-Le hook ne planifie qu'une fois par manche (`roundId`) ; un callback `serverNow` recréé à chaque
-rendu n'interrompt pas une lecture déjà planifiée.
+La lecture est replanifiée quand la manche, le son ou `startAt` changent : la source précédente est
+arrêtée et un chargement en cours est abandonné au profit du nouveau. Ce cycle couvre aussi le double
+montage de `StrictMode` en dev (SCRUM-429). Un callback `serverNow` recréé à chaque rendu
+n'interrompt pas une lecture déjà planifiée.
 
 En plus du statut, le hook expose `duration` (durée du son décodé, 0 tant qu'il n'est pas chargé),
 `currentTime` (progression depuis `startAt`, mise à jour toutes les 100 ms tant que `playing`,
