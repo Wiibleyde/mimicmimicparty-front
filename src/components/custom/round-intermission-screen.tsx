@@ -12,6 +12,7 @@ type RoundIntermissionScreenProps = {
     roundTotal: number;
     players: ScorePlayer[];
     secondsLeft: number | null;
+    message?: string;
 };
 
 const RoundIntermissionScreen = ({
@@ -20,6 +21,7 @@ const RoundIntermissionScreen = ({
     roundTotal,
     players,
     secondsLeft,
+    message,
 }: RoundIntermissionScreenProps) => {
     return (
         <PageLayout
@@ -49,9 +51,10 @@ const RoundIntermissionScreen = ({
                         {secondsLeft ?? "🏁"}
                     </p>
                     <p className="text-center text-base font-bold text-muted-foreground">
-                        {secondsLeft === null
-                            ? "Partie terminée. En attente de l'hôte pour continuer."
-                            : "Prochaine étape dans un instant…"}
+                        {message ??
+                            (secondsLeft === null
+                                ? "Partie terminée. En attente de l'hôte pour continuer."
+                                : "Prochaine étape dans un instant…")}
                     </p>
                 </CardContent>
             </Card>

@@ -41,5 +41,5 @@ appelle `resume()` sur deux gestes déjà présents dans le lobby : le clic sur 
 
 - Aucune mesure de l'écart entre clients n'est envoyée (`playback_started`/`playback_report`, voir
   `playback-sync.md` du repo back) : l'outil de debug SCRUM-86 n'a pas de contrepartie front.
-- Les joueurs exclus (`round.skippedIds`) ne sont pas traités différemment : voir la limite déjà
-  notée dans [chargement-manche.md](chargement-manche.md).
+- Un joueur exclu de la manche (`round.skippedIds`) n'entend pas le son : `useRoundPlayback` reçoit
+  `null`, voir [manche-g1-g2.md](manche-g1-g2.md#joueur-exclu-de-la-manche).

@@ -29,6 +29,7 @@ import { type ConnectionStatus, useWebSocket } from "@/hooks/useWebSocket";
 import { apiUrl } from "@/lib/api/url";
 import { sharedAudioContext } from "@/lib/audio-context";
 import { toFinalRanking } from "@/lib/final-ranking";
+import { imitationSubmittedMessage } from "@/lib/imitation-features";
 import {
     countBlockingPlayers,
     getPlayerBadge,
@@ -39,6 +40,7 @@ import { clearLobbySession, getLobbySession, markTokenConsumed } from "@/lib/lob
 import { paths } from "@/lib/paths";
 import { DEFAULT_ROUNDS } from "@/lib/rounds";
 import { EMPTY_STANDINGS, type ScoreBoardRow, type Standings, scoreBoard } from "@/lib/score-board";
+import { errorReporter } from "@/lib/sentry";
 import { cn } from "@/lib/utils";
 import type {
     ClientMessage,
@@ -47,6 +49,7 @@ import type {
     ReadyProgress,
     RoomPlayer,
     ServerMessage,
+    SoundFeatures,
 } from "@/lib/ws/protocol";
 
 type RoomState = {
@@ -88,6 +91,8 @@ const REPLAY_ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
     INVALID_PHASE: "La partie n'est plus terminée.",
     INTERNAL_ERROR: "Le serveur n'a pas pu relancer la partie. Réessaie dans un instant.",
 };
+
+const SUBMISSION_ERROR_CODES: ErrorCode[] = ["ROUND_NOT_FOUND", "INVALID_PHASE", "PLAYER_SKIPPED"];
 
 function roundResultBadge({ roundScore, awaitingReveal }: ScoreBoardRow) {
     if (roundScore !== null) {
@@ -135,12 +140,15 @@ function LobbyPage() {
     const [startError, setStartError] = useState<string | null>(null);
     const [rounds, setRounds] = useState(DEFAULT_ROUNDS);
     const loadingRound = game?.phase === "loading" ? game.round : null;
-    const listeningRound = game?.phase === "listening" ? game.round : null;
+    const skippedFromRound =
+        (game?.phase === "listening" || game?.phase === "imitating") &&
+        (game.round?.skippedIds.includes(you) ?? false);
+    const listeningRound = game?.phase === "listening" && !skippedFromRound ? game.round : null;
     const playback = useRoundPlayback(listeningRound, connection.serverNow);
     const isIntermissionPhase =
         game !== null && !["lobby", "loading", "listening", "imitating"].includes(game.phase);
     const intermissionSecondsLeft = useCountdown(
-        isIntermissionPhase ? (game?.deadline ?? null) : null,
+        isIntermissionPhase || skippedFromRound ? (game?.deadline ?? null) : null,
         connection.serverNow,
     );
     const roundProgress =
@@ -153,6 +161,7 @@ function LobbyPage() {
     const previousRoomStateRef = useRef<RoomState | null>(null);
     const roomStateRef = useRef<RoomState | null>(null);
     const gameRef = useRef<PhaseChange | null>(null);
+    const submittedRoundRef = useRef<string | null>(null);
     const nickname = pseudo ?? "Toi";
     const playerColor = color ?? "chart-1";
 
@@ -183,6 +192,20 @@ function LobbyPage() {
             setReplaying(false);
         }
     }, [connectionStatus]);
+
+    const submitImitation = useCallback(
+        (features: SoundFeatures) => {
+            const game = gameRef.current;
+            const roundId = game?.phase === "imitating" ? game.round?.id : undefined;
+            if (!roundId) return;
+            if (!send(imitationSubmittedMessage(roundId, features))) {
+                errorReporter.warn("Imitation not sent: connection closed", { roundId });
+                return;
+            }
+            submittedRoundRef.current = roundId;
+        },
+        [send],
+    );
 
     const applyRoomState = useCallback((next: RoomState) => {
         roomStateRef.current = next;
@@ -217,6 +240,9 @@ function LobbyPage() {
                 case "phase_changed": {
                     const previousPhase = gameRef.current?.phase;
                     gameRef.current = message.payload;
+                    if (message.payload.phase === "loading" || message.payload.phase === "lobby") {
+                        submittedRoundRef.current = null;
+                    }
                     setGame(message.payload);
                     setStarting(false);
                     if (previousPhase === "finished" && message.payload.phase === "lobby") {
@@ -252,6 +278,15 @@ function LobbyPage() {
                         clearLobbySession(roomCode);
                         addToast({ title: "La partie n'est plus disponible" });
                         navigate({ to: "/" });
+                        break;
+                    }
+                    const submittedRoundId = submittedRoundRef.current;
+                    if (submittedRoundId && SUBMISSION_ERROR_CODES.includes(message.payload.code)) {
+                        submittedRoundRef.current = null;
+                        errorReporter.warn("Imitation refused", {
+                            roundId: submittedRoundId,
+                            code: message.payload.code,
+                        });
                         break;
                     }
                     if (gameRef.current?.phase === "finished") {
@@ -434,7 +469,16 @@ function LobbyPage() {
                     onAcknowledge={() => setHostChangeNotice(null)}
                 />
             )}
-            {game && game.phase === "listening" ? (
+            {game && skippedFromRound ? (
+                <RoundIntermissionScreen
+                    roomCode={roomCode}
+                    roundNumber={(game.round?.index ?? 0) + 1}
+                    roundTotal={game.round?.total ?? 1}
+                    players={scorePlayers}
+                    secondsLeft={intermissionSecondsLeft}
+                    message="Le son n'a pas chargé à temps : tu ne joues pas cette manche."
+                />
+            ) : game && game.phase === "listening" ? (
                 <RoundListeningScreen
                     roomCode={roomCode}
                     roundNumber={(game.round?.index ?? 0) + 1}
@@ -454,6 +498,7 @@ function LobbyPage() {
                     deadline={imitatingDeadline}
                     serverNow={connection.serverNow}
                     players={scorePlayers}
+                    onImitation={submitImitation}
                 />
             ) : game && game.phase === "loading" ? (
                 <RoundLoadingScreen

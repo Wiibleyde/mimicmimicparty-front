@@ -26,7 +26,7 @@ export function useTakeRecording(
     });
     const [startRequested, setStartRequested] = useState(false);
 
-    useTakeCapture(mic.stream, status);
+    const capture = useTakeCapture(mic.stream, status);
 
     const { stream, setEnabled } = mic;
     useEffect(() => {
@@ -53,6 +53,7 @@ export function useTakeRecording(
     return {
         status,
         elapsedSeconds,
+        capture,
         waveform,
         errorMessage: mic.errorMessage,
         starting: startRequested || mic.status === "prompting",

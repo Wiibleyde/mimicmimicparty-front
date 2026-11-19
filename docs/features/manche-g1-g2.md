@@ -41,7 +41,19 @@ restant, pas `imitatingMs`. Sans `deadline`, la durée retombe sur `FALLBACK_IMI
 (15 s).
 
 La prise s'arrête aussi à la `deadline` du serveur (`serverNow() >= deadline`), même si elle a été
-lancée tard et n'a pas atteint `maxSeconds`.
+lancée tard et n'a pas atteint `maxSeconds`. Le back garde la phase `imitating` ouverte
+`submitGraceMs` (2 s) après la `deadline` pour recevoir les features des prises qui viennent de
+finir (voir [analyse-imitation.md](analyse-imitation.md#envoi)) : pendant ce délai, une prise ne
+peut plus commencer. `useTakeTimer` passe en `done` à la `deadline` si la prise n'a pas été lancée,
+et ignore `start` après.
+
+## Joueur exclu de la manche
+
+Un joueur dont l'id est dans `round.skippedIds` (son pas chargé à la fin du délai de chargement,
+voir [chargement-manche.md](chargement-manche.md)) ne joue pas la manche : en `listening` et en
+`imitating`, il voit `RoundIntermissionScreen` avec le compte à rebours de la phase et le message
+« Le son n'a pas chargé à temps : tu ne joues pas cette manche. », à la place de G-1/G-2. Il
+n'enregistre donc pas de prise, que le back refuserait (`PLAYER_SKIPPED`).
 
 ## Scores affichés
 
@@ -60,6 +72,5 @@ voir `src/hooks/use-countdown.ts`).
 
 ## Limites (hors scope de ce ticket)
 
-- L'envoi de la prise (upload audio + `imitation_submitted`) n'est pas branché (SCRUM-431). Sans
-  soumission, la manche va au bout de `imitatingMs` puis passe directement en `results`
-  (comportement normal du back, voir `game-phases.md`) : aucun `reveal` n'a lieu.
+- L'envoi de l'audio de la prise en HTTP n'est pas branché (SCRUM-44) : seules les features
+  partent dans `imitation_submitted`, voir [analyse-imitation.md](analyse-imitation.md#envoi).
