@@ -25,10 +25,12 @@ type FinalRankingScreenProps = {
     onPlayAgain: () => void;
 };
 
-const PODIUM_STEPS = [
-    { className: "h-40 bg-chart-1 lg:h-62", order: "order-2" },
-    { className: "h-27 bg-chart-3 lg:h-42", order: "order-1" },
-    { className: "h-20 bg-chart-2 lg:h-30", order: "order-3" },
+const PODIUM_ORDERS = ["order-2", "order-1", "order-3"] as const;
+
+const RANK_STEPS = [
+    "h-40 bg-chart-1 lg:h-62",
+    "h-27 bg-chart-3 lg:h-42",
+    "h-20 bg-chart-2 lg:h-30",
 ] as const;
 
 const pointsFormat = new Intl.NumberFormat("fr-FR");
@@ -60,8 +62,8 @@ const FinalRankingScreen = ({
     error,
     onPlayAgain,
 }: FinalRankingScreenProps) => {
-    const podium = players.slice(0, PODIUM_STEPS.length);
-    const others = players.slice(PODIUM_STEPS.length);
+    const podium = players.slice(0, PODIUM_ORDERS.length);
+    const others = players.slice(PODIUM_ORDERS.length);
 
     return (
         <PageLayout
@@ -98,7 +100,7 @@ const FinalRankingScreen = ({
                                     key={player.id}
                                     className={cn(
                                         "flex w-26 flex-col items-center gap-1.5 lg:w-42 lg:gap-2",
-                                        PODIUM_STEPS[index].order,
+                                        PODIUM_ORDERS[index],
                                     )}
                                 >
                                     {index === 0 && <WinnerBlob />}
@@ -112,7 +114,9 @@ const FinalRankingScreen = ({
                                     <div
                                         className={cn(
                                             "flex w-full items-start justify-center rounded-base border-2 border-border pt-2 lg:pt-4",
-                                            PODIUM_STEPS[index].className,
+                                            RANK_STEPS[
+                                                Math.min(player.rank, RANK_STEPS.length) - 1
+                                            ],
                                         )}
                                     >
                                         <span className="font-grotesque text-5xl font-extrabold leading-none text-foreground lg:text-7xl">

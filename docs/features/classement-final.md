@@ -5,7 +5,7 @@
 `final-ranking-screen.tsx` affiche la fin de partie (maquette Figma G-6, desktop et mobile) :
 
 - **Titre** : `<pseudo> gagne la partie !`, `Tu gagnes la partie !` si le gagnant est le joueur courant. En cas d'égalité au premier rang, tous les gagnants sont cités (`Égalité ! Léa et Tom gagnent la partie !`). Sans classement, le titre est `Partie terminée !`.
-- **Podium** : les 3 premiers du classement, dans l'ordre reçu, affichés 2 - 1 - 3. Le numéro de chaque marche est le `rank` du joueur : deux ex aequo affichent le même rang. La mascotte (`/blob/win.svg`) est posée au-dessus du premier.
+- **Podium** : les 3 premiers du classement, dans l'ordre reçu, affichés 2 - 1 - 3. Le numéro, la hauteur et la couleur de chaque marche suivent le `rank` du joueur : deux ex aequo ont la même marche. La mascotte (`/blob/win.svg`) est posée au-dessus du premier.
 - **Suite du classement** : les joueurs à partir du 4e, en liste sous le podium (absente de la maquette, qui ne montre que 3 joueurs).
 - **Points** : formatés en français (`2 860 pts`).
 - **Actions** : "Rejouer" et "Retour au lobby" déclenchent toutes les deux `onPlayAgain` : côté back, `play_again` ramène toute la salle au lobby, l'hôte relance ensuite avec `start_game` (voir `game-phases.md` du repo back). Elles sont désactivées pour les invités, avec le message "Seul l'hôte peut relancer une partie.", et pendant le retour au lobby (`replaying`). Une erreur passée en `error` s'affiche au-dessus des boutons. "Quitter" (en-tête) ramène à l'accueil.
