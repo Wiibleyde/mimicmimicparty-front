@@ -81,7 +81,7 @@ Branché dans l'écran de manche G-2 (SCRUM-431) :
 
 ### Marge avant la fin de la phase
 
-Le back ignore toute soumission arrivée après la fin de la phase `imitating`, sans délai de grâce. La prise s'arrête donc `SUBMIT_MARGIN_MS` (2 s) avant cette fin (`takeDeadline`), pour laisser le temps d'arrêter la capture (200 ms au plus), de l'analyser et d'envoyer. Avec 15 s d'imitation, il reste 13 s de prise.
+Le back refuse toute soumission arrivée après la fin de la phase `imitating`, sans délai de grâce : il répond par une `error` (`INVALID_PHASE`, ou `ROUND_NOT_FOUND` si la manche suivante a commencé), que le lobby n'affiche pas, et la prise compte pour 0. La prise s'arrête donc `SUBMIT_MARGIN_MS` (2 s) avant cette fin (`takeDeadline`), pour laisser le temps d'arrêter la capture (200 ms au plus), de l'analyser et d'envoyer. Avec 15 s d'imitation, il reste 13 s de prise : un son de plus de 13 s (jusqu'à 15 s, `limits.soundMaxDurationMs` du back) ne peut pas être imité en entier.
 
 Vérifié dans Chromium avec deux joueurs et un faux micro : une prise laissée jusqu'au bout s'arrête à 12,8 s et ses features partent environ 1,6 s avant la fin de la phase, acceptées par le back. Sur téléphone, l'analyse d'une prise de 13 s peut approcher 1,5 s : si des soumissions arrivent trop tard, augmenter la marge ou ajouter un délai de grâce côté back.
 
