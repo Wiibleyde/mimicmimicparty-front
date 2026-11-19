@@ -26,10 +26,13 @@ sont optionnels et masqués quand l'information n'existe pas encore côté back.
 `/take`, voir `prise-joueur.md`) à tous les joueurs. L'orchestration micro/chrono/waveform
 (`useTakeRecording`, extraite de la page `/take`) est partagée entre les deux.
 
-`maxSeconds` vient de `phase_changed.deadline` au moment de l'entrée en phase
-(`deadline - serverNow()`), qui correspond à `imitatingMs` du mode (voir `game-phases.md` du repo
-back) : pas de valeur dédiée dans le protocole, c'est la seule source disponible côté front.
-La valeur est figée à la réception de la `deadline` (`useDeadlineDuration`, voir
+`maxSeconds` est la durée du son de la manche, arrondie à la seconde supérieure : celle du buffer
+décodé pour G-1 (`useRoundPlayback().duration`), dont l'état est conservé après la fin de la phase
+`listening`. Elle n'est retenue que si elle concerne la manche en cours (`playback.roundId`).
+
+Sans son chargé (manche sans son, erreur de chargement), `maxSeconds` vient de
+`phase_changed.deadline` au moment de l'entrée en phase (`deadline - serverNow()`), qui correspond
+à `imitatingMs` du mode (voir `game-phases.md` du repo back). La valeur est figée à la réception de la `deadline` (`useDeadlineDuration`, voir
 `src/hooks/use-deadline-duration.ts`) : elle ne bouge plus d'un rendu à l'autre. Un joueur qui
 arrive en cours de phase voit donc le temps restant, pas `imitatingMs`. Sans `deadline`, la durée
 retombe sur `FALLBACK_IMITATING_SECONDS` (15 s).

@@ -256,11 +256,16 @@ function LobbyPage() {
               },
           ];
     const imitatingDeadline = game?.phase === "imitating" ? (game.deadline ?? null) : null;
-    const imitatingMaxSeconds = useDeadlineDuration(
+    const imitatingDeadlineSeconds = useDeadlineDuration(
         imitatingDeadline,
         connection.serverNow,
         FALLBACK_IMITATING_SECONDS,
     );
+    const roundSoundSeconds =
+        playback.roundId === game?.round?.id && playback.duration > 0
+            ? Math.ceil(playback.duration)
+            : null;
+    const imitatingMaxSeconds = roundSoundSeconds ?? imitatingDeadlineSeconds;
 
     const players: LobbyPlayer[] = roomState
         ? roomState.players.map((player) => {
