@@ -31,19 +31,19 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      # dev exige une PR : la release ne pousse que main et le tag, la version vit sur main.
       - id: bump
+        name: Merge dev dans main, version et tag
         env:
           BUMP: ${{ inputs.bump }}
-        run: echo "version=$(npm version "$BUMP" --no-git-tag-version | sed 's/^v//')" >> "$GITHUB_OUTPUT"
-      - name: Commit sur dev, merge dans main et tag
-        env:
-          VERSION: ${{ steps.bump.outputs.version }}
         run: |
-          git commit -am "chore(release): v$VERSION"
           git checkout -B main origin/main
-          git merge --no-ff dev -m "chore(release): merge dev into main for v$VERSION"
+          git merge --no-ff dev -m "chore(release): merge dev into main"
+          VERSION=$(npm version "$BUMP" --no-git-tag-version | sed 's/^v//')
+          git commit -am "chore(release): v$VERSION"
           git tag -a "v$VERSION" -m "v$VERSION"
-          git push --atomic origin dev main "v$VERSION"
+          git push --atomic origin main "v$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
   ci:
     needs: release
