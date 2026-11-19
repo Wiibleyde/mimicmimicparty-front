@@ -1,0 +1,387 @@
+{
+    "options": {
+        "default": {},
+        "strict": { "pitch": { "maxErrorSemitones": 1 }, "rhythm": { "toleranceMs": 40 } }
+    },
+    "scores": [
+        {
+            "reference": "glide-48k",
+            "imitation": "glide-48k",
+            "options": "default",
+            "take": { "total": 100, "pitch": 100, "rhythm": 100 },
+            "pitch": { "score": 100, "shiftSemitones": 0, "meanErrorSemitones": 0 },
+            "rhythm": {
+                "score": 100,
+                "shiftMs": 0,
+                "meanOffsetMs": 0,
+                "matched": 4,
+                "missed": 0,
+                "extra": 0
+            }
+        },
+        {
+            "reference": "glide-48k",
+            "imitation": "glide-48k",
+            "options": "strict",
+            "take": { "total": 100, "pitch": 100, "rhythm": 100 },
+            "pitch": { "score": 100, "shiftSemitones": 0, "meanErrorSemitones": 0 },
+            "rhythm": {
+                "score": 100,
+                "shiftMs": 0,
+                "meanOffsetMs": 0,
+                "matched": 4,
+                "missed": 0,
+                "extra": 0
+            }
+        },
+        {
+            "reference": "glide-48k",
+            "imitation": "noisy-glide-44k",
+            "options": "default",
+            "take": { "total": 92, "pitch": 89, "rhythm": 100 },
+            "pitch": { "score": 89, "shiftSemitones": -0.2, "meanErrorSemitones": 0.32 },
+            "rhythm": {
+                "score": 100,
+                "shiftMs": 0,
+                "meanOffsetMs": 0,
+                "matched": 4,
+                "missed": 0,
+                "extra": 0
+            }
+        },
+        {
+            "reference": "glide-48k",
+            "imitation": "noisy-glide-44k",
+            "options": "strict",
+            "take": { "total": 78, "pitch": 68, "rhythm": 100 },
+            "pitch": { "score": 68, "shiftSemitones": -0.2, "meanErrorSemitones": 0.32 },
+            "rhythm": {
+                "score": 100,
+                "shiftMs": 0,
+                "meanOffsetMs": 0,
+                "matched": 4,
+                "missed": 0,
+                "extra": 0
+            }
+        },
+        {
+            "reference": "glide-48k",
+            "imitation": "glide-12k",
+            "options": "default",
+            "take": { "total": 87, "pitch": 95, "rhythm": 67 },
+            "pitch": { "score": 95, "shiftSemitones": -0.08, "meanErrorSemitones": 0.14 },
+            "rhythm": {
+                "score": 67,
+                "shiftMs": 0,
+                "meanOffsetMs": 0,
+                "matched": 2,
+                "missed": 2,
+                "extra": 0
+            }
+        },
+        {
+            "reference": "glide-48k",
+            "imitation": "glide-12k",
+            "options": "strict",
+            "take": { "total": 80, "pitch": 86, "rhythm": 67 },
+            "pitch": { "score": 86, "shiftSemitones": -0.08, "meanErrorSemitones": 0.14 },
+            "rhythm": {
+                "score": 67,
+                "shiftMs": 0,
+                "meanOffsetMs": 0,
+                "matched": 2,
+                "missed": 2,
+                "extra": 0
+            }
+        },
+        {
+            "reference": "noisy-glide-44k",
+            "imitation": "glide-48k",
+            "options": "default",
+            "take": { "total": 92, "pitch": 89, "rhythm": 100 },
+            "pitch": { "score": 89, "shiftSemitones": 0.2, "meanErrorSemitones": 0.32 },
+            "rhythm": {
+                "score": 100,
+                "shiftMs": 0,
+                "meanOffsetMs": 0,
+                "matched": 4,
+                "missed": 0,
+                "extra": 0
+            }
+        },
+        {
+            "reference": "noisy-glide-44k",
+            "imitation": "glide-48k",
+            "options": "strict",
+            "take": { "total": 78, "pitch": 68, "rhythm": 100 },
+            "pitch": { "score": 68, "shiftSemitones": 0.2, "meanErrorSemitones": 0.32 },
+            "rhythm": {
+                "score": 100,
+                "shiftMs": 0,
+                "meanOffsetMs": 0,
+                "matched": 4,
+                "missed": 0,
+                "extra": 0
+            }
+        },
+        {
+            "reference": "noisy-glide-44k",
+            "imitation": "noisy-glide-44k",
+            "options": "default",
+            "take": { "total": 100, "pitch": 100, "rhythm": 100 },
+            "pitch": { "score": 100, "shiftSemitones": 0, "meanErrorSemitones": 0 },
+            "rhythm": {
+                "score": 100,
+                "shiftMs": 0,
+                "meanOffsetMs": 0,
+                "matched": 4,
+                "missed": 0,
+                "extra": 0
+            }
+        },
+        {
+            "reference": "noisy-glide-44k",
+            "imitation": "noisy-glide-44k",
+            "options": "strict",
+            "take": { "total": 100, "pitch": 100, "rhythm": 100 },
+            "pitch": { "score": 100, "shiftSemitones": 0, "meanErrorSemitones": 0 },
+            "rhythm": {
+                "score": 100,
+                "shiftMs": 0,
+                "meanOffsetMs": 0,
+                "matched": 4,
+                "missed": 0,
+                "extra": 0
+            }
+        },
+        {
+            "reference": "noisy-glide-44k",
+            "imitation": "glide-12k",
+            "options": "default",
+            "take": { "total": 83, "pitch": 90, "rhythm": 67 },
+            "pitch": { "score": 90, "shiftSemitones": 0.16, "meanErrorSemitones": 0.31 },
+            "rhythm": {
+                "score": 67,
+                "shiftMs": 0,
+                "meanOffsetMs": 0,
+                "matched": 2,
+                "missed": 2,
+                "extra": 0
+            }
+        },
+        {
+            "reference": "noisy-glide-44k",
+            "imitation": "glide-12k",
+            "options": "strict",
+            "take": { "total": 68, "pitch": 69, "rhythm": 67 },
+            "pitch": { "score": 69, "shiftSemitones": 0.16, "meanErrorSemitones": 0.31 },
+            "rhythm": {
+                "score": 67,
+                "shiftMs": 0,
+                "meanOffsetMs": 0,
+                "matched": 2,
+                "missed": 2,
+                "extra": 0
+            }
+        },
+        {
+            "reference": "glide-12k",
+            "imitation": "glide-48k",
+            "options": "default",
+            "take": { "total": 87, "pitch": 95, "rhythm": 67 },
+            "pitch": { "score": 95, "shiftSemitones": 0.08, "meanErrorSemitones": 0.14 },
+            "rhythm": {
+                "score": 67,
+                "shiftMs": 0,
+                "meanOffsetMs": 0,
+                "matched": 2,
+                "missed": 0,
+                "extra": 2
+            }
+        },
+        {
+            "reference": "glide-12k",
+            "imitation": "glide-48k",
+            "options": "strict",
+            "take": { "total": 80, "pitch": 86, "rhythm": 67 },
+            "pitch": { "score": 86, "shiftSemitones": 0.08, "meanErrorSemitones": 0.14 },
+            "rhythm": {
+                "score": 67,
+                "shiftMs": 0,
+                "meanOffsetMs": 0,
+                "matched": 2,
+                "missed": 0,
+                "extra": 2
+            }
+        },
+        {
+            "reference": "glide-12k",
+            "imitation": "noisy-glide-44k",
+            "options": "default",
+            "take": { "total": 83, "pitch": 90, "rhythm": 67 },
+            "pitch": { "score": 90, "shiftSemitones": -0.16, "meanErrorSemitones": 0.31 },
+            "rhythm": {
+                "score": 67,
+                "shiftMs": 0,
+                "meanOffsetMs": 0,
+                "matched": 2,
+                "missed": 0,
+                "extra": 2
+            }
+        },
+        {
+            "reference": "glide-12k",
+            "imitation": "noisy-glide-44k",
+            "options": "strict",
+            "take": { "total": 68, "pitch": 69, "rhythm": 67 },
+            "pitch": { "score": 69, "shiftSemitones": -0.16, "meanErrorSemitones": 0.31 },
+            "rhythm": {
+                "score": 67,
+                "shiftMs": 0,
+                "meanOffsetMs": 0,
+                "matched": 2,
+                "missed": 0,
+                "extra": 2
+            }
+        },
+        {
+            "reference": "glide-12k",
+            "imitation": "glide-12k",
+            "options": "default",
+            "take": { "total": 100, "pitch": 100, "rhythm": 100 },
+            "pitch": { "score": 100, "shiftSemitones": 0, "meanErrorSemitones": 0 },
+            "rhythm": {
+                "score": 100,
+                "shiftMs": 0,
+                "meanOffsetMs": 0,
+                "matched": 2,
+                "missed": 0,
+                "extra": 0
+            }
+        },
+        {
+            "reference": "glide-12k",
+            "imitation": "glide-12k",
+            "options": "strict",
+            "take": { "total": 100, "pitch": 100, "rhythm": 100 },
+            "pitch": { "score": 100, "shiftSemitones": 0, "meanErrorSemitones": 0 },
+            "rhythm": {
+                "score": 100,
+                "shiftMs": 0,
+                "meanOffsetMs": 0,
+                "matched": 2,
+                "missed": 0,
+                "extra": 0
+            }
+        }
+    ],
+    "clarity": {
+        "version": 1,
+        "sampleRate": 16000,
+        "hopMs": 10,
+        "durationMs": 1000,
+        "pitch": [
+            null,
+            57.11,
+            57.1,
+            57.29,
+            57.41,
+            57.53,
+            57.64,
+            57.76,
+            57.89,
+            58,
+            58.12,
+            58.25,
+            58.37,
+            58.48,
+            58.6,
+            58.73,
+            58.85,
+            58.97,
+            59.08,
+            59.21,
+            59.36,
+            59.52,
+            null,
+            59.98,
+            59.97,
+            61.38,
+            59.96,
+            61.09,
+            61.06,
+            60.39,
+            null,
+            60.76,
+            60.78,
+            60.88,
+            61.01,
+            61.12,
+            61.24,
+            61.36,
+            61.48,
+            61.6,
+            61.72,
+            61.84,
+            61.96,
+            62.08,
+            62.2,
+            62.32,
+            62.44,
+            62.56,
+            62.68,
+            62.8,
+            62.88,
+            62.96,
+            null,
+            63.38,
+            63.62,
+            63.9,
+            63.84,
+            63.79,
+            63.8,
+            64.47,
+            64.47,
+            64.37,
+            64.38,
+            64.48,
+            64.6,
+            64.72,
+            64.84,
+            64.96,
+            65.08,
+            65.2,
+            65.32,
+            65.43,
+            65.55,
+            65.67,
+            65.79,
+            65.91,
+            66.04,
+            66.15,
+            66.28,
+            66.4,
+            66.53,
+            66.67,
+            null,
+            66.66,
+            66.9,
+            67.57,
+            67.36,
+            67.41,
+            67.28,
+            67.03,
+            67.97,
+            67.93,
+            67.98,
+            68.08,
+            68.19,
+            68.32,
+            68.44,
+            68.56,
+            68.67,
+            68.79
+        ],
+        "onsets": [0, 300, 600, 900]
+    }
+}

@@ -1,6 +1,6 @@
 import type { MicCapture } from "@/lib/mic-capture";
 import { errorReporter } from "@/lib/sentry";
-import { extractFeatures, FEATURES_SAMPLE_RATE } from "@/lib/sound-features";
+import { extractFeatures, FEATURES_SAMPLE_RATE, type FeatureOptions } from "@/lib/sound-features";
 import type { ClientMessage, SoundFeatures } from "@/lib/ws/protocol";
 
 export const IMITATION_HOP_MS = 20;
@@ -45,26 +45,31 @@ async function resampleForAnalysis(
     return decoded.getChannelData(0);
 }
 
-async function analyze(samples: Float32Array, sampleRate: number): Promise<SoundFeatures> {
+async function analyze(
+    samples: Float32Array,
+    sampleRate: number,
+    options: FeatureOptions,
+): Promise<SoundFeatures> {
     try {
         const resampled = await resampleForAnalysis(samples, sampleRate);
-        return extractFeatures(resampled, FEATURES_SAMPLE_RATE);
+        return extractFeatures(resampled, FEATURES_SAMPLE_RATE, options);
     } catch (error) {
         errorReporter.warn("Imitation resampling unavailable, using the built-in resampler", {
             reason: error instanceof Error ? error.name : "unknown",
         });
-        return extractFeatures(samples, sampleRate);
+        return extractFeatures(samples, sampleRate, options);
     }
 }
 
-export async function extractImitationFeatures({
-    samples,
-    sampleRate,
-}: Pick<MicCapture, "samples" | "sampleRate">): Promise<SoundFeatures | null> {
+/** `options` ne sert qu'à la page de test du scoring : en partie, les réglages par défaut du back. */
+export async function extractImitationFeatures(
+    { samples, sampleRate }: Pick<MicCapture, "samples" | "sampleRate">,
+    options: FeatureOptions = {},
+): Promise<SoundFeatures | null> {
     const maxSamples = Math.floor((MAX_IMITATION_DURATION_MS / 1000) * sampleRate);
     const take = samples.subarray(0, maxSamples);
     if (take.length === 0) return null;
-    const features = await analyze(take, sampleRate);
+    const features = await analyze(take, sampleRate, options);
     if (features.durationMs === 0) return null;
     const step = IMITATION_HOP_MS / features.hopMs;
     if (!Number.isInteger(step)) {

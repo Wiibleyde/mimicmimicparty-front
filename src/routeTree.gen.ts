@@ -14,6 +14,7 @@ import { Route as CreateRouteImport } from './routes/create'
 import { Route as GameRouteImport } from './routes/game'
 import { Route as HowToPlayRouteImport } from './routes/how-to-play'
 import { Route as JoinRouteImport } from './routes/join'
+import { Route as LabRouteImport } from './routes/lab'
 import { Route as ResultRouteImport } from './routes/result'
 import { Route as SpectateRouteImport } from './routes/spectate'
 import { Route as TakeRouteImport } from './routes/take'
@@ -44,6 +45,11 @@ const JoinRoute = JoinRouteImport.update({
   path: '/join',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LabRoute = LabRouteImport.update({
+  id: '/lab',
+  path: '/lab',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResultRoute = ResultRouteImport.update({
   id: '/result',
   path: '/result',
@@ -71,6 +77,7 @@ export interface FileRoutesByFullPath {
   '/game': typeof GameRoute
   '/how-to-play': typeof HowToPlayRoute
   '/join': typeof JoinRoute
+  '/lab': typeof LabRoute
   '/result': typeof ResultRoute
   '/spectate': typeof SpectateRoute
   '/take': typeof TakeRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByTo {
   '/game': typeof GameRoute
   '/how-to-play': typeof HowToPlayRoute
   '/join': typeof JoinRoute
+  '/lab': typeof LabRoute
   '/result': typeof ResultRoute
   '/spectate': typeof SpectateRoute
   '/take': typeof TakeRoute
@@ -94,6 +102,7 @@ export interface FileRoutesById {
   '/game': typeof GameRoute
   '/how-to-play': typeof HowToPlayRoute
   '/join': typeof JoinRoute
+  '/lab': typeof LabRoute
   '/result': typeof ResultRoute
   '/spectate': typeof SpectateRoute
   '/take': typeof TakeRoute
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
     | '/game'
     | '/how-to-play'
     | '/join'
+    | '/lab'
     | '/result'
     | '/spectate'
     | '/take'
@@ -118,6 +128,7 @@ export interface FileRouteTypes {
     | '/game'
     | '/how-to-play'
     | '/join'
+    | '/lab'
     | '/result'
     | '/spectate'
     | '/take'
@@ -129,6 +140,7 @@ export interface FileRouteTypes {
     | '/game'
     | '/how-to-play'
     | '/join'
+    | '/lab'
     | '/result'
     | '/spectate'
     | '/take'
@@ -141,6 +153,7 @@ export interface RootRouteChildren {
   GameRoute: typeof GameRoute
   HowToPlayRoute: typeof HowToPlayRoute
   JoinRoute: typeof JoinRoute
+  LabRoute: typeof LabRoute
   ResultRoute: typeof ResultRoute
   SpectateRoute: typeof SpectateRoute
   TakeRoute: typeof TakeRoute
@@ -184,6 +197,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JoinRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lab': {
+      id: '/lab'
+      path: '/lab'
+      fullPath: '/lab'
+      preLoaderRoute: typeof LabRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/result': {
       id: '/result'
       path: '/result'
@@ -221,6 +241,7 @@ const rootRouteChildren: RootRouteChildren = {
   GameRoute: GameRoute,
   HowToPlayRoute: HowToPlayRoute,
   JoinRoute: JoinRoute,
+  LabRoute: LabRoute,
   ResultRoute: ResultRoute,
   SpectateRoute: SpectateRoute,
   TakeRoute: TakeRoute,
