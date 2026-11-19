@@ -29,11 +29,11 @@ sont optionnels et masqués quand l'information n'existe pas encore côté back.
 `maxSeconds` est la durée du son de la manche, arrondie à la seconde supérieure : celle du buffer
 décodé pour G-1 (`useRoundPlayback().duration`), dont l'état est conservé après la fin de la phase
 `listening`. Elle n'est retenue que si elle concerne la manche en cours (`playback.roundId`), et
-elle est plafonnée au temps restant avant la `deadline` : un son de 15,2 s (tolérance
-`limits.soundMaxDurationMs` du back) ne doit pas afficher 16 s quand la prise est coupée à 15 s.
+elle est plafonnée au temps restant avant la fin de la prise, 2 s avant la `deadline` pour laisser le temps d'envoyer les features (`takeDeadline`, voir `analyse-imitation.md`) : un son de 15,2 s (tolérance
+`limits.soundMaxDurationMs` du back) ne doit pas afficher 16 s quand la prise est coupée à 13 s.
 
 Sans son chargé (manche sans son, erreur de chargement), `maxSeconds` vient de
-`phase_changed.deadline` au moment de l'entrée en phase (`deadline - serverNow()`), qui correspond
+`phase_changed.deadline` au moment de l'entrée en phase (`deadline - 2 s - serverNow()`), qui correspond
 à `imitatingMs` du mode (voir `game-phases.md` du repo back). La valeur est figée à la réception
 de la `deadline` (`useDeadlineDuration`, voir `src/hooks/use-deadline-duration.ts`) : elle ne
 bouge plus d'un rendu à l'autre. Un joueur qui arrive en cours de phase voit donc le temps
