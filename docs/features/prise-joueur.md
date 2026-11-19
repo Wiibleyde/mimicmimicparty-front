@@ -24,4 +24,4 @@ L'écran `/take` s'affiche quand c'est le tour du joueur d'imiter le son. Il est
 
 ## Brancher l'API
 
-Les joueurs, le numéro de manche, `echoFrom` et `maxSeconds` sont mockés dans `src/routes/take.tsx`. À remplacer par l'état de partie reçu en WebSocket. L'envoi de la prise (`imitation_submitted`) reste à brancher.
+Les joueurs, le numéro de manche, `echoFrom` et `maxSeconds` sont mockés dans `src/routes/take.tsx`. À remplacer par l'état de partie reçu en WebSocket. L'envoi de la prise reste à brancher : `imitation_submitted { roundId, features }`, au format `SoundFeatures` de `src/lib/ws/protocol.ts` (pitch MIDI par trame de `hopMs`, attaques en ms). Le back valide ce format et rejette le message s'il est invalide. Les phases et messages de la partie (reveal, `round_results`, `leaderboard`) sont décrits dans `docs/features/game-phases.md` du repo back.
