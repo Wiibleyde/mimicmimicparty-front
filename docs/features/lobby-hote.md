@@ -32,7 +32,8 @@ par défaut.
 - **Inviter des amis** : code de la salle (réel, depuis l'URL) et lien d'invitation construit en
   `${origin}/join?code={roomCode}` — compatible avec le pré-remplissage déjà géré par `/join`.
   Copie via `copy-button.tsx`.
-- **"Lancer la partie"** : envoie `start_game` sur le WebSocket, puis tous les joueurs passent sur
+- **Nombre de manches** : sélecteur `-` / `+` (`rounds-selector.tsx`) sous le mode de jeu, de 1 à 10, 3 par défaut (`src/lib/rounds.ts`). Le choix vit dans l'état de la route du lobby et n'est pas persisté.
+- **"Lancer la partie"** : envoie `start_game` avec `payload.rounds` (le nombre choisi) sur le WebSocket, puis tous les joueurs passent sur
   l'écran de chargement de la manche. Un refus du serveur s'affiche dans un bandeau au-dessus du
   bouton, voir [`chargement-manche.md`](chargement-manche.md). Désactivé
   tant qu'il n'y a aucun autre joueur dans la salle (minimum 2 joueurs pour lancer), ou tant qu'un

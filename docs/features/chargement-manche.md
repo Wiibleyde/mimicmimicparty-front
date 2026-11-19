@@ -4,7 +4,7 @@ Avant chaque manche, chaque joueur télécharge et décode le son, puis prévien
 
 ## Flux
 
-1. L'hôte clique sur « Lancer la partie » dans le lobby : le front envoie `start_game` et le bouton passe en « Lancement… ».
+1. L'hôte clique sur « Lancer la partie » dans le lobby : le front envoie `start_game` avec `payload.rounds` (nombre de manches choisi par l'hôte, voir `lobby-hote.md`) et le bouton passe en « Lancement… ».
 2. Le serveur répond `game_started`, puis `phase_changed` (`loading`) avec la manche : `round.id`, `round.index`, `round.total`, `round.soundId` et `round.soundUrl`.
 3. Tous les joueurs passent sur l'écran de chargement (`RoundLoadingScreen`) et le son est préchargé (`useSoundPreload`).
 4. Une fois le son décodé, le front envoie `ready { roundId }`. Il le renvoie à la reconnexion, le serveur ignore les doublons.
@@ -39,7 +39,7 @@ Les erreurs renvoyées après `start_game` s'affichent dans un bandeau « Imposs
 
 | `error.code`           | Message affiché                                                    |
 | ---------------------- | ------------------------------------------------------------------ |
-| `NOT_ENOUGH_SOUNDS`    | Message du serveur (« Pas assez de sons actifs dans le catalogue : 2 pour 3 nécessaires. ») |
+| `NOT_ENOUGH_SOUNDS`    | Message du serveur suivi de « Réduis le nombre de manches. » (« Pas assez de sons actifs dans le catalogue : 2 pour 3 nécessaires. Réduis le nombre de manches. ») |
 | `PLAYERS_NOT_READY`    | « Tous les joueurs ne sont pas encore prêts. »                     |
 | `NOT_HOST`             | « Seul l'hôte peut lancer la partie. »                             |
 | `GAME_ALREADY_STARTED` | « La partie est déjà lancée. »                                     |

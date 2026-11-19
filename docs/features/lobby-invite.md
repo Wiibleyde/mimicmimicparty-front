@@ -9,6 +9,8 @@ qu'un joueur rejoint ou quitte la salle.
 
 ## Différences avec la vue hôte
 
+Le nombre de manches choisi par l'hôte n'est pas diffusé avant le lancement : les invités le voient à l'écran de chargement ("Manche 1 / N", `round.total`).
+
 - **Mode de jeu** / **Pack de sons** : lecture seule (`lobby-game-mode-summary.tsx`,
   `lobby-sound-pack-summary.tsx`). Un seul mode affiché ("Classique", contenu statique de la
   maquette) avec le badge "Choisi par l'hôte" au lieu de "Sélectionné", et un seul pack
