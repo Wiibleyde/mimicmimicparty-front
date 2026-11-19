@@ -13,6 +13,7 @@ class FakeMediaRecorder {
     static supported = new Set(["audio/webm;codecs=opus"]);
     static instances: FakeMediaRecorder[] = [];
     static isTypeSupported = (type: string) => FakeMediaRecorder.supported.has(type);
+    static startError: Error | null = null;
 
     state: RecordingState = "inactive";
     mimeType: string;
@@ -31,6 +32,7 @@ class FakeMediaRecorder {
     }
 
     start(timeslice?: number) {
+        if (FakeMediaRecorder.startError) throw FakeMediaRecorder.startError;
         this.state = "recording";
         this.timeslice = timeslice;
     }
@@ -58,6 +60,7 @@ describe("take-recorder", () => {
     beforeEach(() => {
         FakeMediaRecorder.instances = [];
         FakeMediaRecorder.supported = new Set(["audio/webm;codecs=opus"]);
+        FakeMediaRecorder.startError = null;
         vi.stubGlobal("MediaRecorder", FakeMediaRecorder);
     });
 
@@ -80,6 +83,14 @@ describe("take-recorder", () => {
         vi.stubGlobal("MediaRecorder", undefined);
 
         expect(() => startTakeRecorder(fakeStream().stream)).toThrow(MediaRecorderUnsupportedError);
+    });
+
+    it("stops the cloned tracks when the recorder fails to start", () => {
+        const { stream, clonedTracks } = fakeStream();
+        FakeMediaRecorder.startError = new DOMException("inactive stream", "NotSupportedError");
+
+        expect(() => startTakeRecorder(stream)).toThrow("inactive stream");
+        expect(clonedTracks[0].stop).toHaveBeenCalled();
     });
 
     it("records an enabled clone of the microphone stream in 1 s slices", () => {

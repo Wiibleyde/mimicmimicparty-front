@@ -13,19 +13,20 @@ Pendant la prise, en plus de la capture PCM qui sert à l'analyse (voir [capture
 
 - `MediaRecorder` démarre quand la prise passe à `recording` et s'arrête quand elle en sort, comme la capture PCM. Prise annulée (micro perdu) : le fichier est jeté.
 - Il enregistre un **clone** du flux micro (`stream.clone()`), pas un nœud du graphe Web Audio : il ne dépend pas de l'`AudioContext` (suspendu ou `interrupted` sur iOS) et ne touche pas au flux analysé par le worklet. L'encodage tourne hors du thread principal : pas d'impact sur la waveform ni sur l'analyse.
-- Le clone hérite de l'état `enabled` de la piste au moment du clonage. La piste du micro n'est activée qu'après le démarrage de la prise (`setEnabled` dans `useTakeRecording`), donc les pistes du clone sont activées explicitement. Elles sont arrêtées à la fin de l'enregistrement : le micro d'origine reste ouvert pour les prises suivantes.
+- Le clone hérite de l'état `enabled` de la piste au moment du clonage. La piste du micro n'est activée qu'après le démarrage de la prise (`setEnabled` dans `useTakeRecording`), donc les pistes du clone sont activées explicitement. Elles sont arrêtées à la fin de l'enregistrement, ou tout de suite si `MediaRecorder` refuse de démarrer : le micro d'origine reste ouvert pour les prises suivantes.
 - Les données arrivent par tranches d'une seconde (`dataavailable`, timeslice de 1 s) et sont gardées en mémoire, puis assemblées en un `Blob` à l'arrêt.
 - Si `MediaRecorder` ne confirme pas l'arrêt (`stop`) sous 500 ms, le fichier est construit avec les tranches déjà reçues.
+- Conservation : le fichier vit dans l'état de `useTakeCapture` jusqu'à la fin de la phase `imitating` (démontage de l'écran G-2), puis dans l'envoi en cours, rattaché au `roundId` par le lobby jusqu'à la phase `loading` suivante. Il n'est pas gardé pour le reveal : la réécoute passe par le MP3 servi par le back (`takeUrl`), aucune URL d'objet (`URL.createObjectURL`) n'est créée, il n'y a donc rien à révoquer.
 
 ## Format
 
 `MediaRecorder.isTypeSupported` choisit le premier format accepté par le navigateur et par le back (`audio/webm`, `audio/ogg` ou `audio/mp4`) :
 
-| Ordre | Type                     | Navigateurs                |
-| ----- | ------------------------ | -------------------------- |
-| 1     | `audio/webm;codecs=opus` | Chrome, Edge, Firefox      |
-| 2     | `audio/ogg;codecs=opus`  | Firefox (repli)            |
-| 3     | `audio/mp4`              | Safari                     |
+| Ordre | Type                     | Navigateurs                                |
+| ----- | ------------------------ | ------------------------------------------ |
+| 1     | `audio/webm;codecs=opus` | Chrome, Edge, Firefox, Safari 18.4 et plus |
+| 2     | `audio/ogg;codecs=opus`  | Firefox (repli)                            |
+| 3     | `audio/mp4`              | Safari avant 18.4                          |
 
 Le type réellement produit (`recorder.mimeType`, ex. `audio/webm; codecs=opus` dans Chrome) est gardé avec le fichier et envoyé en `Content-Type` : le back choisit son démuxeur d'après lui. La relecture se fait sur le MP3 converti par le back, lisible partout : le format d'origine n'a pas besoin d'être décodable par les autres navigateurs.
 
@@ -51,4 +52,5 @@ Un échec de l'envoi n'empêche pas l'envoi des features. Il remonte à Sentry e
 
 - `src/lib/take-recorder.test.ts` : choix du format, clone activé, tranches d'1 s, assemblage, arrêt sans réponse, limite de taille, erreur de l'enregistreur.
 - `src/lib/api/takes.test.ts` : requête envoyée, nouvel essai sur `SERVER_BUSY`, autres refus, erreur réseau.
+- `src/lib/take-upload.test.ts` : attente de l'envoi (`waitForTakeUpload`) : pas d'attente sans envoi pour ce round, fin de l'envoi, plafond de 1,5 s, plafond à 1 s après la `deadline`, `deadline` déjà dépassée, pas de `deadline`.
 - `e2e/take-upload.spec.ts` : dans Chromium avec un faux micro, l'audio (webm) part avant `imitation_submitted`, et pour une prise qui va jusqu'à la `deadline` avec un envoi qui ne répond pas, les features partent moins de 1,5 s après la `deadline`.

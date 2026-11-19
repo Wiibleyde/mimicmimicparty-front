@@ -11,7 +11,6 @@ export type ImitationHandlers = {
     onFeatures: (features: SoundFeatures) => void;
 };
 
-/** Passe l'audio d'une prise terminée puis les features de son analyse, une seule fois. */
 export function useImitationSubmission(capture: TakeCapture | null, handlers: ImitationHandlers) {
     const handlersRef = useRef(handlers);
     handlersRef.current = handlers;

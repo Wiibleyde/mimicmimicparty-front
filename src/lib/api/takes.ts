@@ -33,12 +33,11 @@ const postTake = async ({ code, roundId, sessionToken, audio }: TakeUpload) => {
     }
 };
 
-/** Envoie l'audio brut d'une prise, renvoie le chemin de son MP3 sur l'API. */
 export async function uploadTake(upload: TakeUpload): Promise<string> {
     for (let attempt = 0; ; attempt++) {
         const response = await postTake(upload);
         const body = await response.json().catch(() => null);
-        if (response.ok) return body.url;
+        if (response.ok && typeof body?.url === "string") return body.url;
         const code: string = body?.error?.code ?? `HTTP_${response.status}`;
         if (code === "SERVER_BUSY" && attempt < SERVER_BUSY_RETRIES) {
             await new Promise((resolve) => setTimeout(resolve, SERVER_BUSY_RETRY_MS));

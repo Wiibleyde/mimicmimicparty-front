@@ -3,11 +3,14 @@ import { expect, type Page, type Request, test, type WebSocketRoute } from "@pla
 const ROOM_CODE = "12345";
 const ROUND_ID = "0b7e2429-9b5b-4844-83a1-ec353260dce0";
 const TAKE_PATH = `/rooms/${ROOM_CODE}/rounds/${ROUND_ID}/take`;
-const TAKE_SECONDS = 2;
 
 type Imitation = { roundId: string; features: { durationMs: number } };
 
-async function openImitating(page: Page, onTake: (request: Request) => Promise<void>) {
+async function openImitating(
+    page: Page,
+    takeSeconds: number,
+    onTake: (request: Request) => Promise<void>,
+) {
     const events: string[] = [];
     let imitation: Imitation | null = null;
     let deadline = 0;
@@ -30,7 +33,7 @@ async function openImitating(page: Page, onTake: (request: Request) => Promise<v
             imitation = message.payload;
             submittedAt = Date.now();
         });
-        deadline = Date.now() + TAKE_SECONDS * 1000;
+        deadline = Date.now() + takeSeconds * 1000;
         ws.send(JSON.stringify({ type: "welcome", payload: { clientId: "p1" } }));
         ws.send(
             JSON.stringify({
@@ -98,7 +101,7 @@ async function openImitating(page: Page, onTake: (request: Request) => Promise<v
 test("the take audio is uploaded before the features are sent", async ({ page }) => {
     const uploads: { authorization: string | null; contentType: string | null; bytes: number }[] =
         [];
-    const { events, imitation } = await openImitating(page, async (request) => {
+    const { events, imitation } = await openImitating(page, 10, async (request) => {
         uploads.push({
             authorization: await request.headerValue("authorization"),
             contentType: await request.headerValue("content-type"),
@@ -106,6 +109,8 @@ test("the take audio is uploaded before the features are sent", async ({ page })
         });
         await new Promise((resolve) => setTimeout(resolve, 500));
     });
+    await page.waitForTimeout(1500);
+    await page.getByRole("button", { name: "Arrêter la prise" }).click();
 
     await expect.poll(() => imitation()?.roundId, { timeout: 10_000 }).toBe(ROUND_ID);
     expect(events).toEqual(["upload-start", "upload-end", "imitation_submitted"]);
@@ -122,6 +127,7 @@ test("the take audio is uploaded before the features are sent", async ({ page })
 test("the features beat the grace delay even if the upload hangs", async ({ page }) => {
     const { events, imitation, submittedAfterDeadlineMs } = await openImitating(
         page,
+        2,
         () => new Promise(() => {}),
     );
 

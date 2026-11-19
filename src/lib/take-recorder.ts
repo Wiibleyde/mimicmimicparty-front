@@ -27,29 +27,30 @@ export function pickTakeMimeType(): string | null {
     return MIME_TYPES.find((type) => MediaRecorder.isTypeSupported(type)) ?? null;
 }
 
+const stopTracks = (stream: MediaStream) => {
+    for (const track of stream.getTracks()) track.stop();
+};
+
 export function startTakeRecorder(stream: MediaStream): TakeRecorderSession {
     const mimeType = pickTakeMimeType();
     if (!mimeType) throw new MediaRecorderUnsupportedError();
 
-    // Le clone hérite de `enabled` au moment du clonage, or la piste du micro n'est activée
-    // qu'après le démarrage de la prise (voir `useTakeRecording`).
+    // Pourquoi forcer `enabled` : voir enregistrement-prise.md.
     const recordedStream = stream.clone();
     for (const track of recordedStream.getTracks()) track.enabled = true;
-    const stopTracks = () => {
-        for (const track of recordedStream.getTracks()) track.stop();
-    };
-
-    let recorder: MediaRecorder;
     try {
-        recorder = new MediaRecorder(recordedStream, {
-            mimeType,
-            audioBitsPerSecond: AUDIO_BITS_PER_SECOND,
-        });
+        return record(recordedStream, mimeType);
     } catch (error) {
-        stopTracks();
+        stopTracks(recordedStream);
         throw error;
     }
+}
 
+function record(recordedStream: MediaStream, mimeType: string): TakeRecorderSession {
+    const recorder = new MediaRecorder(recordedStream, {
+        mimeType,
+        audioBitsPerSecond: AUDIO_BITS_PER_SECOND,
+    });
     const chunks: Blob[] = [];
     let bytes = 0;
     let failure: unknown = null;
@@ -75,7 +76,7 @@ export function startTakeRecorder(stream: MediaStream): TakeRecorderSession {
                 stopped,
                 new Promise((resolve) => setTimeout(resolve, STOP_TIMEOUT_MS)),
             ]);
-            stopTracks();
+            stopTracks(recordedStream);
             if (failure) throw failure;
             if (bytes > TAKE_AUDIO_MAX_BYTES) throw new TakeAudioTooLargeError(bytes);
             if (bytes === 0) return null;

@@ -43,6 +43,7 @@ import { DEFAULT_ROUNDS } from "@/lib/rounds";
 import { EMPTY_STANDINGS, type ScoreBoardRow, type Standings, scoreBoard } from "@/lib/score-board";
 import { errorReporter } from "@/lib/sentry";
 import type { TakeAudio } from "@/lib/take-recorder";
+import { type PendingTakeUpload, trackTakeUpload, waitForTakeUpload } from "@/lib/take-upload";
 import { cn } from "@/lib/utils";
 import type {
     ClientMessage,
@@ -114,13 +115,6 @@ const PLAYER_CONNECTION_TOAST_MS = 4000;
 
 const FALLBACK_IMITATING_SECONDS = 15;
 
-const TAKE_UPLOAD_WAIT_MS = 1500;
-
-// Moitié du délai de grâce du back (2 s après la `deadline`) : le reste couvre la latence réseau.
-const LATEST_SUBMIT_AFTER_DEADLINE_MS = 1000;
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
-
 const imitatingRoundId = (game: PhaseChange | null) =>
     game?.phase === "imitating" ? game.round?.id : undefined;
 
@@ -174,7 +168,7 @@ function LobbyPage() {
     const roomStateRef = useRef<RoomState | null>(null);
     const gameRef = useRef<PhaseChange | null>(null);
     const submittedRoundRef = useRef<string | null>(null);
-    const takeUploadRef = useRef<{ roundId: string; settled: Promise<unknown> } | null>(null);
+    const takeUploadRef = useRef<PendingTakeUpload | null>(null);
     const nickname = pseudo ?? "Toi";
     const playerColor = color ?? "chart-1";
 
@@ -218,10 +212,7 @@ function LobbyPage() {
                     });
                 },
             );
-            takeUploadRef.current = {
-                roundId,
-                settled: Promise.race([upload, wait(TAKE_UPLOAD_WAIT_MS)]),
-            };
+            takeUploadRef.current = trackTakeUpload(roundId, upload);
         },
         [roomCode, sessionToken],
     );
@@ -230,15 +221,12 @@ function LobbyPage() {
         async (features: SoundFeatures) => {
             const roundId = imitatingRoundId(gameRef.current);
             if (!roundId) return;
-            const upload = takeUploadRef.current;
-            const deadline = gameRef.current?.deadline ?? null;
-            if (upload?.roundId === roundId) {
-                const untilLatest =
-                    deadline === null
-                        ? TAKE_UPLOAD_WAIT_MS
-                        : deadline + LATEST_SUBMIT_AFTER_DEADLINE_MS - serverNow();
-                await Promise.race([upload.settled, wait(untilLatest)]);
-            }
+            await waitForTakeUpload(
+                takeUploadRef.current,
+                roundId,
+                gameRef.current?.deadline ?? null,
+                serverNow,
+            );
             if (imitatingRoundId(gameRef.current) !== roundId) {
                 errorReporter.warn("Imitation not sent: phase over", { roundId });
                 return;
