@@ -16,9 +16,9 @@ L'écran `/result` compare le son original et la prise du joueur. Chaque piste e
 - En fin de lecture, le lecteur revient à l'état initial et peut être relancé.
 - Si le fichier ne se charge pas, le bouton correspondant est désactivé (`status: "error"`).
 
-## Brancher l'API
+## Branchement
 
-Dans `src/routes/result.tsx`, remplacer `originalAudioUrl` et `takeAudioUrl` par les URLs renvoyées par l'API. Rien d'autre à changer : la durée et la waveform sont déduites des fichiers.
+L'écran G-4 (`round-reveal-screen.tsx`, voir [resultat-prise.md](resultat-prise.md)) passe aux deux hooks les URLs de `phase_changed.round` en `reveal` : `soundUrl` pour l'original et `takeUrl` pour la prise, préfixées par `apiUrl`. La durée et la waveform sont déduites des fichiers. `/result` reste une maquette statique sur les fichiers de test.
 
 Les URLs de l'API doivent autoriser le CORS, car `useAudioPeaks` les télécharge avec `fetch` pour les décoder.
 

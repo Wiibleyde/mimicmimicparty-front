@@ -1,0 +1,150 @@
+import { readFileSync } from "node:fs";
+import { expect, type Page, test, type WebSocketRoute } from "@playwright/test";
+
+const ROOM_CODE = "12345";
+const SOUND_URL = "/sounds/s1/playback.mp3";
+const TAKE_URL = `/rooms/${ROOM_CODE}/rounds/r2/takes/p2.mp3`;
+const AUDIO_FILE = readFileSync(new URL("../public/audio/original.mp3", import.meta.url));
+
+const PLAYERS = [
+    { id: "p1", nickname: "Alice", color: "chart-1", lobbyReady: false, connected: true },
+    { id: "p2", nickname: "Bob", color: "chart-2", lobbyReady: true, connected: true },
+];
+
+const round = (id: string, index: number, overrides: Record<string, unknown> = {}) => ({
+    id,
+    index,
+    total: 3,
+    soundId: "s1",
+    soundUrl: SOUND_URL,
+    startAt: null,
+    skippedIds: [],
+    revealOrder: [],
+    revealedPlayerId: null,
+    takeUrl: null,
+    revealedScore: null,
+    scores: {},
+    ...overrides,
+});
+
+function send(ws: WebSocketRoute, message: unknown) {
+    ws.send(JSON.stringify(message));
+}
+
+function phase(ws: WebSocketRoute, name: string, payloadRound: unknown) {
+    send(ws, {
+        type: "phase_changed",
+        payload: { phase: name, round: payloadRound, deadline: Date.now() + 8_000 },
+    });
+}
+
+async function openRevealAsHost(page: Page) {
+    let socket: WebSocketRoute | undefined;
+    await page.route(`**${SOUND_URL}`, (route) =>
+        route.fulfill({ status: 200, contentType: "audio/mpeg", body: AUDIO_FILE }),
+    );
+    await page.route(`**${TAKE_URL}`, (route) =>
+        route.fulfill({ status: 200, contentType: "audio/mpeg", body: AUDIO_FILE }),
+    );
+    await page.routeWebSocket(/\/ws\?(token=|rejoin)/, (ws) => {
+        socket = ws;
+        send(ws, { type: "welcome", payload: { clientId: "p1" } });
+        send(ws, { type: "players_updated", payload: { hostId: "p1", players: PLAYERS } });
+        phase(ws, "results", round("r1", 0, { scores: { p1: 100, p2: 50 } }));
+        send(ws, {
+            type: "leaderboard",
+            payload: {
+                entries: [
+                    { playerId: "p1", total: 100, bestRound: 100, rank: 1 },
+                    { playerId: "p2", total: 50, bestRound: 50, rank: 2 },
+                ],
+            },
+        });
+        phase(
+            ws,
+            "reveal",
+            round("r2", 1, {
+                revealOrder: ["p2", "p1"],
+                revealedPlayerId: "p2",
+                takeUrl: TAKE_URL,
+                revealedScore: { total: 82, pitch: 88, rhythm: 67 },
+                scores: { p2: 82 },
+            }),
+        );
+    });
+    await page.addInitScript((code) => {
+        sessionStorage.setItem(
+            `lobby-session:${code}`,
+            JSON.stringify({
+                pseudo: "Alice",
+                color: "chart-1",
+                token: "token-1",
+                sessionToken: "session-1",
+                playerId: "p1",
+                hostId: "p1",
+            }),
+        );
+    }, ROOM_CODE);
+    await page.goto(`/lobby/${ROOM_CODE}`);
+    await expect(page.getByText("Prise de Bob")).toBeVisible();
+    if (!socket) throw new Error("WebSocket not opened");
+    return socket;
+}
+
+test("the reveal shows the take score and updates the score panel", async ({ page }) => {
+    await openRevealAsHost(page);
+
+    await expect(page.getByText("82", { exact: true })).toBeVisible();
+    await expect(page.getByRole("progressbar", { name: "Mélodie" })).toHaveAttribute(
+        "aria-valuenow",
+        "88",
+    );
+    await expect(page.getByRole("progressbar", { name: "Rythme" })).toHaveAttribute(
+        "aria-valuenow",
+        "67",
+    );
+    await expect(page.getByRole("button", { name: "Réécouter la prise" })).toBeEnabled();
+    await expect(page.getByText(/^Alice dans \d+ s$/)).toBeVisible();
+    await expect(page.getByText("132 pts")).toBeVisible();
+    await expect(page.getByText("+82")).toBeVisible();
+    await expect(page.getByText("À venir")).toBeVisible();
+});
+
+test("the own reveal without audio shows the score only", async ({ page }) => {
+    const ws = await openRevealAsHost(page);
+
+    phase(
+        ws,
+        "reveal",
+        round("r2", 1, {
+            revealOrder: ["p2", "p1"],
+            revealedPlayerId: "p1",
+            revealedScore: { total: 40, pitch: null, rhythm: 40 },
+            scores: { p2: 82, p1: 40 },
+        }),
+    );
+
+    await expect(page.getByText("Ta prise", { exact: true })).toBeVisible();
+    await expect(page.getByRole("progressbar", { name: "Mélodie" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Réécouter/ })).toHaveCount(0);
+    await expect(page.getByText(/^Résultats dans \d+ s$/)).toBeVisible();
+});
+
+test("the round results do not count the round twice", async ({ page }) => {
+    const ws = await openRevealAsHost(page);
+
+    phase(ws, "results", round("r2", 1, { scores: { p1: 40, p2: 82 } }));
+    send(ws, {
+        type: "leaderboard",
+        payload: {
+            entries: [
+                { playerId: "p1", total: 140, bestRound: 100, rank: 1 },
+                { playerId: "p2", total: 132, bestRound: 82, rank: 2 },
+            ],
+        },
+    });
+
+    await expect(page.getByText("140 pts")).toBeVisible();
+    await expect(page.getByText("132 pts")).toBeVisible();
+    await expect(page.getByText("+40")).toBeVisible();
+});
