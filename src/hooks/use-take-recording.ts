@@ -11,13 +11,19 @@ export function useTakeRecording(
     deadline: number | null = null,
     serverNow: () => number = Date.now,
 ) {
-    const { status, elapsedSeconds, start, stop, reset } = useTakeTimer(
+    const { status, startedAt, elapsedSeconds, start, stop, reset } = useTakeTimer(
         maxSeconds,
         deadline,
         serverNow,
     );
     const mic = useMicLevel(barCount);
-    const waveform = useTakeWaveform({ status, levels: mic.levels, barCount });
+    const waveform = useTakeWaveform({
+        status,
+        startedAt,
+        maxSeconds,
+        levels: mic.levels,
+        barCount,
+    });
     const [startRequested, setStartRequested] = useState(false);
 
     useTakeCapture(mic.stream, status);

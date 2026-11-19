@@ -166,4 +166,19 @@ describe("useRoundPlayback", () => {
 
         expect(result.current).toMatchObject({ roundId: "r1", status: "error" });
     });
+
+    it("keeps the round sound duration once the listening phase is over", async () => {
+        const { loader, resolve } = deferredLoader();
+        const audioContext = fakeAudioContext();
+        const { result, rerender } = renderHook(
+            ({ current }: { current: typeof round | null }) =>
+                useRoundPlayback(current, () => 9_000, { loader, audioContext }),
+            { initialProps: { current: round as typeof round | null } },
+        );
+        await act(async () => resolve(fakeAudioBuffer(4)));
+
+        rerender({ current: null });
+
+        expect(result.current).toMatchObject({ roundId: "r1", duration: 4 });
+    });
 });
