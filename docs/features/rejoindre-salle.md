@@ -42,6 +42,14 @@ invité D-6, pas encore implémenté) ; le pseudo, la couleur, le `token`, le `p
 que dans l'URL : D-6 les relit pour ouvrir la connexion WebSocket (`token` à usage unique, expire
 en 30 s côté back).
 
+## Vue invitation
+
+Quand l'URL contient un `code` complet de 5 chiffres (`/join?code=12345`), `/join` affiche la
+maquette "Invitation (lien)" (`join-invitation-form.tsx`) : badge "Invitation", code de la salle,
+pseudo et test micro, sans saisie du code ni choix de couleur (couleur par défaut `chart-1`).
+Le prénom de l'hôte, les avatars et le nombre de joueurs de la maquette ne sont pas affichés : le
+back n'expose pas d'endpoint d'infos de salle.
+
 ## Limites connues
 
 - Les écrans E-2/E-3 affichent un texte générique au lieu du contenu personnalisé de la maquette

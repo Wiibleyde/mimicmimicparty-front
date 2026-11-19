@@ -4,6 +4,7 @@ import { type FormEvent, useId, useState } from "react";
 import ColorPicker, { type PlayerColorId } from "@/components/custom/color-picker";
 import FormErrorBanner from "@/components/custom/form-error-banner";
 import GameStartedScreen from "@/components/custom/game-started-screen";
+import JoinInvitationForm from "@/components/custom/join-invitation-form";
 import MicTest from "@/components/custom/mic-test";
 import PageLayout from "@/components/custom/pagelayout";
 import RoomCodeInput from "@/components/custom/room-code-input";
@@ -48,6 +49,7 @@ function JoinPage() {
     const navigate = useNavigate();
     const colorLabelId = useId();
     const { code } = Route.useSearch();
+    const isInvitation = code?.length === ROOM_CODE_LENGTH;
     const [pseudo, setPseudo] = useState("");
     const [color, setColor] = useState<PlayerColorId>("chart-1");
     const [roomCode, setRoomCode] = useState(code ?? "");
@@ -135,6 +137,24 @@ function JoinPage() {
 
     if (screenError === "ROOM_FULL") return <RoomFullScreen />;
     if (screenError === "GAME_STARTED") return <GameStartedScreen />;
+
+    if (isInvitation) {
+        return (
+            <PageLayout className="flex w-full flex-1 flex-col px-5 md:items-center md:justify-center md:px-12">
+                <JoinInvitationForm
+                    roomCode={roomCode}
+                    pseudo={pseudo}
+                    onPseudoChange={handlePseudoChange}
+                    pseudoError={pseudoError}
+                    bannerError={bannerError}
+                    onMicStatusChange={setMicStatus}
+                    canSubmit={canSubmit}
+                    pending={joinMutation.isPending}
+                    onSubmit={handleSubmit}
+                />
+            </PageLayout>
+        );
+    }
 
     return (
         <PageLayout
