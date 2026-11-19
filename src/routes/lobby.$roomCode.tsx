@@ -265,7 +265,10 @@ function LobbyPage() {
         playback.roundId === game?.round?.id && playback.duration > 0
             ? Math.ceil(playback.duration)
             : null;
-    const imitatingMaxSeconds = roundSoundSeconds ?? imitatingDeadlineSeconds;
+    const imitatingMaxSeconds =
+        roundSoundSeconds === null
+            ? imitatingDeadlineSeconds
+            : Math.min(roundSoundSeconds, imitatingDeadlineSeconds);
 
     const players: LobbyPlayer[] = roomState
         ? roomState.players.map((player) => {

@@ -28,14 +28,17 @@ sont optionnels et masqués quand l'information n'existe pas encore côté back.
 
 `maxSeconds` est la durée du son de la manche, arrondie à la seconde supérieure : celle du buffer
 décodé pour G-1 (`useRoundPlayback().duration`), dont l'état est conservé après la fin de la phase
-`listening`. Elle n'est retenue que si elle concerne la manche en cours (`playback.roundId`).
+`listening`. Elle n'est retenue que si elle concerne la manche en cours (`playback.roundId`), et
+elle est plafonnée au temps restant avant la `deadline` : un son de 15,2 s (tolérance
+`limits.soundMaxDurationMs` du back) ne doit pas afficher 16 s quand la prise est coupée à 15 s.
 
 Sans son chargé (manche sans son, erreur de chargement), `maxSeconds` vient de
 `phase_changed.deadline` au moment de l'entrée en phase (`deadline - serverNow()`), qui correspond
-à `imitatingMs` du mode (voir `game-phases.md` du repo back). La valeur est figée à la réception de la `deadline` (`useDeadlineDuration`, voir
-`src/hooks/use-deadline-duration.ts`) : elle ne bouge plus d'un rendu à l'autre. Un joueur qui
-arrive en cours de phase voit donc le temps restant, pas `imitatingMs`. Sans `deadline`, la durée
-retombe sur `FALLBACK_IMITATING_SECONDS` (15 s).
+à `imitatingMs` du mode (voir `game-phases.md` du repo back). La valeur est figée à la réception
+de la `deadline` (`useDeadlineDuration`, voir `src/hooks/use-deadline-duration.ts`) : elle ne
+bouge plus d'un rendu à l'autre. Un joueur qui arrive en cours de phase voit donc le temps
+restant, pas `imitatingMs`. Sans `deadline`, la durée retombe sur `FALLBACK_IMITATING_SECONDS`
+(15 s).
 
 La prise s'arrête aussi à la `deadline` du serveur (`serverNow() >= deadline`), même si elle a été
 lancée tard et n'a pas atteint `maxSeconds`.
