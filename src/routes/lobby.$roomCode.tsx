@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useToastManager } from "@/components/ui/toast";
 import { useCountdown } from "@/hooks/use-countdown";
+import { useDeadlineDuration } from "@/hooks/use-deadline-duration";
 import { useRoundPlayback } from "@/hooks/use-round-playback";
 import { useSoundPreload } from "@/hooks/use-sound-preload";
 import { type ConnectionStatus, useWebSocket } from "@/hooks/useWebSocket";
@@ -84,6 +85,8 @@ type HostChangeNotice = {
 };
 
 const PLAYER_CONNECTION_TOAST_MS = 4000;
+
+const FALLBACK_IMITATING_SECONDS = 15;
 
 const WAIT_INDICATOR_BAR_HEIGHTS = [6, 20, 9, 9, 8, 14];
 
@@ -252,10 +255,12 @@ function LobbyPage() {
                   highlighted: true,
               },
           ];
-    const imitatingMaxSeconds =
-        game?.phase === "imitating" && game.deadline
-            ? Math.max(1, Math.round((game.deadline - connection.serverNow()) / 1000))
-            : 15;
+    const imitatingDeadline = game?.phase === "imitating" ? (game.deadline ?? null) : null;
+    const imitatingMaxSeconds = useDeadlineDuration(
+        imitatingDeadline,
+        connection.serverNow,
+        FALLBACK_IMITATING_SECONDS,
+    );
 
     const players: LobbyPlayer[] = roomState
         ? roomState.players.map((player) => {
@@ -356,6 +361,8 @@ function LobbyPage() {
                     roundNumber={(game.round?.index ?? 0) + 1}
                     roundTotal={game.round?.total ?? 1}
                     maxSeconds={imitatingMaxSeconds}
+                    deadline={imitatingDeadline}
+                    serverNow={connection.serverNow}
                     players={scorePlayers}
                 />
             ) : game && game.phase === "loading" ? (

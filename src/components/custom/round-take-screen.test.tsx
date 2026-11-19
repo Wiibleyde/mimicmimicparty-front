@@ -26,6 +26,8 @@ describe("RoundTakeScreen", () => {
                 roundNumber={2}
                 roundTotal={3}
                 maxSeconds={15}
+                deadline={null}
+                serverNow={Date.now}
                 players={[{ name: "Toi", score: 0 }]}
             />,
         );
