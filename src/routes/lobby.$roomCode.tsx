@@ -15,6 +15,7 @@ import PageLayout from "@/components/custom/pagelayout";
 import RoundIntermissionScreen from "@/components/custom/round-intermission-screen";
 import RoundListeningScreen from "@/components/custom/round-listening-screen";
 import RoundLoadingScreen from "@/components/custom/round-loading-screen";
+import RoundRevealScreen from "@/components/custom/round-reveal-screen";
 import RoundTakeScreen from "@/components/custom/round-take-screen";
 import type { ScorePlayer } from "@/components/custom/score";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +26,7 @@ import { useDeadlineDuration } from "@/hooks/use-deadline-duration";
 import { useRoundPlayback } from "@/hooks/use-round-playback";
 import { useSoundPreload } from "@/hooks/use-sound-preload";
 import { type ConnectionStatus, useWebSocket } from "@/hooks/useWebSocket";
+import { apiUrl } from "@/lib/api/url";
 import { sharedAudioContext } from "@/lib/audio-context";
 import { toFinalRanking } from "@/lib/final-ranking";
 import {
@@ -36,11 +38,11 @@ import { getStoredReady, setStoredReady } from "@/lib/lobby-ready";
 import { clearLobbySession, getLobbySession, markTokenConsumed } from "@/lib/lobby-session";
 import { paths } from "@/lib/paths";
 import { DEFAULT_ROUNDS } from "@/lib/rounds";
+import { EMPTY_STANDINGS, type ScoreBoardRow, type Standings, scoreBoard } from "@/lib/score-board";
 import { cn } from "@/lib/utils";
 import type {
     ClientMessage,
     ErrorCode,
-    LeaderboardEntry,
     PhaseChange,
     ReadyProgress,
     RoomPlayer,
@@ -87,6 +89,14 @@ const REPLAY_ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
     INTERNAL_ERROR: "Le serveur n'a pas pu relancer la partie. Réessaie dans un instant.",
 };
 
+function roundResultBadge({ roundScore, awaitingReveal }: ScoreBoardRow) {
+    if (roundScore !== null) {
+        return <Badge className="bg-chart-4">+{Math.round(roundScore)}</Badge>;
+    }
+    if (awaitingReveal) return <Badge className="bg-secondary-background">À venir</Badge>;
+    return <Badge className="bg-secondary-background text-muted-foreground">Pas de prise</Badge>;
+}
+
 type HostChangeNotice = {
     previousHostNickname: string;
     newHostNickname: string;
@@ -117,7 +127,7 @@ function LobbyPage() {
     const [connection, setConnection] = useState<ConnectionInfo>(INITIAL_CONNECTION);
     const [hostChangeNotice, setHostChangeNotice] = useState<HostChangeNotice | null>(null);
     const [game, setGame] = useState<PhaseChange | null>(null);
-    const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+    const [standings, setStandings] = useState<Standings>(EMPTY_STANDINGS);
     const [replaying, setReplaying] = useState(false);
     const [replayError, setReplayError] = useState<string | null>(null);
     const [readyProgress, setReadyProgress] = useState<ReadyProgress | null>(null);
@@ -142,7 +152,7 @@ function LobbyPage() {
             : { ...preload, status: "loading" as const, slow: false };
     const previousRoomStateRef = useRef<RoomState | null>(null);
     const roomStateRef = useRef<RoomState | null>(null);
-    const gamePhaseRef = useRef<PhaseChange["phase"] | null>(null);
+    const gameRef = useRef<PhaseChange | null>(null);
     const nickname = pseudo ?? "Toi";
     const playerColor = color ?? "chart-1";
 
@@ -185,7 +195,7 @@ function LobbyPage() {
                 setReplaying(false);
                 setReplayError(null);
                 setStartError(null);
-                setLeaderboard([]);
+                setStandings(EMPTY_STANDINGS);
                 setReady(false);
                 setStoredReady(roomCode, you, false);
             };
@@ -205,8 +215,8 @@ function LobbyPage() {
                     break;
                 }
                 case "phase_changed": {
-                    const previousPhase = gamePhaseRef.current;
-                    gamePhaseRef.current = message.payload.phase;
+                    const previousPhase = gameRef.current?.phase;
+                    gameRef.current = message.payload;
                     setGame(message.payload);
                     setStarting(false);
                     if (previousPhase === "finished" && message.payload.phase === "lobby") {
@@ -214,9 +224,16 @@ function LobbyPage() {
                     }
                     break;
                 }
-                case "leaderboard":
-                    setLeaderboard(message.payload.entries);
+                case "leaderboard": {
+                    const current = gameRef.current;
+                    const includesRound =
+                        current?.phase === "results" || current?.phase === "finished";
+                    setStandings({
+                        roundId: includesRound ? (current.round?.id ?? null) : null,
+                        entries: message.payload.entries,
+                    });
                     break;
+                }
                 case "ready_progress":
                     setReadyProgress(message.payload);
                     break;
@@ -224,8 +241,8 @@ function LobbyPage() {
                     markTokenConsumed(roomCode);
                     // Le back n'envoie pas phase_changed à la reconnexion en lobby : un play_again
                     // reçu pendant la coupure ne serait jamais vu.
-                    if (gamePhaseRef.current === "finished") {
-                        gamePhaseRef.current = null;
+                    if (gameRef.current?.phase === "finished") {
+                        gameRef.current = null;
                         setGame(null);
                         resetForNextGame();
                     }
@@ -237,7 +254,7 @@ function LobbyPage() {
                         navigate({ to: "/" });
                         break;
                     }
-                    if (gamePhaseRef.current === "finished") {
+                    if (gameRef.current?.phase === "finished") {
                         const replayError = REPLAY_ERROR_MESSAGES[message.payload.code];
                         if (replayError) {
                             setReplaying(false);
@@ -296,13 +313,14 @@ function LobbyPage() {
     };
     const inviteLink = `${window.location.origin}${paths.joinRoom}?code=${roomCode}`;
 
-    // Aucun score n'est visible avant reveal/results (voir game-phases.md du repo back).
+    const showRoundResults = game?.phase === "reveal" || game?.phase === "results";
     const scorePlayers: ScorePlayer[] = roomState
-        ? roomState.players.map((player) => ({
-              name: player.id === you ? `${player.nickname} (toi)` : player.nickname,
-              score: 0,
-              color: playerColorClassName(player.color),
-              highlighted: player.id === you,
+        ? scoreBoard(roomState.players, standings, game?.round ?? null, playerId).map((row) => ({
+              name: row.isSelf ? `${row.nickname} (toi)` : row.nickname,
+              score: Math.round(row.total),
+              color: playerColorClassName(row.color),
+              highlighted: row.isSelf,
+              badge: showRoundResults ? roundResultBadge(row) : undefined,
           }))
         : [
               {
@@ -312,6 +330,13 @@ function LobbyPage() {
                   highlighted: true,
               },
           ];
+    const nicknameOf = (id: string) =>
+        roomState?.players.find((player) => player.id === id)?.nickname ?? "Un joueur";
+    const revealRound = game?.phase === "reveal" ? (game.round ?? null) : null;
+    const nextRevealedId =
+        revealRound?.revealOrder[
+            revealRound.revealOrder.indexOf(revealRound.revealedPlayerId ?? "") + 1
+        ];
     const imitatingDeadline = game?.phase === "imitating" ? (game.deadline ?? null) : null;
     const imitatingDeadlineSeconds = useDeadlineDuration(
         imitatingDeadline,
@@ -442,11 +467,31 @@ function LobbyPage() {
                 />
             ) : game && game.phase === "finished" ? (
                 <FinalRankingScreen
-                    players={toFinalRanking(leaderboard, roomState?.players ?? [], playerId)}
+                    players={toFinalRanking(standings.entries, roomState?.players ?? [], playerId)}
                     isHost={isHost}
                     replaying={replaying}
                     error={replayError}
                     onPlayAgain={playAgain}
+                />
+            ) : revealRound?.revealedPlayerId && revealRound.revealedScore ? (
+                <RoundRevealScreen
+                    key={`${revealRound.id}:${revealRound.revealedPlayerId}`}
+                    roundNumber={revealRound.index + 1}
+                    roundTotal={revealRound.total}
+                    players={scorePlayers}
+                    revealedNickname={nicknameOf(revealRound.revealedPlayerId)}
+                    revealedIsSelf={revealRound.revealedPlayerId === playerId}
+                    score={revealRound.revealedScore}
+                    soundUrl={revealRound.soundUrl ? apiUrl(revealRound.soundUrl) : null}
+                    takeUrl={revealRound.takeUrl ? apiUrl(revealRound.takeUrl) : null}
+                    nextStep={
+                        intermissionSecondsLeft === null
+                            ? null
+                            : {
+                                  label: nextRevealedId ? nicknameOf(nextRevealedId) : "Résultats",
+                                  secondsLeft: intermissionSecondsLeft,
+                              }
+                    }
                 />
             ) : game && game.phase !== "lobby" ? (
                 <RoundIntermissionScreen

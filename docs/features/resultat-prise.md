@@ -1,0 +1,31 @@
+# Résultat d'une prise (G-4, SCRUM-124)
+
+## Écran
+
+En phase `reveal`, `/lobby/$roomCode` affiche `RoundRevealScreen` (`src/components/custom/round-reveal-screen.tsx`), maquette Figma G-4. Le back révèle les prises une par une dans un ordre tiré au hasard (`round.revealOrder`, voir `game-phases.md` du repo back). Chaque `reveal` dure le temps de la prise plus 3 s, et tous les joueurs voient la même prise :
+
+- **Score** : `round.revealedScore.total`, arrondi, sur 100, avec un verdict selon la note (85 et plus « Imitation bluffante », 70 « Belle imitation », 50 « Pas mal du tout », 30 « On reconnaît à peine », en dessous « Ça ne ressemble à rien »).
+- **Titre** : « Ta prise » pour le joueur révélé, « Prise de <pseudo> » pour les autres.
+- **Détail de la note** : barres « Mélodie » (`pitch`) et « Rythme » (`rhythm`). Un sous-score `null` (son de référence trop plat pour noter la mélodie, par exemple) masque sa barre. Le back ne note pas les attaques : la barre « Attaques » de la maquette n'est pas affichée.
+- **Comparaison** : formes d'onde et lecture de l'original (`round.soundUrl`) et de la prise (`round.takeUrl`), via `useAudioPlayer` et `useAudioPeaks` (voir [lecture-audio.md](lecture-audio.md)). Sans `takeUrl` (le joueur n'a pas envoyé d'audio), la ligne et le bouton « Réécouter » de la prise sont masqués : seul le score s'affiche.
+- **En-tête** : manche en cours et compte à rebours jusqu'à la fin du reveal (`phase_changed.deadline`) : « <prochain joueur> dans N s », ou « Résultats dans N s » pour la dernière prise.
+- Sur mobile, la carte passe au-dessus du panneau des scores, comme sur la maquette.
+- L'écran est remonté à chaque nouvelle prise révélée (clé manche + joueur) : la lecture en cours s'arrête et les formes d'onde de la prise précédente ne s'affichent pas sous le nom du joueur suivant.
+
+`results` garde l'écran d'intermission (`RoundIntermissionScreen`), avec le panneau des scores à jour.
+
+## Panneau des scores (SCRUM-124)
+
+`scoreBoard` (`src/lib/score-board.ts`) calcule, pour chaque joueur de `players_updated` :
+
+- **Total** : le total du dernier `leaderboard` reçu, plus le score de la manche en cours visible dans `round.scores`. Un `leaderboard` reçu en `results` ou `finished` inclut déjà la manche : la route garde avec lui l'id de cette manche (`Standings.roundId`), et son score n'est pas ajouté une seconde fois. Reçu dans une autre phase, il ne compte que les manches précédentes (`roundId` à `null`).
+- **Badge** (en `reveal` et `results` seulement) : `+<score>` une fois la prise du joueur révélée, « À venir » s'il est dans `revealOrder` sans être encore révélé, « Pas de prise » s'il n'est pas dans `revealOrder` (pas de soumission, ou exclu au chargement). En `results`, le back met un 0 dans `round.scores` pour ces joueurs : c'est `revealOrder` qui les distingue d'une prise notée 0. Dans les autres phases, le badge par défaut de `Player` reste affiché.
+
+Le back ne met dans `round.scores` que les prises déjà révélées (aucune avant `reveal`) : le panneau ne dévoile donc rien avant le reveal.
+
+## Limites
+
+- L'envoi de la prise n'est pas encore branché côté front (SCRUM-431) : tant qu'il manque, aucune manche n'a de `reveal` en partie réelle. L'écran est couvert par `e2e/round-reveal.spec.ts`, qui simule le back.
+- La prise n'est pas lue automatiquement au début du reveal : les joueurs lancent la lecture avec « Réécouter ».
+- L'hôte ne peut pas encore passer au reveal suivant (`next`, SCRUM-125 côté back) depuis cet écran.
+- Le back n'envoie `leaderboard` qu'à l'entrée en `results` et en `finished`, y compris à la reconnexion (`game-phases.md` du repo back). Un joueur qui recharge la page pendant une manche à partir de la deuxième voit les totaux sans les manches précédentes jusqu'aux résultats de cette manche. À corriger côté back en envoyant aussi `leaderboard` à la connexion dans les autres phases : le front le prend déjà en compte.
