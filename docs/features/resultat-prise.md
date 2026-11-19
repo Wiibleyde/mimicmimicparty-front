@@ -17,7 +17,7 @@ En phase `reveal`, `/lobby/$roomCode` affiche `RoundRevealScreen` (`src/componen
 
 `scoreBoard` (`src/lib/score-board.ts`) calcule, pour chaque joueur de `players_updated` :
 
-- **Total** : le total du dernier `leaderboard` reçu, plus le score de la manche en cours visible dans `round.scores`. Le back envoie `leaderboard` en `results`, et ce classement inclut déjà la manche : la route garde avec lui l'id de la manche en cours à sa réception (`Standings.roundId`), et le score de la manche n'est pas ajouté une seconde fois.
+- **Total** : le total du dernier `leaderboard` reçu, plus le score de la manche en cours visible dans `round.scores`. Un `leaderboard` reçu en `results` ou `finished` inclut déjà la manche : la route garde avec lui l'id de cette manche (`Standings.roundId`), et son score n'est pas ajouté une seconde fois. Reçu dans une autre phase, il ne compte que les manches précédentes (`roundId` à `null`).
 - **Badge** (en `reveal` et `results` seulement) : `+<score>` une fois la prise du joueur révélée, « À venir » s'il est dans `revealOrder` sans être encore révélé, « Pas de prise » sinon. Dans les autres phases, le badge par défaut de `Player` reste affiché.
 
 Le back ne met dans `round.scores` que les prises déjà révélées (aucune avant `reveal`) : le panneau ne dévoile donc rien avant le reveal.
@@ -27,3 +27,4 @@ Le back ne met dans `round.scores` que les prises déjà révélées (aucune ava
 - L'envoi de la prise n'est pas encore branché côté front (SCRUM-431) : tant qu'il manque, aucune manche n'a de `reveal` en partie réelle. L'écran est couvert par `e2e/round-reveal.spec.ts`, qui simule le back.
 - La prise n'est pas lue automatiquement au début du reveal : les joueurs lancent la lecture avec « Réécouter ».
 - L'hôte ne peut pas encore passer au reveal suivant (`next`, SCRUM-125 côté back) depuis cet écran.
+- Le back n'envoie `leaderboard` qu'à l'entrée en `results` et en `finished`, y compris à la reconnexion (`game-phases.md` du repo back). Un joueur qui recharge la page pendant une manche à partir de la deuxième voit les totaux sans les manches précédentes jusqu'aux résultats de cette manche. À corriger côté back en envoyant aussi `leaderboard` à la connexion dans les autres phases : le front le prend déjà en compte.

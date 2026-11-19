@@ -224,12 +224,16 @@ function LobbyPage() {
                     }
                     break;
                 }
-                case "leaderboard":
+                case "leaderboard": {
+                    const current = gameRef.current;
+                    const includesRound =
+                        current?.phase === "results" || current?.phase === "finished";
                     setStandings({
-                        roundId: gameRef.current?.round?.id ?? null,
+                        roundId: includesRound ? (current.round?.id ?? null) : null,
                         entries: message.payload.entries,
                     });
                     break;
+                }
                 case "ready_progress":
                     setReadyProgress(message.payload);
                     break;
