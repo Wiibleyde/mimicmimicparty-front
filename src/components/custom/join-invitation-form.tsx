@@ -1,12 +1,10 @@
 import type { FormEvent } from "react";
 import FormErrorBanner from "@/components/custom/form-error-banner";
 import MicTest from "@/components/custom/mic-test";
+import PseudoField from "@/components/custom/pseudo-field";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import type { MicrophoneStatus } from "@/hooks/use-microphone";
-import { cn } from "@/lib/utils";
 
 type JoinInvitationFormProps = {
     roomCode: string;
@@ -15,6 +13,7 @@ type JoinInvitationFormProps = {
     pseudoError: string | null;
     bannerError: { title: string; description: string } | null;
     onMicStatusChange: (status: MicrophoneStatus) => void;
+    micTested: boolean;
     canSubmit: boolean;
     pending: boolean;
     onSubmit: (event: FormEvent) => void;
@@ -27,6 +26,7 @@ const JoinInvitationForm = ({
     pseudoError,
     bannerError,
     onMicStatusChange,
+    micTested,
     canSubmit,
     pending,
     onSubmit,
@@ -43,35 +43,28 @@ const JoinInvitationForm = ({
             <p className="text-base text-muted-foreground">Salle {roomCode} · Mode Classique</p>
         </div>
 
-        <div className="flex flex-col gap-2">
-            <Label htmlFor="pseudo" className="font-sans text-base font-bold">
-                Ton pseudo
-            </Label>
-            <Input
-                id="pseudo"
-                value={pseudo}
-                onChange={(event) => onPseudoChange(event.target.value)}
-                placeholder="Ton pseudo"
-                className={cn(pseudoError && "border-[3px] border-main")}
-            />
-            <p
-                className={cn(
-                    "text-sm",
-                    pseudoError ? "font-medium text-main" : "text-muted-foreground",
-                )}
-            >
-                {pseudoError ?? "Pas de compte : choisis juste un nom."}
-            </p>
-        </div>
+        <PseudoField
+            value={pseudo}
+            onChange={onPseudoChange}
+            error={pseudoError}
+            hint="Pas de compte : choisis juste un nom."
+        />
 
-        <MicTest onStatusChange={onMicStatusChange} />
+        <div className="flex flex-col gap-2">
+            <MicTest onStatusChange={onMicStatusChange} />
+            {!micTested && (
+                <p className="text-sm text-muted-foreground">
+                    Teste ton micro pour pouvoir rejoindre la salle.
+                </p>
+            )}
+        </div>
 
         {bannerError && (
             <FormErrorBanner title={bannerError.title} description={bannerError.description} />
         )}
 
         <Button type="submit" className="w-full text-base" disabled={!canSubmit || pending}>
-            Rejoindre la salle
+            Rejoindre la partie
         </Button>
         <p className="text-sm text-muted-foreground">
             Si la salle est pleine ou que la partie a commencé, on te le dit ici.

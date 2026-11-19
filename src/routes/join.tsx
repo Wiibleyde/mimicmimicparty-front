@@ -7,16 +7,15 @@ import GameStartedScreen from "@/components/custom/game-started-screen";
 import JoinInvitationForm from "@/components/custom/join-invitation-form";
 import MicTest from "@/components/custom/mic-test";
 import PageLayout from "@/components/custom/pagelayout";
+import PseudoField from "@/components/custom/pseudo-field";
 import RoomCodeInput from "@/components/custom/room-code-input";
 import RoomFullScreen from "@/components/custom/room-full-screen";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useHeadphonesTip } from "@/hooks/use-headphones-tip";
 import type { MicrophoneStatus } from "@/hooks/use-microphone";
 import { joinRoom, RoomError } from "@/lib/api/rooms";
 import { storeLobbySession } from "@/lib/lobby-session";
-import { cn } from "@/lib/utils";
 
 const ROOM_CODE_LENGTH = 5;
 
@@ -86,11 +85,19 @@ function JoinPage() {
 
             switch (code) {
                 case "ROOM_NOT_FOUND":
-                    setBannerError({
-                        title: "Code introuvable",
-                        description:
-                            "Aucune salle avec ce code. Vérifie les chiffres, ou demande un nouveau lien à l'hôte.",
-                    });
+                    setBannerError(
+                        isInvitation
+                            ? {
+                                  title: "Lien invalide",
+                                  description:
+                                      "Ce lien n'est plus valide. Demande un nouveau lien à l'hôte.",
+                              }
+                            : {
+                                  title: "Code introuvable",
+                                  description:
+                                      "Aucune salle avec ce code. Vérifie les chiffres, ou demande un nouveau lien à l'hôte.",
+                              },
+                    );
                     setCodeInvalid(true);
                     break;
                 case "NICKNAME_TAKEN":
@@ -138,9 +145,24 @@ function JoinPage() {
     if (screenError === "ROOM_FULL") return <RoomFullScreen />;
     if (screenError === "GAME_STARTED") return <GameStartedScreen />;
 
+    const backButton = (
+        <Button
+            key="back"
+            variant="neutral"
+            size="sm"
+            nativeButton={false}
+            render={<Link to="/" />}
+        >
+            ← Retour
+        </Button>
+    );
+
     if (isInvitation) {
         return (
-            <PageLayout className="flex w-full flex-1 flex-col px-5 md:items-center md:justify-center md:px-12">
+            <PageLayout
+                headerButtons={[backButton]}
+                className="flex w-full flex-1 flex-col px-5 md:items-center md:justify-center md:px-12"
+            >
                 <JoinInvitationForm
                     roomCode={roomCode}
                     pseudo={pseudo}
@@ -148,6 +170,7 @@ function JoinPage() {
                     pseudoError={pseudoError}
                     bannerError={bannerError}
                     onMicStatusChange={setMicStatus}
+                    micTested={micTested}
                     canSubmit={canSubmit}
                     pending={joinMutation.isPending}
                     onSubmit={handleSubmit}
@@ -158,17 +181,7 @@ function JoinPage() {
 
     return (
         <PageLayout
-            headerButtons={[
-                <Button
-                    key="back"
-                    variant="neutral"
-                    size="sm"
-                    nativeButton={false}
-                    render={<Link to="/" />}
-                >
-                    ← Retour
-                </Button>,
-            ]}
+            headerButtons={[backButton]}
             className="flex w-full flex-1 flex-col px-5 md:items-center md:justify-center md:px-12"
         >
             <form
@@ -203,19 +216,7 @@ function JoinPage() {
                     />
                 )}
 
-                <div className="flex flex-col gap-2">
-                    <Label htmlFor="pseudo" className="font-sans text-base font-bold">
-                        Ton pseudo
-                    </Label>
-                    <Input
-                        id="pseudo"
-                        value={pseudo}
-                        onChange={(event) => handlePseudoChange(event.target.value)}
-                        placeholder="Ton pseudo"
-                        className={cn(pseudoError && "border-[3px] border-main")}
-                    />
-                    {pseudoError && <p className="text-sm font-medium text-main">{pseudoError}</p>}
-                </div>
+                <PseudoField value={pseudo} onChange={handlePseudoChange} error={pseudoError} />
 
                 <div className="flex flex-col gap-2">
                     <span id={colorLabelId} className="font-sans text-base font-bold">

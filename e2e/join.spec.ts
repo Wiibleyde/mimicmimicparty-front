@@ -61,9 +61,27 @@ test("joining through an invitation link opens the lobby", async ({ page }) => {
     await page.getByLabel("Ton pseudo").fill("Alice");
     await page.getByRole("button", { name: "Tester" }).click();
     await expect(page.getByRole("button", { name: "Couper" })).toBeVisible();
-    await page.getByRole("button", { name: "Rejoindre la salle" }).click();
+    await page.getByRole("button", { name: "Rejoindre la partie" }).click();
 
     await expect(page).toHaveURL(new RegExp(`/lobby/${ROOM_CODE}`));
+});
+
+test("an unknown invitation link shows an invalid link message and a way out", async ({ page }) => {
+    await page.route(JOIN_URL, (route) =>
+        route.fulfill({
+            status: 404,
+            json: { error: { code: "ROOM_NOT_FOUND", message: "Room not found" } },
+        }),
+    );
+    await page.goto(`/join?code=${ROOM_CODE}`);
+    await page.getByLabel("Ton pseudo").fill("Alice");
+    await page.getByRole("button", { name: "Tester" }).click();
+    await expect(page.getByRole("button", { name: "Couper" })).toBeVisible();
+    await page.getByRole("button", { name: "Rejoindre la partie" }).click();
+
+    await expect(page.getByText("Lien invalide")).toBeVisible();
+    await page.getByRole("button", { name: "← Retour" }).click();
+    await expect(page).toHaveURL(/\/$/);
 });
 
 test("joining an existing room opens the lobby", async ({ page }) => {

@@ -45,13 +45,22 @@ en 30 s côté back).
 ## Vue invitation
 
 Quand l'URL contient un `code` complet de 5 chiffres (`/join?code=12345`), `/join` affiche la
-maquette "Invitation (lien)" (`join-invitation-form.tsx`) : badge "Invitation", code de la salle,
-pseudo et test micro, sans saisie du code ni choix de couleur (couleur par défaut `chart-1`).
+maquette D-4 "Invitation (lien)" (`join-invitation-form.tsx`) : badge "Invitation", code de la salle,
+pseudo (`pseudo-field.tsx`, partagé avec le formulaire classique) et test micro, sans saisie du code
+ni choix de couleur. Le bouton "Rejoindre la partie" reste désactivé tant que le micro n'est pas
+testé, avec l'aide "Teste ton micro pour pouvoir rejoindre la salle.". Le bouton "← Retour" du header
+ramène à l'accueil.
+
+Si le code n'existe pas (`ROOM_NOT_FOUND`), l'encart devient "Lien invalide" ("Ce lien n'est plus
+valide. Demande un nouveau lien à l'hôte.") puisqu'il n'y a pas de champ code à corriger.
+
 Le prénom de l'hôte, les avatars et le nombre de joueurs de la maquette ne sont pas affichés : le
-back n'expose pas d'endpoint d'infos de salle.
+back n'expose pas encore d'endpoint d'infos de salle, c'est l'objet de SCRUM-375.
 
 ## Limites connues
 
+- Vue invitation : la couleur du joueur est forcée à `chart-1` (pas de sélecteur dans la maquette
+  D-4), donc tous les invités par lien ont la même couleur.
 - Les écrans E-2/E-3 affichent un texte générique au lieu du contenu personnalisé de la maquette
   Figma (prénom de l'hôte, liste des joueurs, numéro de manche) : cette donnée n'existe pas dans
   le corps d'erreur HTTP (`{ error: { code, message } }`), seulement dans les réponses `201` de
