@@ -116,6 +116,11 @@ const FALLBACK_IMITATING_SECONDS = 15;
 
 const TAKE_UPLOAD_WAIT_MS = 1500;
 
+// Moitié du délai de grâce du back (2 s après la `deadline`) : le reste couvre la latence réseau.
+const LATEST_SUBMIT_AFTER_DEADLINE_MS = 1000;
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
+
 const imitatingRoundId = (game: PhaseChange | null) =>
     game?.phase === "imitating" ? game.round?.id : undefined;
 
@@ -187,7 +192,7 @@ function LobbyPage() {
         });
     }, [roomState]);
 
-    const { status: connectionStatus, send } = connection;
+    const { status: connectionStatus, send, serverNow } = connection;
     useEffect(() => {
         if (preload.status !== "loaded" || !preload.roundId || connectionStatus !== "open") return;
         if (loadingRound?.id !== preload.roundId) return;
@@ -215,10 +220,7 @@ function LobbyPage() {
             );
             takeUploadRef.current = {
                 roundId,
-                settled: Promise.race([
-                    upload,
-                    new Promise((resolve) => setTimeout(resolve, TAKE_UPLOAD_WAIT_MS)),
-                ]),
+                settled: Promise.race([upload, wait(TAKE_UPLOAD_WAIT_MS)]),
             };
         },
         [roomCode, sessionToken],
@@ -229,7 +231,14 @@ function LobbyPage() {
             const roundId = imitatingRoundId(gameRef.current);
             if (!roundId) return;
             const upload = takeUploadRef.current;
-            if (upload?.roundId === roundId) await upload.settled;
+            const deadline = gameRef.current?.deadline ?? null;
+            if (upload?.roundId === roundId) {
+                const untilLatest =
+                    deadline === null
+                        ? TAKE_UPLOAD_WAIT_MS
+                        : deadline + LATEST_SUBMIT_AFTER_DEADLINE_MS - serverNow();
+                await Promise.race([upload.settled, wait(untilLatest)]);
+            }
             if (imitatingRoundId(gameRef.current) !== roundId) {
                 errorReporter.warn("Imitation not sent: phase over", { roundId });
                 return;
@@ -240,7 +249,7 @@ function LobbyPage() {
             }
             submittedRoundRef.current = roundId;
         },
-        [send],
+        [send, serverNow],
     );
 
     const applyRoomState = useCallback((next: RoomState) => {
