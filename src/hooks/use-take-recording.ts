@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMicLevel } from "@/hooks/use-mic-level";
+import { useTakeCapture } from "@/hooks/use-take-capture";
 import { useTakeTimer } from "@/hooks/use-take-timer";
 import { useTakeWaveform } from "@/hooks/use-take-waveform";
 
@@ -9,6 +10,8 @@ export function useTakeRecording(maxSeconds: number, barCount: number) {
     const mic = useMicLevel(barCount);
     const waveform = useTakeWaveform({ status, levels: mic.levels, barCount });
     const [startRequested, setStartRequested] = useState(false);
+
+    useTakeCapture(mic.stream, status);
 
     const { stream, setEnabled } = mic;
     useEffect(() => {
