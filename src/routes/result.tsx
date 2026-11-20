@@ -1,11 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import PageLayout from "@/components/custom/pagelayout";
-import ResultCard from "@/components/custom/result-card";
-import Score, { type ScorePlayer } from "@/components/custom/score";
+import { createFileRoute } from "@tanstack/react-router";
+import LeaveButton from "@/components/custom/leave-button";
+import PageLayout from "@/components/custom/page-layout";
+import ResultCard from "@/components/custom/scoreboard/result-card";
+import Score, { type ScorePlayer } from "@/components/custom/scoreboard/score";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { useAudioPeaks } from "@/hooks/use-audio-peaks";
-import { useAudioPlayer } from "@/hooks/use-audio-player";
+import { useAudioPeaks } from "@/hooks/audio/use-audio-peaks";
+import { useAudioPlayer } from "@/hooks/audio/use-audio-player";
 
 export const Route = createFileRoute("/result")({
     component: ResultPage,
@@ -60,16 +60,7 @@ function ResultPage() {
                 <Badge key="next" className="bg-chart-3">
                     Inès dans 5 s
                 </Badge>,
-                <Button
-                    variant="noShadow"
-                    size="sm"
-                    key="quit"
-                    className="bg-secondary-background"
-                    nativeButton={false}
-                    render={<Link to="/" />}
-                >
-                    Quitter
-                </Button>,
+                <LeaveButton key="quit" variant="noShadow" className="bg-secondary-background" />,
             ]}
             className="w-full flex flex-1 flex-col gap-4 lg:flex-row lg:gap-7"
         >

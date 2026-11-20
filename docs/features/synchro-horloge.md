@@ -4,8 +4,9 @@ Objectif : estimer l'heure du serveur côté client pour que tous les joueurs d�
 
 ## Code
 
-- `src/lib/clock-sync.ts` : calcul d'une mesure (`measureClockSample`) et fenêtre glissante qui retient la meilleure (`createClockSync`). Fonctions pures, sans timer ni WebSocket.
-- `src/hooks/useWebSocket.ts` : envoie les pings, alimente la fenêtre à chaque `pong` et expose le résultat.
+- `src/lib/ws/clock-sync.ts` : calcul d'une mesure (`measureClockSample`) et fenêtre glissante qui retient la meilleure (`createClockSync`). Fonctions pures, sans timer ni WebSocket.
+- `src/lib/ws/socket-heartbeat.ts` : envoie les pings, alimente la fenêtre à chaque `pong`.
+- `src/hooks/realtime/use-web-socket.ts` : expose le résultat (`serverNow`, latence).
 
 ## Mesure
 

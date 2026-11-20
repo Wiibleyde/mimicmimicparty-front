@@ -24,7 +24,7 @@ gestion à chaque écran avec `useState` + `fetch` brut.
   canal d'erreur de React Query. `src/lib/api/rooms.ts` (`JoinRoomError`) sert de référence.
 - Les composants consomment ces fonctions via `useMutation`/`useQuery`, et branchent `onError` sur
   la propriété `code` de l'erreur typée pour choisir l'affichage (bannière inline, écran de
-  remplacement, erreur sur un champ précis) — voir `src/routes/join.tsx`.
+  remplacement, erreur sur un champ précis) — voir `src/hooks/room-entry/use-join-room-form.ts` et `src/lib/room-entry/join-errors.ts`.
 
 ## Conséquences
 

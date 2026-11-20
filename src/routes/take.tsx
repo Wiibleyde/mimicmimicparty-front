@@ -1,11 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import PageLayout from "@/components/custom/pagelayout";
-import Score, { type ScorePlayer } from "@/components/custom/score";
-import TakeScreen from "@/components/custom/take-screen";
-import VoiceChat from "@/components/custom/voicechat";
+import { createFileRoute } from "@tanstack/react-router";
+import LeaveButton from "@/components/custom/leave-button";
+import PageLayout from "@/components/custom/page-layout";
+import TakeScreen from "@/components/custom/round/take-screen";
+import VoiceChat from "@/components/custom/round/voice-chat";
+import Score, { type ScorePlayer } from "@/components/custom/scoreboard/score";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { useTakeRecording } from "@/hooks/use-take-recording";
+import { useTakeRecording } from "@/hooks/take/use-take-recording";
 
 export const Route = createFileRoute("/take")({
     component: TakePage,
@@ -49,16 +49,7 @@ function TakePage() {
                 <Badge key="turn" className="bg-main">
                     À toi
                 </Badge>,
-                <Button
-                    variant="noShadow"
-                    size="sm"
-                    key="quit"
-                    className="bg-secondary-background"
-                    nativeButton={false}
-                    render={<Link to="/" />}
-                >
-                    Quitter
-                </Button>,
+                <LeaveButton key="quit" variant="noShadow" className="bg-secondary-background" />,
             ]}
             className="w-full flex flex-1 flex-col gap-4 lg:flex-row lg:gap-7"
         >

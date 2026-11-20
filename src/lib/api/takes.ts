@@ -1,4 +1,4 @@
-import type { TakeAudio } from "@/lib/take-recorder";
+import type { TakeAudio } from "@/lib/take/take-recorder";
 import { apiUrl } from "./url";
 
 export type TakeUpload = {

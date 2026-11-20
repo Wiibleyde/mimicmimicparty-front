@@ -13,14 +13,14 @@ Avant chaque manche, chaque joueur télécharge et décode le son, puis prévien
 
 À l'expiration du délai, les joueurs pas prêts sont exclus du round : leurs ids sont dans `round.skippedIds`, et leurs `imitation_submitted` et `playback_started` sont refusés avec l'erreur `PLAYER_SKIPPED`. En `listening` et `imitating`, un joueur exclu voit un écran d'attente au lieu de G-1/G-2 et le son ne lui est pas joué, voir [manche-g1-g2.md](manche-g1-g2.md#joueur-exclu-de-la-manche).
 
-L'écran de chargement s'affiche dans la route du lobby (`/lobby/$roomCode`) : le WebSocket y reste ouvert, et le token de connexion est à usage unique côté back.
+L'écran de chargement s'affiche dans la page du lobby (`src/components/custom/lobby/lobby-page.tsx`) (`/lobby/$roomCode`) : le WebSocket y reste ouvert, et le token de connexion est à usage unique côté back.
 
 ## Préchargement
 
-- `src/lib/sound-loader.ts` : `fetch`, puis `arrayBuffer`, puis `decodeAudioData`. Les buffers décodés sont gardés en cache par `soundId` (`Map<soundId, Promise<AudioBuffer>>`) : deux demandes du même son partagent le même téléchargement.
+- `src/lib/audio/sound-loader.ts` : `fetch`, puis `arrayBuffer`, puis `decodeAudioData`. Les buffers décodés sont gardés en cache par `soundId` (`Map<soundId, Promise<AudioBuffer>>`) : deux demandes du même son partagent le même téléchargement.
 - Chaque téléchargement est interrompu après 15 s, ce qui compte comme une erreur réseau. Une erreur réseau ou une réponse 5xx est retentée 2 fois (après 500 ms puis 1 s). Une réponse 4xx ou un fichier illisible échoue tout de suite. Un échec est retiré du cache, pour pouvoir réessayer.
 - `soundUrl` est un chemin relatif (`/sounds/{id}/playback.mp3`), préfixé par `VITE_API_URL` (`src/lib/api/url.ts`). Le back autorise le CORS depuis l'origine du front.
-- Le son est décodé par un `AudioContext` partagé (`src/lib/audio-context.ts`). `decodeAudioData` rééchantillonne le son à la fréquence du contexte qui le décode (souvent 48 kHz, quand le fichier est en 44,1 kHz) : la lecture (SCRUM-39) devra utiliser ce même contexte. Créé hors geste utilisateur, le contexte démarre suspendu, ce qui n'empêche pas de décoder ; il faudra le reprendre (`resume()`) avant de jouer.
+- Le son est décodé par un `AudioContext` partagé (`src/lib/audio/audio-context.ts`). `decodeAudioData` rééchantillonne le son à la fréquence du contexte qui le décode (souvent 48 kHz, quand le fichier est en 44,1 kHz) : la lecture (SCRUM-39) devra utiliser ce même contexte. Créé hors geste utilisateur, le contexte démarre suspendu, ce qui n'empêche pas de décoder ; il faudra le reprendre (`resume()`) avant de jouer.
 - Une manche sans son (`soundUrl` à `null`) est considérée comme chargée.
 
 ## Écran de chargement

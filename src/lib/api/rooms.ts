@@ -1,7 +1,7 @@
 import type { PlayerColorId } from "@/components/custom/color-picker";
 import { apiUrl } from "./url";
 
-export type Player = {
+type Player = {
     id: string;
     nickname: string;
     color: PlayerColorId;
@@ -15,14 +15,6 @@ export type RoomAdmission = {
     token: string;
     sessionToken: string;
 };
-
-export type RoomErrorCode =
-    | "INVALID_REQUEST"
-    | "ROOM_NOT_FOUND"
-    | "GAME_STARTED"
-    | "ROOM_FULL"
-    | "NICKNAME_TAKEN"
-    | "NETWORK_ERROR";
 
 export class RoomError extends Error {
     code: string;

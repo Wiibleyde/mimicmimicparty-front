@@ -23,7 +23,7 @@ L'application est servie sur http://localhost:5173.
 ## WebSocket
 
 Le client se connecte au serveur WebSocket du back via `VITE_WS_URL`
-(par défaut `ws://localhost:3000/ws`). Le hook `useWebSocket` (`src/hooks/useWebSocket.ts`) gère :
+(par défaut `ws://localhost:3000/ws`). Le hook `useWebSocket` (`src/hooks/realtime/use-web-socket.ts`, mécanique dans `src/lib/ws/socket-connection.ts`) gère :
 
 - l'envoi/réception de messages typés (`src/lib/ws/protocol.ts`, à garder synchro avec le back) ;
 - un heartbeat applicatif (`ping` toutes les 10 s, connexion considérée morte sans `pong` sous 5 s) ;

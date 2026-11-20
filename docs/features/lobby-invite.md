@@ -19,7 +19,7 @@ qu'un joueur rejoint ou quitte la salle.
   chargement ("Manche 1 / N", `round.total`).
 - **Bas de page** : indicateur animé "En attente que l'hôte lance la partie…" et bouton "Je suis
   prêt·e" à la place de "Lancer la partie". L'état prêt/pas prêt est stocké localement
-  (`useState` + `sessionStorage` via `lib/lobby-ready.ts`, survit à un rechargement d'onglet) et
+  (`useState` + `sessionStorage` via `src/lib/lobby/ready-storage.ts`, survit à un rechargement d'onglet) et
   envoyé au back via le message WS `lobby_ready` (SCRUM-406) dès que la connexion est ouverte :
   chaque joueur (sauf l'hôte) voit son propre statut reflété par `player.lobbyReady` dans
   `players_updated`, identique pour tout le monde dans la salle.

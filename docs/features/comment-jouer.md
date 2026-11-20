@@ -1,7 +1,7 @@
 # Comment jouer ?
 
 Popup déclenchée par le bouton "Comment jouer ?" du header de la home, via le composant
-`HowToPlayDialogContent` (`src/components/custom/how-to-play-dialog.tsx`), rendu dans un `Dialog`
+`HowToPlayDialogContent` (`src/components/custom/home/how-to-play-dialog.tsx`), rendu dans un `Dialog`
 de base-ui.
 
 ## Contenu

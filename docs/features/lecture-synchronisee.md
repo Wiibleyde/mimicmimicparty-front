@@ -8,7 +8,7 @@ départ côté back : voir `playback-sync.md` du repo back.
 
 ## Planification (`useRoundPlayback`)
 
-`src/hooks/use-round-playback.ts` reçoit la manche en écoute (`round.startAt`, en ms Unix, heure
+`src/hooks/audio/use-round-playback.ts` reçoit la manche en écoute (`round.startAt`, en ms Unix, heure
 serveur) et `serverNow()` (offset d'horloge, voir `synchro-horloge.md`) :
 
 1. Le son est récupéré via `soundLoader` : déjà en cache depuis le préchargement de la phase
@@ -29,7 +29,7 @@ n'interrompt pas une lecture déjà planifiée.
 En plus du statut, le hook expose `duration` (durée du son décodé, 0 tant qu'il n'est pas chargé),
 `currentTime` (progression depuis `startAt`, mise à jour toutes les 100 ms tant que `playing`,
 plafonnée à `duration`) et `peaks` (pics normalisés entre 0 et 1, via `peaksFromBuffer`, voir
-`src/lib/audio-peaks.ts`), pour alimenter la waveform de l'écran G-1.
+`src/lib/audio/audio-peaks.ts`), pour alimenter la waveform de l'écran G-1.
 
 ## Autoplay
 

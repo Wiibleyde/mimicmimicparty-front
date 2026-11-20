@@ -4,10 +4,10 @@ Pendant la prise, en plus de la capture PCM qui sert à l'analyse (voir [capture
 
 | Fichier                           | Rôle                                                                     |
 | --------------------------------- | ------------------------------------------------------------------------ |
-| `src/lib/take-recorder.ts`        | `startTakeRecorder(stream)` : choix du format, enregistrement, limites   |
-| `src/hooks/use-take-capture.ts`   | démarre la capture PCM et l'enregistrement ensemble, expose les deux     |
+| `src/lib/take/take-recorder.ts`        | `startTakeRecorder(stream)` : choix du format, enregistrement, limites   |
+| `src/hooks/take/use-take-capture.ts`   | démarre la capture PCM et l'enregistrement ensemble, expose les deux     |
 | `src/lib/api/takes.ts`            | `uploadTake` : `POST /rooms/{code}/rounds/{roundId}/take`                |
-| `src/routes/lobby.$roomCode.tsx`  | envoie l'audio, puis les features une fois l'envoi terminé               |
+| `src/hooks/lobby/use-imitation-submitter.ts` | envoie l'audio, puis les features une fois l'envoi terminé    |
 
 ## Enregistrement
 
@@ -50,7 +50,7 @@ Un échec de l'envoi n'empêche pas l'envoi des features. Il remonte à Sentry e
 
 ## Tests
 
-- `src/lib/take-recorder.test.ts` : choix du format, clone activé, tranches d'1 s, assemblage, arrêt sans réponse, limite de taille, erreur de l'enregistreur.
+- `src/lib/take/take-recorder.test.ts` : choix du format, clone activé, tranches d'1 s, assemblage, arrêt sans réponse, limite de taille, erreur de l'enregistreur.
 - `src/lib/api/takes.test.ts` : requête envoyée, nouvel essai sur `SERVER_BUSY`, autres refus, erreur réseau.
-- `src/lib/take-upload.test.ts` : attente de l'envoi (`waitForTakeUpload`) : pas d'attente sans envoi pour ce round, fin de l'envoi, plafond de 1,5 s, plafond à 1 s après la `deadline`, `deadline` déjà dépassée, pas de `deadline`.
+- `src/lib/take/take-upload.test.ts` : attente de l'envoi (`waitForTakeUpload`) : pas d'attente sans envoi pour ce round, fin de l'envoi, plafond de 1,5 s, plafond à 1 s après la `deadline`, `deadline` déjà dépassée, pas de `deadline`.
 - `e2e/take-upload.spec.ts` : dans Chromium avec un faux micro, l'audio (webm) part avant `imitation_submitted`, et pour une prise qui va jusqu'à la `deadline` avec un envoi qui ne répond pas, les features partent moins de 1,5 s après la `deadline`.

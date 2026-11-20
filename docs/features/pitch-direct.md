@@ -4,10 +4,10 @@ Pendant la prise (écran G-2), le joueur voit la hauteur de sa voix tracée en d
 
 | Fichier                                  | Rôle                                                                      |
 | ---------------------------------------- | ------------------------------------------------------------------------- |
-| `src/lib/live-pitch.ts`                  | `createLivePitchTrack` : un point de pitch par bloc de capture, lissé     |
-| `src/hooks/use-reference-pitch.ts`       | contour de pitch du son de la manche, calculé depuis le son préchargé     |
-| `src/lib/pitch-curve.ts`                 | `pitchCurveGeometry` : placement des deux courbes (pur, testé)            |
-| `src/components/custom/pitch-curve.tsx`  | canvas redessiné à chaque frame pendant la prise, légende                 |
+| `src/lib/take/live-pitch.ts`                  | `createLivePitchTrack` : un point de pitch par bloc de capture, lissé     |
+| `src/hooks/audio/use-reference-pitch.ts`       | contour de pitch du son de la manche, calculé depuis le son préchargé     |
+| `src/lib/take/pitch-curve.ts`                 | `pitchCurveGeometry` : placement des deux courbes (pur, testé)            |
+| `src/components/custom/round/pitch-curve.tsx`  | canvas redessiné à chaque frame pendant la prise, légende                 |
 
 ## Pitch de la voix
 
@@ -41,8 +41,8 @@ Le rééchantillonnage passe ici par la moyenne simple d'`extractFeatures`, et n
 
 ## Tests
 
-- `src/lib/live-pitch.test.ts` : un point par bloc daté depuis le début, justesse à 100, 220, 440 et 880 Hz, saut d'octave isolé lissé, trou sur un silence, son faible traité en silence par rapport au moment le plus fort, bloc entier analysé avec un `AudioContext` à 16 kHz.
-- `src/lib/pitch-curve.test.ts` : même échelle pour les deux courbes, coupures sur les trames non voisées, points après la fin écartés, plage minimale d'une octave.
-- `src/lib/mic-capture.test.ts` et `src/hooks/use-take-capture.test.ts` : blocs transmis au dernier `onChunk`.
-- `src/hooks/use-reference-pitch.test.ts` : un seul calcul par son (préchargement compris), pas de courbe d'un autre son, échec de téléchargement signalé une fois puis nouvel essai.
+- `src/lib/take/live-pitch.test.ts` : un point par bloc daté depuis le début, justesse à 100, 220, 440 et 880 Hz, saut d'octave isolé lissé, trou sur un silence, son faible traité en silence par rapport au moment le plus fort, bloc entier analysé avec un `AudioContext` à 16 kHz.
+- `src/lib/take/pitch-curve.test.ts` : même échelle pour les deux courbes, coupures sur les trames non voisées, points après la fin écartés, plage minimale d'une octave.
+- `src/lib/mic/mic-capture.test.ts` et `src/hooks/take/use-take-capture.test.ts` : blocs transmis au dernier `onChunk`.
+- `src/hooks/audio/use-reference-pitch.test.ts` : un seul calcul par son (préchargement compris), pas de courbe d'un autre son, échec de téléchargement signalé une fois puis nouvel essai.
 - `e2e/pitch-curve.spec.ts` : avec un faux micro qui chante un son tenu (`--use-file-for-fake-audio-capture`), la courbe du son de la manche (WAV mélodique servi par la route simulée) puis celle de la voix sont dessinées sur le canvas pendant la prise.
