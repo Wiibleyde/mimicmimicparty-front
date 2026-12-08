@@ -64,17 +64,23 @@ describe("waitingRoomPlayers", () => {
 });
 
 describe("hostStartHint", () => {
-    it("asks for another player when alone", () => {
-        expect(hostStartHint(0, 0)).toContain("Aucun autre joueur");
+    it("explains that a second player is needed when alone", () => {
+        expect(hostStartHint(0, [])).toContain("il faut au moins 2 joueurs");
     });
 
-    it("counts players that are not ready with agreement", () => {
-        expect(hostStartHint(3, 1)).toBe("1 joueur sur 3 pas encore prêt.");
-        expect(hostStartHint(3, 2)).toBe("2 joueurs sur 3 pas encore prêts.");
+    it("names the players that are not ready with agreement", () => {
+        expect(hostStartHint(3, ["Bob"])).toBe(
+            "Impossible de lancer : Bob n'est pas encore prêt·e.",
+        );
+        expect(hostStartHint(3, ["Bob", "Carol", "Dan"])).toBe(
+            "Impossible de lancer : Bob, Carol et Dan ne sont pas encore prêt·es.",
+        );
     });
 
     it("announces everyone is ready", () => {
-        expect(hostStartHint(1, 0)).toBe("1 autre joueur dans la salle, tout le monde est prêt.");
-        expect(hostStartHint(2, 0)).toBe("2 autres joueurs dans la salle, tout le monde est prêt.");
+        expect(hostStartHint(1, [])).toBe("1 autre joueur dans la salle, tout le monde est prêt.");
+        expect(hostStartHint(2, [])).toBe(
+            "2 autres joueurs dans la salle, tout le monde est prêt.",
+        );
     });
 });

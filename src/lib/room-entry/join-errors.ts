@@ -6,6 +6,7 @@ export type JoinScreenError = "ROOM_FULL" | "GAME_STARTED";
 export type JoinErrorOutcome =
     | { kind: "banner"; banner: BannerError; codeInvalid: boolean }
     | { kind: "pseudo"; message: string }
+    | { kind: "color"; message: string }
     | { kind: "screen"; screen: JoinScreenError };
 
 const INVITATION_NOT_FOUND_BANNER: BannerError = {
@@ -30,6 +31,8 @@ export const mapJoinError = (error: unknown, isInvitation: boolean): JoinErrorOu
                 };
             case "NICKNAME_TAKEN":
                 return { kind: "pseudo", message: error.message };
+            case "COLOR_TAKEN":
+                return { kind: "color", message: error.message };
             case "ROOM_FULL":
             case "GAME_STARTED":
                 return { kind: "screen", screen: error.code };

@@ -1,8 +1,8 @@
-import { playerColorClassName } from "@/components/custom/color-picker";
 import type { ScorePlayer } from "@/components/custom/scoreboard/score";
 import { Badge } from "@/components/ui/badge";
 import type { RoomState } from "@/lib/lobby/room-state";
 import { type ScoreBoardRow, type Standings, scoreBoard } from "@/lib/lobby/score-board";
+import { playerColorClassName } from "@/lib/player-colors";
 import type { PhaseRound } from "@/lib/ws/protocol";
 
 type ScorePlayersInput = {

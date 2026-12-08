@@ -1,8 +1,8 @@
-import type { PlayerColorId } from "@/components/custom/color-picker";
 import PlayerAvatar from "@/components/custom/player-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import type { PlayerColorId } from "@/lib/player-colors";
 
 type HostChangedDialogProps = {
     previousHostNickname: string;

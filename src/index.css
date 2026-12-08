@@ -32,6 +32,9 @@
     --chart-3: #2ec4f1;
     --chart-4: #7be07a;
     --chart-5: #a78bfa;
+    --chart-6: #ff9a3c;
+    --chart-7: #2fdcc0;
+    --chart-8: #c08a5b;
     --radius: 0.625rem;
     --sidebar: oklch(0.985 0 0);
     --sidebar-foreground: oklch(0.145 0 0);
@@ -68,6 +71,9 @@ body {
     --color-chart-3: var(--chart-3);
     --color-chart-4: var(--chart-4);
     --color-chart-5: var(--chart-5);
+    --color-chart-6: var(--chart-6);
+    --color-chart-7: var(--chart-7);
+    --color-chart-8: var(--chart-8);
     --spacing-boxShadowX: 4px;
     --spacing-boxShadowY: 4px;
     --spacing-reverseBoxShadowX: -4px;
@@ -165,6 +171,9 @@ body {
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
+    --chart-6: oklch(0.75 0 0);
+    --chart-7: oklch(0.65 0 0);
+    --chart-8: oklch(0.5 0 0);
     --sidebar: oklch(0.205 0 0);
     --sidebar-foreground: oklch(0.985 0 0);
     --sidebar-primary: oklch(0.488 0.243 264.376);

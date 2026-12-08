@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { type PlayerColorId, playerColorClassName } from "@/components/custom/color-picker";
 import LeaveButton from "@/components/custom/leave-button";
 import PageLayout from "@/components/custom/page-layout";
 import SpectatorScreen from "@/components/custom/round/spectator-screen";
 import VoiceChat from "@/components/custom/round/voice-chat";
 import Score, { type ScorePlayer } from "@/components/custom/scoreboard/score";
 import { Badge } from "@/components/ui/badge";
+import { type PlayerColorId, playerColorClassName } from "@/lib/player-colors";
 
 export const Route = createFileRoute("/spectate")({
     component: SpectatePage,

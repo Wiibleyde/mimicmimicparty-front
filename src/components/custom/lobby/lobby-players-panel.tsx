@@ -46,7 +46,7 @@ const LobbyPlayersPanel = ({ players }: LobbyPlayersPanelProps) => {
                         className="flex w-full shrink-0 items-center gap-3 rounded-base border-2 border-dashed border-border px-3 py-2.5"
                     >
                         <div className="size-10 shrink-0 rounded-full border-2 border-dashed border-border" />
-                        <p className="text-base text-muted-foreground">En attente d'un joueur…</p>
+                        <p className="text-base text-muted-foreground">Place libre</p>
                     </div>
                 ))}
             </div>
