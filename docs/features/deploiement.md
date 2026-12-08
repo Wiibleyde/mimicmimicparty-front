@@ -2,6 +2,8 @@
 
 Cible : un serveur Linux avec Docker et le plugin Compose, comme le back. Choix : [ADR 0002](../adr/0002-deploiement-watchtower.md). Le HTTPS (et le reverse proxy devant le conteneur) est géré hors de ce dépôt. Le front et le back sont deux stacks indépendantes : le navigateur appelle le back par son URL publique (`VITE_API_URL`, `VITE_WS_URL`), les conteneurs ne communiquent pas entre eux. L'image vient de GHCR ([ADR 0005](../adr/0005-image-de-production-et-registry.md)).
 
+La production actuelle n'utilise pas ce compose : elle tourne sur rivendell avec le back, derrière un seul nom de domaine, et se met à jour à la main (voir [`deploiement.md` du dépôt parent](https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/features/deploiement.md)). Cette page décrit le déploiement sur un serveur dédié au front.
+
 `docker-compose.prod.yml` lance deux services :
 
 | Service      | Rôle                                                                                              |
@@ -88,5 +90,5 @@ docker compose -f docker-compose.prod.yml up -d front
 
 - Les `container_name` sont fixes (`mimicmimicparty-front`, `mimicmimicparty-front-watchtower`) : une seule instance de la stack par serveur. Une seconde (préproduction par exemple) échoue avec `container name already in use`.
 - Délai entre la publication et la mise en ligne : jusqu'à `WATCHTOWER_INTERVAL` secondes.
-- La vérification après déploiement et le rollback automatique sont faits par le workflow Release (voir [release.md](release.md)) : ils dépendent de `PRODUCTION_URL` et d'un `WATCHTOWER_INTERVAL` inférieur au délai du smoke test.
+- Rien ne vérifie la mise en ligne après une release : contrôler `/version.json` une fois Watchtower passé.
 - Les paquets GHCR privés exigent un jeton valide : un `GHCR_TOKEN` expiré bloque les mises à jour sans erreur côté front (voir les logs de Watchtower).
