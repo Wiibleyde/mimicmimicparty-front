@@ -27,7 +27,7 @@ Le rééchantillonnage passe ici par la moyenne simple d'`extractFeatures`, et n
 
 ## Courbe de référence
 
-- `useReferencePitch(soundId, soundUrl)` relit le son de la manche dans le cache de `soundLoader` (préchargé pendant `loading`, voir [chargement-manche.md](chargement-manche.md)) et en extrait le contour avec `extractImitationFeatures`, une fois par son (cache en mémoire).
+- `useReferencePitch(soundId, soundUrl)` relit le son de la manche dans le cache de `soundLoader` (préchargé pendant `loading`, voir [chargement-manche.md](https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/features/chargement-manche.md#préchargement-côté-front) du dépôt parent) et en extrait le contour avec `extractImitationFeatures`, une fois par son (cache en mémoire).
 - L'extraction est synchrone et coûte jusqu'à environ 1 s sur téléphone pour 15 s de son. Le lobby la lance donc à l'avance avec `preloadReferencePitch`, pendant `listening`, une fois le son démarré (`playback.status === "playing"`) : le son joue sur le thread audio et n'est pas retardé, le départ synchronisé est déjà programmé, et la courbe est prête à l'ouverture de G-2 sans bloquer le bouton de prise.
 - C'est une indication visuelle : le score compare l'imitation aux features de référence calculées par le back sur le fichier d'origine. Calculer le contour dans le navigateur évite une route et un message de protocole de plus ; les deux contours ne diffèrent que par la normalisation de volume du MP3 de lecture.
 - Un son sans trame voisée (bruitage, son percussif) n'a pas de courbe : la légende l'indique (« Pas de mélodie dans ce son »), seul le rythme compte alors.

@@ -39,7 +39,7 @@ par défaut.
 - **"Lancer la partie"** : envoie `start_game` avec `payload.rounds` (le nombre choisi) sur le
   WebSocket, puis tous les joueurs passent sur l'écran de chargement de la manche. Un refus du
   serveur s'affiche dans un bandeau au-dessus du bouton, voir
-  [`chargement-manche.md`](chargement-manche.md). Désactivé tant qu'il n'y a aucun autre joueur dans la salle (minimum 2 joueurs pour lancer), ou tant qu'un
+  [`chargement-manche.md`](https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/features/chargement-manche.md#refus-du-lancement) du dépôt parent. Désactivé tant qu'il n'y a aucun autre joueur dans la salle (minimum 2 joueurs pour lancer), ou tant qu'un
   invité n'est pas prêt (`lobbyReady` de `players_updated`, SCRUM-406), le back refusant alors
   `start_game` avec `PLAYERS_NOT_READY`. Le texte au-dessus indique le cas (seul, ou combien
   d'invités ne sont pas encore prêts).

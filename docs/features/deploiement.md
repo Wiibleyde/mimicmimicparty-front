@@ -1,6 +1,6 @@
 # Déploiement
 
-Cible : un serveur Linux avec Docker et le plugin Compose, comme le back. Choix : [ADR 0002](../adr/0002-deploiement-watchtower.md). Le HTTPS (et le reverse proxy devant le conteneur) est géré hors de ce dépôt. Le front et le back sont deux stacks indépendantes : le navigateur appelle le back par son URL publique (`VITE_API_URL`, `VITE_WS_URL`), les conteneurs ne communiquent pas entre eux. L'image vient de GHCR ([ADR 0001](../adr/0001-image-de-production-et-registry.md)).
+Cible : un serveur Linux avec Docker et le plugin Compose, comme le back. Choix : [ADR 0002](../adr/0002-deploiement-watchtower.md). Le HTTPS (et le reverse proxy devant le conteneur) est géré hors de ce dépôt. Le front et le back sont deux stacks indépendantes : le navigateur appelle le back par son URL publique (`VITE_API_URL`, `VITE_WS_URL`), les conteneurs ne communiquent pas entre eux. L'image vient de GHCR ([ADR 0005](../adr/0005-image-de-production-et-registry.md)).
 
 `docker-compose.prod.yml` lance deux services :
 
