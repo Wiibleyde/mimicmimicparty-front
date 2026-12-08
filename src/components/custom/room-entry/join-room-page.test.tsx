@@ -1,6 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fetchRoomPreview, RoomError, type RoomPreview } from "@/lib/api/rooms";
 import JoinRoomPage from "./join-room-page";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -16,6 +18,21 @@ vi.mock("@/hooks/mic/use-headphones-tip", () => ({
     useHeadphonesTip: () => undefined,
 }));
 
+vi.mock("@/lib/api/rooms", async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    fetchRoomPreview: vi.fn(),
+}));
+
+const PREVIEW: RoomPreview = {
+    code: "12345",
+    capacity: 8,
+    hostNickname: "Host",
+    players: [
+        { nickname: "Host", color: "chart-1" },
+        { nickname: "Bob", color: "chart-3" },
+    ],
+};
+
 const renderPage = (code?: string) =>
     render(
         <QueryClientProvider client={new QueryClient()}>
@@ -23,37 +40,78 @@ const renderPage = (code?: string) =>
         </QueryClientProvider>,
     );
 
+const continueButton = () => screen.getByRole("button", { name: "Continuer" });
+
 describe("JoinRoomPage", () => {
-    it("asks for the room code when the link carries no complete code", () => {
+    beforeEach(() => {
+        vi.mocked(fetchRoomPreview).mockReset().mockResolvedValue(PREVIEW);
+    });
+
+    it("starts with the room code step when the link carries no complete code", () => {
         renderPage("123");
 
         expect(screen.getByRole("heading", { name: "Rejoindre une salle" })).toBeInTheDocument();
         expect(screen.getByRole("textbox", { name: "Code de la salle" })).toBeInTheDocument();
-        expect(screen.getByLabelText("Ton pseudo")).toBeInTheDocument();
-        expect(screen.getByText("Ta couleur")).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Rejoindre" })).toBeDisabled();
+        expect(screen.queryByLabelText("Ton pseudo")).not.toBeInTheDocument();
+        expect(continueButton()).toBeDisabled();
     });
 
-    it("shows the invitation view with the room code of a complete link", () => {
+    it("checks the typed code before asking for the profile", async () => {
+        renderPage();
+
+        await userEvent.type(screen.getByRole("textbox", { name: "Code de la salle" }), "12345");
+        await userEvent.click(continueButton());
+
+        expect(fetchRoomPreview).toHaveBeenCalledWith("12345");
+        expect(await screen.findByText("Salle 12345 de Host · 2/8 joueurs")).toBeInTheDocument();
+        expect(screen.getByLabelText("Ton pseudo")).toBeInTheDocument();
+    });
+
+    it("keeps the code step with an error for an unknown room", async () => {
+        vi.mocked(fetchRoomPreview).mockRejectedValue(new RoomError("ROOM_NOT_FOUND", "nope"));
+        renderPage();
+
+        await userEvent.type(screen.getByRole("textbox", { name: "Code de la salle" }), "12345");
+        await userEvent.click(continueButton());
+
+        expect(await screen.findByText("Code introuvable")).toBeInTheDocument();
+        expect(screen.getByRole("textbox", { name: "Code de la salle" })).toBeInTheDocument();
+    });
+
+    it("opens an invitation on the profile step with taken colors disabled", async () => {
         renderPage("12345");
 
         expect(screen.getByText("Invitation")).toBeInTheDocument();
-        expect(screen.getByText("Salle 12345 · Mode Classique")).toBeInTheDocument();
-        expect(screen.queryByRole("textbox", { name: "Code de la salle" })).not.toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Rejoindre la partie" })).toBeDisabled();
+        expect(await screen.findByLabelText("Ton pseudo")).toBeInTheDocument();
+        expect(screen.getByRole("radio", { name: "Rose (déjà prise)" })).toBeDisabled();
+        expect(screen.getByRole("radio", { name: "Bleu (déjà prise)" })).toBeDisabled();
+        expect(screen.getByRole("radio", { name: "Jaune" })).toBeChecked();
+        expect(screen.queryByRole("button", { name: "← Retour" })).toHaveAttribute("href", "/");
     });
 
-    it("explains that the mic must be tested before joining", () => {
+    it("refuses a nickname already used in the room", async () => {
         renderPage("12345");
 
+        await userEvent.type(await screen.findByLabelText("Ton pseudo"), "bob");
+        await userEvent.click(continueButton());
+
+        expect(screen.getByText("Ce pseudo est déjà pris dans la salle.")).toBeInTheDocument();
+        expect(screen.queryByText("Teste ton micro")).not.toBeInTheDocument();
+    });
+
+    it("ends with the mic test and lets the player go back to the profile", async () => {
+        renderPage("12345");
+
+        await userEvent.type(await screen.findByLabelText("Ton pseudo"), "Alice");
+        await userEvent.click(continueButton());
+
+        expect(screen.getByRole("heading", { name: "Teste ton micro" })).toBeInTheDocument();
         expect(
             screen.getByText("Teste ton micro pour pouvoir rejoindre la salle."),
         ).toBeInTheDocument();
-    });
+        expect(screen.getByRole("button", { name: "Rejoindre la partie" })).toBeDisabled();
 
-    it("always offers a way back to the home page", () => {
-        renderPage();
-
-        expect(screen.getByRole("button", { name: "← Retour" })).toHaveAttribute("href", "/");
+        await userEvent.click(screen.getByRole("button", { name: "← Précédent" }));
+        expect(screen.getByLabelText("Ton pseudo")).toHaveValue("Alice");
     });
 });

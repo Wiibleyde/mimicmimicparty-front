@@ -1,4 +1,4 @@
-import type { PlayerColorId } from "@/components/custom/color-picker";
+import type { PlayerColorId } from "@/lib/player-colors";
 import { clearStoredReady } from "./ready-storage";
 
 type LobbySession = {

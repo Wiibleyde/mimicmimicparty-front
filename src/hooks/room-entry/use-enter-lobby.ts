@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
-import type { PlayerColorId } from "@/components/custom/color-picker";
 import type { RoomAdmission } from "@/lib/api/rooms";
 import { storeLobbySession } from "@/lib/lobby/session";
+import type { PlayerColorId } from "@/lib/player-colors";
 
 type EntryProfile = {
     pseudo: string;

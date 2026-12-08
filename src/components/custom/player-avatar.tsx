@@ -1,5 +1,5 @@
+import { type PlayerColorId, playerColorClassName } from "@/lib/player-colors";
 import { cn } from "@/lib/utils";
-import { type PlayerColorId, playerColorClassName } from "./color-picker";
 
 const SIZE_CLASSNAMES = {
     sm: "size-9",

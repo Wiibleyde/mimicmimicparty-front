@@ -1,7 +1,7 @@
-import { type PlayerColorId, playerColorClassName } from "@/components/custom/color-picker";
 import Waveform from "@/components/custom/round/waveform";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { type PlayerColorId, playerColorClassName } from "@/lib/player-colors";
 import { cn } from "@/lib/utils";
 
 const LIVE_WAVEFORM_HEIGHT = 76;

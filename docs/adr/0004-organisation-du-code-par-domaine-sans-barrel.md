@@ -14,7 +14,7 @@ Le code a été écrit par beaucoup de personnes. Les écrans de `src/routes/` m
 - Les fichiers sont en kebab-case, les composants en `export default`, les hooks et fonctions en exports nommés.
 - Pas de barrel files (`index.ts` de ré-export, `export * from`, `export { x } from`) : chaque import pointe vers le fichier qui définit le symbole.
 - `lib/` ne dépend pas de `components/` ni de `hooks/`.
-- Les copies synchronisées avec le back (`src/lib/ws/protocol.ts`, `src/lib/sound-features.ts`, `src/lib/scoring/`) gardent leur emplacement, et `src/components/custom/color-picker.tsx` aussi puisque `protocol.ts` l'importe.
+- Les copies synchronisées avec le back (`src/lib/ws/protocol.ts`, `src/lib/sound-features.ts`, `src/lib/scoring/`) gardent leur emplacement. La palette des joueurs (`PlayerColorId`) vit dans `src/lib/player-colors.ts`, que `protocol.ts` importe : `lib/` n'a pas d'exception à la règle précédente.
 
 ## Conséquences
 

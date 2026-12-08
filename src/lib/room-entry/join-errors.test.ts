@@ -33,6 +33,13 @@ describe("mapJoinError", () => {
         });
     });
 
+    it("reports a taken color on the color field", () => {
+        expect(mapJoinError(new RoomError("COLOR_TAKEN", "Couleur prise"), true)).toEqual({
+            kind: "color",
+            message: "Couleur prise",
+        });
+    });
+
     it("switches to a dedicated screen when the room is full or already started", () => {
         expect(mapJoinError(new RoomError("ROOM_FULL", "full"), false)).toEqual({
             kind: "screen",

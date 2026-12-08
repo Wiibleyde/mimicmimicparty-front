@@ -56,7 +56,8 @@ faute de token renouvelable côté back.
 
 Le pseudo et la couleur ne sont pas modifiables une fois dans la salle (pas d'endpoint back pour
 ça) : `nickname`/`color` dans `players` viennent directement de `players_updated`, la source de
-vérité unique.
+vérité unique. Chaque couleur n'est portée que par un joueur de la salle (8 couleurs pour 8
+places), voir `rejoindre-salle.md`.
 
 ## Composants réutilisables
 

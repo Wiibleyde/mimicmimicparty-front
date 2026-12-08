@@ -1,7 +1,7 @@
-import { playerColorClassName } from "@/components/custom/color-picker";
 import { useLobby } from "@/hooks/lobby/use-lobby";
 import { blockingPlayerNames } from "@/lib/lobby/player-status";
 import { waitingRoomPlayers } from "@/lib/lobby/waiting-room";
+import { playerColorClassName } from "@/lib/player-colors";
 import ConnectionLostToast from "./connection-lost-toast";
 import HostChangedDialog from "./host-changed-dialog";
 import LobbyRealtimeSync from "./lobby-realtime-sync";

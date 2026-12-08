@@ -2,12 +2,14 @@
 
 ## Flux (D-2)
 
-Écran `/create` : le joueur saisit son pseudo, choisit une couleur (`ColorPicker`, même composant
-sur `/join`) et teste son micro — le test est obligatoire, le bouton "Créer la salle" reste
+Écran `/create` : le joueur saisit son pseudo, choisit une couleur parmi les 8 de la palette
+(`ColorPicker`, même composant sur `/join`, palette dans `src/lib/player-colors.ts`) et teste son
+micro — le test est obligatoire, le bouton "Créer la salle" reste
 désactivé tant que `MicTest` n'est pas passé en statut `granted` (`onStatusChange` remonte le
 statut de `useMicLevel` au formulaire). La couleur est envoyée au back depuis SCRUM-383
 (`{ nickname, color }`, voir `rooms.md`) : elle est renvoyée dans `players` par le back (réponse
-`201` et `players_updated` en WebSocket), donc visible par tous les joueurs du lobby.
+`201` et `players_updated` en WebSocket), donc visible par tous les joueurs du lobby. L'hôte est
+seul dans la salle, sa couleur est donc toujours libre.
 
 À la soumission, `src/lib/api/rooms.ts` appelle `createRoom(nickname, color)` via `useMutation` (voir
 [ADR 0001](../adr/0001-tanstack-query-pour-les-appels-http.md)). Sur succès, le joueur est

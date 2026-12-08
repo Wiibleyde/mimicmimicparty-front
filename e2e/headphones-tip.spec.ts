@@ -27,6 +27,12 @@ for (const { name, viewport } of VIEWPORTS) {
         test.use({ viewport });
 
         test("joining a room still works while the tip is shown", async ({ page }) => {
+            await page.route(`**/rooms/${ROOM_CODE}`, (route) =>
+                route.fulfill({
+                    status: 200,
+                    json: { code: ROOM_CODE, capacity: 8, hostNickname: "Host", players: [] },
+                }),
+            );
             await page.route(`**/rooms/${ROOM_CODE}/join`, (route) =>
                 route.fulfill({ status: 201, json: ADMISSION }),
             );
@@ -34,9 +40,11 @@ for (const { name, viewport } of VIEWPORTS) {
             await expect(tip(page)).toBeVisible();
 
             await page.getByRole("textbox", { name: "Code de la salle" }).fill(ROOM_CODE);
+            await page.getByRole("button", { name: "Continuer" }).click();
             await page.getByLabel("Ton pseudo").fill("Alice");
+            await page.getByRole("button", { name: "Continuer" }).click();
             await passMicTest(page);
-            await page.getByRole("button", { name: "Rejoindre" }).click();
+            await page.getByRole("button", { name: "Rejoindre la partie" }).click();
 
             await expect(page).toHaveURL(new RegExp(`/lobby/${ROOM_CODE}`));
         });

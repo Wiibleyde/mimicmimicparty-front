@@ -1,12 +1,10 @@
 import { useState } from "react";
-import type { PlayerColorId } from "@/components/custom/color-picker";
 import type { MicrophoneStatus } from "@/hooks/mic/use-microphone";
-
-const DEFAULT_COLOR: PlayerColorId = "chart-1";
+import { DEFAULT_PLAYER_COLOR, type PlayerColorId } from "@/lib/player-colors";
 
 export const useEntryProfile = () => {
     const [pseudo, setPseudo] = useState("");
-    const [color, setColor] = useState<PlayerColorId>(DEFAULT_COLOR);
+    const [color, setColor] = useState<PlayerColorId>(DEFAULT_PLAYER_COLOR);
     const [micStatus, setMicStatus] = useState<MicrophoneStatus>("idle");
 
     return {
