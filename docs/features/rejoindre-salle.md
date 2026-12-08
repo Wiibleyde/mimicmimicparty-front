@@ -24,7 +24,8 @@ bouton "← Précédent" revient à l'étape d'avant en gardant ce qui a été s
    l'`AudioContext`. Si la permission est refusée ou l'accès impossible, le bloc affiche le message
    d'erreur et propose "Réessayer". Détail des états et des erreurs dans `micro.md`. Le bouton
    "Rejoindre la partie" reste désactivé tant que le statut n'est pas `granted` (même mécanisme
-   sur `/create`). Revenir au profil remet le test à faire.
+   sur `/create`). Le micro autorisé reste partagé (`use-microphone.ts`) : revenir au profil puis
+   à l'étape micro ne redemande pas le test.
 
 "Rejoindre la partie" appelle `POST {VITE_API_URL}/rooms/{code}/join` avec le pseudo et la
 couleur. L'aperçu de l'étape 1 ne réserve rien : la salle peut changer entre-temps. Les erreurs

@@ -30,7 +30,7 @@ export const useJoinRoomForm = (initialCode: string | undefined) => {
     const [screenError, setScreenError] = useState<JoinScreenError | null>(null);
     const invitationChecked = useRef(false);
 
-    const { trimmedPseudo, color, setColor, micTested, setPseudo, setMicStatus } = profile;
+    const { trimmedPseudo, color, setColor, micTested, setPseudo } = profile;
     const takenColors = takenColorsOf(preview);
 
     const showError = (error: unknown) => {
@@ -103,7 +103,6 @@ export const useJoinRoomForm = (initialCode: string | undefined) => {
     };
 
     const goTo = (next: JoinStep) => {
-        if (next !== "mic") setMicStatus("idle");
         setBannerError(null);
         setStep(next);
     };
