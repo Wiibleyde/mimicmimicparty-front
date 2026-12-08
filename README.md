@@ -25,9 +25,11 @@ L'application est servie sur http://localhost:5173.
 Le client se connecte au serveur WebSocket du back via `VITE_WS_URL`
 (par défaut `ws://localhost:3000/ws`). Le hook `useWebSocket` (`src/hooks/realtime/use-web-socket.ts`, mécanique dans `src/lib/ws/socket-connection.ts`) gère :
 
-- l'envoi/réception de messages typés (`src/lib/ws/protocol.ts`, à garder synchro avec le back) ;
+- l'envoi/réception de messages typés (`src/lib/ws/protocol.ts`, à garder synchro avec le back, liste des messages dans [`docs/protocole/websocket.md`](https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/protocole/websocket.md) du dépôt parent) ;
 - un heartbeat applicatif (`ping` toutes les 10 s, connexion considérée morte sans `pong` sous 5 s) ;
 - la reconnexion automatique avec backoff exponentiel (0,5 s → 30 s max, avec jitter).
+
+Synchronisation d'horloge avec le serveur : [`synchro-horloge.md`](https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/features/synchro-horloge.md) du dépôt parent.
 
 ## Erreurs (Sentry)
 
@@ -130,4 +132,5 @@ Couverture, duplication, code mort et failles (Semgrep) sont analysés sur chaqu
 Le code n'est pas commenté. Ce qui doit être documenté l'est en Markdown :
 
 - `docs/features/` : une page par fonctionnalité ;
-- `docs/adr/` : Architecture Decision Records (`NNNN-titre-court.md`).
+- `docs/adr/` : Architecture Decision Records (`NNNN-titre-court.md`) ;
+- `docs/` du [dépôt parent](https://github.com/Wiibleyde/mimicmimicparty) : ce qui concerne le front et le back à la fois (protocole WebSocket, fichiers recopiés du back, synchro d'horloge, chargement des manches, lecture synchronisée, stack de dev).

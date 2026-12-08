@@ -18,9 +18,9 @@ Client web React 19 + Vite + TypeScript, géré avec Bun. Voir `README.md` pour 
 - `src/hooks/` : hooks React par domaine : `audio/`, `mic/` (`useMicrophone`, `useMicLevel`), `take/`, `realtime/` (`useWebSocket` pour la connexion temps réel et `serverNow`, compteurs liés à l'heure serveur), `lobby/` (état de la partie côté client, composé dans `use-lobby.ts`), `room-entry/`, `lab/`.
 - `src/lib/` : logique pure et accès aux API par domaine : `audio/`, `mic/`, `take/`, `lobby/`, `lab/`, `room-entry/`, `ws/`, `api/`, `scoring/`. À la racine seulement les modules transverses (`sentry`, `paths`, `format-time`, `query-client`, `sound-features`, `utils`).
 - `src/lib/utils.ts` : `cn`, seule source du helper (exigé par la CLI shadcn, alias `utils` de `components.json`, importé par `components/ui/`).
-- `src/lib/audio/sound-loader.ts` : téléchargement et décodage des sons avec cache, via l'`AudioContext` partagé de `src/lib/audio/audio-context.ts`, voir `docs/features/chargement-manche.md`.
+- `src/lib/audio/sound-loader.ts` : téléchargement et décodage des sons avec cache, via l'`AudioContext` partagé de `src/lib/audio/audio-context.ts`, voir `docs/features/chargement-manche.md` du dépôt parent.
 - `src/lib/take/take-recorder.ts` : enregistrement de la prise avec `MediaRecorder` (format selon le navigateur), envoyé au back par `src/lib/api/takes.ts` avant `imitation_submitted`, voir `docs/features/enregistrement-prise.md`.
-- `src/lib/ws/protocol.ts` : types des messages WebSocket (importe `PlayerColorId` depuis `components/custom/color-picker.tsx`, qui ne doit donc pas bouger). **Doit rester synchronisé** avec `src/ws/protocol.ts` du repo back : toute modification du protocole se fait dans les deux repos.
+- `src/lib/ws/protocol.ts` : types des messages WebSocket (importe `PlayerColorId` depuis `components/custom/color-picker.tsx`, qui ne doit donc pas bouger). **Doit rester synchronisé** avec `src/ws/protocol.ts` du repo back : toute modification du protocole se fait dans les deux repos, et `docs/protocole/websocket.md` du dépôt parent est mis à jour.
 - `src/lib/sound-features.ts` : extraction du pitch et des attaques, copie de `src/game/scoring/features.ts` du repo back. **Doit rester synchronisé** avec lui (test de parité et régénération décrits dans `docs/features/analyse-imitation.md`).
 - `src/lib/scoring/` : copie de `pitch.ts`, `rhythm.ts` et `take.ts` de `src/game/scoring/` du repo back, pour la page de test du scoring `/lab` (protégée par la clé admin du back). **Doit rester synchronisé** de la même façon (parité et régénération dans `docs/features/lab.md`).
 - `src/lib/ws/socket-connection.ts` : connexion, heartbeat, reconnexion et synchro d'horloge du WebSocket, sans React ; `useWebSocket` n'en garde que l'état.
@@ -65,7 +65,9 @@ Ce qui mérite d'être documenté ne va pas en commentaire dans le code mais dan
 - `docs/features/<feature>.md` : fonctionnement d'une fonctionnalité (flux, règles métier, cas limites).
 - `docs/adr/NNNN-titre-court.md` : Architecture Decision Records, une décision technique par fichier (contexte, décision, conséquences), numérotés dans l'ordre (`0001-...`).
 
-Crée le dossier s'il n'existe pas. Mets à jour la doc concernée dans la même PR que le code.
+Ce qui concerne aussi le back (protocole WebSocket, fichiers synchronisés, synchro d'horloge, chargement des manches, lecture synchronisée, stack de dev complète) est documenté dans le dépôt parent [`mimicmimicparty`](https://github.com/Wiibleyde/mimicmimicparty), où ce dépôt est un submodule. Un lien vers une de ces pages est une URL GitHub absolue (`https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/...`).
+
+Crée le dossier s'il n'existe pas. Mets à jour la doc concernée dans la même PR que le code, et ouvre une PR dans le dépôt parent si une de ses pages change.
 
 ## Style
 

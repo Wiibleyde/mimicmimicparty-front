@@ -23,7 +23,7 @@ La CI est appelée par le workflow (`workflow_call`, entrée `version`) parce qu
 
 ## Image publiée
 
-Le job `publish` de `ci.yml` n'existe que sur un appel avec `version`, et attend que tous les autres jobs réussissent. Il construit `Dockerfile` et pousse sur `ghcr.io/<organisation>/<dépôt>` avec les tags `X.Y.Z`, `X.Y` et `latest`. Choix détaillés dans l'[ADR 0001](../adr/0001-image-de-production-et-registry.md).
+Le job `publish` de `ci.yml` n'existe que sur un appel avec `version`, et attend que tous les autres jobs réussissent. Il construit `Dockerfile` et pousse sur `ghcr.io/<organisation>/<dépôt>` avec les tags `X.Y.Z`, `X.Y` et `latest`. Choix détaillés dans l'[ADR 0005](../adr/0005-image-de-production-et-registry.md).
 
 Variables de l'environment GitHub `production` (Settings, Environments), toutes obligatoires :
 

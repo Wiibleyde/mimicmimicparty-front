@@ -1,8 +1,9 @@
 # Écrans de manche G-1 et G-2 (SCRUM-121)
 
 `/lobby/$roomCode` affiche l'écran de manche correspondant à `phase_changed.phase` (voir
-`game-phases.md` du repo back), sans changer d'URL : voir [chargement-manche.md](chargement-manche.md)
-pour le choix de garder une seule route (token WebSocket à usage unique).
+`game-phases.md` du repo back), sans changer d'URL : voir
+[chargement-manche.md](https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/features/chargement-manche.md)
+du dépôt parent pour le choix de garder une seule route (token WebSocket à usage unique).
 
 Depuis le 19/11, l'imitation est **simultanée** pour tous les joueurs (plus de tour par tour) :
 G-2 s'affiche donc à tout le monde en même temps, et l'écran spectateur (G-3) n'est plus utile.
@@ -12,7 +13,8 @@ G-2 s'affiche donc à tout le monde en même temps, et l'écran spectateur (G-3)
 `RoundListeningScreen` (`src/components/custom/round/round-listening-screen.tsx`) réutilise les
 composants du visuel de référence (`Game`, `Score`, `VoiceChat`, voir la page mock `/game`) avec
 les vraies données : `label` = manche courante, `audio` alimenté par `useRoundPlayback` (voir
-[lecture-synchronisee.md](lecture-synchronisee.md)). `waveform` est remis à l'échelle des pics
+[lecture-synchronisee.md](https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/features/lecture-synchronisee.md)
+du dépôt parent). `waveform` est remis à l'échelle des pics
 0-1 du hook vers la hauteur en pixels attendue par `Waveform` (`peak * MAX_BAR_HEIGHT`, plancher
 `MIN_BAR_HEIGHT` pour rester visible).
 
@@ -50,7 +52,7 @@ et ignore `start` après.
 ## Joueur exclu de la manche
 
 Un joueur dont l'id est dans `round.skippedIds` (son pas chargé à la fin du délai de chargement,
-voir [chargement-manche.md](chargement-manche.md)) ne joue pas la manche : en `listening` et en
+voir [chargement-manche.md](https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/features/chargement-manche.md#joueurs-exclus-scrum-87) du dépôt parent) ne joue pas la manche : en `listening` et en
 `imitating`, il voit `RoundIntermissionScreen` avec le compte à rebours de la phase et le message
 « Le son n'a pas chargé à temps : tu ne joues pas cette manche. », à la place de G-1/G-2. Il
 n'enregistre donc pas de prise, que le back refuserait (`PLAYER_SKIPPED`).
