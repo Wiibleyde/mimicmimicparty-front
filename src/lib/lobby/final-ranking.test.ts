@@ -10,6 +10,8 @@ const player = (
     id,
     nickname,
     color,
+    userId: null,
+    avatarUrl: null,
     lobbyReady: false,
     connected: true,
 });
