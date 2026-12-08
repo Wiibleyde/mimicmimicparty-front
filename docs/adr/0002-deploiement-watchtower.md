@@ -1,6 +1,6 @@
 # 0002 - Déploiement avec Watchtower
 
-- Statut : proposé
+- Statut : remplacé par l'[ADR 0002 du dépôt parent](https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/adr/0002-production-sur-rivendell.md)
 - Date : 2026-10-27
 - Ticket : SCRUM-403
 

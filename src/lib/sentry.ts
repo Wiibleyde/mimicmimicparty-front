@@ -2,6 +2,7 @@ import type { Breadcrumb, Event } from "@sentry/react";
 import * as Sentry from "@sentry/react";
 import type { AnyRouter } from "@tanstack/react-router";
 
+const TRACES_SAMPLE_RATE = 0.1;
 const URL_FIELDS = ["url", "http.url", "from", "to"];
 
 export const stripQuery = (url: string) => url.split("?")[0];
@@ -40,7 +41,7 @@ export function initSentry(router: AnyRouter) {
         environment: import.meta.env.MODE,
         release: import.meta.env.VITE_SENTRY_RELEASE,
         integrations: [Sentry.tanstackRouterBrowserTracingIntegration(router)],
-        tracesSampleRate: 0.1,
+        tracesSampleRate: TRACES_SAMPLE_RATE,
         beforeSend: scrubEvent,
         beforeSendTransaction: scrubEvent,
         beforeBreadcrumb: scrubBreadcrumb,

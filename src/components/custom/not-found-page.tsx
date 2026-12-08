@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import PageLayout from "@/components/custom/pagelayout";
 import { Button } from "@/components/ui/button";
 import { paths } from "@/lib/paths";
 import { cn } from "@/lib/utils";
+import PageLayout from "./page-layout";
 
 const DASH_COUNT = 44;
 const TALL_DASH_PERIOD = 11;

@@ -10,11 +10,12 @@ Configuration : `vitest.config.ts` (environnement jsdom, alias `@/`). `src/test/
 
 ## Conventions
 
-- Un fichier de test à côté du code testé : `format-time.ts` -> `format-time.test.ts`.
+- Un fichier de test à côté du code testé : `format-time.ts` -> `format-time.test.ts`. Un test qui dépasse ~200 lignes se découpe par thème (`use-web-socket.test.ts`, `use-web-socket-reconnect.test.ts`, `use-web-socket-clock.test.ts`...) et les faux partagés (`WebSocket`, micro, `OfflineAudioContext`...) vivent dans `src/test/`.
+- La logique extraite d'un composant ou d'une route (dans `src/lib/<domaine>/` ou `src/hooks/<domaine>/`) a son propre test à côté.
 - Pas de variables globales Vitest : `describe`, `it`, `expect` et `vi` s'importent depuis `vitest`.
 - Les composants se testent par leur rendu avec Testing Library, en passant par le rôle ou le texte accessible, pas par la structure DOM.
 - Les interactions utilisateur passent par `@testing-library/user-event`.
-- Le `WebSocket` du navigateur est remplacé par une classe factice (voir `src/hooks/useWebSocket.test.ts`) et les timers par `vi.useFakeTimers()`.
+- Le `WebSocket` du navigateur est remplacé par une classe factice (voir `src/test/fake-web-socket.ts`) et les timers par `vi.useFakeTimers()`.
 - `src/components/ui/` est du code généré par shadcn : on teste les composants de `src/components/custom/` qui l'utilisent, pas `ui/`.
 
 ## Tests de bout en bout (Playwright)

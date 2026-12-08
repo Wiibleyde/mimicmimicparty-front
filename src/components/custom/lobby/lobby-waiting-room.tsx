@@ -1,0 +1,95 @@
+import LeaveButton from "@/components/custom/leave-button";
+import PageLayout from "@/components/custom/page-layout";
+import { Badge } from "@/components/ui/badge";
+import type { LobbyPlayer } from "@/lib/lobby/waiting-room";
+import { paths } from "@/lib/paths";
+import LobbyGameModePanel from "./lobby-game-mode-panel";
+import LobbyGameModeSummary from "./lobby-game-mode-summary";
+import LobbyHostControls from "./lobby-host-controls";
+import LobbyInvitePanel from "./lobby-invite-panel";
+import LobbyPlayersPanel from "./lobby-players-panel";
+import LobbyReadyPanel from "./lobby-ready-panel";
+import LobbySoundPackPanel from "./lobby-sound-pack-panel";
+import LobbySoundPackSummary from "./lobby-sound-pack-summary";
+
+type LobbyWaitingRoomProps = {
+    roomCode: string;
+    players: LobbyPlayer[];
+    isHost: boolean;
+    rounds: number;
+    onRoundsChange: (rounds: number) => void;
+    starting: boolean;
+    startError: string | null;
+    onStart: () => void;
+    otherPlayersCount: number;
+    notReadyCount: number;
+    ready: boolean;
+    onToggleReady: () => void;
+};
+
+const LobbyWaitingRoom = ({
+    roomCode,
+    players,
+    isHost,
+    rounds,
+    onRoundsChange,
+    starting,
+    startError,
+    onStart,
+    otherPlayersCount,
+    notReadyCount,
+    ready,
+    onToggleReady,
+}: LobbyWaitingRoomProps) => {
+    const inviteLink = `${window.location.origin}${paths.joinRoom}?code=${roomCode}`;
+
+    return (
+        <PageLayout
+            headerButtons={[
+                <Badge key="room-code" variant="neutral">
+                    Salle {roomCode}
+                </Badge>,
+                <LeaveButton key="leave" />,
+            ]}
+            className="flex w-full flex-1 flex-col gap-5 px-5 lg:flex-row lg:items-start lg:gap-7 lg:px-12"
+        >
+            <LobbyPlayersPanel players={players} />
+
+            <div className="flex w-full min-w-0 flex-col gap-5 lg:flex-1">
+                {isHost ? (
+                    <>
+                        <LobbyGameModePanel
+                            rounds={rounds}
+                            onRoundsChange={onRoundsChange}
+                            disabled={starting}
+                        />
+                        <LobbySoundPackPanel />
+                    </>
+                ) : (
+                    <>
+                        <LobbyGameModeSummary hostLabel="l'hôte" />
+                        <LobbySoundPackSummary />
+                    </>
+                )}
+            </div>
+
+            <div className="flex w-full shrink-0 flex-col gap-5 lg:h-full lg:w-85">
+                <LobbyInvitePanel roomCode={roomCode} inviteLink={inviteLink} />
+                <div className="hidden lg:block lg:min-h-px lg:flex-1" />
+                {isHost ? (
+                    <LobbyHostControls
+                        otherPlayersCount={otherPlayersCount}
+                        notReadyCount={notReadyCount}
+                        starting={starting}
+                        startError={startError}
+                        onStart={onStart}
+                    />
+                ) : (
+                    <LobbyReadyPanel ready={ready} onToggle={onToggleReady} />
+                )}
+            </div>
+        </PageLayout>
+    );
+};
+
+export default LobbyWaitingRoom;

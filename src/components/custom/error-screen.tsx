@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 
-export function ErrorScreen() {
+export default function ErrorScreen() {
     return (
         <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background p-6 text-center">
             <h1 className="font-heading text-4xl font-bold">Oups, le jeu a planté</h1>

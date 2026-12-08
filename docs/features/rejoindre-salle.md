@@ -8,7 +8,7 @@ pseudo et une couleur (`ColorPicker`, même composant que `/create`), puis teste
 code de salle pré-remplit depuis le paramètre de recherche `code` de l'URL (lien d'invitation
 `/join?code=12345`).
 
-Le bloc micro (`src/components/custom/mic-test.tsx`, `src/hooks/use-mic-level.ts`) ne demande
+Le bloc micro (`src/components/custom/room-entry/mic-test.tsx`, `src/hooks/mic/use-mic-level.ts`) ne demande
 l'accès au micro que sur clic explicite ("Tester") : rien ne se déclenche au chargement de la page.
 Une fois autorisé, il affiche le niveau audio en direct via la Web Audio API (`AnalyserNode`) et
 permet de couper le micro ("Couper"), qui relâche le flux et l'`AudioContext`. Si la permission est
@@ -19,8 +19,8 @@ statut via `onStatusChange`, et le bouton "Rejoindre" reste désactivé tant qu'
 
 À la soumission, `src/lib/api/rooms.ts` appelle `POST {VITE_API_URL}/rooms/{code}/join` avec le
 pseudo et la couleur choisie (voir `rooms.md` du repo back). Les erreurs serveur sont réparties
-ainsi dans
-`src/routes/join.tsx` :
+ainsi (mapping dans `src/lib/room-entry/join-errors.ts`, état du formulaire dans
+`src/hooks/room-entry/use-join-room-form.ts`, page dans `src/components/custom/room-entry/join-room-page.tsx`) :
 
 - `ROOM_NOT_FOUND` → état E-1 : les 5 cases du code passent en bordure rose (`--main`) et un
   encart "Code introuvable" apparaît. Modifier le code ou le pseudo efface immédiatement l'erreur.
@@ -38,7 +38,7 @@ ainsi dans
 
 Si la salle est rejointe, le joueur est redirigé vers `/lobby/$roomCode` (placeholder du lobby
 invité D-6, pas encore implémenté) ; le pseudo, la couleur, le `token`, le `playerId` et le
-`hostId` sont stockés via `storeLobbySession` (`src/lib/lobby-session.ts`, `sessionStorage`) plutôt
+`hostId` sont stockés via `storeLobbySession` (`src/lib/lobby/session.ts`, `sessionStorage`) plutôt
 que dans l'URL : D-6 les relit pour ouvrir la connexion WebSocket (`token` à usage unique, expire
 en 30 s côté back).
 
@@ -72,12 +72,12 @@ back n'expose pas encore d'endpoint d'infos de salle, c'est l'objet de SCRUM-375
 
 ## Composants réutilisables
 
-- `src/components/custom/room-code-input.tsx` : 5 cases de code (chiffres uniquement), bascule
+- `src/components/custom/room-entry/room-code-input.tsx` : 5 cases de code (chiffres uniquement), bascule
   visuelle en erreur via la prop `error`.
 - `src/components/custom/form-error-banner.tsx` : encart d'erreur générique (titre + description).
-- `src/components/custom/room-full-screen.tsx`, `game-started-screen.tsx` : écrans de remplacement
+- `src/components/custom/room-entry/room-full-screen.tsx`, `game-started-screen.tsx` : écrans de remplacement
   E-2/E-3, structure de carte identique à celle du formulaire `/join`.
-- `src/components/custom/mic-test.tsx` + `src/hooks/use-mic-level.ts` : test du niveau micro,
+- `src/components/custom/room-entry/mic-test.tsx` + `src/hooks/mic/use-mic-level.ts` : test du niveau micro,
   activation/coupure pilotées par l'utilisateur (`request`/`release` de `useMicrophone`).
 - `src/lib/api/rooms.ts` : client HTTP `joinRoom`, typé d'après `rooms.md`/`http-api.md` du repo
   back.

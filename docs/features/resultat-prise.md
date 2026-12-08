@@ -2,7 +2,7 @@
 
 ## Écran
 
-En phase `reveal`, `/lobby/$roomCode` affiche `RoundRevealScreen` (`src/components/custom/round-reveal-screen.tsx`), maquette Figma G-4. Le back révèle les prises une par une dans un ordre tiré au hasard (`round.revealOrder`, voir `game-phases.md` du repo back). Chaque `reveal` dure le temps de la prise plus 3 s, et tous les joueurs voient la même prise :
+En phase `reveal`, `/lobby/$roomCode` affiche `RoundRevealScreen` (`src/components/custom/round/round-reveal-screen.tsx`), maquette Figma G-4. Le back révèle les prises une par une dans un ordre tiré au hasard (`round.revealOrder`, voir `game-phases.md` du repo back). Chaque `reveal` dure le temps de la prise plus 3 s, et tous les joueurs voient la même prise :
 
 - **Score** : `round.revealedScore.total`, arrondi, sur 100, avec un verdict selon la note (85 et plus « Imitation bluffante », 70 « Belle imitation », 50 « Pas mal du tout », 30 « On reconnaît à peine », en dessous « Ça ne ressemble à rien »).
 - **Titre** : « Ta prise » pour le joueur révélé, « Prise de <pseudo> » pour les autres.
@@ -16,7 +16,7 @@ En phase `reveal`, `/lobby/$roomCode` affiche `RoundRevealScreen` (`src/componen
 
 ## Panneau des scores (SCRUM-124)
 
-`scoreBoard` (`src/lib/score-board.ts`) calcule, pour chaque joueur de `players_updated` :
+`scoreBoard` (`src/lib/lobby/score-board.ts`) calcule, pour chaque joueur de `players_updated` :
 
 - **Total** : le total du dernier `leaderboard` reçu, plus le score de la manche en cours visible dans `round.scores`. Un `leaderboard` reçu en `results` ou `finished` inclut déjà la manche : la route garde avec lui l'id de cette manche (`Standings.roundId`), et son score n'est pas ajouté une seconde fois. Reçu dans une autre phase, il ne compte que les manches précédentes (`roundId` à `null`).
 - **Badge** (en `reveal` et `results` seulement) : `+<score>` une fois la prise du joueur révélée, « À venir » s'il est dans `revealOrder` sans être encore révélé, « Pas de prise » s'il n'est pas dans `revealOrder` (pas de soumission, ou exclu au chargement). En `results`, le back met un 0 dans `round.scores` pour ces joueurs : c'est `revealOrder` qui les distingue d'une prise notée 0. Dans les autres phases, le badge par défaut de `Player` reste affiché.

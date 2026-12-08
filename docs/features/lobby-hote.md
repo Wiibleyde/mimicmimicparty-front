@@ -33,13 +33,13 @@ par défaut.
   `${origin}/join?code={roomCode}` — compatible avec le pré-remplissage déjà géré par `/join`.
   Copie via `copy-button.tsx`.
 - **Nombre de manches** : sélecteur `-` / `+` (`rounds-selector.tsx`) sous le mode de jeu, de 1
-  à 10, 3 par défaut (`src/lib/rounds.ts`). Le choix vit dans l'état de la route du lobby et n'est
+  à 10, 3 par défaut (`src/lib/lobby/rounds.ts`). Le choix vit dans l'état du hook `src/hooks/lobby/use-lobby-actions.ts` et n'est
   pas persisté ; le sélecteur est désactivé dès que "Lancer la partie" est cliqué. La durée n'est
   plus affichée sur les modes : elle dépend du nombre de manches.
 - **"Lancer la partie"** : envoie `start_game` avec `payload.rounds` (le nombre choisi) sur le
   WebSocket, puis tous les joueurs passent sur l'écran de chargement de la manche. Un refus du
   serveur s'affiche dans un bandeau au-dessus du bouton, voir
-  [`chargement-manche.md`](chargement-manche.md). Désactivé tant qu'il n'y a aucun autre joueur dans la salle (minimum 2 joueurs pour lancer), ou tant qu'un
+  [`chargement-manche.md`](https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/features/chargement-manche.md#refus-du-lancement) du dépôt parent. Désactivé tant qu'il n'y a aucun autre joueur dans la salle (minimum 2 joueurs pour lancer), ou tant qu'un
   invité n'est pas prêt (`lobbyReady` de `players_updated`, SCRUM-406), le back refusant alors
   `start_game` avec `PLAYERS_NOT_READY`. Le texte au-dessus indique le cas (seul, ou combien
   d'invités ne sont pas encore prêts).
@@ -59,10 +59,10 @@ vérité unique.
 
 ## Composants réutilisables
 
-- `src/components/custom/lobby-players-panel.tsx` : liste des joueurs (props `LobbyPlayer[]`,
-  réutilisée par D-5 et D-6) + places vides, exporte `ROOM_CAPACITY`.
-- `src/components/custom/lobby-game-mode-panel.tsx`, `lobby-sound-pack-panel.tsx` : sélecteurs
+- `src/components/custom/lobby/lobby-players-panel.tsx` : liste des joueurs (props `LobbyPlayer[]`,
+  réutilisée par D-5 et D-6) + places vides. Le type `LobbyPlayer` et la construction de la liste (`waitingRoomPlayers`) sont dans `src/lib/lobby/waiting-room.ts`.
+- `src/components/custom/lobby/lobby-game-mode-panel.tsx`, `lobby-sound-pack-panel.tsx` : sélecteurs
   interactifs (vue hôte), état local.
-- `src/components/custom/lobby-invite-panel.tsx` : code + lien copiables, réutilise `CopyButton`
+- `src/components/custom/lobby/lobby-invite-panel.tsx` : code + lien copiables, réutilise `CopyButton`
   (qui accepte maintenant un `className` pour s'adapter en `flex-1`).
 - `src/lib/ws/protocol.ts` : type `players_updated` ajouté au protocole partagé avec le repo back.

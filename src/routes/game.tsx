@@ -1,10 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import Game from "@/components/custom/game";
-import PageLayout from "@/components/custom/pagelayout";
-import Score from "@/components/custom/score";
-import VoiceChat from "@/components/custom/voicechat";
+import { createFileRoute } from "@tanstack/react-router";
+import LeaveButton from "@/components/custom/leave-button";
+import PageLayout from "@/components/custom/page-layout";
+import Game from "@/components/custom/round/listening-card";
+import VoiceChat from "@/components/custom/round/voice-chat";
+import Score from "@/components/custom/scoreboard/score";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/game")({
     component: GamePage,
@@ -55,16 +55,7 @@ function GamePage() {
                 <Badge key="listen" className="bg-chart-3">
                     Ecoute {gameState.currentListen} / {gameState.totalListen}
                 </Badge>,
-                <Button
-                    variant="noShadow"
-                    size="sm"
-                    key="quit"
-                    className="bg-secondary-background"
-                    nativeButton={false}
-                    render={<Link to="/" />}
-                >
-                    Quitter
-                </Button>,
+                <LeaveButton key="quit" variant="noShadow" className="bg-secondary-background" />,
             ]}
             className="w-full flex flex-1 flex-col gap-4 lg:flex-row lg:gap-7"
         >

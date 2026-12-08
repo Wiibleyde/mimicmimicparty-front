@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { HowToPlayDialogContent } from "@/components/custom/how-to-play-dialog";
-import PageLayout from "@/components/custom/pagelayout";
-import { SoundToImitateCard } from "@/components/custom/sound-to-imitate-card";
+import HowToPlayDialogContent from "@/components/custom/home/how-to-play-dialog";
+import SoundToImitateCard from "@/components/custom/home/sound-to-imitate-card";
+import PageLayout from "@/components/custom/page-layout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
-import { useMicrophone } from "@/hooks/use-microphone";
+import { useMicrophone } from "@/hooks/mic/use-microphone";
 import { paths } from "@/lib/paths";
 
 export const Route = createFileRoute("/")({

@@ -1,0 +1,30 @@
+import type { ErrorCode } from "@/lib/ws/protocol";
+
+export const CONNECTION_CLOSED_MESSAGE =
+    "La connexion au serveur est coupée. Réessaie une fois reconnecté.";
+
+const START_ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
+    NOT_HOST: "Seul l'hôte peut lancer la partie.",
+    GAME_ALREADY_STARTED: "La partie est déjà lancée.",
+    PLAYERS_NOT_READY: "Tous les joueurs ne sont pas encore prêts.",
+    INTERNAL_ERROR: "Le serveur n'a pas pu lancer la partie. Réessaie dans un instant.",
+};
+
+const REPLAY_ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
+    NOT_HOST: "Seul l'hôte peut relancer une partie.",
+    INVALID_PHASE: "La partie n'est plus terminée.",
+    INTERNAL_ERROR: "Le serveur n'a pas pu relancer la partie. Réessaie dans un instant.",
+};
+
+const SUBMISSION_ERROR_CODES: ErrorCode[] = ["ROUND_NOT_FOUND", "INVALID_PHASE", "PLAYER_SKIPPED"];
+
+export function startErrorMessage(code: ErrorCode, message: string): string | undefined {
+    if (code === "NOT_ENOUGH_SOUNDS")
+        return `${message.replace(/\.$/, "")}. Réduis le nombre de manches.`;
+    return START_ERROR_MESSAGES[code];
+}
+
+export const replayErrorMessage = (code: ErrorCode): string | undefined =>
+    REPLAY_ERROR_MESSAGES[code];
+
+export const isSubmissionRefusal = (code: ErrorCode) => SUBMISSION_ERROR_CODES.includes(code);

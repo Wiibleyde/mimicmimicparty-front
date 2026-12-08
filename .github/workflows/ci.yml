@@ -243,9 +243,8 @@ jobs:
         env:
           VITE_WS_URL: ${{ vars.VITE_WS_URL }}
           VITE_API_URL: ${{ vars.VITE_API_URL }}
-          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
         run: |
-          for name in VITE_WS_URL VITE_API_URL PRODUCTION_URL; do
+          for name in VITE_WS_URL VITE_API_URL; do
             if [[ -z "${!name}" ]]; then
               echo "La variable $name n'est pas définie dans l'environment production" >&2
               exit 1
@@ -265,13 +264,6 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - id: previous
-        name: Mémoriser l'image actuellement en ligne
-        run: |
-          image="ghcr.io/${GITHUB_REPOSITORY,,}"
-          if digest=$(docker buildx imagetools inspect "$image:latest" --format '{{.Manifest.Digest}}' 2>/dev/null); then
-            echo "digest=$digest" >> "$GITHUB_OUTPUT"
-          fi
       - uses: docker/build-push-action@v7
         with:
           context: .
@@ -289,20 +281,3 @@ jobs:
           secrets: |
             sentry_auth_token=${{ secrets.SENTRY_AUTH_TOKEN }}
           cache-from: type=gha
-      - id: smoke
-        name: Smoke test de la production
-        env:
-          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
-          VERSION: ${{ inputs.version }}
-        run: ./scripts/smoke-test.sh "$PRODUCTION_URL" "$VERSION" 600
-      - name: Rollback de latest vers la version précédente
-        if: failure() && steps.smoke.outcome == 'failure' && steps.previous.outputs.digest != ''
-        env:
-          PREVIOUS_DIGEST: ${{ steps.previous.outputs.digest }}
-        run: |
-          image="ghcr.io/${GITHUB_REPOSITORY,,}"
-          docker buildx imagetools create --tag "$image:latest" "$image@$PREVIOUS_DIGEST"
-          echo "::error::Smoke test en échec, latest repointé sur $PREVIOUS_DIGEST"
-      - name: Aucun rollback possible
-        if: failure() && steps.smoke.outcome == 'failure' && steps.previous.outputs.digest == ''
-        run: echo "::error::Smoke test en échec et aucune version précédente vers laquelle revenir (premier déploiement)"
