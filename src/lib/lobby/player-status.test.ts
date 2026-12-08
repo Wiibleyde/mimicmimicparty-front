@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RoomPlayer } from "@/lib/ws/protocol";
-import { countBlockingPlayers, getPlayerBadge, playerConnectionToastTitle } from "./player-status";
+import { blockingPlayerNames, getPlayerBadge, playerConnectionToastTitle } from "./player-status";
 
 const player = (overrides: Partial<RoomPlayer>): RoomPlayer => ({
     id: "p",
@@ -38,15 +38,15 @@ describe("getPlayerBadge", () => {
     });
 });
 
-describe("countBlockingPlayers", () => {
-    it("counts players who are not ready or disconnected, host excluded", () => {
+describe("blockingPlayerNames", () => {
+    it("names players who are not ready or disconnected, host excluded", () => {
         const players = [
-            player({ id: "host", lobbyReady: false }),
-            player({ id: "a", lobbyReady: true }),
-            player({ id: "b", lobbyReady: false }),
-            player({ id: "c", lobbyReady: true, connected: false }),
+            player({ id: "host", nickname: "Host", lobbyReady: false }),
+            player({ id: "a", nickname: "Alice", lobbyReady: true }),
+            player({ id: "b", nickname: "Bob", lobbyReady: false }),
+            player({ id: "c", nickname: "Carol", lobbyReady: true, connected: false }),
         ];
-        expect(countBlockingPlayers(players, "host")).toBe(2);
+        expect(blockingPlayerNames(players, "host")).toEqual(["Bob", "Carol"]);
     });
 });
 

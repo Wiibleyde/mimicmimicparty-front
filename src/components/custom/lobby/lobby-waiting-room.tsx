@@ -22,7 +22,7 @@ type LobbyWaitingRoomProps = {
     startError: string | null;
     onStart: () => void;
     otherPlayersCount: number;
-    notReadyCount: number;
+    notReadyNames: string[];
     ready: boolean;
     onToggleReady: () => void;
 };
@@ -37,7 +37,7 @@ const LobbyWaitingRoom = ({
     startError,
     onStart,
     otherPlayersCount,
-    notReadyCount,
+    notReadyNames,
     ready,
     onToggleReady,
 }: LobbyWaitingRoomProps) => {
@@ -79,7 +79,7 @@ const LobbyWaitingRoom = ({
                 {isHost ? (
                     <LobbyHostControls
                         otherPlayersCount={otherPlayersCount}
-                        notReadyCount={notReadyCount}
+                        notReadyNames={notReadyNames}
                         starting={starting}
                         startError={startError}
                         onStart={onStart}

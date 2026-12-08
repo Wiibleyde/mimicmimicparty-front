@@ -4,7 +4,7 @@ import { hostStartHint } from "@/lib/lobby/waiting-room";
 
 type LobbyHostControlsProps = {
     otherPlayersCount: number;
-    notReadyCount: number;
+    notReadyNames: string[];
     starting: boolean;
     startError: string | null;
     onStart: () => void;
@@ -12,15 +12,12 @@ type LobbyHostControlsProps = {
 
 const LobbyHostControls = ({
     otherPlayersCount,
-    notReadyCount,
+    notReadyNames,
     starting,
     startError,
     onStart,
 }: LobbyHostControlsProps) => (
     <>
-        <p className="text-sm text-muted-foreground">
-            {hostStartHint(otherPlayersCount, notReadyCount)}
-        </p>
         {startError && (
             <FormErrorBanner title="Impossible de lancer la partie" description={startError} />
         )}
@@ -28,11 +25,14 @@ const LobbyHostControls = ({
             type="button"
             size="lg"
             className="w-full text-base"
-            disabled={otherPlayersCount === 0 || notReadyCount > 0 || starting}
+            disabled={otherPlayersCount === 0 || notReadyNames.length > 0 || starting}
             onClick={onStart}
         >
             {starting ? "Lancement…" : "Lancer la partie"}
         </Button>
+        <p className="text-center text-sm text-muted-foreground">
+            {hostStartHint(otherPlayersCount, notReadyNames)}
+        </p>
     </>
 );
 

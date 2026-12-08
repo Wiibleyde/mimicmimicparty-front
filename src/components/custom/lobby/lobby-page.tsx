@@ -1,6 +1,6 @@
 import { playerColorClassName } from "@/components/custom/color-picker";
 import { useLobby } from "@/hooks/lobby/use-lobby";
-import { countBlockingPlayers } from "@/lib/lobby/player-status";
+import { blockingPlayerNames } from "@/lib/lobby/player-status";
 import { waitingRoomPlayers } from "@/lib/lobby/waiting-room";
 import ConnectionLostToast from "./connection-lost-toast";
 import HostChangedDialog from "./host-changed-dialog";
@@ -101,8 +101,8 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                     startError={actions.startError}
                     onStart={actions.startGame}
                     otherPlayersCount={roomState ? roomState.players.length - 1 : 0}
-                    notReadyCount={
-                        roomState ? countBlockingPlayers(roomState.players, roomState.hostId) : 0
+                    notReadyNames={
+                        roomState ? blockingPlayerNames(roomState.players, roomState.hostId) : []
                     }
                     ready={ready.ready}
                     onToggleReady={ready.toggleReady}

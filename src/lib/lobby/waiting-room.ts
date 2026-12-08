@@ -79,12 +79,16 @@ export function waitingRoomPlayers({
 
 const plural = (count: number, singular: string) => `${singular}${count > 1 ? "s" : ""}`;
 
-export function hostStartHint(otherPlayersCount: number, notReadyCount: number): string {
+const nameList = new Intl.ListFormat("fr", { type: "conjunction" });
+
+export function hostStartHint(otherPlayersCount: number, notReadyNames: string[]): string {
     if (otherPlayersCount === 0) {
-        return "Aucun autre joueur pour l'instant. Il faut au moins 2 joueurs pour lancer.";
+        return "Impossible de lancer : il faut au moins 2 joueurs. Partage le code de la salle pour inviter tes amis.";
     }
-    if (notReadyCount > 0) {
-        return `${notReadyCount} ${plural(notReadyCount, "joueur")} sur ${otherPlayersCount} pas encore ${plural(notReadyCount, "prêt")}.`;
+    if (notReadyNames.length > 0) {
+        const waitingOn =
+            notReadyNames.length > 1 ? "ne sont pas encore prêt·es" : "n'est pas encore prêt·e";
+        return `Impossible de lancer : ${nameList.format(notReadyNames)} ${waitingOn}.`;
     }
     return `${otherPlayersCount} ${plural(otherPlayersCount, "autre")} ${plural(otherPlayersCount, "joueur")} dans la salle, tout le monde est prêt.`;
 }

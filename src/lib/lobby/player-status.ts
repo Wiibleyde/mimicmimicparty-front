@@ -24,10 +24,10 @@ export function getPlayerBadge({ connected, isHost, isSelf, isReady }: PlayerBad
     return isReady ? BADGES.ready : BADGES.notReady;
 }
 
-export function countBlockingPlayers(players: RoomPlayer[], hostId: string) {
-    return players.filter(
-        (player) => player.id !== hostId && (!player.connected || !player.lobbyReady),
-    ).length;
+export function blockingPlayerNames(players: RoomPlayer[], hostId: string): string[] {
+    return players
+        .filter((player) => player.id !== hostId && (!player.connected || !player.lobbyReady))
+        .map((player) => player.nickname);
 }
 
 export function playerConnectionToastTitle(

@@ -19,8 +19,8 @@ par défaut.
   WebSocket du back via le `token` transmis par `/create`/`/join` (`ws://.../ws?token=...`, voir
   `rooms.md` du repo back). Chaque `players_updated` remplace la liste affichée ; identique pour
   toi et pour les autres onglets ouverts sur la même salle. Avant la première mise à jour reçue
-  (connexion en cours), un état de repli local (toi seul·e) s'affiche. Une seule place vide "En
-  attente d'un joueur…" est affichée à la fois (pas une par place restante jusqu'à
+  (connexion en cours), un état de repli local (toi seul·e) s'affiche. Une seule place vide "Place
+  libre" est affichée à la fois (pas une par place restante jusqu'à
   `ROOM_CAPACITY = 8`, cf. `rooms.md`), tant que la salle n'est pas pleine. Si l'hôte quitte, le
   back réassigne automatiquement l'hôte et une modale prévient les joueurs restants (voir
   `hote-parti.md`).
@@ -29,7 +29,7 @@ par défaut.
   Voix) sont affichés désactivés avec un badge "Bientôt", non sélectionnables. Sélection en état
   local (`useState`), non persistée : il n'existe pas encore d'endpoint pour choisir/lire le mode
   ou le pack d'une salle.
-- **Inviter des amis** : code de la salle (réel, depuis l'URL) et lien d'invitation construit en
+- **Inviter des amis** : code de la salle (réel, depuis l'URL, centré dans le panneau) et lien d'invitation construit en
   `${origin}/join?code={roomCode}` — compatible avec le pré-remplissage déjà géré par `/join`.
   Copie via `copy-button.tsx`.
 - **Nombre de manches** : sélecteur `-` / `+` (`rounds-selector.tsx`) sous le mode de jeu, de 1
@@ -41,8 +41,9 @@ par défaut.
   serveur s'affiche dans un bandeau au-dessus du bouton, voir
   [`chargement-manche.md`](https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/features/chargement-manche.md#refus-du-lancement) du dépôt parent. Désactivé tant qu'il n'y a aucun autre joueur dans la salle (minimum 2 joueurs pour lancer), ou tant qu'un
   invité n'est pas prêt (`lobbyReady` de `players_updated`, SCRUM-406), le back refusant alors
-  `start_game` avec `PLAYERS_NOT_READY`. Le texte au-dessus indique le cas (seul, ou combien
-  d'invités ne sont pas encore prêts).
+  `start_game` avec `PLAYERS_NOT_READY`. Le texte sous le bouton explique pourquoi il est grisé
+  (seul dans la salle, ou pseudos des invités pas encore prêts ou déconnectés, `hostStartHint`
+  dans `src/lib/lobby/waiting-room.ts`), sinon confirme que tout le monde est prêt.
 
 ## Limite connue
 
