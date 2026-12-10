@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import LeaveButton from "@/components/custom/leave-button";
 import PageLayout from "@/components/custom/page-layout";
 import ResultCard from "@/components/custom/scoreboard/result-card";
@@ -43,6 +44,11 @@ const RoundRevealScreen = ({
 }: RoundRevealScreenProps) => {
     const originalPlayer = useAudioPlayer(soundUrl);
     const takePlayer = useAudioPlayer(takeUrl);
+
+    useEffect(() => {
+        if (takeUrl) takePlayer.play();
+    }, [takeUrl, takePlayer.play]);
+
     const originalPeaks = useAudioPeaks(soundUrl, PEAK_COUNT);
     const takePeaks = useAudioPeaks(takeUrl, PEAK_COUNT);
     const total = Math.round(score.total);
