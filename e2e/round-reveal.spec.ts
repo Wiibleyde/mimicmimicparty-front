@@ -7,9 +7,27 @@ const TAKE_URL = `/rooms/${ROOM_CODE}/rounds/r2/takes/p2.mp3`;
 const AUDIO_FILE = readFileSync(new URL("../public/audio/original.mp3", import.meta.url));
 
 const PLAYERS = [
-    { id: "p1", nickname: "Alice", color: "chart-1", lobbyReady: false, connected: true },
-    { id: "p2", nickname: "Bob", color: "chart-2", lobbyReady: true, connected: true },
-    { id: "p3", nickname: "Chloé", color: "chart-4", lobbyReady: true, connected: true },
+    {
+        id: "p1",
+        nickname: "Alice",
+        color: "chart-1",
+        lobbyReady: false,
+        connected: true,
+    },
+    {
+        id: "p2",
+        nickname: "Bob",
+        color: "chart-2",
+        lobbyReady: true,
+        connected: true,
+    },
+    {
+        id: "p3",
+        nickname: "Chloé",
+        color: "chart-4",
+        lobbyReady: true,
+        connected: true,
+    },
 ];
 
 const round = (id: string, index: number, overrides: Record<string, unknown> = {}) => ({
@@ -54,7 +72,10 @@ async function openRevealAsHost(page: Page, received: unknown[] = []) {
         socket = ws;
         ws.onMessage((raw) => received.push(JSON.parse(String(raw))));
         send(ws, { type: "welcome", payload: { clientId: "p1" } });
-        send(ws, { type: "players_updated", payload: { hostId: "p1", players: PLAYERS } });
+        send(ws, {
+            type: "players_updated",
+            payload: { hostId: "p1", players: PLAYERS },
+        });
         phase(ws, "results", round("r1", 0, { scores: { p1: 100, p2: 50 } }));
         send(ws, {
             type: "leaderboard",
@@ -109,7 +130,7 @@ test("the reveal shows the take score and updates the score panel", async ({ pag
         "aria-valuenow",
         "67",
     );
-    await expect(page.getByRole("button", { name: "Réécouter la prise" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Bob", exact: true })).toBeEnabled();
     await expect(page.getByText(/^Alice dans \d+ s$/)).toBeVisible();
     await expect(page.getByText("132 pts")).toBeVisible();
     await expect(page.getByText("+82")).toBeVisible();
@@ -133,7 +154,7 @@ test("the own reveal without audio shows the score only", async ({ page }) => {
 
     await expect(page.getByText("Ta prise", { exact: true })).toBeVisible();
     await expect(page.getByRole("progressbar", { name: "Mélodie" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /Réécouter/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Ta prise", exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /coup de cœur/i })).toHaveCount(0);
     await expect(page.getByText(/^Résultats dans \d+ s$/)).toBeVisible();
 });
@@ -145,7 +166,10 @@ test("the round results do not count the round twice", async ({ page }) => {
     phase(
         ws,
         "results",
-        round("r2", 1, { revealOrder: ["p2", "p1"], scores: { p1: 40, p2: 82, p3: 0 } }),
+        round("r2", 1, {
+            revealOrder: ["p2", "p1"],
+            scores: { p1: 40, p2: 82, p3: 0 },
+        }),
     );
     send(ws, {
         type: "leaderboard",
@@ -233,7 +257,10 @@ test("the round results show no favorite line when nobody voted", async ({ page 
     const ws = await openRevealAsHost(page);
 
     phase(ws, "results", round("r2", 1, { revealOrder: ["p2", "p1"], scores: { p2: 82 } }));
-    send(ws, { type: "favorites", payload: { roundId: "r2", votes: {}, totals: {} } });
+    send(ws, {
+        type: "favorites",
+        payload: { roundId: "r2", votes: {}, totals: {} },
+    });
 
     await expect(page.getByText("Prochaine étape dans un instant…")).toBeVisible();
     await expect(page.getByText(/Coup de cœur/)).toHaveCount(0);
