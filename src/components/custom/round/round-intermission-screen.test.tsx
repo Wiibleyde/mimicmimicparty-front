@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import RoundIntermissionScreen from "./round-intermission-screen";
 
@@ -22,8 +22,42 @@ describe("RoundIntermissionScreen", () => {
     });
 
     it("shows that the game is over without a deadline", () => {
-        render(<RoundIntermissionScreen {...defaults} secondsLeft={null} />);
+        render(
+            <RoundIntermissionScreen
+                {...defaults}
+                secondsLeft={null}
+                gameOver
+                hostControls={null}
+            />,
+        );
 
         expect(screen.getByText(/Partie terminée/)).toBeInTheDocument();
+    });
+
+    it("montre le bouton Suivant à l'hôte en mode manuel, pas 'Partie terminée'", () => {
+        const onNext = vi.fn();
+        render(
+            <RoundIntermissionScreen
+                {...defaults}
+                secondsLeft={null}
+                gameOver={false}
+                hostControls={{ onNext }}
+            />,
+        );
+        expect(screen.queryByText(/Partie terminée/)).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
+        expect(onNext).toHaveBeenCalled();
+    });
+
+    it("montre 'En attente de l'hôte' à un invité en mode manuel", () => {
+        render(
+            <RoundIntermissionScreen
+                {...defaults}
+                secondsLeft={null}
+                gameOver={false}
+                hostControls={null}
+            />,
+        );
+        expect(screen.getByText(/En attente de l'hôte/)).toBeInTheDocument();
     });
 });

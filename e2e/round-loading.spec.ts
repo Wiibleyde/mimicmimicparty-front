@@ -70,7 +70,7 @@ test("the host chooses the number of rounds and start_game carries it", async ({
 
     await expect
         .poll(() => received.find((message) => message.type === "start_game"))
-        .toEqual({ type: "start_game", payload: { rounds: 5 } });
+        .toEqual({ type: "start_game", payload: { rounds: 5, advance: "auto" } });
 });
 
 test("a refused start shows the server reason and lets the host try again", async ({ page }) => {

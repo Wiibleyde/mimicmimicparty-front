@@ -4,8 +4,22 @@ import type { AudioPlayer } from "@/hooks/audio/use-audio-player";
 import { useAudioPlayer } from "@/hooks/audio/use-audio-player";
 import RoundRevealScreen from "./round-reveal-screen";
 
+vi.mock("@/components/custom/leave-button", () => ({
+    default: () => <button type="button">Quitter</button>,
+}));
 vi.mock("@/components/custom/page-layout", () => ({
-    default: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
+    default: ({
+        headerButtons,
+        children,
+    }: {
+        headerButtons?: React.ReactNode[];
+        children: React.ReactNode;
+    }) => (
+        <main>
+            {headerButtons}
+            {children}
+        </main>
+    ),
 }));
 vi.mock("@/hooks/audio/use-audio-peaks", () => ({ useAudioPeaks: () => [] }));
 vi.mock("@/hooks/audio/use-audio-player", () => ({ useAudioPlayer: vi.fn() }));
@@ -34,7 +48,9 @@ const defaults = {
     rule: "echo" as const,
     boostedTotal: null,
     soundUrl: SOUND_URL,
+    takeUrl: null,
     nextStep: null,
+    hostControls: null,
     favorite: null,
 };
 
@@ -74,6 +90,24 @@ describe("RoundRevealScreen autoplay", () => {
         );
 
         expect(takePlayer.play).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("RoundRevealScreen host controls", () => {
+    beforeEach(() => {
+        vi.mocked(useAudioPlayer).mockImplementation(() => fakePlayer());
+    });
+
+    it("affiche le bouton Suivant pour l'hôte, qui envoie next", () => {
+        const onNext = vi.fn();
+        render(<RoundRevealScreen {...defaults} hostControls={{ onNext }} />);
+        fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
+        expect(onNext).toHaveBeenCalled();
+    });
+
+    it("n'affiche pas de bouton Suivant pour un invité", () => {
+        render(<RoundRevealScreen {...defaults} hostControls={null} />);
+        expect(screen.queryByRole("button", { name: "Suivant" })).not.toBeInTheDocument();
     });
 });
 

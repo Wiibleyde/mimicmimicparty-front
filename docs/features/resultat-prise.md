@@ -9,11 +9,11 @@ En phase `reveal`, `/lobby/$roomCode` affiche `RoundRevealScreen` (`src/componen
 - **Détail de la note** : barres « Mélodie » (`pitch`) et « Rythme » (`rhythm`). Un sous-score `null` (son de référence trop plat pour noter la mélodie, par exemple) masque sa barre. Le back ne note pas les attaques : la barre « Attaques » de la maquette n'est pas affichée.
 - **Comparaison** : formes d'onde et lecture de l'original (`round.soundUrl`) et de la prise (`round.takeUrl`), via `useAudioPlayer` et `useAudioPeaks` (voir [lecture-audio.md](lecture-audio.md)). Sans `takeUrl` (le joueur n'a pas envoyé d'audio), la ligne et le bouton « Réécouter » de la prise sont masqués : seul le score s'affiche.
 - **Lecture automatique** : à l'entrée dans le reveal, la prise du joueur révélé démarre seule (joueur révélé compris) ; le son original ne démarre jamais seul. Si le navigateur bloque l'autoplay (Safari notamment), le bouton « Réécouter » reste utilisable et aucune erreur n'est envoyée à Sentry.
-- **En-tête** : manche en cours et compte à rebours jusqu'à la fin du reveal (`phase_changed.deadline`) : « <prochain joueur> dans N s », ou « Résultats dans N s » pour la dernière prise.
+- **En-tête** : manche en cours et compte à rebours jusqu'à la fin du reveal (`phase_changed.deadline`) : « <prochain joueur> dans N s », ou « Résultats dans N s » pour la dernière prise. En mode `manual` (voir [lobby-hote.md](lobby-hote.md)), pas de `deadline` : l'hôte a un bouton « Suivant » à la place (envoie `next`, voir `websocket.md` du dépôt parent), les autres joueurs n'ont que le compte à rebours ou rien à afficher.
 - Sur mobile, la carte passe au-dessus du panneau des scores, comme sur la maquette.
 - L'écran est remonté à chaque nouvelle prise révélée (clé manche + joueur) : la lecture en cours s'arrête et les formes d'onde de la prise précédente ne s'affichent pas sous le nom du joueur suivant.
 
-`results` garde l'écran d'intermission (`RoundIntermissionScreen`), avec le panneau des scores à jour.
+`results` garde l'écran d'intermission (`RoundIntermissionScreen`), avec le panneau des scores à jour. En mode `manual`, le même bouton « Suivant » y apparaît pour l'hôte ; les autres joueurs voient « En attente de l'hôte pour continuer », sauf en toute fin de partie où le message reste « Partie terminée ».
 
 Le bouton « Coup de cœur » sous les boutons d'écoute est décrit dans [coup-de-coeur.md](coup-de-coeur.md).
 
@@ -29,5 +29,4 @@ Le back ne met dans `round.scores` que les prises déjà révélées (aucune ava
 ## Limites
 
 - L'envoi de la prise n'est pas encore branché côté front (SCRUM-431) : tant qu'il manque, aucune manche n'a de `reveal` en partie réelle. L'écran est couvert par `e2e/round-reveal.spec.ts`, qui simule le back.
-- L'hôte ne peut pas encore passer au reveal suivant (`next`, SCRUM-125 côté back) depuis cet écran.
 - Le back n'envoie `leaderboard` qu'à l'entrée en `results` et en `finished`, y compris à la reconnexion (`game-phases.md` du repo back). Un joueur qui recharge la page pendant une manche à partir de la deuxième voit les totaux sans les manches précédentes jusqu'aux résultats de cette manche. À corriger côté back en envoyant aussi `leaderboard` à la connexion dans les autres phases : le front le prend déjà en compte.

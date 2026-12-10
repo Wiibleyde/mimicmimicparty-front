@@ -4,6 +4,7 @@ import PageLayout from "@/components/custom/page-layout";
 import ResultCard from "@/components/custom/scoreboard/result-card";
 import Score, { type ScorePlayer } from "@/components/custom/scoreboard/score";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { useAudioPeaks } from "@/hooks/audio/use-audio-peaks";
 import { useAudioPlayer } from "@/hooks/audio/use-audio-player";
 import { wheelRule } from "@/lib/wheel/wheel-rules";
@@ -33,6 +34,7 @@ type RoundRevealScreenProps = {
     soundUrl: string | null;
     takeUrl: string | null;
     nextStep: { label: string; secondsLeft: number } | null;
+    hostControls: { onNext: () => void } | null;
     favorite: RevealFavorite | null;
 };
 
@@ -48,6 +50,7 @@ const RoundRevealScreen = ({
     soundUrl,
     takeUrl,
     nextStep,
+    hostControls,
     favorite,
 }: RoundRevealScreenProps) => {
     const originalPlayer = useAudioPlayer(soundUrl);
@@ -81,6 +84,11 @@ const RoundRevealScreen = ({
                     <Badge key="next" className="bg-chart-3">
                         {nextStep.label} dans {nextStep.secondsLeft} s
                     </Badge>
+                ),
+                hostControls && (
+                    <Button key="next-button" size="sm" onClick={hostControls.onNext}>
+                        Suivant
+                    </Button>
                 ),
                 <LeaveButton key="leave" />,
             ]}
