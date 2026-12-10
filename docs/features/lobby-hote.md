@@ -26,13 +26,15 @@ par défaut.
   `hote-parti.md`).
 - **Mode de jeu** (SCRUM-151, `lobby-game-mode-panel.tsx`, `use-lobby-mode.ts`) : les modes du
   protocole (`GameModeId`), décrits dans `src/lib/lobby/game-modes.ts` (libellé, description,
-  nombre de joueurs). Un mode pas encore jouable (`playable: false`, aligné sur `playableModes`
-  du back) est désactivé avec un badge "Bientôt" ; aujourd'hui seul "Classique" est jouable. Le
-  choix part au back par `update_settings { mode }`, qui le diffuse à toute la salle
-  (`settings_updated`, voir `rooms.md` du back) : un invité le voit aussitôt, et le mode survit à
-  un rechargement de la page. Le panneau est bloqué pendant le lancement. Si le back refuse le
-  choix (`MODE_UNAVAILABLE`, front et back pas à la même version), le panneau revient au mode
-  de la salle et un toast affiche le message du back.
+  nombre de joueurs). "Classique" et "Téléphone arabe" (voir [telephone-arabe.md](telephone-arabe.md))
+  sont jouables ; "Son mystère" et "Vote du public" (`playable: false`, alignés sur `gameModes` du
+  back) sont désactivés avec un badge "Bientôt". Le choix part au back par
+  `update_settings { mode }`, qui le diffuse à toute la salle (`settings_updated`, voir `rooms.md`
+  du back) : un invité le voit aussitôt dans `lobby-game-mode-summary.tsx`, et le mode survit à un
+  rechargement de la page. Choisir un mode remet le nombre de manches à celui du mode
+  (`modeDefaultRounds`). Le panneau est bloqué pendant le lancement. Si le back refuse le choix
+  (`MODE_UNAVAILABLE`, front et back pas à la même version), le panneau revient au mode de la
+  salle et un toast affiche le message du back.
 - **Packs de sons** (`lobby-sound-pack-panel.tsx`, `lobby-sound-pack-card.tsx`, `use-lobby-packs.ts`) :
   liste des packs publiés (`GET /packs`) avec visuel (`coverUrl`), nombre de sons et bouton
   d'aperçu audio (`previewUrl`, lu par `useAudioPlayer`). Multi-sélection plafonnée à
@@ -55,7 +57,8 @@ par défaut.
   invité n'est pas prêt (`lobbyReady` de `players_updated`, SCRUM-406), le back refusant alors
   `start_game` avec `PLAYERS_NOT_READY`. Le texte sous le bouton explique pourquoi il est grisé
   (seul dans la salle, ou pseudos des invités pas encore prêts ou déconnectés, `hostStartHint`
-  dans `src/lib/lobby/waiting-room.ts`), sinon confirme que tout le monde est prêt.
+  dans `src/lib/lobby/waiting-room.ts`), sinon confirme que tout le monde est prêt. En Téléphone arabe, il reste
+  aussi grisé sous 3 joueurs, avec l'explication à la place (`modeStartBlocker`).
 
 ## Limite connue
 

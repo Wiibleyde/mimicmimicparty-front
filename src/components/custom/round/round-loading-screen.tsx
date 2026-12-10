@@ -14,12 +14,22 @@ type RoundLoadingScreenProps = {
     readyCount: number;
     playerCount: number;
     onRetry: () => void;
+    /** Téléphone arabe : le joueur charge seul la source de son maillon. */
+    solo?: boolean;
 };
 
-function statusMessage({ status, slow }: Pick<RoundLoadingScreenProps, "status" | "slow">) {
-    if (status === "loaded") return "Son prêt. On attend les autres joueurs…";
+function statusMessage({
+    status,
+    slow,
+    solo,
+}: Pick<RoundLoadingScreenProps, "status" | "slow" | "solo">) {
+    if (status === "loaded") {
+        return solo ? "Son prêt. C'est ton tour !" : "Son prêt. On attend les autres joueurs…";
+    }
     if (slow) {
-        return "Le chargement prend plus de temps que prévu. La manche démarrera quand même dans quelques secondes.";
+        return solo
+            ? "Le chargement prend plus de temps que prévu. Sans le son à temps, ton tour sera passé."
+            : "Le chargement prend plus de temps que prévu. La manche démarrera quand même dans quelques secondes.";
     }
     return "Chargement du son…";
 }
@@ -32,6 +42,7 @@ const RoundLoadingScreen = ({
     readyCount,
     playerCount,
     onRetry,
+    solo = false,
 }: RoundLoadingScreenProps) => {
     const percent = playerCount > 0 ? Math.round((readyCount / playerCount) * 100) : 0;
     const failed = status === "error";
@@ -53,7 +64,9 @@ const RoundLoadingScreen = ({
                         <div className="flex flex-col gap-0.5">
                             <p className="font-bold text-base">Impossible de charger le son</p>
                             <p className="font-medium text-sm">
-                                Vérifie ta connexion. Sans le son, tu joueras la manche en retard.
+                                {solo
+                                    ? "Vérifie ta connexion. Sans le son à temps, ton tour sera passé."
+                                    : "Vérifie ta connexion. Sans le son, tu joueras la manche en retard."}
                             </p>
                         </div>
                         <Button type="button" variant="neutral" size="sm" onClick={onRetry}>
@@ -62,30 +75,32 @@ const RoundLoadingScreen = ({
                     </div>
                 ) : (
                     <p role="status" className="text-base text-muted-foreground">
-                        {statusMessage({ status, slow })}
+                        {statusMessage({ status, slow, solo })}
                     </p>
                 )}
 
-                <div className="flex w-full flex-col gap-2">
-                    <div
-                        role="progressbar"
-                        aria-label="Joueurs prêts"
-                        aria-valuemin={0}
-                        aria-valuemax={playerCount}
-                        aria-valuenow={readyCount}
-                        className="h-4 w-full overflow-hidden rounded-base border-2 border-border bg-background"
-                    >
+                {!solo && (
+                    <div className="flex w-full flex-col gap-2">
                         <div
-                            className="h-full bg-chart-4 transition-[width] duration-300"
-                            style={{ width: `${percent}%` }}
-                        />
+                            role="progressbar"
+                            aria-label="Joueurs prêts"
+                            aria-valuemin={0}
+                            aria-valuemax={playerCount}
+                            aria-valuenow={readyCount}
+                            className="h-4 w-full overflow-hidden rounded-base border-2 border-border bg-background"
+                        >
+                            <div
+                                className="h-full bg-chart-4 transition-[width] duration-300"
+                                style={{ width: `${percent}%` }}
+                            />
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                            {readyCount > 1
+                                ? `${readyCount} joueurs prêts sur ${playerCount}`
+                                : `${readyCount} joueur prêt sur ${playerCount}`}
+                        </p>
                     </div>
-                    <p className="text-sm text-muted-foreground">
-                        {readyCount > 1
-                            ? `${readyCount} joueurs prêts sur ${playerCount}`
-                            : `${readyCount} joueur prêt sur ${playerCount}`}
-                    </p>
-                </div>
+                )}
             </div>
         </CenteredPage>
     );

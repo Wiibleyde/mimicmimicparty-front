@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 import { useToastManager } from "@/components/ui/toast";
+import { modeDefaultRounds } from "@/lib/lobby/game-modes";
 import { clearLobbySession, getLobbySession, markTokenConsumed } from "@/lib/lobby/session";
 import type { ServerMessage } from "@/lib/ws/protocol";
 import { INITIAL_LOBBY_CONNECTION } from "./lobby-connection";
@@ -28,8 +29,10 @@ export function useLobby(roomCode: string) {
     const hostChange = useHostChangeNotice(room.roomState);
     const game = useLobbyGame();
     const packs = useLobbyPacks(connection.send);
-    const mode = useLobbyMode(connection.send);
     const actions = useLobbyActions(connection);
+    const mode = useLobbyMode(connection.send, (next) =>
+        actions.setRounds(modeDefaultRounds(next)),
+    );
     const favorite = useLobbyFavorite(connection.send);
     const imitation = useImitationSubmitter({
         roomCode,

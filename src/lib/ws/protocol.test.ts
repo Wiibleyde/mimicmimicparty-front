@@ -35,6 +35,8 @@ describe("parseServerMessage", () => {
                 revealedScore: null,
                 revealedTotal: null,
                 scores: {},
+                mode: "classic",
+                chain: null,
             },
             deadline: 1_000,
         } satisfies PhaseChange;
@@ -70,6 +72,8 @@ describe("parseServerMessage", () => {
                 revealedScore: { total: 72, pitch: 80, rhythm: 53 },
                 revealedTotal: 72,
                 scores: { p2: 72 },
+                mode: "classic",
+                chain: null,
             },
             deadline: 9_000,
         } satisfies PhaseChange;

@@ -4,6 +4,7 @@ import PageLayout from "@/components/custom/page-layout";
 import { Badge } from "@/components/ui/badge";
 import type { useLobbyMode } from "@/hooks/lobby/use-lobby-mode";
 import type { useLobbyPacks } from "@/hooks/lobby/use-lobby-packs";
+import { modeStartBlocker } from "@/lib/lobby/game-modes";
 import type { LobbyPlayer } from "@/lib/lobby/waiting-room";
 import { paths } from "@/lib/paths";
 import LobbyGameModePanel from "./lobby-game-mode-panel";
@@ -21,8 +22,8 @@ type LobbyWaitingRoomProps = {
     isHost: boolean;
     rounds: number;
     onRoundsChange: (rounds: number) => void;
-    packs: ReturnType<typeof useLobbyPacks>;
     mode: ReturnType<typeof useLobbyMode>;
+    packs: ReturnType<typeof useLobbyPacks>;
     starting: boolean;
     startError: string | null;
     onStart: () => void;
@@ -38,8 +39,8 @@ const LobbyWaitingRoom = ({
     isHost,
     rounds,
     onRoundsChange,
-    packs,
     mode,
+    packs,
     starting,
     startError,
     onStart,
@@ -100,6 +101,7 @@ const LobbyWaitingRoom = ({
                     <LobbyHostControls
                         otherPlayersCount={otherPlayersCount}
                         notReadyNames={notReadyNames}
+                        modeBlocker={modeStartBlocker(mode.mode, otherPlayersCount + 1)}
                         starting={starting}
                         startError={startError}
                         onStart={onStart}

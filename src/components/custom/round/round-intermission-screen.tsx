@@ -10,6 +10,7 @@ type RoundIntermissionScreenProps = {
     secondsLeft: number | null;
     message?: string;
     highlight?: string | null;
+    children?: React.ReactNode;
 };
 
 const RoundIntermissionScreen = ({
@@ -20,6 +21,7 @@ const RoundIntermissionScreen = ({
     secondsLeft,
     message,
     highlight,
+    children,
 }: RoundIntermissionScreenProps) => {
     return (
         <RoundLayout
@@ -44,6 +46,7 @@ const RoundIntermissionScreen = ({
                     {highlight && (
                         <p className="text-center text-lg font-bold text-foreground">{highlight}</p>
                     )}
+                    {children}
                 </CardContent>
             </Card>
         </RoundLayout>

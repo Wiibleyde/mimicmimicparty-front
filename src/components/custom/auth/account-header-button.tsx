@@ -27,6 +27,14 @@ const AccountHeaderButton = () => {
 
     return (
         <>
+            <Button
+                variant="neutral"
+                size="sm"
+                nativeButton={false}
+                render={<Link to={paths.friends} />}
+            >
+                Amis
+            </Button>
             {pathname !== paths.submissions && (
                 <Button
                     variant="neutral"

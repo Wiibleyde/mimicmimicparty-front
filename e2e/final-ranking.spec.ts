@@ -21,6 +21,8 @@ const FINISHED_ROUND = {
     revealedScore: null,
     revealedTotal: null,
     scores: { p1: 120, p2: 300 },
+    mode: "classic",
+    chain: null,
 };
 
 type ClientMessage = { type: string; payload?: Record<string, unknown> };

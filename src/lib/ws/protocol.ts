@@ -63,6 +63,27 @@ export type WheelRuleId =
     | "chopped"
     | "fart";
 
+export type ChainLinkStatus = "waiting" | "active" | "done" | "missed";
+
+export type ChainLink = {
+    playerId: string;
+    /** Maillon écouté : `null` = son original. Connu dès que le maillon a commencé. */
+    sourcePlayerId: string | null;
+    status: ChainLinkStatus;
+    /** Prise du maillon, seulement en `reveal` pour un maillon déjà révélé. */
+    takeUrl: string | null;
+    originalScore: number | null;
+    previousScore: number | null;
+};
+
+export type PhaseChain = {
+    /** Joueur du maillon en cours en `loading`, `listening` et `imitating`, sinon `null`. */
+    activePlayerId: string | null;
+    /** Ce que le joueur actif écoute, à préfixer par l'URL de l'API. `null` hors `loading`, `listening` et `imitating`. */
+    sourceUrl: string | null;
+    links: ChainLink[];
+};
+
 export type PhaseRound = {
     id: string;
     index: number;
@@ -85,6 +106,9 @@ export type PhaseRound = {
     /** `revealedScore.total` avec la règle de la roue (x2, +50) : le total qui compte au classement. */
     revealedTotal: number | null;
     scores: Record<string, number>;
+    mode: GameModeId;
+    /** `null` en mode classique. */
+    chain: PhaseChain | null;
 };
 
 export type PhaseChange = { phase: Phase; round: PhaseRound | null; deadline: number | null };
@@ -176,6 +200,8 @@ export type ErrorCode =
     | "PACK_UNAVAILABLE"
     | "PACK_LOCKED"
     | "MODE_UNAVAILABLE"
+    | "NOT_ENOUGH_PLAYERS"
+    | "NOT_YOUR_TURN"
     | "ROUND_NOT_FOUND"
     | "INVALID_PHASE"
     | "INVALID_REVEAL_TARGET"

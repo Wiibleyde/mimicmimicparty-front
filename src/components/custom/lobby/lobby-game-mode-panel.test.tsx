@@ -1,38 +1,47 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { useLobbyMode } from "@/hooks/lobby/use-lobby-mode";
+import type { ClientMessage } from "@/lib/ws/protocol";
 import LobbyGameModePanel from "./lobby-game-mode-panel";
 
-const renderPanel = (onModeChange = vi.fn()) => {
-    render(
+const HostPanel = ({ send }: { send: (message: ClientMessage) => boolean }) => {
+    const mode = useLobbyMode(send);
+    return (
         <LobbyGameModePanel
-            mode="classic"
-            onModeChange={onModeChange}
+            mode={mode.mode}
+            onModeChange={mode.select}
             rounds={3}
-            onRoundsChange={vi.fn()}
-        />,
+            onRoundsChange={() => {}}
+        />
     );
-    return onModeChange;
 };
 
 describe("LobbyGameModePanel", () => {
-    it("shows the selected mode and the modes that are not playable yet", () => {
-        renderPanel();
+    it("sends the telephone mode to the room and shows it selected", async () => {
+        const send = vi.fn().mockReturnValue(true);
+        render(<HostPanel send={send} />);
 
-        expect(screen.getByRole("button", { name: /Classique/ })).toHaveAttribute(
-            "aria-pressed",
-            "true",
+        await userEvent.click(screen.getByRole("button", { name: /Téléphone arabe/ }));
+
+        expect(send).toHaveBeenCalledWith({
+            type: "update_settings",
+            payload: { mode: "telephone" },
+        });
+        expect(
+            screen.getByRole("button", { name: /Téléphone arabe/ }).getAttribute("aria-pressed"),
+        ).toBe("true");
+        expect(screen.getByRole("button", { name: /Classique/ }).getAttribute("aria-pressed")).toBe(
+            "false",
         );
-        for (const label of ["Son mystère", "Téléphone arabe", "Vote du public"]) {
-            expect(screen.getByRole("button", { name: new RegExp(label) })).toBeDisabled();
-        }
-        expect(screen.getAllByText("Bientôt")).toHaveLength(3);
     });
 
-    it("hands the clicked mode to the host's choice", () => {
-        const onModeChange = renderPanel();
+    it("disables the modes that are not playable yet", () => {
+        render(<HostPanel send={() => true} />);
 
-        fireEvent.click(screen.getByRole("button", { name: /Classique/ }));
-
-        expect(onModeChange).toHaveBeenCalledWith("classic");
+        for (const label of ["Son mystère", "Vote du public"]) {
+            expect(screen.getByRole("button", { name: new RegExp(label) })).toBeDisabled();
+        }
+        expect(screen.getAllByText("Bientôt")).toHaveLength(2);
     });
 });
