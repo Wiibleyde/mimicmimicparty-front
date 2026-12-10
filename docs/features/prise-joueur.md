@@ -4,8 +4,8 @@
 
 L'écran `/take` s'affiche quand c'est le tour du joueur d'imiter le son. Il est composé de :
 
-- `TakeScreen` (`src/components/custom/round/take-screen.tsx`) : écran présentationnel (badge d'écho optionnel, chrono, bouton d'enregistrement, waveform, barre de progression, message d'aide).
-- `useTakeTimer(maxSeconds)` (`src/hooks/take/use-take-timer.ts`) : statut de la prise (`idle`, `recording`, `done`), instant de départ et temps écoulé. `reset()` remet à `idle` pour un nouveau tour.
+- `TakeScreen` (`src/components/custom/round/take-screen.tsx`) : écran présentationnel (badge d'écho optionnel, chrono, bouton d'enregistrement (qui porte le compte à rebours), waveform, barre de progression, message d'aide).
+- `useTakeTimer(maxSeconds)` (`src/hooks/take/use-take-timer.ts`) : statut de la prise (`idle`, `countdown`, `recording`, `done`), chiffre du compte à rebours, instant de départ et temps écoulé. `reset()` remet à `idle` (nouveau tour ou décompte annulé).
 - `useMicLevel` : niveaux du micro en direct.
 - `useTakeWaveform` : dessine la waveform au fil de la prise. La durée est découpée en autant de tranches que de barres, chaque barre garde le pic de niveau (max des niveaux du micro) mesuré pendant sa tranche, la tranche étant calculée depuis l'instant de départ. Les barres futures restent à plat, et la forme finale reste affichée une fois la prise terminée.
 - `useTakeCapture` : enregistre le flux brut du micro pendant la prise via un `AudioWorklet` (voir [capture-micro.md](capture-micro.md)) et, en parallèle, un fichier audio compressé via `MediaRecorder` (voir [enregistrement-prise.md](enregistrement-prise.md)).
@@ -17,7 +17,10 @@ L'écran `/take` s'affiche quand c'est le tour du joueur d'imiter le son. Il est
 
 - Une seule prise par tour : une fois terminée, le bouton est désactivé.
 - La prise s'arrête toute seule à `maxSeconds` (5 s sur `/take`), en manche (G-2) à la durée du son et au plus tard à la `deadline` de la phase `imitating` (voir [manche-g1-g2.md](manche-g1-g2.md)), ou quand le joueur appuie sur le bouton d'arrêt. Une fois la `deadline` passée, une prise pas encore lancée ne peut plus l'être.
-- Si le micro est déjà autorisé (voir `micro.md`), le clic sur « Commencer la prise » lance la prise directement. Sinon il demande la permission, et la prise démarre une fois le micro accordé.
+- Si le micro est déjà autorisé (voir `micro.md`), le clic sur « Commencer la prise » lance le compte à rebours. Sinon il demande la permission, et le décompte démarre une fois le micro accordé.
+- Compte à rebours « 3, 2, 1 » (`TAKE_COUNTDOWN_SECONDS`, `src/lib/take/take-countdown.ts`), une seconde par chiffre, affiché dans le bouton et annoncé aux lecteurs d'écran (`role="status"`). La capture, le chrono, la waveform et la barre de progression ne démarrent qu'à la fin : ces 3 s ne sont pas enregistrées et ne comptent pas dans `maxSeconds`.
+- Un clic pendant le décompte l'annule (retour à `idle`) sans consommer la prise. La perte du micro l'annule aussi.
+- Si la `deadline` arrive pendant le décompte, la prise ne démarre pas.
 - Le micro reste ouvert pendant la partie mais ne capte que pendant la prise (`setEnabled`, voir `micro.md`) : pas de nouvelle demande à chaque tour. « Quitter » le ferme.
 - Le bouton est désactivé tant que la permission est en attente.
 - Si le micro se coupe pendant la prise, elle est annulée (retour à `idle`, waveform vidée) et la cause s'affiche (ex. « Le micro s'est déconnecté. »). Le joueur peut relancer la prise.

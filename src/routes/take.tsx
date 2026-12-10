@@ -37,7 +37,7 @@ const players: ScorePlayer[] = [
 ];
 
 function TakePage() {
-    const { status, elapsedSeconds, waveform, errorMessage, starting, onStart, onStop } =
+    const { status, countdown, elapsedSeconds, waveform, errorMessage, starting, onStart, onStop } =
         useTakeRecording(MAX_TAKE_SECONDS, WAVEFORM_BAR_COUNT);
 
     return (
@@ -56,6 +56,7 @@ function TakePage() {
             <Score chatEnabled={false} players={players} />
             <TakeScreen
                 status={status}
+                countdown={countdown}
                 elapsedSeconds={elapsedSeconds}
                 maxSeconds={MAX_TAKE_SECONDS}
                 levels={waveform}

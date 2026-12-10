@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
+import { TAKE_COUNTDOWN_SECONDS } from "@/lib/take/take-countdown";
 
-export type TakeStatus = "idle" | "recording" | "done";
+export type TakeStatus = "idle" | "countdown" | "recording" | "done";
 
 const TICK_MS = 100;
 
@@ -12,16 +13,34 @@ export function useTakeTimer(
     const [status, setStatus] = useState<TakeStatus>("idle");
     const [startedAt, setStartedAt] = useState<number | null>(null);
     const [elapsedSeconds, setElapsedSeconds] = useState(0);
+    const [countdown, setCountdown] = useState(TAKE_COUNTDOWN_SECONDS);
 
     const start = useCallback(() => {
         if (deadline !== null && serverNow() >= deadline) return;
-        setStartedAt(Date.now());
+        setCountdown(TAKE_COUNTDOWN_SECONDS);
         setElapsedSeconds(0);
-        setStatus("recording");
+        setStatus("countdown");
     }, [deadline, serverNow]);
 
     useEffect(() => {
-        if (status !== "idle" || deadline === null) return;
+        if (status !== "countdown") return;
+        const countdownStartedAt = Date.now();
+        const intervalId = setInterval(() => {
+            const left = TAKE_COUNTDOWN_SECONDS - (Date.now() - countdownStartedAt) / 1000;
+            if (deadline !== null && serverNow() >= deadline) {
+                setStatus("done");
+            } else if (left <= 0) {
+                setStartedAt(Date.now());
+                setStatus("recording");
+            } else {
+                setCountdown(Math.ceil(left));
+            }
+        }, TICK_MS);
+        return () => clearInterval(intervalId);
+    }, [status, deadline, serverNow]);
+
+    useEffect(() => {
+        if ((status !== "idle" && status !== "countdown") || deadline === null) return;
         const timeoutId = setTimeout(() => setStatus("done"), Math.max(0, deadline - serverNow()));
         return () => clearTimeout(timeoutId);
     }, [status, deadline, serverNow]);
@@ -58,5 +77,13 @@ export function useTakeTimer(
         return () => clearInterval(intervalId);
     }, [status, startedAt, maxSeconds, deadline, serverNow]);
 
-    return { status, startedAt, elapsedSeconds, start, stop, reset };
+    return {
+        status,
+        countdown: status === "countdown" ? countdown : null,
+        startedAt,
+        elapsedSeconds,
+        start,
+        stop,
+        reset,
+    };
 }

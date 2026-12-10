@@ -38,6 +38,7 @@ const RoundTakeScreen = ({
 }: RoundTakeScreenProps) => {
     const {
         status,
+        countdown,
         elapsedSeconds,
         capture,
         pitchTrack,
@@ -62,6 +63,7 @@ const RoundTakeScreen = ({
         >
             <TakeScreen
                 status={status}
+                countdown={countdown}
                 elapsedSeconds={elapsedSeconds}
                 maxSeconds={maxSeconds}
                 levels={waveform}
