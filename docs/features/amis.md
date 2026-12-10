@@ -10,9 +10,9 @@ Contrat côté back : `src/modules/friends/route-definitions.ts` du repo back.
 
 ## Écran
 
-- Ajout par pseudo : `POST /friends/requests`. Le message d'erreur du back (pseudo inconnu, déjà ami, compte bloqué...) s'affiche sous le champ.
+- Ajout par pseudo : `POST /friends/requests`. Le message d'erreur du back (pseudo inconnu, déjà ami, compte bloqué...) s'affiche sous le champ. Le back répond 204 aussi quand l'autre joueur avait déjà envoyé une demande (acceptée directement) : le message de confirmation reste donc neutre.
 - Onglets : En ligne, Tous, Demandes (reçues puis envoyées), Bloqués. Le compteur de chaque onglet vient de `countFriendTab`.
-- Un ami hors ligne est atténué. Le bouton « ··· » d'une ligne révèle Retirer et Bloquer.
+- Un ami hors ligne a son avatar et son texte atténués, pas ses boutons. Le bouton « ··· » d'une ligne révèle Retirer et Bloquer (le blocage demande une confirmation, car il supprime l'amitié). Les boutons d'action sont désactivés pendant la mutation.
 - Demande reçue : Accepter ou Refuser. Demande envoyée : Annuler. Compte bloqué : Débloquer.
 - Les erreurs d'action remontent dans un toast.
 

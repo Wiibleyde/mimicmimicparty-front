@@ -58,10 +58,9 @@ describe("FriendsPage", () => {
         mockFriendsApi(calls);
         renderPage(null);
 
-        expect(screen.getByRole("button", { name: "Se connecter" })).toHaveAttribute(
-            "href",
-            "/login",
-        );
+        for (const link of screen.getAllByRole("button", { name: "Se connecter" })) {
+            expect(link).toHaveAttribute("href", "/login");
+        }
         expect(calls).toHaveLength(0);
     });
 
@@ -99,6 +98,8 @@ describe("FriendsPage", () => {
 
         await userEvent.click(await screen.findByRole("button", { name: "Actions pour Tom" }));
         await userEvent.click(screen.getByRole("button", { name: "Bloquer Tom" }));
+        expect(calls.some((call) => call.url.includes("/blocks/"))).toBe(false);
+        await userEvent.click(screen.getByRole("button", { name: "Confirmer le blocage de Tom" }));
 
         expect(calls).toContainEqual(
             expect.objectContaining({ method: "POST", url: expect.stringContaining("/blocks/1") }),
@@ -113,7 +114,11 @@ describe("FriendsPage", () => {
         await userEvent.type(await screen.findByLabelText("Pseudo du joueur à ajouter"), "Zoe");
         await userEvent.click(screen.getByRole("button", { name: "Ajouter" }));
 
-        expect(await screen.findByText("Demande envoyée à Zoe.")).toBeInTheDocument();
+        expect(
+            await screen.findByText(
+                "Demande envoyée à Zoe, ou ami ajouté si elle t'avait déjà écrit.",
+            ),
+        ).toBeInTheDocument();
         expect(calls).toContainEqual(
             expect.objectContaining({ method: "POST", body: { pseudo: "Zoe" } }),
         );

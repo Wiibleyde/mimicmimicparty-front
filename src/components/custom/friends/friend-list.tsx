@@ -40,6 +40,7 @@ const FriendList = ({ list, tab, actions }: FriendListProps) => {
                         <Button
                             variant="neutral"
                             size="xs"
+                            disabled={actions.unblock.isPending}
                             aria-label={`Débloquer ${friend.pseudo}`}
                             onClick={() => actions.unblock.mutate(friend.userId)}
                         >

@@ -1,10 +1,13 @@
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import AccountHeaderButton from "@/components/custom/auth/account-header-button";
 import PageLayout from "@/components/custom/page-layout";
 import PageTitle from "@/components/custom/page-title";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/auth/use-auth";
 import { useFriendActions, useFriends } from "@/hooks/friends/use-friends";
 import { DEFAULT_FRIEND_TAB, type FriendTab } from "@/lib/friends/friend-tabs";
+import { paths } from "@/lib/paths";
 import FriendAddForm from "./friend-add-form";
 import FriendList from "./friend-list";
 import FriendTabsBar from "./friend-tabs-bar";
@@ -43,9 +46,14 @@ const FriendsPage = () => {
         >
             <PageTitle>Amis</PageTitle>
             {!loading && !account && (
-                <p className="text-muted-foreground">
-                    Connecte-toi pour retrouver tes amis et en ajouter.
-                </p>
+                <div className="flex flex-col items-start gap-4">
+                    <p className="text-muted-foreground">
+                        Connecte-toi pour retrouver tes amis et en ajouter.
+                    </p>
+                    <Button nativeButton={false} render={<Link to={paths.login} />}>
+                        Se connecter
+                    </Button>
+                </div>
             )}
             {account && <FriendsContent />}
         </PageLayout>

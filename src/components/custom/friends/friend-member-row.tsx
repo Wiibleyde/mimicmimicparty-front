@@ -11,6 +11,8 @@ type FriendMemberRowProps = {
 
 const FriendMemberRow = ({ friend, actions }: FriendMemberRowProps) => {
     const [menuOpen, setMenuOpen] = useState(false);
+    const [confirmingBlock, setConfirmingBlock] = useState(false);
+    const busy = actions.remove.isPending || actions.block.isPending;
 
     return (
         <FriendRow
@@ -25,17 +27,40 @@ const FriendMemberRow = ({ friend, actions }: FriendMemberRowProps) => {
                         variant="neutral"
                         size="xs"
                         aria-label={`Retirer ${friend.pseudo}`}
+                        disabled={busy}
                         onClick={() => actions.remove.mutate(friend.userId)}
                     >
                         Retirer
                     </Button>
-                    <Button
-                        size="xs"
-                        aria-label={`Bloquer ${friend.pseudo}`}
-                        onClick={() => actions.block.mutate(friend.userId)}
-                    >
-                        Bloquer
-                    </Button>
+                    {confirmingBlock ? (
+                        <>
+                            <Button
+                                size="xs"
+                                aria-label={`Confirmer le blocage de ${friend.pseudo}`}
+                                disabled={busy}
+                                onClick={() => actions.block.mutate(friend.userId)}
+                            >
+                                Confirmer
+                            </Button>
+                            <Button
+                                variant="neutral"
+                                size="xs"
+                                disabled={busy}
+                                onClick={() => setConfirmingBlock(false)}
+                            >
+                                Annuler
+                            </Button>
+                        </>
+                    ) : (
+                        <Button
+                            size="xs"
+                            aria-label={`Bloquer ${friend.pseudo}`}
+                            disabled={busy}
+                            onClick={() => setConfirmingBlock(true)}
+                        >
+                            Bloquer
+                        </Button>
+                    )}
                 </>
             )}
             <Button
@@ -43,7 +68,10 @@ const FriendMemberRow = ({ friend, actions }: FriendMemberRowProps) => {
                 size="icon-xs"
                 aria-label={`Actions pour ${friend.pseudo}`}
                 aria-expanded={menuOpen}
-                onClick={() => setMenuOpen((open) => !open)}
+                onClick={() => {
+                    setMenuOpen((open) => !open);
+                    setConfirmingBlock(false);
+                }}
             >
                 ···
             </Button>
