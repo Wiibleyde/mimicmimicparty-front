@@ -4,13 +4,14 @@ import { AuthContext, type AuthContextValue } from "@/hooks/auth/auth-context";
 import { fetchCurrentAccount, loginAccount, logoutAccount, registerAccount } from "@/lib/api/auth";
 
 const ACCOUNT_QUERY_KEY = ["auth", "account"];
+const ACCOUNT_STALE_MS = 30_000;
 
 const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const queryClient = useQueryClient();
     const { data, isPending } = useQuery({
         queryKey: ACCOUNT_QUERY_KEY,
         queryFn: fetchCurrentAccount,
-        staleTime: Number.POSITIVE_INFINITY,
+        staleTime: ACCOUNT_STALE_MS,
         retry: false,
     });
 
