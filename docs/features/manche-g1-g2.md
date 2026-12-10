@@ -49,9 +49,8 @@ finir (voir [analyse-imitation.md](analyse-imitation.md#envoi)) : pendant ce dé
 peut plus commencer. `useTakeTimer` passe en `done` à la `deadline` si la prise n'a pas été lancée,
 et ignore `start` après.
 
-Le back ne compte pas encore le compte à rebours dans la phase (`deadline = imitatingMs`) : tant
-que ce n'est pas fait, une prise est limitée à 12 s et un son plus long ne peut pas être imité en
-entier (SCRUM-434, partie back).
+Le back ajoute la durée du compte à rebours à la phase (`countdownMs`, voir `game-phases.md` du repo
+back) : une prise de toute la durée du son reste possible en cliquant dès le début de la phase.
 
 ## Joueur exclu de la manche
 
