@@ -85,7 +85,7 @@ export function useAudioPlayer(src: string | null): AudioPlayer {
     }, [src]);
 
     const play = useCallback(() => {
-        audioRef.current?.play().catch(() => setStatus("error"));
+        audioRef.current?.play().catch(() => {});
     }, []);
 
     const pause = useCallback(() => {

@@ -157,3 +157,36 @@ test("the round results do not count the round twice", async ({ page }) => {
     await expect(page.getByText("Pas de prise")).toBeVisible();
     await expect(page.getByText("+0")).toHaveCount(0);
 });
+
+test("the take starts playing automatically and stops when a new reveal begins", async ({
+    page,
+}) => {
+    // Le tsconfig des e2e n'a pas la lib DOM : le script tourne dans la page, en chaîne de caractères.
+    await page.addInitScript(`
+        (() => {
+            window.__playCalls = [];
+            window.__pauseCalls = [];
+            const originalPlay = HTMLMediaElement.prototype.play;
+            HTMLMediaElement.prototype.play = function (...args) {
+                window.__playCalls.push(this.src);
+                return originalPlay.apply(this, args);
+            };
+            const originalPause = HTMLMediaElement.prototype.pause;
+            HTMLMediaElement.prototype.pause = function (...args) {
+                window.__pauseCalls.push(this.src);
+                return originalPause.apply(this, args);
+            };
+        })();
+    `);
+    const ws = await openRevealAsHost(page);
+
+    await expect
+        .poll(() => page.evaluate<string[]>("window.__playCalls || []"))
+        .toEqual(expect.arrayContaining([expect.stringContaining(TAKE_URL)]));
+
+    phase(ws, "results", round("r2", 1, { revealOrder: ["p2", "p1"], scores: { p2: 82 } }));
+
+    await expect
+        .poll(() => page.evaluate<string[]>("window.__pauseCalls || []"))
+        .toEqual(expect.arrayContaining([expect.stringContaining(TAKE_URL)]));
+});
