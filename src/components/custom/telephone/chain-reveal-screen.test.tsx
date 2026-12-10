@@ -34,6 +34,7 @@ const defaults = {
     rule: "echo" as const,
     boostedTotal: null,
     links,
+    revealOrder: ["a", "b"],
     steps,
     nextStep: null,
     favorite: null,
@@ -85,6 +86,13 @@ describe("ChainRevealScreen", () => {
         expect(screen.getByRole("img", { name: "Courbe de dérive : 100, 70" })).toBeInTheDocument();
         expect(screen.getByText("Original 70 · Précédent 70")).toBeInTheDocument();
         expect(screen.getByText("À venir")).toBeInTheDocument();
+    });
+
+    it("marks the take of a player who left as never revealed", () => {
+        render(<ChainRevealScreen {...defaults} revealOrder={["a"]} autoplayUrls={[TAKE_B]} />);
+
+        expect(screen.getByText("Parti")).toBeInTheDocument();
+        expect(screen.queryByText("À venir")).not.toBeInTheDocument();
     });
 
     it("replays a revealed take on demand", async () => {

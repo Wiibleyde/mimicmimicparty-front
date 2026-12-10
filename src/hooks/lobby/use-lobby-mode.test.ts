@@ -16,6 +16,20 @@ describe("useLobbyMode", () => {
         expect(result.current.mode).toBe("telephone");
     });
 
+    it("reports the new mode once sent, so the host gets its default rounds", () => {
+        const onSelect = vi.fn();
+        const { result, rerender } = renderHook(({ send }) => useLobbyMode(send, onSelect), {
+            initialProps: { send: vi.fn().mockReturnValue(false) },
+        });
+
+        act(() => result.current.select("telephone"));
+        expect(onSelect).not.toHaveBeenCalled();
+
+        rerender({ send: vi.fn().mockReturnValue(true) });
+        act(() => result.current.select("telephone"));
+        expect(onSelect).toHaveBeenCalledWith("telephone");
+    });
+
     it("does not resend the mode already selected", () => {
         const send = vi.fn().mockReturnValue(true);
         const { result } = renderHook(() => useLobbyMode(send));

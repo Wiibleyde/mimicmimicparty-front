@@ -23,6 +23,7 @@ type ChainRevealScreenProps = {
     rule: WheelRuleId;
     boostedTotal: number | null;
     links: ChainLink[];
+    revealOrder: readonly string[];
     steps: ChainStep[];
     autoplayUrls: string[];
     nextStep: { label: string; secondsLeft: number } | null;
@@ -41,6 +42,7 @@ const ChainRevealScreen = ({
     rule,
     boostedTotal,
     links,
+    revealOrder,
     steps,
     autoplayUrls,
     nextStep,
@@ -72,10 +74,10 @@ const ChainRevealScreen = ({
                             boostedTotal !== score.total &&
                             ` · ${wheelRule(rule).label} : ${Math.round(boostedTotal)} pts`}
                     </p>
-                    <DriftCurveChart links={links} />
+                    <DriftCurveChart links={links} revealOrder={revealOrder} />
                     <ChainLinkList
                         steps={steps}
-                        revealing
+                        revealOrder={revealOrder}
                         playingUrl={playingUrl}
                         onReplay={playOnly}
                     />

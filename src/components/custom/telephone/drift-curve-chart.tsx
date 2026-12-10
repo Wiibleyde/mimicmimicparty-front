@@ -10,10 +10,11 @@ const LABEL_OFFSET = 9;
 
 type DriftCurveChartProps = {
     links: ChainLink[];
+    revealOrder: readonly string[];
 };
 
-const DriftCurveChart = ({ links }: DriftCurveChartProps) => {
-    const points = driftCurve(links, WIDTH, HEIGHT);
+const DriftCurveChart = ({ links, revealOrder }: DriftCurveChartProps) => {
+    const points = driftCurve(links, revealOrder, WIDTH, HEIGHT);
     const scores = points.map(({ score }) => Math.round(score));
 
     return (

@@ -7,6 +7,7 @@ Mode de jeu où chaque joueur imite l'imitation du joueur précédent, puis où 
 - `lobby-game-mode-panel.tsx` (hôte) propose « Classique » et « Téléphone arabe » ; Chaos et Entraînement restent désactivés avec le badge « Bientôt ». Le catalogue des cartes (libellé, description, nombre de joueurs) est dans `src/lib/lobby/game-modes.ts`.
 - Le mode vit dans `useLobbyMode` (`src/hooks/lobby/use-lobby-mode.ts`) : un clic envoie `update_settings { mode }` (sans `packIds`, qui ne change pas), et chaque `settings_updated` (aussi reçu à la connexion et à la reconnexion) remplace le mode affiché. `useLobbyPacks` n'envoie de son côté que `{ packIds }`.
 - Les invités voient le mode choisi dans `lobby-game-mode-summary.tsx`.
+- Choisir un mode remet le nombre de manches à celui du mode (`MODE_DEFAULT_ROUNDS` : 3 en classique, 2 en Téléphone arabe, comme `rounds` des modes du back).
 - « Lancer la partie » reste grisé en Téléphone arabe sous 3 joueurs, avec l'explication sous le bouton (`modeStartBlocker`). Si le serveur refuse quand même (`NOT_ENOUGH_PLAYERS`, salle vidée entre-temps), le bandeau d'erreur affiche « Il faut au moins 3 joueurs pour le Téléphone arabe ».
 
 ## Déroulé d'une manche (SCRUM-134, SCRUM-135)
@@ -24,7 +25,7 @@ Mode de jeu où chaque joueur imite l'imitation du joueur précédent, puis où 
 ## Reveal (SCRUM-136)
 
 - En `reveal`, `LobbyRevealView` affiche `ChainRevealScreen` quand `round.chain` existe : score de la prise révélée « par rapport à » ce que le joueur a écouté (bonus de la roue à côté), **courbe de dérive** (`DriftCurveChart`) et chaîne avec, pour chaque maillon déjà révélé, son score par rapport à l'original et au maillon précédent.
-- La courbe part de l'original (100) puis suit `originalScore` de chaque maillon révélé, dans l'ordre de la chaîne. L'axe horizontal compte tous les maillons réussis dès le début du reveal, pour que les points ne bougent pas d'une étape à l'autre (`driftCurve`, `src/lib/telephone/drift-curve.ts`).
+- La courbe part de l'original (100) puis suit `originalScore` de chaque maillon révélé, dans l'ordre de la chaîne. L'axe horizontal compte tous les maillons à révéler (`revealOrder`) dès le début du reveal, pour que les points ne bougent pas d'une étape à l'autre (`driftCurve`, `src/lib/telephone/drift-curve.ts`).
 - Lecture automatique (`useAudioSequence`) : pour le premier maillon révélé, le son original puis la prise ; ensuite la prise seule (`chainRevealAudio`). Chaque maillon révélé a un bouton « Réécouter » pour sa prise.
 - Coup de cœur et compte à rebours vers l'étape suivante comme en classique.
 - En `results`, l'écran d'intermission garde la courbe et la chaîne complète avec les scores.
@@ -33,5 +34,6 @@ Mode de jeu où chaque joueur imite l'imitation du joueur précédent, puis où 
 
 - Maillon manqué (pas prêt, pas de prise, joueur parti) : affiché « Manqué », absent de la courbe ; le joueur suivant écoute la même source.
 - Aucun maillon réussi : la courbe ne montre que l'original.
-- Prise absente sur le serveur : pas de lecture automatique ni de bouton « Réécouter » pour ce maillon.
+- Prise absente sur le serveur : pas de lecture automatique ni de bouton « Réécouter » pour ce maillon ; le serveur ne s'en sert pas comme source.
+- Joueur parti après avoir joué : son maillon n'est pas révélé, affiché « Parti ». L'axe de la courbe compte les maillons de `revealOrder`, pas tous les maillons réussis.
 - Autoplay bloqué par le navigateur : les boutons « Réécouter » restent utilisables.

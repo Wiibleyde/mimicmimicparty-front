@@ -67,6 +67,7 @@ const LobbyRevealView = ({
                 roomCode={roomCode}
                 sourceLabel={audio.sourceLabel}
                 links={revealRound.chain.links}
+                revealOrder={revealRound.revealOrder}
                 steps={chainSteps(revealRound.chain, playerId, nameOf).map((step) => ({
                     ...step,
                     takeUrl: step.takeUrl && apiUrl(step.takeUrl),

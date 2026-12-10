@@ -122,7 +122,10 @@ const LobbyRoundView = ({
         >
             {game.round?.chain && (
                 <div className="flex w-full max-w-md flex-col gap-3">
-                    <DriftCurveChart links={game.round.chain.links} />
+                    <DriftCurveChart
+                        links={game.round.chain.links}
+                        revealOrder={game.round.revealOrder}
+                    />
                     <ChainLinkList steps={chainSteps(game.round.chain, playerId, nameOf)} />
                 </div>
             )}

@@ -11,19 +11,22 @@ const STATUS_LABELS: Record<ChainLinkStatus, string> = {
     missed: "Manqué",
 };
 const UNREVEALED_LABEL = "À venir";
+const LEFT_LABEL = "Parti";
 
 type ChainLinkListProps = {
     steps: ChainStep[];
-    revealing?: boolean;
+    /** Pendant le reveal : un maillon réussi absent de l'ordre de reveal appartient à un joueur parti. */
+    revealOrder?: readonly string[];
     playingUrl?: string | null;
     onReplay?: (takeUrl: string) => void;
 };
 
-function statusLabel(step: ChainStep, revealing: boolean) {
-    return revealing && step.status === "done" ? UNREVEALED_LABEL : STATUS_LABELS[step.status];
+function statusLabel(step: ChainStep, revealOrder: readonly string[] | undefined) {
+    if (!revealOrder || step.status !== "done") return STATUS_LABELS[step.status];
+    return revealOrder.includes(step.playerId) ? UNREVEALED_LABEL : LEFT_LABEL;
 }
 
-const ChainLinkList = ({ steps, revealing = false, playingUrl, onReplay }: ChainLinkListProps) => (
+const ChainLinkList = ({ steps, revealOrder, playingUrl, onReplay }: ChainLinkListProps) => (
     <ol aria-label="La chaîne" className="flex w-full flex-col gap-2">
         {steps.map((step, index) => (
             <li
@@ -58,7 +61,7 @@ const ChainLinkList = ({ steps, revealing = false, playingUrl, onReplay }: Chain
                             ` · Précédent ${Math.round(step.previousScore)}`}
                     </p>
                 ) : (
-                    <Badge className="bg-background">{statusLabel(step, revealing)}</Badge>
+                    <Badge className="bg-background">{statusLabel(step, revealOrder)}</Badge>
                 )}
                 {onReplay && step.takeUrl && (
                     <Button

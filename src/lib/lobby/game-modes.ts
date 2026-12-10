@@ -1,4 +1,5 @@
 import type { GameModeId } from "@/lib/ws/protocol";
+import { DEFAULT_ROUNDS } from "./rounds";
 
 export type GameModeCard<Id extends string = string> = {
     id: Id;
@@ -8,6 +9,12 @@ export type GameModeCard<Id extends string = string> = {
 };
 
 export const DEFAULT_GAME_MODE: GameModeId = "classic";
+
+/** Aligné sur `rounds` des modes du back (`src/game/modes/`). */
+export const MODE_DEFAULT_ROUNDS: Record<GameModeId, number> = {
+    classic: DEFAULT_ROUNDS,
+    telephone: 2,
+};
 
 const TELEPHONE_MIN_PLAYERS = 3;
 const TELEPHONE_TOO_FEW_PLAYERS_HINT = `Impossible de lancer : il faut au moins ${TELEPHONE_MIN_PLAYERS} joueurs pour le Téléphone arabe.`;
