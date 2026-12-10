@@ -24,11 +24,16 @@ par défaut.
   `ROOM_CAPACITY = 8`, cf. `rooms.md`), tant que la salle n'est pas pleine. Si l'hôte quitte, le
   back réassigne automatiquement l'hôte et une modale prévient les joueurs restants (voir
   `hote-parti.md`).
-- **Mode de jeu** / **Pack de sons** : seuls "Classique" (mode) et "Aléatoire" (pack) sont
-  réellement prévus côté back pour l'instant ; les autres (Chaos, Entraînement, Animaux, Machines,
-  Voix) sont affichés désactivés avec un badge "Bientôt", non sélectionnables. Sélection en état
-  local (`useState`), non persistée : il n'existe pas encore d'endpoint pour choisir/lire le mode
-  ou le pack d'une salle.
+- **Mode de jeu** : seul "Classique" est prévu côté back ; Chaos et Entraînement sont affichés
+  désactivés avec un badge "Bientôt". Sélection en état local, non persistée.
+- **Packs de sons** (`lobby-sound-pack-panel.tsx`, `lobby-sound-pack-card.tsx`, `use-lobby-packs.ts`) :
+  liste des packs publiés (`GET /packs`) avec visuel (`coverUrl`), nombre de sons et bouton
+  d'aperçu audio (`previewUrl`, lu par `useAudioPlayer`). Multi-sélection plafonnée à
+  `MAX_GAME_PACKS = 20` (`src/lib/lobby/pack-selection.ts`), packs payants ou vides grisés. Chaque
+  clic envoie `update_settings` avec toute la sélection ; la source de vérité est le
+  `settings_updated` diffusé à toute la salle (aussi à la connexion et à la reconnexion). Les
+  invités voient les packs choisis dans `lobby-sound-pack-summary.tsx`. Sans pack coché, le back
+  tire dans tout le catalogue : le panneau l'indique et "Lancer la partie" reste actif.
 - **Inviter des amis** : code de la salle (réel, depuis l'URL, centré dans le panneau) et lien d'invitation construit en
   `${origin}/join?code={roomCode}` — compatible avec le pré-remplissage déjà géré par `/join`.
   Copie via `copy-button.tsx`.
@@ -70,7 +75,7 @@ places), voir `rejoindre-salle.md`.
 - `src/components/custom/lobby/lobby-players-panel.tsx` : liste des joueurs (props `LobbyPlayer[]`,
   réutilisée par D-5 et D-6) + places vides. Le type `LobbyPlayer` et la construction de la liste (`waitingRoomPlayers`) sont dans `src/lib/lobby/waiting-room.ts`.
 - `src/components/custom/lobby/lobby-game-mode-panel.tsx`, `lobby-sound-pack-panel.tsx` : sélecteurs
-  interactifs (vue hôte), état local.
+  interactifs (vue hôte).
 - `src/components/custom/lobby/lobby-invite-panel.tsx` : code + lien copiables, réutilise `CopyButton`
   (qui accepte maintenant un `className` pour s'adapter en `flex-1`).
 - `src/lib/ws/protocol.ts` : type `players_updated` ajouté au protocole partagé avec le repo back.
