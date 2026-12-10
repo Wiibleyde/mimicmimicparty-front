@@ -1,3 +1,4 @@
+import PackCover from "@/components/custom/pack-cover";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAudioPlayer } from "@/hooks/audio/use-audio-player";
@@ -36,20 +37,7 @@ const LobbySoundPackCard = ({ pack, selected, disabled, onToggle }: LobbySoundPa
                 onClick={onToggle}
                 className="flex min-w-0 flex-1 items-center gap-3 rounded-base text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 disabled:cursor-not-allowed"
             >
-                {pack.coverUrl ? (
-                    <img
-                        src={apiUrl(pack.coverUrl)}
-                        alt=""
-                        className="size-14 shrink-0 rounded-base border-2 border-border object-cover"
-                    />
-                ) : (
-                    <div
-                        aria-hidden="true"
-                        className="flex size-14 shrink-0 items-center justify-center rounded-base border-2 border-border bg-chart-2 font-grotesque text-2xl font-bold"
-                    >
-                        {pack.name.trim().charAt(0).toUpperCase() || "?"}
-                    </div>
-                )}
+                <PackCover name={pack.name} coverUrl={pack.coverUrl} />
                 <span className="flex min-w-0 flex-col gap-1">
                     <span className="flex items-center gap-2">
                         <span className="truncate font-grotesque text-xl font-bold text-foreground">
