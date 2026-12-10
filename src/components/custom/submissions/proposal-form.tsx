@@ -1,6 +1,7 @@
 import AudioPlayer from "@/components/custom/audio-player";
 import FormErrorBanner from "@/components/custom/form-error-banner";
 import SoundDropzone from "@/components/custom/sound-dropzone";
+import TextField from "@/components/custom/text-field";
 import { Button } from "@/components/ui/button";
 import { useObjectUrl } from "@/hooks/audio/use-object-url";
 import { useProposalForm } from "@/hooks/submissions/use-proposal-form";
@@ -9,7 +10,6 @@ import {
     SUBMISSION_CATEGORY_MAX_LENGTH,
     SUBMISSION_NAME_MAX_LENGTH,
 } from "@/lib/submissions/submission-limits";
-import ProposalField from "./proposal-field";
 
 const ProposalForm = () => {
     const form = useProposalForm();
@@ -19,20 +19,20 @@ const ProposalForm = () => {
         <form onSubmit={form.submit} className="flex flex-col gap-4">
             <SoundDropzone file={form.file} onFile={form.chooseFile} />
             {previewUrl && <AudioPlayer src={previewUrl} label="Aperçu du son proposé" />}
-            <ProposalField
+            <TextField
                 label="Nom du son"
                 value={form.name}
                 onChange={form.setName}
                 maxLength={SUBMISSION_NAME_MAX_LENGTH}
                 required
             />
-            <ProposalField
+            <TextField
                 label="Catégorie (facultatif)"
                 value={form.category}
                 onChange={form.setCategory}
                 maxLength={SUBMISSION_CATEGORY_MAX_LENGTH}
             />
-            <ProposalField
+            <TextField
                 label="Lien ou origine (facultatif)"
                 value={form.source}
                 onChange={form.setSource}

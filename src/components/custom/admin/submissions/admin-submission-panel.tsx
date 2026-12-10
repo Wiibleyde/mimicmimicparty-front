@@ -5,8 +5,8 @@ import {
     adminFormPanelClassName,
     adminLabelClassName,
 } from "@/components/custom/admin/admin-styles";
-import AdminTextField from "@/components/custom/admin/admin-text-field";
 import SubmissionStatusBadge from "@/components/custom/submissions/submission-status-badge";
+import TextField from "@/components/custom/text-field";
 import { Button } from "@/components/ui/button";
 import { useSubmissionPanelActions } from "@/hooks/admin/use-submission-panel-actions";
 import {
@@ -67,18 +67,21 @@ const AdminSubmissionPanel = ({ submission, decidable }: AdminSubmissionPanelPro
             )}
             {decidable && submission.status === "PENDING" && (
                 <>
-                    <AdminTextField
+                    <TextField
+                        labelClassName={adminLabelClassName}
                         label="Nom"
                         {...field("name")}
                         maxLength={SUBMISSION_NAME_MAX_LENGTH}
                         required
                     />
-                    <AdminTextField
+                    <TextField
+                        labelClassName={adminLabelClassName}
                         label="Alias"
                         {...field("aliases")}
                         placeholder="Séparés par des virgules"
                     />
-                    <AdminTextField
+                    <TextField
+                        labelClassName={adminLabelClassName}
                         label="Catégorie"
                         {...field("category")}
                         maxLength={SUBMISSION_CATEGORY_MAX_LENGTH}
