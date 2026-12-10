@@ -10,7 +10,6 @@ import { canAccessAdmin } from "@/lib/admin/admin-access";
 import { paths } from "@/lib/paths";
 import { cn } from "@/lib/utils";
 import AdminLogo from "./admin-logo";
-import AdminRolePicker from "./admin-role-picker";
 
 const AdminLoginPage = () => {
     const { account, loading } = useAuth();
@@ -36,7 +35,6 @@ const AdminLoginPage = () => {
                 >
                     {form.errors.banner && <AuthFormBanner message={form.errors.banner} />}
                     <EmailPasswordFields {...form} />
-                    <AdminRolePicker value={form.role} onChange={form.setRole} />
                     <Button type="submit" size="lg" className="w-full" disabled={form.pending}>
                         Se connecter
                     </Button>

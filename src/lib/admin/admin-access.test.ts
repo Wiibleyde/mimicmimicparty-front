@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Account } from "@/lib/api/auth";
 import { FAKE_ACCOUNT } from "@/test/fake-auth";
-import { canAccessAdmin, canSignInAs, roleLabel } from "./admin-access";
+import { canAccessAdmin, roleLabel } from "./admin-access";
 
 const account = (role: Account["role"]): Account => ({ ...FAKE_ACCOUNT, role });
 
@@ -21,17 +21,5 @@ describe("roleLabel", () => {
     it("traduit le rôle en français", () => {
         expect(roleLabel("MODERATOR")).toBe("Modérateur");
         expect(roleLabel("ADMIN")).toBe("Administrateur");
-    });
-});
-
-describe("canSignInAs", () => {
-    it("laisse un administrateur choisir n'importe quel rôle", () => {
-        expect(canSignInAs(account("ADMIN"), "MODERATOR")).toBe(true);
-        expect(canSignInAs(account("ADMIN"), "ADMIN")).toBe(true);
-    });
-
-    it("refuse à un modérateur le rôle administrateur", () => {
-        expect(canSignInAs(account("MODERATOR"), "MODERATOR")).toBe(true);
-        expect(canSignInAs(account("MODERATOR"), "ADMIN")).toBe(false);
     });
 });

@@ -46,15 +46,6 @@ describe("AdminLoginPage", () => {
         expect(navigate).not.toHaveBeenCalled();
     });
 
-    it("refuse un modérateur qui choisit le rôle administrateur", async () => {
-        const { logout } = renderPage("MODERATOR");
-        await userEvent.click(screen.getByRole("button", { name: "Administrateur" }));
-        await submit();
-        expect(await screen.findByRole("alert")).toBeTruthy();
-        expect(logout).toHaveBeenCalled();
-        expect(navigate).not.toHaveBeenCalled();
-    });
-
     it("garde le message d'accès refusé si la déconnexion échoue", async () => {
         const logout = vi.fn().mockRejectedValue(new Error("réseau"));
         const login = vi.fn(async () => ({ ...FAKE_ACCOUNT, role: "PLAYER" as const }));
