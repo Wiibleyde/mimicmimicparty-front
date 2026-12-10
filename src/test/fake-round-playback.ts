@@ -7,10 +7,19 @@ export const round = {
     soundId: "s1",
     soundUrl: "/sounds/s1/playback.mp3",
     startAt: 10_000,
+    rule: "double" as const,
 };
 
+const FAKE_SAMPLE_RATE = 8_000;
+
 export function fakeAudioBuffer(duration: number, samples = new Float32Array([1, -1, 0.5, -0.5])) {
-    return { duration, getChannelData: () => samples } as unknown as AudioBuffer;
+    return {
+        duration,
+        numberOfChannels: 1,
+        length: samples.length,
+        sampleRate: FAKE_SAMPLE_RATE,
+        getChannelData: () => samples,
+    } as unknown as AudioBuffer;
 }
 
 export function fakeAudioContext() {
@@ -26,6 +35,16 @@ export function fakeAudioContext() {
         outputLatency: 0,
         destination: {} as AudioDestinationNode,
         createBufferSource: vi.fn(() => source),
+        createBuffer: vi.fn((channels: number, length: number, sampleRate: number) => {
+            const data = Array.from({ length: channels }, () => new Float32Array(length));
+            return {
+                numberOfChannels: channels,
+                length,
+                sampleRate,
+                duration: length / sampleRate,
+                getChannelData: (channel: number) => data[channel],
+            } as unknown as AudioBuffer;
+        }),
         resume: vi.fn(() => Promise.resolve()),
     };
     return { ...audioContext, source };

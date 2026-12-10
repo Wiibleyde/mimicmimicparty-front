@@ -26,6 +26,10 @@ export const winningIndex = (angle: number, count: number) => {
     return Math.floor(normalized / (FULL_TURN / count)) % count;
 };
 
+/** Angle qui amène le milieu de la case `index` sous le pointeur, après `turns` tours complets. */
+export const targetAngle = (index: number, count: number, turns: number) =>
+    turns * FULL_TURN + FULL_TURN - (index + 0.5) * (FULL_TURN / count);
+
 /** Évite que la dernière case ait la même couleur que la première quand la palette boucle. */
 export const sliceColor = (colors: string[], index: number, count: number) => {
     const wraps = index === count - 1 && index % colors.length === 0;

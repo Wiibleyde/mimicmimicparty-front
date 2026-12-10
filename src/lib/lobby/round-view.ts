@@ -2,6 +2,7 @@ import type { PhaseChange, PhaseRound } from "@/lib/ws/protocol";
 
 const NON_INTERMISSION_PHASES: PhaseChange["phase"][] = [
     "lobby",
+    "wheel",
     "loading",
     "listening",
     "imitating",
@@ -11,6 +12,7 @@ export const imitatingRoundId = (game: PhaseChange | null) =>
     game?.phase === "imitating" ? game.round?.id : undefined;
 
 export type RoundView = {
+    preloadRound: PhaseRound | null;
     loadingRound: PhaseRound | null;
     listeningRound: PhaseRound | null;
     revealRound: PhaseRound | null;
@@ -32,6 +34,7 @@ export function deriveRoundView(game: PhaseChange | null, selfId: string): Round
             revealRound.revealOrder.indexOf(revealRound.revealedPlayerId ?? "") + 1
         ];
     return {
+        preloadRound: game?.phase === "wheel" ? game.round : loadingRound,
         loadingRound,
         listeningRound,
         revealRound,

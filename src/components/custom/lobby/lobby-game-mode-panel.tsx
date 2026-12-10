@@ -7,7 +7,7 @@ const GAME_MODES = [
     {
         id: "classic",
         label: "Classique",
-        description: "Une roue à chaque fin de manche : points, multiplicateurs et un sabotage.",
+        description: "Une roue avant chaque manche : des points, un multiplicateur ou un sabotage.",
         meta: "2 à 8 joueurs",
         disabled: false,
     },

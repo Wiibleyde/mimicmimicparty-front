@@ -1,5 +1,6 @@
 import type { SoundFeatures } from "@/lib/ws/protocol";
-import { requestAdmin } from "./admin-request";
+import { jsonRequest, requestAdmin } from "./admin-request";
+import { fetchAllPages } from "./fetch-all-pages";
 
 export type AdminSound = {
     id: string;
@@ -39,6 +40,8 @@ export type SoundUpload = {
 
 export type SoundPatch = Partial<Pick<AdminSound, "name" | "aliases" | "category" | "active">>;
 
+const CATALOGUE_PAGE_SIZE = 100;
+
 export function listAdminSounds({ page, packId, category, active }: SoundQuery) {
     const params = new URLSearchParams({ page: String(page) });
     if (packId) params.set("packId", packId);
@@ -47,10 +50,10 @@ export function listAdminSounds({ page, packId, category, active }: SoundQuery) 
     return requestAdmin<SoundPage>(`/admin/sounds?${params}`);
 }
 
-export async function listAdminPacks(): Promise<AdminPackRef[]> {
-    const { packs } = await requestAdmin<{ packs: AdminPackRef[] }>("/admin/packs");
-    return packs.map(({ id, name }) => ({ id, name }));
-}
+export const listAllAdminSounds = (): Promise<AdminSound[]> =>
+    fetchAllPages((page) =>
+        requestAdmin<SoundPage>(`/admin/sounds?page=${page}&pageSize=${CATALOGUE_PAGE_SIZE}`),
+    );
 
 export function regenerateAdminSoundFeatures(soundId: string) {
     return requestAdmin<AdminSound>(`/admin/sounds/${soundId}/features/regenerate`, {
@@ -75,9 +78,5 @@ export function uploadAdminSound({ file, name, aliases, category }: SoundUpload)
 }
 
 export function updateAdminSound(soundId: string, patch: SoundPatch) {
-    return requestAdmin<AdminSound>(`/admin/sounds/${soundId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(patch),
-    });
+    return requestAdmin<AdminSound>(`/admin/sounds/${soundId}`, jsonRequest("PATCH", patch));
 }

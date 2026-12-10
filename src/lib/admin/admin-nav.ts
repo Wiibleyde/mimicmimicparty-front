@@ -10,7 +10,9 @@ type AdminNavItem = {
 const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
     { label: "Tableau de bord", to: paths.admin },
     { label: "Sons", to: paths.adminSounds, adminOnly: true },
+    { label: "Packs", to: paths.adminPacks, adminOnly: true },
     { label: "Propositions", to: paths.adminSubmissions },
+    { label: "Signalements", to: paths.adminReports },
 ];
 
 export const adminNavItems = (role: Account["role"]) =>

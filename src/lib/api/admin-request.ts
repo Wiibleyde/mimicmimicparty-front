@@ -26,3 +26,11 @@ export async function requestAdmin<T>(path: string, init?: RequestInit): Promise
     }
     return body as T;
 }
+
+export function jsonRequest(method: string, payload: unknown): RequestInit {
+    return {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+    };
+}
