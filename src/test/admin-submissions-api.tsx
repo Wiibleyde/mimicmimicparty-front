@@ -4,7 +4,7 @@ import { vi } from "vitest";
 import AdminSubmissionsPage from "@/components/custom/admin/submissions/admin-submissions-page";
 import type { AdminSubmission } from "@/lib/api/admin-submissions";
 
-export const submission = (id: string, name: string, createdAt: string): AdminSubmission => ({
+const submission = (id: string, name: string, createdAt: string): AdminSubmission => ({
     id,
     authorId: "author",
     name,
@@ -36,7 +36,7 @@ export const mockSubmissionsApi = (calls: Call[] = [], override: Override = () =
         calls.push(call);
         const overridden = override(call);
         if (overridden) return overridden;
-        if (url.endsWith("/audio")) return new Response(new Blob(["audio"]));
+        if (url.endsWith("/audio")) return new Response("audio");
         if (method === "POST") return Response.json(SUBMISSIONS[0]);
         return Response.json({
             items: SUBMISSIONS,

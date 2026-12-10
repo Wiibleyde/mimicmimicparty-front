@@ -4,6 +4,7 @@ import AdminPager from "@/components/custom/admin/admin-pager";
 import PageTitle from "@/components/custom/page-title";
 import { useAdminSubmissions } from "@/hooks/admin/use-admin-submissions";
 import { usePageClamp } from "@/hooks/admin/use-page-clamp";
+import { useSubmissionRuns } from "@/hooks/admin/use-submission-runs";
 import {
     DEFAULT_SUBMISSION_FILTER,
     type SubmissionFilter,
@@ -11,6 +12,7 @@ import {
     sortSubmissions,
     submissionQuery,
 } from "@/lib/admin/submission-filter";
+import type { AdminSubmission } from "@/lib/api/admin-submissions";
 import AdminSubmissionFilters from "./admin-submission-filters";
 import AdminSubmissionPanel from "./admin-submission-panel";
 import AdminSubmissionsTable from "./admin-submissions-table";
@@ -22,9 +24,12 @@ const AdminSubmissionsPage = () => {
     const { page, pending, refreshing, error } = useAdminSubmissions(
         submissionQuery(filter, pageNumber),
     );
-    const [selectedId, setSelectedId] = useState<string | null>(null);
+    const [chosen, setChosen] = useState<AdminSubmission | null>(null);
     const submissions = sortSubmissions(page?.items ?? [], order);
-    const selected = submissions.find((submission) => submission.id === selectedId) ?? null;
+    const { latest } = useSubmissionRuns(chosen?.id ?? "");
+    const failedAfterLeaving = latest?.status === "error" ? chosen : null;
+    const selected =
+        submissions.find((submission) => submission.id === chosen?.id) ?? failedAfterLeaving;
 
     usePageClamp(page, setPageNumber);
 
@@ -49,8 +54,12 @@ const AdminSubmissionsPage = () => {
                 table={
                     <AdminSubmissionsTable
                         submissions={submissions}
-                        selectedId={selectedId}
-                        onSelect={setSelectedId}
+                        selectedId={selected?.id ?? null}
+                        onSelect={(id) =>
+                            setChosen(
+                                submissions.find((submission) => submission.id === id) ?? null,
+                            )
+                        }
                     />
                 }
                 pager={

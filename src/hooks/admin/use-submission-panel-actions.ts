@@ -1,12 +1,12 @@
-import { useMutation, useMutationState, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
     acceptAdminSubmission,
     declineAdminSubmission,
     type SubmissionAcceptance,
     type SubmissionDecision,
 } from "@/lib/api/admin-submissions";
+import { SUBMISSION_MUTATION, useSubmissionRuns } from "./use-submission-runs";
 
-const SUBMISSION_MUTATION = "admin-submission";
 const SUBMISSIONS_KEY = "admin-submissions";
 const SOUNDS_KEY = "admin-sounds";
 
@@ -31,19 +31,7 @@ export function useSubmissionPanelActions(submissionId: string) {
         onSettled: settled,
     });
 
-    const runs = useMutationState({
-        filters: { mutationKey: [SUBMISSION_MUTATION, submissionId] },
-        select: (mutation) => ({
-            action: mutation.options.mutationKey?.[2],
-            status: mutation.state.status,
-            error: mutation.state.error,
-            submittedAt: mutation.state.submittedAt,
-        }),
-    });
-    const latest = runs.reduce<(typeof runs)[number] | null>(
-        (last, run) => (last && last.submittedAt > run.submittedAt ? last : run),
-        null,
-    );
+    const { runs, latest } = useSubmissionRuns(submissionId);
 
     return {
         busy: runs.some((run) => run.status === "pending"),

@@ -1,12 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-    type Call,
-    mockSubmissionsApi,
-    renderSubmissionsPage,
-    SUBMISSIONS,
-} from "@/test/admin-submissions-api";
+import { type Call, mockSubmissionsApi, renderSubmissionsPage } from "@/test/admin-submissions-api";
 
 const rowNames = () =>
     screen
@@ -126,6 +121,27 @@ describe("AdminSubmissionsPage", () => {
         await userEvent.click(screen.getByRole("button", { name: "Accepter" }));
         expect((await screen.findByRole("alert")).textContent).toBe("Déjà traitée");
         await waitFor(() => expect(lists().length).toBeGreaterThan(before));
-        expect(SUBMISSIONS).toHaveLength(2);
+    });
+
+    it("garde le panneau et l'erreur quand la liste rechargée ne contient plus la proposition", async () => {
+        let reloaded = false;
+        mockSubmissionsApi([], ({ method, url }) => {
+            if (method === "POST") {
+                reloaded = true;
+                return Promise.resolve(
+                    Response.json(
+                        { error: { code: "ALREADY_REVIEWED", message: "Déjà traitée" } },
+                        { status: 409 },
+                    ),
+                );
+            }
+            return reloaded && !url.endsWith("/audio")
+                ? Promise.resolve(Response.json({ items: [], total: 0, page: 1, pageSize: 20 }))
+                : undefined;
+        });
+        renderSubmissionsPage();
+        await userEvent.click(await screen.findByRole("button", { name: "Chèvre" }));
+        await userEvent.click(screen.getByRole("button", { name: "Accepter" }));
+        expect((await screen.findByRole("alert")).textContent).toBe("Déjà traitée");
     });
 });
