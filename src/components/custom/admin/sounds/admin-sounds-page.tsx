@@ -1,19 +1,30 @@
 import { useState } from "react";
+import AdminPager from "@/components/custom/admin/admin-pager";
 import PageTitle from "@/components/custom/page-title";
 import { Button } from "@/components/ui/button";
-import { useAdminSounds } from "@/hooks/admin/use-admin-sounds";
-import { filterSounds, type SoundFilter } from "@/lib/admin/sound-filter";
+import { useAdminPacks, useAdminSounds } from "@/hooks/admin/use-admin-sounds";
+import { NO_FILTERS, type SoundFilters, soundQuery } from "@/lib/admin/sound-filter";
 import AdminSoundFilters from "./admin-sound-filters";
 import AdminSoundPanel from "./admin-sound-panel";
 import AdminSoundUploadDialog from "./admin-sound-upload-dialog";
 import AdminSoundsTable from "./admin-sounds-table";
 
 const AdminSoundsPage = () => {
-    const { sounds, pending, error, upload, update } = useAdminSounds();
-    const [filter, setFilter] = useState<SoundFilter>("all");
+    const [filters, setFilters] = useState<SoundFilters>(NO_FILTERS);
+    const [pageNumber, setPageNumber] = useState(1);
+    const { page, pending, error, upload, update, regenerate } = useAdminSounds(
+        soundQuery(filters, pageNumber),
+    );
+    const packs = useAdminPacks();
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [uploading, setUploading] = useState(false);
+    const sounds = page?.items ?? [];
     const selected = sounds.find((sound) => sound.id === selectedId) ?? null;
+
+    const changeFilters = (next: SoundFilters) => {
+        setFilters(next);
+        setPageNumber(1);
+    };
 
     return (
         <>
@@ -21,7 +32,12 @@ const AdminSoundsPage = () => {
                 <PageTitle>Bibliothèque de sons</PageTitle>
                 <Button onClick={() => setUploading(true)}>+ Ajouter un son</Button>
             </div>
-            <AdminSoundFilters sounds={sounds} value={filter} onChange={setFilter} />
+            <AdminSoundFilters
+                value={filters}
+                categories={page?.categories ?? []}
+                packs={packs.data ?? []}
+                onChange={changeFilters}
+            />
             {error && (
                 <p role="alert" className="text-sm text-red-600">
                     {error.message}
@@ -31,16 +47,29 @@ const AdminSoundsPage = () => {
                 <p className="text-muted-foreground">Chargement...</p>
             ) : (
                 <div className="flex flex-col items-start gap-6 xl:flex-row">
-                    <div className="w-full min-w-0 flex-1">
+                    <div className="flex w-full min-w-0 flex-1 flex-col gap-3">
                         <AdminSoundsTable
-                            sounds={filterSounds(sounds, filter)}
+                            sounds={sounds}
                             selectedId={selectedId}
                             onSelect={setSelectedId}
                         />
+                        {page && (
+                            <AdminPager
+                                page={page.page}
+                                pageSize={page.pageSize}
+                                total={page.total}
+                                onChange={setPageNumber}
+                            />
+                        )}
                     </div>
                     {selected && (
                         <div className="w-full xl:w-80 xl:shrink-0">
-                            <AdminSoundPanel key={selected.id} sound={selected} update={update} />
+                            <AdminSoundPanel
+                                key={selected.id}
+                                sound={selected}
+                                update={update}
+                                regenerate={regenerate}
+                            />
                         </div>
                     )}
                 </div>

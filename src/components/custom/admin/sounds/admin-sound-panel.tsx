@@ -12,9 +12,10 @@ import AdminSoundPreview from "./admin-sound-preview";
 type AdminSoundPanelProps = {
     sound: AdminSound;
     update: ReturnType<typeof useAdminSounds>["update"];
+    regenerate: ReturnType<typeof useAdminSounds>["regenerate"];
 };
 
-const AdminSoundPanel = ({ sound, update }: AdminSoundPanelProps) => {
+const AdminSoundPanel = ({ sound, update, regenerate }: AdminSoundPanelProps) => {
     const ids = { name: useId(), aliases: useId(), category: useId() };
     const [values, setValues] = useState(() => soundFormValues(sound));
     const patch = soundPatch(sound, values);
@@ -50,11 +51,21 @@ const AdminSoundPanel = ({ sound, update }: AdminSoundPanelProps) => {
                 Catégorie
             </Label>
             <Input {...field("category")} />
-            {update.isError && (
+            <p className={adminLabelClassName}>Packs</p>
+            <p className="text-sm">{sound.packs.map((pack) => pack.name).join(", ") || "Aucun"}</p>
+            {(update.isError || regenerate.isError) && (
                 <p role="alert" className="text-sm text-red-600">
-                    {update.error.message}
+                    {update.error?.message ?? regenerate.error?.message}
                 </p>
             )}
+            <Button
+                type="button"
+                variant="neutral"
+                disabled={regenerate.isPending}
+                onClick={() => regenerate.mutate(sound.id)}
+            >
+                {regenerate.isPending ? "Analyse en cours..." : "Régénérer les features"}
+            </Button>
             <div className="flex gap-2">
                 <Button
                     type="button"

@@ -1,26 +1,47 @@
+import AdminSelect from "@/components/custom/admin/admin-select";
 import { Button } from "@/components/ui/button";
-import { filterLabel, SOUND_FILTERS, type SoundFilter } from "@/lib/admin/sound-filter";
-import type { AdminSound } from "@/lib/api/admin-sounds";
+import {
+    SOUND_STATES,
+    type SoundFilters,
+    type SoundState,
+    STATE_LABELS,
+} from "@/lib/admin/sound-filter";
+import type { AdminPackRef } from "@/lib/api/admin-sounds";
 
 type AdminSoundFiltersProps = {
-    sounds: readonly AdminSound[];
-    value: SoundFilter;
-    onChange: (filter: SoundFilter) => void;
+    value: SoundFilters;
+    categories: readonly string[];
+    packs: readonly AdminPackRef[];
+    onChange: (filters: SoundFilters) => void;
 };
 
-const AdminSoundFilters = ({ sounds, value, onChange }: AdminSoundFiltersProps) => (
-    <fieldset aria-label="Filtrer les sons" className="flex flex-wrap gap-2">
-        {SOUND_FILTERS.map((filter) => (
+const AdminSoundFilters = ({ value, categories, packs, onChange }: AdminSoundFiltersProps) => (
+    <fieldset aria-label="Filtrer les sons" className="flex flex-wrap items-center gap-2">
+        {SOUND_STATES.map((state: SoundState) => (
             <Button
-                key={filter}
+                key={state}
                 size="xs"
-                variant={filter === value ? "default" : "neutral"}
-                aria-pressed={filter === value}
-                onClick={() => onChange(filter)}
+                variant={state === value.state ? "default" : "neutral"}
+                aria-pressed={state === value.state}
+                onClick={() => onChange({ ...value, state })}
             >
-                {filterLabel(filter, sounds)}
+                {STATE_LABELS[state]}
             </Button>
         ))}
+        <AdminSelect
+            label="Catégorie"
+            allLabel="Toutes"
+            value={value.category}
+            options={categories.map((category) => ({ value: category, label: category }))}
+            onChange={(category) => onChange({ ...value, category })}
+        />
+        <AdminSelect
+            label="Pack"
+            allLabel="Tous"
+            value={value.packId}
+            options={packs.map(({ id, name }) => ({ value: id, label: name }))}
+            onChange={(packId) => onChange({ ...value, packId })}
+        />
     </fieldset>
 );
 

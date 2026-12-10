@@ -13,21 +13,38 @@ const sound = (id: string, name: string, active: boolean): AdminSound => ({
     durationMs: 3200,
     featuresVersion: 1,
     active,
+    packs: [{ id: "p1", name: "Bureau" }],
     playbackUrl: `/sounds/${id}/playback.mp3`,
 });
 
 const SOUNDS = [sound("1", "Chèvre", true), sound("2", "Klaxon", false)];
 
-const mockApi = (patches: unknown[] = []) =>
+const PACKS = { packs: [{ id: "p1", name: "Bureau", published: true }] };
+
+const soundsPage = (items: AdminSound[], page = 1, total = items.length) => ({
+    items,
+    total,
+    page,
+    pageSize: 20,
+    categories: ["animaux"],
+});
+
+const mockApi = (patches: unknown[] = [], requests: string[] = []) =>
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+        const url = String(input);
+        requests.push(`${init?.method ?? "GET"} ${url}`);
         if (init?.method === "PATCH") {
             patches.push(JSON.parse(String(init.body)));
             return Response.json(SOUNDS[0]);
         }
-        if (String(input).endsWith("/features")) {
+        if (init?.method === "POST") return Response.json(SOUNDS[0]);
+        if (url.includes("/features")) {
             return Response.json({ error: { code: "SOUND_NOT_FOUND" } }, { status: 404 });
         }
-        return Response.json({ sounds: SOUNDS });
+        if (url.includes("/admin/packs")) return Response.json(PACKS);
+        if (url.includes("active=false")) return Response.json(soundsPage([SOUNDS[1]]));
+        if (url.includes("page=2")) return Response.json(soundsPage([SOUNDS[1]], 2, 21));
+        return Response.json(soundsPage(SOUNDS, 1, url.includes("page=1") ? 21 : 2));
     });
 
 const renderPage = () =>
@@ -40,13 +57,55 @@ const renderPage = () =>
 describe("AdminSoundsPage", () => {
     afterEach(() => vi.restoreAllMocks());
 
-    it("liste les sons et filtre les désactivés", async () => {
-        mockApi();
+    it("liste les sons, leur pack, et filtre les désactivés côté serveur", async () => {
+        const requests: string[] = [];
+        mockApi([], requests);
         renderPage();
         expect(await screen.findByText("Chèvre")).toBeTruthy();
-        await userEvent.click(screen.getByRole("button", { name: "Désactivés · 1" }));
+        await userEvent.click(screen.getByRole("button", { name: "Désactivés" }));
+        expect(await screen.findByText("Klaxon")).toBeTruthy();
         expect(screen.queryByText("Chèvre")).toBeNull();
-        expect(screen.getByText("Klaxon")).toBeTruthy();
+        expect(requests.some((request) => request.includes("active=false"))).toBe(true);
+    });
+
+    it("filtre par pack et par catégorie", async () => {
+        const requests: string[] = [];
+        mockApi([], requests);
+        renderPage();
+        await screen.findByText("Chèvre");
+        await userEvent.selectOptions(await screen.findByLabelText("Pack"), "p1");
+        await userEvent.selectOptions(screen.getByLabelText("Catégorie"), "animaux");
+        await waitFor(() =>
+            expect(
+                requests.some(
+                    (request) =>
+                        request.includes("packId=p1") && request.includes("category=animaux"),
+                ),
+            ).toBe(true),
+        );
+    });
+
+    it("change de page", async () => {
+        const requests: string[] = [];
+        mockApi([], requests);
+        renderPage();
+        await screen.findByText("Chèvre");
+        await userEvent.click(screen.getByRole("button", { name: "Suivant" }));
+        expect(await screen.findByText("Page 2 / 2")).toBeTruthy();
+        expect(requests.some((request) => request.includes("page=2"))).toBe(true);
+    });
+
+    it("régénère les features du son sélectionné", async () => {
+        const requests: string[] = [];
+        mockApi([], requests);
+        renderPage();
+        await userEvent.click(await screen.findByRole("button", { name: "Chèvre" }));
+        await userEvent.click(screen.getByRole("button", { name: "Régénérer les features" }));
+        await waitFor(() =>
+            expect(requests).toContain(
+                "POST http://localhost:3000/admin/sounds/1/features/regenerate",
+            ),
+        );
     });
 
     it("envoie seulement les champs modifiés à l'enregistrement", async () => {
