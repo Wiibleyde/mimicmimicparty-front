@@ -69,5 +69,8 @@ export function useLobbyRound({ game, readyProgress, selfId, connection }: Lobby
         roundProgress,
         intermissionSecondsLeft,
         imitatingMaxSeconds: imitatingMaxSeconds(roundSoundSeconds, imitatingDeadlineSeconds),
+        onNext: () => send({ type: "next" }),
+        onRevealPlayer: (playerId: string) =>
+            send({ type: "reveal_player", payload: { playerId } }),
     };
 }
