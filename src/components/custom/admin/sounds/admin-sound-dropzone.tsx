@@ -1,4 +1,5 @@
 import { type DragEvent, useId, useState } from "react";
+import { Label } from "@/components/ui/label";
 import { SOUND_FILE_ACCEPT } from "@/lib/admin/sound-upload";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +19,7 @@ const AdminSoundDropzone = ({ file, onFile }: AdminSoundDropzoneProps) => {
     };
 
     return (
-        <label
+        <Label
             htmlFor={inputId}
             onDragOver={(event) => {
                 event.preventDefault();
@@ -47,7 +48,7 @@ const AdminSoundDropzone = ({ file, onFile }: AdminSoundDropzoneProps) => {
                     if (chosen) onFile(chosen);
                 }}
             />
-        </label>
+        </Label>
     );
 };
 
