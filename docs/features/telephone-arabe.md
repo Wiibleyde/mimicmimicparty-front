@@ -4,10 +4,10 @@ Mode de jeu où chaque joueur imite l'imitation du joueur précédent, puis où 
 
 ## Choix du mode dans le lobby (SCRUM-133)
 
-- `lobby-game-mode-panel.tsx` (hôte) propose « Classique » et « Téléphone arabe » ; Chaos et Entraînement restent désactivés avec le badge « Bientôt ». Le catalogue des cartes (libellé, description, nombre de joueurs) est dans `src/lib/lobby/game-modes.ts`.
+- `lobby-game-mode-panel.tsx` (hôte) propose « Classique » et « Téléphone arabe » ; « Son mystère » et « Vote du public » restent désactivés avec le badge « Bientôt ». Le catalogue des cartes (libellé, description, nombre de joueurs) est dans `src/lib/lobby/game-modes.ts`.
 - Le mode vit dans `useLobbyMode` (`src/hooks/lobby/use-lobby-mode.ts`) : un clic envoie `update_settings { mode }` (sans `packIds`, qui ne change pas), et chaque `settings_updated` (aussi reçu à la connexion et à la reconnexion) remplace le mode affiché. `useLobbyPacks` n'envoie de son côté que `{ packIds }`.
 - Les invités voient le mode choisi dans `lobby-game-mode-summary.tsx`.
-- Choisir un mode remet le nombre de manches à celui du mode (`MODE_DEFAULT_ROUNDS` : 3 en classique, 2 en Téléphone arabe, comme `rounds` des modes du back).
+- Choisir un mode remet le nombre de manches à celui du mode (`modeDefaultRounds` : 3 en classique, 2 en Téléphone arabe, comme `rounds` des modes du back).
 - « Lancer la partie » reste grisé en Téléphone arabe sous 3 joueurs, avec l'explication sous le bouton (`modeStartBlocker`). Si le serveur refuse quand même (`NOT_ENOUGH_PLAYERS`, salle vidée entre-temps), le bandeau d'erreur affiche « Il faut au moins 3 joueurs pour le Téléphone arabe ».
 
 ## Déroulé d'une manche (SCRUM-134, SCRUM-135)

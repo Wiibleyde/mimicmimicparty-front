@@ -24,10 +24,17 @@ par défaut.
   `ROOM_CAPACITY = 8`, cf. `rooms.md`), tant que la salle n'est pas pleine. Si l'hôte quitte, le
   back réassigne automatiquement l'hôte et une modale prévient les joueurs restants (voir
   `hote-parti.md`).
-- **Mode de jeu** : "Classique" ou "Téléphone arabe" (voir [telephone-arabe.md](telephone-arabe.md)) ;
-  Chaos et Entraînement sont affichés désactivés avec un badge "Bientôt". Le choix est un réglage de
-  salle : l'hôte envoie `update_settings { mode }` et tous suivent `settings_updated`
-  (`use-lobby-mode.ts`). Les invités voient le mode choisi dans `lobby-game-mode-summary.tsx`.
+- **Mode de jeu** (SCRUM-151, `lobby-game-mode-panel.tsx`, `use-lobby-mode.ts`) : les modes du
+  protocole (`GameModeId`), décrits dans `src/lib/lobby/game-modes.ts` (libellé, description,
+  nombre de joueurs). "Classique" et "Téléphone arabe" (voir [telephone-arabe.md](telephone-arabe.md))
+  sont jouables ; "Son mystère" et "Vote du public" (`playable: false`, alignés sur `gameModes` du
+  back) sont désactivés avec un badge "Bientôt". Le choix part au back par
+  `update_settings { mode }`, qui le diffuse à toute la salle (`settings_updated`, voir `rooms.md`
+  du back) : un invité le voit aussitôt dans `lobby-game-mode-summary.tsx`, et le mode survit à un
+  rechargement de la page. Choisir un mode remet le nombre de manches à celui du mode
+  (`modeDefaultRounds`). Le panneau est bloqué pendant le lancement. Si le back refuse le choix
+  (`MODE_UNAVAILABLE`, front et back pas à la même version), le panneau revient au mode de la
+  salle et un toast affiche le message du back.
 - **Packs de sons** (`lobby-sound-pack-panel.tsx`, `lobby-sound-pack-card.tsx`, `use-lobby-packs.ts`) :
   liste des packs publiés (`GET /packs`) avec visuel (`coverUrl`), nombre de sons et bouton
   d'aperçu audio (`previewUrl`, lu par `useAudioPlayer`). Multi-sélection plafonnée à
