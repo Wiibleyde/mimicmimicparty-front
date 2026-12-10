@@ -26,8 +26,8 @@ export function useLobby(roomCode: string) {
     const room = useLobbyRoom(playerId);
     const hostChange = useHostChangeNotice(room.roomState);
     const game = useLobbyGame();
-    const packs = useLobbyPacks();
-    const actions = useLobbyActions(connection, packs.packIds);
+    const packs = useLobbyPacks(connection.send);
+    const actions = useLobbyActions(connection);
     const favorite = useLobbyFavorite(connection.send);
     const imitation = useImitationSubmitter({
         roomCode,
@@ -58,6 +58,9 @@ export function useLobby(roomCode: string) {
         switch (message.type) {
             case "players_updated":
                 room.applyPlayersUpdated(message.payload);
+                break;
+            case "settings_updated":
+                packs.applySettings(message.payload);
                 break;
             case "player_disconnected":
             case "player_reconnected":

@@ -26,13 +26,14 @@ par défaut.
   `hote-parti.md`).
 - **Mode de jeu** : seul "Classique" est prévu côté back ; Chaos et Entraînement sont affichés
   désactivés avec un badge "Bientôt". Sélection en état local, non persistée.
-- **Packs de sons** (`lobby-sound-pack-panel.tsx`, `use-lobby-packs.ts`) : liste des packs publiés
-  (`GET /packs`) avec leur nombre de sons, multi-sélection. Tous les packs gratuits non vides sont
-  cochés par défaut, les packs payants sont grisés, la sélection est plafonnée à
-  `MAX_GAME_PACKS = 20` (`src/lib/lobby/pack-selection.ts`). Sans pack sélectionné, "Lancer la
-  partie" est désactivé. Si `GET /packs` échoue ou ne renvoie rien, `packIds` n'est pas envoyé et le
-  back tire dans tout le catalogue. Les invités ne voient pas la sélection : le back ne la diffuse
-  pas. Pas de visuel ni d'aperçu audio par pack : l'API publique n'expose ni image ni son d'aperçu.
+- **Packs de sons** (`lobby-sound-pack-panel.tsx`, `lobby-sound-pack-card.tsx`, `use-lobby-packs.ts`) :
+  liste des packs publiés (`GET /packs`) avec visuel (`coverUrl`), nombre de sons et bouton
+  d'aperçu audio (`previewUrl`, lu par `useAudioPlayer`). Multi-sélection plafonnée à
+  `MAX_GAME_PACKS = 20` (`src/lib/lobby/pack-selection.ts`), packs payants ou vides grisés. Chaque
+  clic envoie `update_settings` avec toute la sélection ; la source de vérité est le
+  `settings_updated` diffusé à toute la salle (aussi à la connexion et à la reconnexion). Les
+  invités voient les packs choisis dans `lobby-sound-pack-summary.tsx`. Sans pack coché, le back
+  tire dans tout le catalogue : le panneau l'indique et "Lancer la partie" reste actif.
 - **Inviter des amis** : code de la salle (réel, depuis l'URL, centré dans le panneau) et lien d'invitation construit en
   `${origin}/join?code={roomCode}` — compatible avec le pré-remplissage déjà géré par `/join`.
   Copie via `copy-button.tsx`.
@@ -40,7 +41,7 @@ par défaut.
   à 10, 3 par défaut (`src/lib/lobby/rounds.ts`). Le choix vit dans l'état du hook `src/hooks/lobby/use-lobby-actions.ts` et n'est
   pas persisté ; le sélecteur est désactivé dès que "Lancer la partie" est cliqué. La durée n'est
   plus affichée sur les modes : elle dépend du nombre de manches.
-- **"Lancer la partie"** : envoie `start_game` avec `payload.rounds` (le nombre choisi) et `payload.packIds` (les packs cochés) sur le
+- **"Lancer la partie"** : envoie `start_game` avec `payload.rounds` (le nombre choisi) sur le
   WebSocket, puis tous les joueurs passent sur l'écran de chargement de la manche. Un refus du
   serveur s'affiche dans un bandeau au-dessus du bouton, voir
   [`chargement-manche.md`](https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/features/chargement-manche.md#refus-du-lancement) du dépôt parent. Désactivé tant qu'il n'y a aucun autre joueur dans la salle (minimum 2 joueurs pour lancer), ou tant qu'un

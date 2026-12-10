@@ -1,40 +1,37 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import type { PublicPack } from "@/lib/api/packs";
+import { describe, expect, it, vi } from "vitest";
 import { useLobbyPacks } from "./use-lobby-packs";
 
 const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
 );
 
-const stubPacks = (packs: PublicPack[]) =>
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ packs }) }));
-
-const pack = (id: string, overrides: Partial<PublicPack> = {}): PublicPack => ({
-    id,
-    name: id,
-    accessType: "FREE",
-    soundCount: 3,
-    ...overrides,
-});
-
-afterEach(() => vi.unstubAllGlobals());
-
 describe("useLobbyPacks", () => {
-    it("sends the playable packs by default", async () => {
-        stubPacks([pack("a"), pack("b", { accessType: "SHOP" })]);
-        const { result } = renderHook(() => useLobbyPacks(), { wrapper });
+    it("sends the new selection and keeps it once sent", () => {
+        const send = vi.fn().mockReturnValue(true);
+        const { result } = renderHook(() => useLobbyPacks(send), { wrapper });
 
-        await waitFor(() => expect(result.current.packIds).toEqual(["a"]));
+        act(() => result.current.toggle("a"));
+
+        expect(send).toHaveBeenCalledWith({ type: "update_settings", payload: { packIds: ["a"] } });
+        expect(result.current.selectedIds).toEqual(["a"]);
     });
 
-    it("omits packIds when no pack is playable", async () => {
-        stubPacks([pack("b", { accessType: "SHOP" }), pack("c", { soundCount: 0 })]);
-        const { result } = renderHook(() => useLobbyPacks(), { wrapper });
+    it("keeps the previous selection when the connection is closed", () => {
+        const { result } = renderHook(() => useLobbyPacks(() => false), { wrapper });
 
-        await waitFor(() => expect(result.current.loading).toBe(false));
-        expect(result.current.packIds).toBeUndefined();
+        act(() => result.current.toggle("a"));
+
+        expect(result.current.selectedIds).toEqual([]);
+    });
+
+    it("follows the selection broadcast by the server", () => {
+        const { result } = renderHook(() => useLobbyPacks(() => true), { wrapper });
+
+        act(() => result.current.applySettings({ packIds: ["b", "c"] }));
+
+        expect(result.current.selectedIds).toEqual(["b", "c"]);
     });
 });

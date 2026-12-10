@@ -1,11 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { PublicPack } from "@/lib/api/packs";
+import { publicPack } from "@/test/public-pack";
 import LobbySoundPackPanel from "./lobby-sound-pack-panel";
 
 const PACKS: PublicPack[] = [
-    { id: "a", name: "Animaux", accessType: "FREE", soundCount: 12 },
-    { id: "b", name: "Premium", accessType: "SHOP", soundCount: 5 },
+    publicPack("a", { name: "Animaux", soundCount: 12, coverUrl: "/pack-covers/a.webp" }),
+    publicPack("b", { name: "Premium", accessType: "SHOP", soundCount: 5 }),
 ];
 
 const renderPanel = (props: Partial<Parameters<typeof LobbySoundPackPanel>[0]> = {}) => {
@@ -29,16 +30,34 @@ describe("LobbySoundPackPanel", () => {
 
         expect(screen.getByText("12 sons")).toBeInTheDocument();
         expect(screen.getByText("1 pack sélectionné")).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: /Animaux/ })).toHaveAttribute(
+        expect(screen.getByRole("button", { name: "Animaux" })).toHaveAttribute(
             "aria-pressed",
             "true",
         );
     });
 
+    it("shows the cover and offers a preview", () => {
+        renderPanel();
+
+        expect(
+            screen.getByRole("button", { name: "Écouter l'aperçu de Animaux" }),
+        ).toBeInTheDocument();
+        expect(document.querySelector("img")).toHaveAttribute(
+            "src",
+            expect.stringContaining("/pack-covers/a.webp"),
+        );
+    });
+
+    it("explains that no selection means the whole catalogue", () => {
+        renderPanel({ selectedIds: [] });
+
+        expect(screen.getByText(/Aucun pack coché/)).toBeInTheDocument();
+    });
+
     it("toggles a playable pack", () => {
         const onToggle = renderPanel();
 
-        fireEvent.click(screen.getByRole("button", { name: /Animaux/ }));
+        fireEvent.click(screen.getByRole("button", { name: "Animaux" }));
 
         expect(onToggle).toHaveBeenCalledWith("a");
     });
@@ -46,7 +65,7 @@ describe("LobbySoundPackPanel", () => {
     it("locks shop packs", () => {
         renderPanel();
 
-        expect(screen.getByRole("button", { name: /Premium/ })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Premium" })).toBeDisabled();
         expect(screen.getByText("Payant")).toBeInTheDocument();
     });
 

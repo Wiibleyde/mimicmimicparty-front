@@ -6,6 +6,8 @@ export type PublicPack = {
     name: string;
     accessType: PackAccess;
     soundCount: number;
+    coverUrl: string | null;
+    previewUrl: string;
 };
 
 export async function fetchPublicPacks(): Promise<PublicPack[]> {

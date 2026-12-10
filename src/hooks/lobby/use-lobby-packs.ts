@@ -1,25 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { fetchPublicPacks } from "@/lib/api/packs";
-import { defaultPackSelection, isPackPlayable, togglePack } from "@/lib/lobby/pack-selection";
+import { togglePack } from "@/lib/lobby/pack-selection";
+import type { ClientMessage, RoomSettings } from "@/lib/ws/protocol";
 
-export function useLobbyPacks() {
-    const query = useQuery({
-        queryKey: ["public-packs"],
-        queryFn: fetchPublicPacks,
-        retry: false,
-    });
-    const [chosen, setChosen] = useState<string[] | null>(null);
+export function useLobbyPacks(send: (message: ClientMessage) => boolean) {
+    const query = useQuery({ queryKey: ["public-packs"], queryFn: fetchPublicPacks, retry: false });
+    const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
-    const packs = query.data ?? [];
-    const selectedIds = chosen ?? defaultPackSelection(packs);
+    const toggle = (packId: string) => {
+        const next = togglePack(selectedIds, packId);
+        if (send({ type: "update_settings", payload: { packIds: next } })) setSelectedIds(next);
+    };
 
     return {
-        packs,
+        packs: query.data ?? [],
         loading: query.isPending,
         failed: query.isError,
         selectedIds,
-        toggle: (packId: string) => setChosen(togglePack(selectedIds, packId)),
-        packIds: query.isSuccess && packs.some(isPackPlayable) ? selectedIds : undefined,
+        toggle,
+        applySettings: (settings: RoomSettings) => setSelectedIds(settings.packIds),
     };
 }

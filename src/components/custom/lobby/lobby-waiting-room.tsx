@@ -80,7 +80,10 @@ const LobbyWaitingRoom = ({
                 ) : (
                     <>
                         <LobbyGameModeSummary hostLabel="l'hôte" />
-                        <LobbySoundPackSummary />
+                        <LobbySoundPackSummary
+                            packs={packs.packs}
+                            selectedIds={packs.selectedIds}
+                        />
                     </>
                 )}
             </div>
@@ -93,7 +96,6 @@ const LobbyWaitingRoom = ({
                         otherPlayersCount={otherPlayersCount}
                         notReadyNames={notReadyNames}
                         starting={starting}
-                        noPackSelected={packs.packIds?.length === 0}
                         startError={startError}
                         onStart={onStart}
                     />

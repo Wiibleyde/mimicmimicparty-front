@@ -9,10 +9,7 @@ import { DEFAULT_ROUNDS } from "@/lib/lobby/rounds";
 import type { ErrorCode } from "@/lib/ws/protocol";
 import type { LobbyConnection } from "./lobby-connection";
 
-export function useLobbyActions(
-    { status, send }: Pick<LobbyConnection, "status" | "send">,
-    packIds: string[] | undefined,
-) {
+export function useLobbyActions({ status, send }: Pick<LobbyConnection, "status" | "send">) {
     const [rounds, setRounds] = useState(DEFAULT_ROUNDS);
     const [starting, setStarting] = useState(false);
     const [startError, setStartError] = useState<string | null>(null);
@@ -29,7 +26,7 @@ export function useLobbyActions(
     const startGame = () => {
         setStartError(null);
         unlockAudio();
-        if (send({ type: "start_game", payload: { rounds, packIds } })) {
+        if (send({ type: "start_game", payload: { rounds } })) {
             setStarting(true);
             return;
         }
