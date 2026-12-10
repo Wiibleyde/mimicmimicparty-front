@@ -9,7 +9,8 @@ export type RevealFavorite = {
 const FavoriteButton = ({ chosen, currentChoice, onPick }: RevealFavorite) => (
     <div className="flex flex-col gap-1.5">
         <Button variant={chosen ? "default" : "neutral"} aria-pressed={chosen} onClick={onPick}>
-            {chosen ? "♥ Ton coup de cœur" : "♡ Coup de cœur"}
+            <span aria-hidden="true">{chosen ? "♥" : "♡"}</span>
+            Coup de cœur
         </Button>
         {!chosen && currentChoice && (
             <p className="text-sm text-muted-foreground">

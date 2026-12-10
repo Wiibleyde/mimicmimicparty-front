@@ -90,9 +90,11 @@ describe("RoundRevealScreen favorite", () => {
             />,
         );
 
-        fireEvent.click(screen.getByRole("button", { name: /Coup de cœur/ }));
+        const button = screen.getByRole("button", { name: "Coup de cœur" });
+        fireEvent.click(button);
 
         expect(onPick).toHaveBeenCalledTimes(1);
+        expect(button.getAttribute("aria-pressed")).toBe("false");
         expect(screen.getByText("Ton coup de cœur actuel : Chloé")).toBeTruthy();
     });
 
@@ -106,7 +108,7 @@ describe("RoundRevealScreen favorite", () => {
         );
 
         expect(
-            screen.getByRole("button", { name: /Ton coup de cœur/ }).getAttribute("aria-pressed"),
+            screen.getByRole("button", { name: "Coup de cœur" }).getAttribute("aria-pressed"),
         ).toBe("true");
         expect(screen.queryByText(/actuel/)).toBeNull();
     });

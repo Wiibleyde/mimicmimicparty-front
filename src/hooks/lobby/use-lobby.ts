@@ -67,7 +67,6 @@ export function useLobby(roomCode: string) {
                     imitation.reset();
                 }
                 actions.onPhaseChanged();
-                favorite.onPhaseChanged();
                 if (previousPhase === "finished" && message.payload.phase === "lobby") {
                     resetForNextGame();
                 }

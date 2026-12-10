@@ -198,20 +198,22 @@ test("a player picks a favorite take and sees the favorite of the round", async 
     const ws = await openRevealAsHost(page, received);
     const vote = { type: "favorite", payload: { roundId: "r2", playerId: "p2" } };
 
-    await page.getByRole("button", { name: "♡ Coup de cœur" }).click();
-    await expect(page.getByRole("button", { name: "♥ Ton coup de cœur" })).toHaveAttribute(
-        "aria-pressed",
-        "true",
-    );
+    const favorite = page.getByRole("button", { name: "Coup de cœur" });
+
+    await favorite.click();
+    await expect(favorite).toHaveAttribute("aria-pressed", "true");
     await expect.poll(() => received).toContainEqual(vote);
 
     send(ws, {
         type: "error",
-        payload: { code: "INVALID_FAVORITE", message: "Choisis une prise déjà révélée" },
+        payload: {
+            code: "INVALID_FAVORITE",
+            message: "Le vote n'est ouvert que pendant le reveal",
+        },
     });
-    await expect(page.getByRole("button", { name: "♡ Coup de cœur" })).toBeVisible();
-    await page.getByRole("button", { name: "♡ Coup de cœur" }).click();
-    await expect(page.getByRole("button", { name: "♥ Ton coup de cœur" })).toBeVisible();
+    await expect(favorite).toHaveAttribute("aria-pressed", "false");
+    await favorite.click();
+    await expect(favorite).toHaveAttribute("aria-pressed", "true");
 
     phase(ws, "results", round("r2", 1, { revealOrder: ["p2", "p1"], scores: { p2: 82 } }));
     send(ws, {
@@ -220,4 +222,14 @@ test("a player picks a favorite take and sees the favorite of the round", async 
     });
 
     await expect(page.getByText("Coup de cœur de la manche : Bob (1 vote)")).toBeVisible();
+});
+
+test("the round results show no favorite line when nobody voted", async ({ page }) => {
+    const ws = await openRevealAsHost(page);
+
+    phase(ws, "results", round("r2", 1, { revealOrder: ["p2", "p1"], scores: { p2: 82 } }));
+    send(ws, { type: "favorites", payload: { roundId: "r2", votes: {}, totals: {} } });
+
+    await expect(page.getByText("Prochaine étape dans un instant…")).toBeVisible();
+    await expect(page.getByText(/Coup de cœur/)).toHaveCount(0);
 });

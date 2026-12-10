@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FavoriteResults, PhaseChange, PhaseRound } from "@/lib/ws/protocol";
-import {
-    favoriteOfRound,
-    gameFavoriteSummary,
-    isFavoriteRefusal,
-    roundFavoriteSummary,
-} from "./favorites";
+import { favoriteOfRound, gameFavoriteSummary, roundFavoriteSummary } from "./favorites";
 
 const NAMES: Record<string, string> = { p1: "Alice", p2: "Bob", p3: "Chloé" };
 const nameOf = (playerId: string) => NAMES[playerId] ?? "Un joueur";
@@ -41,10 +36,8 @@ describe("roundFavoriteSummary", () => {
         );
     });
 
-    it("says when nobody voted", () => {
-        expect(roundFavoriteSummary(atResults, results({}), nameOf)).toBe(
-            "Coup de cœur de la manche : aucun vote",
-        );
+    it("says nothing when nobody voted", () => {
+        expect(roundFavoriteSummary(atResults, results({}), nameOf)).toBeNull();
     });
 
     it("ignores the votes of another round or phase", () => {
@@ -62,13 +55,6 @@ describe("gameFavoriteSummary", () => {
 
         expect(gameFavoriteSummary(game, nameOf)).toBe("Coup de cœur du public : Bob (3 votes)");
         expect(gameFavoriteSummary(null, nameOf)).toBeNull();
-    });
-});
-
-describe("isFavoriteRefusal", () => {
-    it("recognizes the refusals of a vote", () => {
-        expect(isFavoriteRefusal("INVALID_FAVORITE")).toBe(true);
-        expect(isFavoriteRefusal("INVALID_PHASE")).toBe(true);
-        expect(isFavoriteRefusal("NOT_HOST")).toBe(false);
+        expect(gameFavoriteSummary({ ...game, totals: {} }, nameOf)).toBeNull();
     });
 });

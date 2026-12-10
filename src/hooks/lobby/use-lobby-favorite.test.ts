@@ -34,10 +34,9 @@ describe("useLobbyFavorite", () => {
         expect(result.current.choice).toBeNull();
     });
 
-    it("goes back to the previous vote when the server refuses the new one", () => {
+    it("shows no vote once the server refuses one", () => {
         const { result } = renderHook(() => useLobbyFavorite(() => true));
         act(() => result.current.pick("r1", "p2"));
-        act(() => result.current.onPhaseChanged());
         act(() => result.current.pick("r1", "p3"));
 
         let handled = false;
@@ -46,17 +45,16 @@ describe("useLobbyFavorite", () => {
         });
 
         expect(handled).toBe(true);
-        expect(result.current.choice).toEqual({ roundId: "r1", playerId: "p2" });
+        expect(result.current.choice).toBeNull();
     });
 
-    it("leaves other refusals to the rest of the lobby", () => {
+    it("leaves the refusals of other actions to the rest of the lobby", () => {
         const { result } = renderHook(() => useLobbyFavorite(() => true));
-
-        expect(result.current.handleRefusal("INVALID_FAVORITE")).toBe(false);
         act(() => result.current.pick("r1", "p2"));
-        expect(result.current.handleRefusal("NOT_HOST")).toBe(false);
-        act(() => result.current.onPhaseChanged());
+
         expect(result.current.handleRefusal("INVALID_PHASE")).toBe(false);
+        expect(result.current.handleRefusal("ROUND_NOT_FOUND")).toBe(false);
+        expect(result.current.choice).toEqual({ roundId: "r1", playerId: "p2" });
     });
 
     it("forgets the vote and the results for the next game", () => {

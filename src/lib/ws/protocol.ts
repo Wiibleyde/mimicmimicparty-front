@@ -16,12 +16,13 @@ export type ClientMessage =
     | { type: "rejoin"; payload: { code: string; sessionToken: string } }
     | { type: "start_game"; payload?: { rounds?: number } }
     | { type: "next" }
+    | { type: "reveal_player"; payload: { playerId: string } }
+    | { type: "favorite"; payload: { roundId: string; playerId: string } }
     | { type: "lobby_ready"; payload: { ready: boolean } }
     | { type: "play_again" }
     | { type: "ready"; payload: { roundId: string } }
     | { type: "playback_started"; payload: { roundId: string; playedAt: number } }
     | { type: "imitation_submitted"; payload: { roundId: string; features: SoundFeatures } }
-    | { type: "favorite"; payload: { roundId: string; playerId: string } }
     | { type: "echo"; payload: { text: string } };
 
 export type RoomPlayer = {
@@ -118,9 +119,10 @@ export type ErrorCode =
     | "NOT_ENOUGH_SOUNDS"
     | "ROUND_NOT_FOUND"
     | "INVALID_PHASE"
-    | "INVALID_SESSION"
-    | "PLAYER_SKIPPED"
+    | "INVALID_REVEAL_TARGET"
     | "INVALID_FAVORITE"
+    | "PLAYER_SKIPPED"
+    | "INVALID_SESSION"
     | "INTERNAL_ERROR";
 
 const SERVER_MESSAGE_TYPES = new Set<string>([
