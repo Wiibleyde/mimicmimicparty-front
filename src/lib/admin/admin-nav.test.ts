@@ -4,8 +4,11 @@ import { adminNavItems } from "./admin-nav";
 describe("adminNavItems", () => {
     it("réserve les sons et les packs aux administrateurs", () => {
         expect(adminNavItems("ADMIN").map((item) => item.label)).toEqual(
-            expect.arrayContaining(["Sons", "Packs"]),
+            expect.arrayContaining(["Sons", "Packs", "Signalements"]),
         );
-        expect(adminNavItems("MODERATOR").map((item) => item.label)).toEqual(["Tableau de bord"]);
+        expect(adminNavItems("MODERATOR").map((item) => item.label)).toEqual([
+            "Tableau de bord",
+            "Signalements",
+        ]);
     });
 });

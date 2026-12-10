@@ -23,6 +23,7 @@ Squelette de la console admin, dans ce dépôt (pas de dépôt séparé : l'auth
 
 - Bibliothèque de sons : [admin-sons.md](admin-sons.md).
 - Éditeur de packs : [admin-packs.md](admin-packs.md).
+- File de signalements : [admin-signalements.md](admin-signalements.md).
 
 ## Limites
 
