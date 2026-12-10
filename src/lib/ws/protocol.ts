@@ -11,13 +11,15 @@ export type SoundFeatures = {
     onsets: number[];
 };
 
-export type RoomSettings = { packIds: string[] };
+export type GameModeId = "classic" | "telephone" | "public_vote" | "mystery";
+
+export type RoomSettings = { packIds: string[]; mode: GameModeId };
 
 export type ClientMessage =
     | { type: "ping"; payload: { ts: number } }
     | { type: "rejoin"; payload: { code: string; sessionToken: string } }
     | { type: "start_game"; payload?: { rounds?: number } }
-    | { type: "update_settings"; payload: RoomSettings }
+    | { type: "update_settings"; payload: Partial<RoomSettings> }
     | { type: "next" }
     | { type: "reveal_player"; payload: { playerId: string } }
     | { type: "favorite"; payload: { roundId: string; playerId: string } }
@@ -173,6 +175,7 @@ export type ErrorCode =
     | "NOT_ENOUGH_SOUNDS"
     | "PACK_UNAVAILABLE"
     | "PACK_LOCKED"
+    | "MODE_UNAVAILABLE"
     | "ROUND_NOT_FOUND"
     | "INVALID_PHASE"
     | "INVALID_REVEAL_TARGET"

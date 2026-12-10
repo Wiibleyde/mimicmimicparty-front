@@ -24,8 +24,13 @@ par défaut.
   `ROOM_CAPACITY = 8`, cf. `rooms.md`), tant que la salle n'est pas pleine. Si l'hôte quitte, le
   back réassigne automatiquement l'hôte et une modale prévient les joueurs restants (voir
   `hote-parti.md`).
-- **Mode de jeu** : seul "Classique" est prévu côté back ; Chaos et Entraînement sont affichés
-  désactivés avec un badge "Bientôt". Sélection en état local, non persistée.
+- **Mode de jeu** (SCRUM-151, `lobby-game-mode-panel.tsx`, `use-lobby-mode.ts`) : les modes du
+  protocole (`GameModeId`), décrits dans `src/lib/lobby/game-modes.ts` (libellé, description,
+  nombre de joueurs). Un mode pas encore jouable (`playable: false`, aligné sur `playableModes`
+  du back) est désactivé avec un badge "Bientôt" ; aujourd'hui seul "Classique" est jouable. Le
+  choix part au back par `update_settings { mode }`, qui le diffuse à toute la salle
+  (`settings_updated`, voir `rooms.md` du back) : un invité le voit aussitôt, et le mode survit à
+  un rechargement de la page. Le panneau est bloqué pendant le lancement.
 - **Packs de sons** (`lobby-sound-pack-panel.tsx`, `lobby-sound-pack-card.tsx`, `use-lobby-packs.ts`) :
   liste des packs publiés (`GET /packs`) avec visuel (`coverUrl`), nombre de sons et bouton
   d'aperçu audio (`previewUrl`, lu par `useAudioPlayer`). Multi-sélection plafonnée à

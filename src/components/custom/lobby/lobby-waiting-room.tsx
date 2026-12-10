@@ -2,6 +2,7 @@ import GuestSignupButton from "@/components/custom/auth/guest-signup-button";
 import LeaveButton from "@/components/custom/leave-button";
 import PageLayout from "@/components/custom/page-layout";
 import { Badge } from "@/components/ui/badge";
+import type { useLobbyMode } from "@/hooks/lobby/use-lobby-mode";
 import type { useLobbyPacks } from "@/hooks/lobby/use-lobby-packs";
 import type { LobbyPlayer } from "@/lib/lobby/waiting-room";
 import { paths } from "@/lib/paths";
@@ -21,6 +22,7 @@ type LobbyWaitingRoomProps = {
     rounds: number;
     onRoundsChange: (rounds: number) => void;
     packs: ReturnType<typeof useLobbyPacks>;
+    mode: ReturnType<typeof useLobbyMode>;
     starting: boolean;
     startError: string | null;
     onStart: () => void;
@@ -37,6 +39,7 @@ const LobbyWaitingRoom = ({
     rounds,
     onRoundsChange,
     packs,
+    mode,
     starting,
     startError,
     onStart,
@@ -64,6 +67,8 @@ const LobbyWaitingRoom = ({
                 {isHost ? (
                     <>
                         <LobbyGameModePanel
+                            mode={mode.mode}
+                            onModeChange={mode.select}
                             rounds={rounds}
                             onRoundsChange={onRoundsChange}
                             disabled={starting}
@@ -79,7 +84,7 @@ const LobbyWaitingRoom = ({
                     </>
                 ) : (
                     <>
-                        <LobbyGameModeSummary hostLabel="l'hôte" />
+                        <LobbyGameModeSummary mode={mode.mode} hostLabel="l'hôte" />
                         <LobbySoundPackSummary
                             packs={packs.packs}
                             selectedIds={packs.selectedIds}
