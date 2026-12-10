@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nameFromFile, soundFileError } from "./sound-upload";
+import { nameFromFile, soundFileError } from "./sound-file";
 
 const file = (name: string, size = 10) => new File([new Uint8Array(size)], name);
 

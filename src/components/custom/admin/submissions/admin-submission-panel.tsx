@@ -6,6 +6,7 @@ import {
     adminLabelClassName,
 } from "@/components/custom/admin/admin-styles";
 import AdminTextField from "@/components/custom/admin/admin-text-field";
+import SubmissionStatusBadge from "@/components/custom/submissions/submission-status-badge";
 import { Button } from "@/components/ui/button";
 import { useSubmissionPanelActions } from "@/hooks/admin/use-submission-panel-actions";
 import {
@@ -20,7 +21,6 @@ import {
     SUBMISSION_AUDIO_UNAVAILABLE_MESSAGE,
 } from "@/lib/api/admin-submissions";
 import AdminSubmissionDecision from "./admin-submission-decision";
-import AdminSubmissionStatusBadge from "./admin-submission-status-badge";
 
 type AdminSubmissionPanelProps = {
     submission: AdminSubmission;
@@ -39,7 +39,7 @@ const AdminSubmissionPanel = ({ submission, decidable }: AdminSubmissionPanelPro
         <section aria-label={`Modérer ${submission.name}`} className={adminFormPanelClassName}>
             <div className="flex items-start justify-between gap-2">
                 <h2 className="font-grotesque text-xl font-bold">{submission.name}</h2>
-                <AdminSubmissionStatusBadge status={submission.status} />
+                <SubmissionStatusBadge status={submission.status} />
             </div>
             <p className={adminLabelClassName}>
                 Proposé le {submissionDateLabel(submission.createdAt)}

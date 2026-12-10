@@ -26,6 +26,14 @@ const AccountHeaderButton = () => {
 
     return (
         <>
+            <Button
+                variant="neutral"
+                size="sm"
+                nativeButton={false}
+                render={<Link to={paths.submissions} />}
+            >
+                Proposer un son
+            </Button>
             <Button variant="neutral" size="sm" onClick={() => void logout()}>
                 Déconnexion
             </Button>

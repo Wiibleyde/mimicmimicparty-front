@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from "react";
 import type { useAdminSounds } from "@/hooks/admin/use-admin-sounds";
 import { parseAliases } from "@/lib/admin/sound-form";
-import { nameFromFile, soundFileError } from "@/lib/admin/sound-upload";
+import { nameFromFile, soundFileError } from "@/lib/audio/sound-file";
 
 type Upload = ReturnType<typeof useAdminSounds>["upload"];
 

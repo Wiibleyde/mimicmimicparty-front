@@ -1,13 +1,13 @@
 import { type DragEvent, useId, useState } from "react";
-import { SOUND_FILE_ACCEPT } from "@/lib/admin/sound-upload";
+import { SOUND_FILE_ACCEPT } from "@/lib/audio/sound-file";
 import { cn } from "@/lib/utils";
 
-type AdminSoundDropzoneProps = {
+type SoundDropzoneProps = {
     file: File | null;
     onFile: (file: File) => void;
 };
 
-const AdminSoundDropzone = ({ file, onFile }: AdminSoundDropzoneProps) => {
+const SoundDropzone = ({ file, onFile }: SoundDropzoneProps) => {
     const inputId = useId();
     const [dragging, setDragging] = useState(false);
     const drop = (event: DragEvent) => {
@@ -51,4 +51,4 @@ const AdminSoundDropzone = ({ file, onFile }: AdminSoundDropzoneProps) => {
     );
 };
 
-export default AdminSoundDropzone;
+export default SoundDropzone;

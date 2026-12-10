@@ -8,8 +8,8 @@ const STATUS_BADGES: Record<SubmissionStatus, { label: string; color: string }> 
     REJECTED: { label: "Refusée", color: "bg-main" },
 };
 
-const AdminSubmissionStatusBadge = ({ status }: { status: SubmissionStatus }) => (
+const SubmissionStatusBadge = ({ status }: { status: SubmissionStatus }) => (
     <Badge className={STATUS_BADGES[status].color}>{STATUS_BADGES[status].label}</Badge>
 );
 
-export default AdminSubmissionStatusBadge;
+export default SubmissionStatusBadge;

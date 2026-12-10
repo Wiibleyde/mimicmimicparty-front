@@ -1,7 +1,7 @@
 import { useState } from "react";
 import AdminListLayout from "@/components/custom/admin/admin-list-layout";
-import AdminPager from "@/components/custom/admin/admin-pager";
 import PageTitle from "@/components/custom/page-title";
+import Pager from "@/components/custom/pager";
 import { useAdminSubmissions } from "@/hooks/admin/use-admin-submissions";
 import { usePageClamp } from "@/hooks/admin/use-page-clamp";
 import { useSubmissionRuns } from "@/hooks/admin/use-submission-runs";
@@ -70,7 +70,7 @@ const AdminSubmissionsPage = () => {
                 }
                 pager={
                     page && (
-                        <AdminPager
+                        <Pager
                             page={page.page}
                             pageSize={page.pageSize}
                             total={page.total}
