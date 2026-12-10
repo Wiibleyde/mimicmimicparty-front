@@ -58,3 +58,20 @@ describe("TakeScreen after the deadline", () => {
         expect(screen.getByRole("status")).toHaveTextContent("Prise terminée");
     });
 });
+
+describe("TakeScreen recording start", () => {
+    it("announces that recording has started", () => {
+        render(
+            <TakeScreen
+                status="recording"
+                elapsedSeconds={0}
+                maxSeconds={5}
+                levels={[]}
+                onStart={vi.fn()}
+                onStop={vi.fn()}
+            />,
+        );
+
+        expect(screen.getByRole("status")).toHaveTextContent("Enregistrement en cours");
+    });
+});
