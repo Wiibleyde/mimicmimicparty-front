@@ -9,8 +9,13 @@ import { FAKE_ACCOUNT, FakeAuth } from "@/test/fake-auth";
 
 const enterLobby = vi.fn();
 const joinInvitedRoom = vi.fn();
+let pathname = "/";
 let onSocketMessage: (message: unknown) => void = () => {};
 
+vi.mock("@tanstack/react-router", () => ({
+    useRouterState: ({ select }: { select: (state: unknown) => unknown }) =>
+        select({ location: { pathname } }),
+}));
 vi.mock("@/hooks/realtime/use-account-socket", () => ({
     useAccountSocket: (handler: (message: unknown) => void) => {
         onSocketMessage = handler;
@@ -45,6 +50,7 @@ const renderListener = (account = FAKE_ACCOUNT) =>
 describe("invitation toasts", () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        pathname = "/";
     });
 
     it("shows who invited the player", async () => {
@@ -95,5 +101,28 @@ describe("invitation toasts", () => {
         await vi.waitFor(() =>
             expect(screen.queryByText("Léa t'invite à jouer")).not.toBeInTheDocument(),
         );
+    });
+
+    it("shows a single toast when the server resends a pending invitation", async () => {
+        renderListener();
+        act(() => onSocketMessage(invitation()));
+        act(() => onSocketMessage(invitation()));
+
+        expect(await screen.findAllByText("Léa t'invite à jouer")).toHaveLength(1);
+    });
+
+    it("ignores an invitation that already expired", () => {
+        renderListener();
+        act(() => onSocketMessage(invitation(Date.now() - 1000)));
+
+        expect(screen.queryByText("Léa t'invite à jouer")).not.toBeInTheDocument();
+    });
+
+    it("does not show invitations on a game screen", () => {
+        pathname = "/lobby/654321";
+        renderListener();
+        act(() => onSocketMessage(invitation()));
+
+        expect(screen.queryByText("Léa t'invite à jouer")).not.toBeInTheDocument();
     });
 });
