@@ -142,6 +142,14 @@ describe("parseAccountServerMessage", () => {
         expect(parseAccountServerMessage(JSON.stringify(message))).toEqual(message);
     });
 
+    it("parses a moderation notice", () => {
+        const message: AccountServerMessage = {
+            type: "sanction_received",
+            payload: { sanctionType: "MUTE", reason: "Spam", expiresAt: 2_000 },
+        };
+        expect(parseAccountServerMessage(JSON.stringify(message))).toEqual(message);
+    });
+
     it("parses a message without payload", () => {
         expect(parseAccountServerMessage('{"type":"friends_changed"}')).toEqual({
             type: "friends_changed",

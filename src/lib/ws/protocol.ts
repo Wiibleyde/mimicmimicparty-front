@@ -127,7 +127,24 @@ export type AccountServerMessage =
               expiresAt: number;
           };
       }
-    | { type: "invitation_expired"; payload: { invitationId: string } };
+    | { type: "invitation_expired"; payload: { invitationId: string } }
+    | {
+          type: "sanction_received";
+          payload: {
+              sanctionType: "WARNING" | "MUTE" | "BAN";
+              reason: string;
+              expiresAt: number | null;
+          };
+      }
+    | {
+          type: "submission_reviewed";
+          payload: {
+              submissionId: string;
+              name: string;
+              status: "ACCEPTED" | "REJECTED" | "NEEDS_CHANGES";
+              comment: string | null;
+          };
+      };
 
 export type ErrorCode =
     | "INVALID_JSON"
@@ -168,6 +185,8 @@ const ACCOUNT_SERVER_MESSAGE_TYPES = new Set<string>([
     "friends_changed",
     "invitation_received",
     "invitation_expired",
+    "sanction_received",
+    "submission_reviewed",
 ]);
 
 function parseKnownMessage(raw: unknown, types: Set<string>): unknown {
