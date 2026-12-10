@@ -24,23 +24,30 @@ export function useTakeTimer(
 
     useEffect(() => {
         if (status !== "countdown") return;
-        const countdownStartedAt = Date.now();
-        const intervalId = setInterval(() => {
-            const left = TAKE_COUNTDOWN_SECONDS - (Date.now() - countdownStartedAt) / 1000;
-            if (deadline !== null && serverNow() >= deadline) {
-                setStatus("done");
-            } else if (left <= 0) {
+        const countdownMs = TAKE_COUNTDOWN_SECONDS * 1000;
+        const msLeft = deadline === null ? Number.POSITIVE_INFINITY : deadline - serverNow();
+        const digitTimeoutIds = Array.from({ length: TAKE_COUNTDOWN_SECONDS - 1 }, (_, index) =>
+            setTimeout(() => setCountdown(TAKE_COUNTDOWN_SECONDS - index - 1), (index + 1) * 1000),
+        );
+        const endTimeoutId = setTimeout(
+            () => {
+                if (msLeft <= countdownMs) {
+                    setStatus("done");
+                    return;
+                }
                 setStartedAt(Date.now());
                 setStatus("recording");
-            } else {
-                setCountdown(Math.ceil(left));
-            }
-        }, TICK_MS);
-        return () => clearInterval(intervalId);
+            },
+            Math.max(0, Math.min(countdownMs, msLeft)),
+        );
+        return () => {
+            for (const timeoutId of digitTimeoutIds) clearTimeout(timeoutId);
+            clearTimeout(endTimeoutId);
+        };
     }, [status, deadline, serverNow]);
 
     useEffect(() => {
-        if ((status !== "idle" && status !== "countdown") || deadline === null) return;
+        if (status !== "idle" || deadline === null) return;
         const timeoutId = setTimeout(() => setStatus("done"), Math.max(0, deadline - serverNow()));
         return () => clearTimeout(timeoutId);
     }, [status, deadline, serverNow]);

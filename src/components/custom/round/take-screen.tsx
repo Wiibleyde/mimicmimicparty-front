@@ -22,6 +22,8 @@ interface TakeScreenProps {
     pitchCurve?: React.ReactNode;
 }
 
+const TIME_UP_LABEL = "Temps écoulé";
+
 const BUTTON_LABELS: Record<TakeStatus, string> = {
     idle: "Commencer la prise",
     countdown: "Annuler le compte à rebours",
@@ -43,6 +45,8 @@ const TakeScreen = ({
     pitchCurve,
 }: TakeScreenProps) => {
     const progress = maxSeconds > 0 ? Math.min(elapsedSeconds / maxSeconds, 1) : 0;
+    const missed = status === "done" && elapsedSeconds === 0;
+    const buttonLabel = missed ? TIME_UP_LABEL : BUTTON_LABELS[status];
     const bars = levels.map((level) => Math.max(MIN_BAR_HEIGHT, level * MAX_BAR_HEIGHT));
 
     return (
@@ -64,7 +68,7 @@ const TakeScreen = ({
                     />
                     <button
                         type="button"
-                        aria-label={BUTTON_LABELS[status]}
+                        aria-label={buttonLabel}
                         disabled={status === "done" || starting}
                         onClick={status === "idle" ? onStart : onStop}
                         className={cn(
@@ -107,7 +111,7 @@ const TakeScreen = ({
                     <div className="h-full bg-main" style={{ width: `${progress * 100}%` }} />
                 </div>
                 <p role="status" className="sr-only">
-                    {status === "done" ? "Prise terminée" : countdown}
+                    {status === "done" ? buttonLabel : countdown}
                 </p>
                 <p className="text-center text-base font-bold text-muted-foreground">
                     {errorMessage ??

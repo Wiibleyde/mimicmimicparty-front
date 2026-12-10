@@ -31,3 +31,30 @@ describe("TakeScreen countdown", () => {
         expect(onStop).toHaveBeenCalledOnce();
     });
 });
+
+describe("TakeScreen after the deadline", () => {
+    const renderDone = (elapsedSeconds: number) =>
+        render(
+            <TakeScreen
+                status="done"
+                elapsedSeconds={elapsedSeconds}
+                maxSeconds={5}
+                levels={[]}
+                onStart={vi.fn()}
+                onStop={vi.fn()}
+            />,
+        );
+
+    it("says the time is up when nothing was recorded", () => {
+        renderDone(0);
+
+        expect(screen.getByRole("status")).toHaveTextContent("Temps écoulé");
+        expect(screen.getByRole("button", { name: "Temps écoulé" })).toBeDisabled();
+    });
+
+    it("says the take is over when something was recorded", () => {
+        renderDone(2);
+
+        expect(screen.getByRole("status")).toHaveTextContent("Prise terminée");
+    });
+});

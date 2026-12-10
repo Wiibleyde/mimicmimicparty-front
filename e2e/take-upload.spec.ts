@@ -109,6 +109,7 @@ test("the take audio is uploaded before the features are sent", async ({ page })
         });
         await new Promise((resolve) => setTimeout(resolve, 500));
     });
+    await expect(page.getByRole("button", { name: "Arrêter la prise" })).toBeVisible();
     await page.waitForTimeout(1500);
     await page.getByRole("button", { name: "Arrêter la prise" }).click();
 

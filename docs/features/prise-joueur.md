@@ -20,7 +20,7 @@ L'écran `/take` s'affiche quand c'est le tour du joueur d'imiter le son. Il est
 - Si le micro est déjà autorisé (voir `micro.md`), le clic sur « Commencer la prise » lance le compte à rebours. Sinon il demande la permission, et le décompte démarre une fois le micro accordé.
 - Compte à rebours « 3, 2, 1 » (`TAKE_COUNTDOWN_SECONDS`, `src/lib/take/take-countdown.ts`), une seconde par chiffre, affiché dans le bouton et annoncé aux lecteurs d'écran (`role="status"`). La capture, le chrono, la waveform et la barre de progression ne démarrent qu'à la fin : ces 3 s ne sont pas enregistrées et ne comptent pas dans `maxSeconds`.
 - Un clic pendant le décompte l'annule (retour à `idle`) sans consommer la prise. La perte du micro l'annule aussi.
-- Si la `deadline` arrive pendant le décompte, la prise ne démarre pas.
+- Si la `deadline` arrive pendant le décompte, la prise ne démarre pas. Quand rien n'a été enregistré à la `deadline`, le bouton et l'annonce disent « Temps écoulé ».
 - Le micro reste ouvert pendant la partie mais ne capte que pendant la prise (`setEnabled`, voir `micro.md`) : pas de nouvelle demande à chaque tour. « Quitter » le ferme.
 - Le bouton est désactivé tant que la permission est en attente.
 - Si le micro se coupe pendant la prise, elle est annulée (retour à `idle`, waveform vidée) et la cause s'affiche (ex. « Le micro s'est déconnecté. »). Le joueur peut relancer la prise.
