@@ -13,9 +13,9 @@ const AdminShell = () => {
     if (!canAccessAdmin(account)) return <AdminAccessDenied />;
 
     return (
-        <div className="flex min-h-screen flex-col bg-background md:flex-row">
+        <div className="flex min-h-screen flex-col bg-background md:h-screen md:flex-row md:overflow-hidden">
             <AdminSidebar account={account} />
-            <main className="flex flex-1 flex-col gap-6 p-5 md:p-8">
+            <main className="flex flex-1 flex-col gap-6 p-5 md:overflow-y-auto md:p-8">
                 <Outlet />
             </main>
         </div>

@@ -1,0 +1,99 @@
+import { useState } from "react";
+import AdminAudio from "@/components/custom/admin/admin-audio";
+import AdminErrorText from "@/components/custom/admin/admin-error-text";
+import {
+    adminFormPanelClassName,
+    adminLabelClassName,
+} from "@/components/custom/admin/admin-styles";
+import AdminTextField from "@/components/custom/admin/admin-text-field";
+import { Button } from "@/components/ui/button";
+import { useSubmissionPanelActions } from "@/hooks/admin/use-submission-panel-actions";
+import {
+    SUBMISSION_CATEGORY_MAX_LENGTH,
+    SUBMISSION_NAME_MAX_LENGTH,
+    submissionAcceptance,
+    submissionDateLabel,
+    submissionFormValues,
+} from "@/lib/admin/submission-form";
+import {
+    type AdminSubmission,
+    SUBMISSION_AUDIO_UNAVAILABLE_MESSAGE,
+} from "@/lib/api/admin-submissions";
+import AdminSubmissionDecision from "./admin-submission-decision";
+import AdminSubmissionStatusBadge from "./admin-submission-status-badge";
+
+type AdminSubmissionPanelProps = {
+    submission: AdminSubmission;
+    decidable: boolean;
+};
+
+const AdminSubmissionPanel = ({ submission, decidable }: AdminSubmissionPanelProps) => {
+    const [values, setValues] = useState(() => submissionFormValues(submission));
+    const actions = useSubmissionPanelActions(submission.id);
+    const field = (key: keyof typeof values) => ({
+        value: values[key],
+        onChange: (value: string) => setValues({ ...values, [key]: value }),
+    });
+
+    return (
+        <section aria-label={`Modérer ${submission.name}`} className={adminFormPanelClassName}>
+            <div className="flex items-start justify-between gap-2">
+                <h2 className="font-grotesque text-xl font-bold">{submission.name}</h2>
+                <AdminSubmissionStatusBadge status={submission.status} />
+            </div>
+            <p className={adminLabelClassName}>
+                Proposé le {submissionDateLabel(submission.createdAt)}
+            </p>
+            <AdminAudio
+                audioUrl={submission.audioUrl}
+                label="Proposition"
+                loadingLabel="Chargement de l'audio..."
+                unavailableMessage={SUBMISSION_AUDIO_UNAVAILABLE_MESSAGE}
+            />
+            {submission.source && (
+                <a
+                    href={submission.source}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="break-all text-sm underline"
+                >
+                    Lien d'origine
+                </a>
+            )}
+            {submission.reviewComment && (
+                <p className="text-sm">Motif : {submission.reviewComment}</p>
+            )}
+            {decidable && submission.status === "PENDING" && (
+                <>
+                    <AdminTextField
+                        label="Nom"
+                        {...field("name")}
+                        maxLength={SUBMISSION_NAME_MAX_LENGTH}
+                        required
+                    />
+                    <AdminTextField
+                        label="Alias"
+                        {...field("aliases")}
+                        placeholder="Séparés par des virgules"
+                    />
+                    <AdminTextField
+                        label="Catégorie"
+                        {...field("category")}
+                        maxLength={SUBMISSION_CATEGORY_MAX_LENGTH}
+                    />
+                    <Button
+                        type="button"
+                        disabled={actions.busy || !values.name.trim()}
+                        onClick={() => actions.accept(submissionAcceptance(submission, values))}
+                    >
+                        {actions.accepting ? "Analyse en cours..." : "Accepter"}
+                    </Button>
+                    <AdminSubmissionDecision disabled={actions.busy} onDecide={actions.decline} />
+                </>
+            )}
+            {actions.errorMessage && <AdminErrorText message={actions.errorMessage} />}
+        </section>
+    );
+};
+
+export default AdminSubmissionPanel;

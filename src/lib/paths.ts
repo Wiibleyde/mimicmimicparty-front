@@ -9,4 +9,5 @@ export const paths = {
     adminSounds: "/admin/sounds",
     adminPacks: "/admin/packs",
     adminReports: "/admin/reports",
+    adminSubmissions: "/admin/submissions",
 } as const;

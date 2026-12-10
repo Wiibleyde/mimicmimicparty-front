@@ -27,6 +27,7 @@ import { Route as AdminAdminIndexRouteImport } from './routes/_admin.admin.index
 import { Route as AdminAdminPacksRouteImport } from './routes/_admin.admin.packs'
 import { Route as AdminAdminReportsRouteImport } from './routes/_admin.admin.reports'
 import { Route as AdminAdminSoundsRouteImport } from './routes/_admin.admin.sounds'
+import { Route as AdminAdminSubmissionsRouteImport } from './routes/_admin.admin.submissions'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -117,6 +118,11 @@ const AdminAdminSoundsRoute = AdminAdminSoundsRouteImport.update({
   path: '/admin/sounds',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminAdminSubmissionsRoute = AdminAdminSubmissionsRouteImport.update({
+  id: '/admin/submissions',
+  path: '/admin/submissions',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -135,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/admin/packs': typeof AdminAdminPacksRoute
   '/admin/reports': typeof AdminAdminReportsRoute
   '/admin/sounds': typeof AdminAdminSoundsRoute
+  '/admin/submissions': typeof AdminAdminSubmissionsRoute
   '/admin/': typeof AdminAdminIndexRoute
 }
 export interface FileRoutesByTo {
@@ -154,6 +161,7 @@ export interface FileRoutesByTo {
   '/admin/packs': typeof AdminAdminPacksRoute
   '/admin/reports': typeof AdminAdminReportsRoute
   '/admin/sounds': typeof AdminAdminSoundsRoute
+  '/admin/submissions': typeof AdminAdminSubmissionsRoute
   '/admin': typeof AdminAdminIndexRoute
 }
 export interface FileRoutesById {
@@ -175,6 +183,7 @@ export interface FileRoutesById {
   '/_admin/admin/packs': typeof AdminAdminPacksRoute
   '/_admin/admin/reports': typeof AdminAdminReportsRoute
   '/_admin/admin/sounds': typeof AdminAdminSoundsRoute
+  '/_admin/admin/submissions': typeof AdminAdminSubmissionsRoute
   '/_admin/admin/': typeof AdminAdminIndexRoute
 }
 export interface FileRouteTypes {
@@ -196,6 +205,7 @@ export interface FileRouteTypes {
     | '/admin/packs'
     | '/admin/reports'
     | '/admin/sounds'
+    | '/admin/submissions'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -215,6 +225,7 @@ export interface FileRouteTypes {
     | '/admin/packs'
     | '/admin/reports'
     | '/admin/sounds'
+    | '/admin/submissions'
     | '/admin'
   id:
     | '__root__'
@@ -235,6 +246,7 @@ export interface FileRouteTypes {
     | '/_admin/admin/packs'
     | '/_admin/admin/reports'
     | '/_admin/admin/sounds'
+    | '/_admin/admin/submissions'
     | '/_admin/admin/'
   fileRoutesById: FileRoutesById
 }
@@ -383,6 +395,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAdminSoundsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/admin/submissions': {
+      id: '/_admin/admin/submissions'
+      path: '/admin/submissions'
+      fullPath: '/admin/submissions'
+      preLoaderRoute: typeof AdminAdminSubmissionsRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
@@ -390,6 +409,7 @@ interface AdminRouteChildren {
   AdminAdminPacksRoute: typeof AdminAdminPacksRoute
   AdminAdminReportsRoute: typeof AdminAdminReportsRoute
   AdminAdminSoundsRoute: typeof AdminAdminSoundsRoute
+  AdminAdminSubmissionsRoute: typeof AdminAdminSubmissionsRoute
   AdminAdminIndexRoute: typeof AdminAdminIndexRoute
 }
 
@@ -397,6 +417,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAdminPacksRoute: AdminAdminPacksRoute,
   AdminAdminReportsRoute: AdminAdminReportsRoute,
   AdminAdminSoundsRoute: AdminAdminSoundsRoute,
+  AdminAdminSubmissionsRoute: AdminAdminSubmissionsRoute,
   AdminAdminIndexRoute: AdminAdminIndexRoute,
 }
 

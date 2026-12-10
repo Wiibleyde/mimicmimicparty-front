@@ -1,11 +1,6 @@
 import AdminSelect from "@/components/custom/admin/admin-select";
-import { Button } from "@/components/ui/button";
-import {
-    SOUND_STATES,
-    type SoundFilters,
-    type SoundState,
-    STATE_LABELS,
-} from "@/lib/admin/sound-filter";
+import AdminToggleButtons from "@/components/custom/admin/admin-toggle-buttons";
+import { SOUND_STATES, type SoundFilters, STATE_LABELS } from "@/lib/admin/sound-filter";
 import type { AdminPackRef } from "@/lib/api/admin-sounds";
 
 type AdminSoundFiltersProps = {
@@ -17,17 +12,12 @@ type AdminSoundFiltersProps = {
 
 const AdminSoundFilters = ({ value, categories, packs, onChange }: AdminSoundFiltersProps) => (
     <fieldset aria-label="Filtrer les sons" className="flex flex-wrap items-center gap-2">
-        {SOUND_STATES.map((state: SoundState) => (
-            <Button
-                key={state}
-                size="xs"
-                variant={state === value.state ? "default" : "neutral"}
-                aria-pressed={state === value.state}
-                onClick={() => onChange({ ...value, state })}
-            >
-                {STATE_LABELS[state]}
-            </Button>
-        ))}
+        <AdminToggleButtons
+            values={SOUND_STATES}
+            labels={STATE_LABELS}
+            value={value.state}
+            onChange={(state) => onChange({ ...value, state })}
+        />
         <AdminSelect
             label="Catégorie"
             allLabel="Toutes"
