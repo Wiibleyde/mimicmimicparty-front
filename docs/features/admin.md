@@ -19,6 +19,10 @@ Squelette de la console admin, dans ce dépôt (pas de dépôt séparé : l'auth
 
 À la connexion, `use-admin-login-form.ts` déconnecte un compte `PLAYER` et affiche l'erreur, pour ne pas laisser une session ouverte depuis la console. La règle vit dans `src/lib/admin/admin-access.ts`.
 
+## Pages
+
+- Bibliothèque de sons : [admin-sons.md](admin-sons.md).
+
 ## Limites
 
 - Le sélecteur de rôle de la maquette de connexion n'est pas implémenté : le rôle vient du compte, un choix à l'écran n'aurait aucun effet.
