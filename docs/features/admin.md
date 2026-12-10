@@ -23,10 +23,11 @@ Squelette de la console admin, dans ce dépôt (pas de dépôt séparé : l'auth
 
 - Bibliothèque de sons : [admin-sons.md](admin-sons.md).
 - Éditeur de packs : [admin-packs.md](admin-packs.md).
+- File de signalements : [admin-signalements.md](admin-signalements.md).
 
 ## Limites
 
 - Le sélecteur de rôle de la maquette de connexion n'est pas implémenté : le rôle vient du compte, un choix à l'écran n'aurait aucun effet.
 - Le tableau de bord n'a pas encore d'API côté back : valeurs à `-`, graphique et tableau des salles vides.
-- La navigation ne liste que le tableau de bord ; chaque nouvel écran ajoute une entrée dans `src/lib/admin/admin-nav.ts`.
+- La navigation est définie dans `src/lib/admin/admin-nav.ts` et évolue avec les écrans de la console.
 - Les restrictions par écran (un modérateur ne gère ni sons ni packs) restent à faire avec les écrans concernés.
