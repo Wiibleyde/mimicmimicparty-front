@@ -11,7 +11,7 @@ const AdminSidebar = ({ account }: { account: Account }) => {
     const logout = useLogout();
 
     return (
-        <aside className="flex w-full shrink-0 flex-col gap-6 border-b-2 border-border bg-secondary-background p-5 md:min-h-screen md:w-60 md:border-r-2 md:border-b-0">
+        <aside className="flex w-full shrink-0 flex-col gap-6 border-b-2 border-border bg-secondary-background p-5 md:h-full md:w-60 md:overflow-y-auto md:border-r-2 md:border-b-0">
             <AdminLogo />
             <nav aria-label="Navigation admin" className="flex flex-1 flex-col gap-2">
                 {adminNavItems(account.role).map((item) => (
