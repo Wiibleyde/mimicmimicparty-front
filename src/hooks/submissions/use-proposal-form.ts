@@ -1,27 +1,21 @@
 import { type FormEvent, useState } from "react";
-import { nameFromFile, soundFileError } from "@/lib/audio/sound-file";
-import { canSubmitProposal } from "@/lib/submissions/proposal-form";
+import { useSoundFileField } from "@/hooks/audio/use-sound-file-field";
+import { canSubmitSound, nameFromFile } from "@/lib/audio/sound-file";
 import { useSubmitSound } from "./use-my-submissions";
 
 export function useProposalForm() {
     const submission = useSubmitSound();
-    const [file, setFile] = useState<File | null>(null);
     const [name, setName] = useState("");
     const [category, setCategory] = useState("");
     const [source, setSource] = useState("");
-    const [fileError, setFileError] = useState<string | null>(null);
-
-    const chooseFile = (chosen: File) => {
-        const error = soundFileError(chosen);
-        setFileError(error);
-        if (error) return;
+    const fileField = useSoundFileField((chosen) => {
         submission.reset();
-        setFile(chosen);
         if (!name) setName(nameFromFile(chosen));
-    };
+    });
+    const { file } = fileField;
 
     const reset = () => {
-        setFile(null);
+        fileField.reset();
         setName("");
         setCategory("");
         setSource("");
@@ -44,11 +38,11 @@ export function useProposalForm() {
         setName,
         setCategory,
         setSource,
-        chooseFile,
+        chooseFile: fileField.choose,
         submit,
         sent: submission.isSuccess,
         sending: submission.isPending,
-        canSubmit: canSubmitProposal({ file, name }) && !submission.isPending,
-        errorMessage: fileError ?? (submission.isError ? submission.error.message : null),
+        canSubmit: canSubmitSound({ file, name }) && !submission.isPending,
+        errorMessage: fileField.error ?? (submission.isError ? submission.error.message : null),
     };
 }

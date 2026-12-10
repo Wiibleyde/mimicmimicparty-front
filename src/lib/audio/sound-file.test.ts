@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nameFromFile, soundFileError } from "./sound-file";
+import { canSubmitSound, nameFromFile, soundFileError } from "./sound-file";
 
 const file = (name: string, size = 10) => new File([new Uint8Array(size)], name);
 
@@ -20,5 +20,14 @@ describe("soundFileError", () => {
 describe("nameFromFile", () => {
     it("retire l'extension", () => {
         expect(nameFromFile(file("chèvre en colère.mp3"))).toBe("chèvre en colère");
+    });
+});
+
+describe("canSubmitSound", () => {
+    it("exige un fichier et un nom non vide", () => {
+        const chosen = file("chat.mp3");
+        expect(canSubmitSound({ file: chosen, name: "Chat" })).toBe(true);
+        expect(canSubmitSound({ file: null, name: "Chat" })).toBe(false);
+        expect(canSubmitSound({ file: chosen, name: "   " })).toBe(false);
     });
 });
