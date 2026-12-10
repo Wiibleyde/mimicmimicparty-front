@@ -30,7 +30,9 @@ par défaut.
   du back) est désactivé avec un badge "Bientôt" ; aujourd'hui seul "Classique" est jouable. Le
   choix part au back par `update_settings { mode }`, qui le diffuse à toute la salle
   (`settings_updated`, voir `rooms.md` du back) : un invité le voit aussitôt, et le mode survit à
-  un rechargement de la page. Le panneau est bloqué pendant le lancement.
+  un rechargement de la page. Le panneau est bloqué pendant le lancement. Si le back refuse le
+  choix (`MODE_UNAVAILABLE`, front et back pas à la même version), le panneau revient au mode
+  de la salle et un toast affiche le message du back.
 - **Packs de sons** (`lobby-sound-pack-panel.tsx`, `lobby-sound-pack-card.tsx`, `use-lobby-packs.ts`) :
   liste des packs publiés (`GET /packs`) avec visuel (`coverUrl`), nombre de sons et bouton
   d'aperçu audio (`previewUrl`, lu par `useAudioPlayer`). Multi-sélection plafonnée à

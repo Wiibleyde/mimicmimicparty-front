@@ -106,6 +106,10 @@ export function useLobby(roomCode: string) {
                     navigate({ to: "/" });
                     break;
                 }
+                if (mode.handleRefusal(message.payload.code)) {
+                    addToast({ title: message.payload.message });
+                    break;
+                }
                 if (favorite.handleRefusal(message.payload.code)) break;
                 if (imitation.handleRefusal(message.payload.code)) break;
                 actions.onActionRefused(
