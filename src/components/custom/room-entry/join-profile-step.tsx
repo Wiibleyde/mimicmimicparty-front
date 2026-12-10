@@ -20,6 +20,7 @@ const JoinProfileStep = ({ form }: { form: JoinRoomForm }) => {
                 error={form.pseudoError}
                 hint="Pas de compte : choisis juste un nom."
                 maxLength={PSEUDO_MAX_LENGTH}
+                locked={form.pseudoLocked}
             />
 
             <ColorField

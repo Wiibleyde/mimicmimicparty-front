@@ -27,6 +27,7 @@ const CreateRoomPage = () => {
                     onChange={form.setPseudo}
                     hint={`Visible par les autres joueurs. ${PSEUDO_MAX_LENGTH} caractères max.`}
                     maxLength={PSEUDO_MAX_LENGTH}
+                    locked={form.pseudoLocked}
                 />
 
                 <ColorField

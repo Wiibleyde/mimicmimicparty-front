@@ -2,7 +2,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Account } from "@/lib/api/auth";
 import { fetchRoomPreview, RoomError, type RoomPreview } from "@/lib/api/rooms";
+import { FAKE_ACCOUNT, FakeAuth } from "@/test/fake-auth";
 import JoinRoomPage from "./join-room-page";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -33,10 +35,12 @@ const PREVIEW: RoomPreview = {
     ],
 };
 
-const renderPage = (code?: string) =>
+const renderPage = (code?: string, account: Account | null = null) =>
     render(
         <QueryClientProvider client={new QueryClient()}>
-            <JoinRoomPage code={code} />
+            <FakeAuth account={account}>
+                <JoinRoomPage code={code} />
+            </FakeAuth>
         </QueryClientProvider>,
     );
 
@@ -87,6 +91,15 @@ describe("JoinRoomPage", () => {
         expect(screen.getByRole("radio", { name: "Bleu (déjà prise)" })).toBeDisabled();
         expect(screen.getByRole("radio", { name: "Jaune" })).toBeChecked();
         expect(screen.queryByRole("button", { name: "← Retour" })).toHaveAttribute("href", "/");
+    });
+
+    it("fills and locks the pseudo with the account pseudo on an invitation", async () => {
+        renderPage("12345", FAKE_ACCOUNT);
+
+        const pseudo = await screen.findByLabelText("Ton pseudo");
+        expect(pseudo).toHaveValue("Alice");
+        expect(pseudo).toHaveAttribute("readonly");
+        expect(continueButton()).toBeEnabled();
     });
 
     it("refuses a nickname already used in the room", async () => {

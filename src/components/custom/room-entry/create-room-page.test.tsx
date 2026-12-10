@@ -1,6 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import type { Account } from "@/lib/api/auth";
+import { FAKE_ACCOUNT, FakeAuth } from "@/test/fake-auth";
 import CreateRoomPage from "./create-room-page";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -16,10 +18,12 @@ vi.mock("@/hooks/mic/use-headphones-tip", () => ({
     useHeadphonesTip: () => undefined,
 }));
 
-const renderPage = () =>
+const renderPage = (account: Account | null = null) =>
     render(
         <QueryClientProvider client={new QueryClient()}>
-            <CreateRoomPage />
+            <FakeAuth account={account}>
+                <CreateRoomPage />
+            </FakeAuth>
         </QueryClientProvider>,
     );
 
@@ -41,5 +45,20 @@ describe("CreateRoomPage", () => {
         expect(
             screen.getByText("Teste ton micro pour pouvoir créer la salle."),
         ).toBeInTheDocument();
+    });
+
+    it("fills and locks the pseudo with the account pseudo", () => {
+        renderPage(FAKE_ACCOUNT);
+
+        const pseudo = screen.getByLabelText("Ton pseudo");
+        expect(pseudo).toHaveValue("Alice");
+        expect(pseudo).toHaveAttribute("readonly");
+        expect(screen.getByText("Pseudo de ton compte.")).toBeInTheDocument();
+    });
+
+    it("lets a guest type a pseudo", () => {
+        renderPage();
+
+        expect(screen.getByLabelText("Ton pseudo")).not.toHaveAttribute("readonly");
     });
 });
