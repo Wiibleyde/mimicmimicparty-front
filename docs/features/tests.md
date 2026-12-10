@@ -2,11 +2,11 @@
 
 ## Tests unitaires (Vitest)
 
-- `bun run test` : exécution unique (utilisée par la CI).
+- `bun run test` : exécution unique.
 - `bun run test:watch` : mode watch pendant le développement.
-- `bun run quality:coverage` : exécution avec couverture (lcov dans `reports/coverage`), utilisée par le quality gate, voir [qualite.md](qualite.md).
+- `bun run quality:coverage` : exécution avec couverture (lcov dans `reports/coverage`), seule exécution des tests en CI (job `quality`), utilisée par le quality gate, voir [qualite.md](qualite.md).
 
-Configuration : `vitest.config.ts` (environnement jsdom, alias `@/`). `src/test/setup.ts` charge les matchers de `@testing-library/jest-dom` et nettoie le DOM après chaque test.
+Configuration : `vitest.config.ts` (alias `@/`), en deux projets. `dom` (jsdom) prend les composants (`*.test.tsx`) et les hooks (`src/hooks/**/*.test.ts`) ; `src/test/setup.ts` y charge les matchers de `@testing-library/jest-dom` et nettoie le DOM après chaque test. `node` prend les autres `*.test.ts` (`src/lib/`, `scripts/`) : monter jsdom coûte plus que la plupart de ces tests. Un test de `node` qui a besoin d'une API du navigateur (`sessionStorage`, ...) le déclare en première ligne avec `// @vitest-environment jsdom`.
 
 ## Conventions
 
