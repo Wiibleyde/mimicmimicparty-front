@@ -11,8 +11,17 @@ type LabRecorderProps = {
 };
 
 const LabRecorder = ({ maxSeconds, onCapture }: LabRecorderProps) => {
-    const { status, elapsedSeconds, capture, waveform, errorMessage, starting, onStart, onStop } =
-        useTakeRecording(maxSeconds, WAVEFORM_BAR_COUNT);
+    const {
+        status,
+        countdown,
+        elapsedSeconds,
+        capture,
+        waveform,
+        errorMessage,
+        starting,
+        onStart,
+        onStop,
+    } = useTakeRecording(maxSeconds, WAVEFORM_BAR_COUNT);
     const pcm = capture?.pcm ?? null;
 
     useEffect(() => {
@@ -22,6 +31,7 @@ const LabRecorder = ({ maxSeconds, onCapture }: LabRecorderProps) => {
     return (
         <TakeScreen
             status={status}
+            countdown={countdown}
             elapsedSeconds={elapsedSeconds}
             maxSeconds={maxSeconds}
             levels={waveform}

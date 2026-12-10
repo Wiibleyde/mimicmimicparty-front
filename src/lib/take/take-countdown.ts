@@ -1,0 +1,1 @@
+export const TAKE_COUNTDOWN_SECONDS = 3;

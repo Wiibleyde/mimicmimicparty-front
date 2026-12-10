@@ -5,6 +5,7 @@ import { useSoundPreload } from "@/hooks/audio/use-sound-preload";
 import { useCountdown } from "@/hooks/realtime/use-countdown";
 import { useDeadlineDuration } from "@/hooks/realtime/use-deadline-duration";
 import { deriveRoundView, imitatingMaxSeconds } from "@/lib/lobby/round-view";
+import { TAKE_COUNTDOWN_SECONDS } from "@/lib/take/take-countdown";
 import type { PhaseChange, ReadyProgress } from "@/lib/ws/protocol";
 import type { LobbyConnection } from "./lobby-connection";
 
@@ -36,9 +37,9 @@ export function useLobbyRound({ game, readyProgress, selfId, connection }: Lobby
         view.isIntermissionPhase || view.skippedFromRound ? (game?.deadline ?? null) : null,
         serverNow,
     );
-    const imitatingDeadlineSeconds = useDeadlineDuration(
+    const recordableSeconds = useDeadlineDuration(
         view.imitatingDeadline,
-        serverNow,
+        () => serverNow() + TAKE_COUNTDOWN_SECONDS * 1000,
         FALLBACK_IMITATING_SECONDS,
     );
     const roundSoundSeconds =
@@ -68,6 +69,6 @@ export function useLobbyRound({ game, readyProgress, selfId, connection }: Lobby
         roundPreload,
         roundProgress,
         intermissionSecondsLeft,
-        imitatingMaxSeconds: imitatingMaxSeconds(roundSoundSeconds, imitatingDeadlineSeconds),
+        imitatingMaxSeconds: imitatingMaxSeconds(roundSoundSeconds, recordableSeconds),
     };
 }
