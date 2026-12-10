@@ -8,6 +8,7 @@
 - **Podium** : les 3 premiers du classement, dans l'ordre reçu, affichés 2 - 1 - 3. Le numéro, la hauteur et la couleur de chaque marche suivent le `rank` du joueur : deux ex aequo ont la même marche. La mascotte (`/blob/win.svg`) est posée au-dessus du premier.
 - **Suite du classement** : les joueurs à partir du 4e, en liste sous le podium (absente de la maquette, qui ne montre que 3 joueurs).
 - **Points** : formatés en français (`2 860 pts`).
+- **Coup de cœur du public** : sous le titre, le joueur qui a reçu le plus de coups de cœur sur la partie (voir [coup-de-coeur.md](coup-de-coeur.md)).
 - **Actions** : "Rejouer" et "Retour au lobby" déclenchent toutes les deux `onPlayAgain` : côté back, `play_again` ramène toute la salle au lobby, l'hôte relance ensuite avec `start_game` (voir `game-phases.md` du repo back). Elles sont désactivées pour les invités, avec le message "Seul l'hôte peut relancer une partie.", et pendant le retour au lobby (`replaying`). Une erreur passée en `error` s'affiche au-dessus des boutons. "Quitter" (en-tête) ramène à l'accueil.
 
 Écarts avec la maquette :
