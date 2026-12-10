@@ -22,6 +22,7 @@ Squelette de la console admin, dans ce dépôt (pas de dépôt séparé : l'auth
 ## Pages
 
 - Bibliothèque de sons : [admin-sons.md](admin-sons.md).
+- File de modération des sons : [admin-moderation.md](admin-moderation.md).
 
 ## Limites
 
