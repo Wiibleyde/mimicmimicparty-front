@@ -24,7 +24,8 @@ const CreateRoomPage = () => {
 
                 <PseudoField
                     value={form.pseudo}
-                    onChange={form.setPseudo}
+                    onChange={form.handlePseudoChange}
+                    error={form.pseudoError}
                     hint={`Visible par les autres joueurs. ${PSEUDO_MAX_LENGTH} caractères max.`}
                     maxLength={PSEUDO_MAX_LENGTH}
                     locked={form.pseudoLocked}

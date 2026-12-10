@@ -102,6 +102,22 @@ describe("JoinRoomPage", () => {
         expect(continueButton()).toBeEnabled();
     });
 
+    it("explains with a banner when the locked account pseudo is already in the room", async () => {
+        vi.mocked(fetchRoomPreview).mockResolvedValue({
+            ...PREVIEW,
+            players: [...PREVIEW.players, { nickname: "alice", color: "chart-5" }],
+        });
+        renderPage("12345", FAKE_ACCOUNT);
+
+        await screen.findByLabelText("Ton pseudo");
+        await userEvent.click(continueButton());
+
+        expect(screen.getByText("Pseudo déjà utilisé")).toBeInTheDocument();
+        expect(
+            screen.queryByText("Ce pseudo est déjà pris dans la salle."),
+        ).not.toBeInTheDocument();
+    });
+
     it("refuses a nickname already used in the room", async () => {
         renderPage("12345");
 
