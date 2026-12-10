@@ -13,6 +13,7 @@ import FavoriteButton, { type RevealFavorite } from "./favorite-button";
 
 const MAX_SCORE = 100;
 const PEAK_COUNT = 34;
+const WAITING_FOR_HOST = "En attente de l'hôte pour continuer.";
 
 const VERDICTS = [
     { minScore: 85, label: "Imitation bluffante" },
@@ -87,6 +88,11 @@ const RoundRevealScreen = ({
                 nextStep && (
                     <Badge key="next" className="bg-chart-3">
                         {nextStep.label} dans {nextStep.secondsLeft} s
+                    </Badge>
+                ),
+                !nextStep && !hostControls && (
+                    <Badge key="waiting" variant="neutral">
+                        {WAITING_FOR_HOST}
                     </Badge>
                 ),
                 hostControls?.previousPlayerId && (

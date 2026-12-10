@@ -148,6 +148,37 @@ describe("RoundRevealScreen host controls", () => {
         );
         expect(screen.queryByRole("button", { name: "Précédent" })).not.toBeInTheDocument();
     });
+
+    it("montre 'En attente de l'hôte' à un invité en mode manuel", () => {
+        render(<RoundRevealScreen {...defaults} nextStep={null} hostControls={null} />);
+        expect(screen.getByText(/En attente de l'hôte/)).toBeInTheDocument();
+    });
+
+    it("ne montre pas de message d'attente à l'hôte en mode manuel", () => {
+        render(
+            <RoundRevealScreen
+                {...defaults}
+                nextStep={null}
+                hostControls={{
+                    onNext: vi.fn(),
+                    onRevealPlayer: vi.fn(),
+                    previousPlayerId: null,
+                }}
+            />,
+        );
+        expect(screen.queryByText(/En attente de l'hôte/)).not.toBeInTheDocument();
+    });
+
+    it("ne montre pas de message d'attente en mode auto", () => {
+        render(
+            <RoundRevealScreen
+                {...defaults}
+                nextStep={{ label: "Prochaine prise", secondsLeft: 3 }}
+                hostControls={null}
+            />,
+        );
+        expect(screen.queryByText(/En attente de l'hôte/)).not.toBeInTheDocument();
+    });
 });
 
 describe("RoundRevealScreen favorite", () => {
