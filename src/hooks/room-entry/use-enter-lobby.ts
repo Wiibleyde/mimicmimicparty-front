@@ -12,8 +12,9 @@ export const useEnterLobby = () => {
     const navigate = useNavigate();
 
     return (admission: RoomAdmission, { pseudo, color }: EntryProfile) => {
+        const admitted = admission.players.find((player) => player.id === admission.playerId);
         storeLobbySession(admission.code, {
-            pseudo,
+            pseudo: admitted?.nickname ?? pseudo,
             color,
             token: admission.token,
             sessionToken: admission.sessionToken,

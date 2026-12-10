@@ -1,3 +1,4 @@
+import GuestSignupButton from "@/components/custom/auth/guest-signup-button";
 import LeaveButton from "@/components/custom/leave-button";
 import PageLayout from "@/components/custom/page-layout";
 import { Badge } from "@/components/ui/badge";
@@ -49,6 +50,7 @@ const LobbyWaitingRoom = ({
                 <Badge key="room-code" variant="neutral">
                     Salle {roomCode}
                 </Badge>,
+                <GuestSignupButton key="signup" roomCode={roomCode} />,
                 <LeaveButton key="leave" />,
             ]}
             className="flex w-full flex-1 flex-col gap-5 px-5 lg:flex-row lg:items-start lg:gap-7 lg:px-12"

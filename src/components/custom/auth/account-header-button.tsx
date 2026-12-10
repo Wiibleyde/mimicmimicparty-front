@@ -1,0 +1,37 @@
+import { Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/auth/use-auth";
+import { useLogout } from "@/hooks/auth/use-logout";
+import { paths } from "@/lib/paths";
+import AccountAvatar from "./account-avatar";
+
+const AccountHeaderButton = () => {
+    const { account, loading } = useAuth();
+    const logout = useLogout();
+
+    if (loading) return null;
+
+    if (!account) {
+        return (
+            <Button
+                variant="neutral"
+                size="sm"
+                nativeButton={false}
+                render={<Link to={paths.login} />}
+            >
+                Se connecter
+            </Button>
+        );
+    }
+
+    return (
+        <>
+            <Button variant="neutral" size="sm" onClick={() => void logout()}>
+                Déconnexion
+            </Button>
+            <AccountAvatar account={account} />
+        </>
+    );
+};
+
+export default AccountHeaderButton;

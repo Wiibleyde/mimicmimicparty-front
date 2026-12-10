@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import LeaveButton from "@/components/custom/leave-button";
 import PageLayout from "@/components/custom/page-layout";
 import ResultCard from "@/components/custom/scoreboard/result-card";
@@ -6,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { useAudioPeaks } from "@/hooks/audio/use-audio-peaks";
 import { useAudioPlayer } from "@/hooks/audio/use-audio-player";
 import type { TakeScore } from "@/lib/ws/protocol";
+import FavoriteButton, { type RevealFavorite } from "./favorite-button";
 
 const MAX_SCORE = 100;
 const PEAK_COUNT = 34;
@@ -28,6 +30,7 @@ type RoundRevealScreenProps = {
     soundUrl: string | null;
     takeUrl: string | null;
     nextStep: { label: string; secondsLeft: number } | null;
+    favorite: RevealFavorite | null;
 };
 
 const RoundRevealScreen = ({
@@ -40,9 +43,15 @@ const RoundRevealScreen = ({
     soundUrl,
     takeUrl,
     nextStep,
+    favorite,
 }: RoundRevealScreenProps) => {
     const originalPlayer = useAudioPlayer(soundUrl);
     const takePlayer = useAudioPlayer(takeUrl);
+
+    useEffect(() => {
+        if (takeUrl) takePlayer.play();
+    }, [takeUrl, takePlayer.play]);
+
     const originalPeaks = useAudioPeaks(soundUrl, PEAK_COUNT);
     const takePeaks = useAudioPeaks(takeUrl, PEAK_COUNT);
     const total = Math.round(score.total);
@@ -92,6 +101,7 @@ const RoundRevealScreen = ({
                           }
                         : null
                 }
+                action={favorite && <FavoriteButton {...favorite} />}
             />
         </PageLayout>
     );

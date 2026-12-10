@@ -10,19 +10,28 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as CreateRouteImport } from './routes/create'
 import { Route as GameRouteImport } from './routes/game'
 import { Route as HowToPlayRouteImport } from './routes/how-to-play'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as LabRouteImport } from './routes/lab'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResultRouteImport } from './routes/result'
 import { Route as SpectateRouteImport } from './routes/spectate'
 import { Route as TakeRouteImport } from './routes/take'
+import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as LobbyRoomCodeRouteImport } from './routes/lobby.$roomCode'
+import { Route as AdminAdminIndexRouteImport } from './routes/_admin.admin.index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/_admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CreateRoute = CreateRouteImport.update({
@@ -50,6 +59,16 @@ const LabRoute = LabRouteImport.update({
   path: '/lab',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResultRoute = ResultRouteImport.update({
   id: '/result',
   path: '/result',
@@ -65,10 +84,20 @@ const TakeRoute = TakeRouteImport.update({
   path: '/take',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin/login',
+  path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LobbyRoomCodeRoute = LobbyRoomCodeRouteImport.update({
   id: '/lobby/$roomCode',
   path: '/lobby/$roomCode',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminAdminIndexRoute = AdminAdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => AdminRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -78,10 +107,14 @@ export interface FileRoutesByFullPath {
   '/how-to-play': typeof HowToPlayRoute
   '/join': typeof JoinRoute
   '/lab': typeof LabRoute
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
   '/result': typeof ResultRoute
   '/spectate': typeof SpectateRoute
   '/take': typeof TakeRoute
+  '/admin/login': typeof AdminLoginRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
+  '/admin/': typeof AdminAdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -90,23 +123,32 @@ export interface FileRoutesByTo {
   '/how-to-play': typeof HowToPlayRoute
   '/join': typeof JoinRoute
   '/lab': typeof LabRoute
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
   '/result': typeof ResultRoute
   '/spectate': typeof SpectateRoute
   '/take': typeof TakeRoute
+  '/admin/login': typeof AdminLoginRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
+  '/admin': typeof AdminAdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_admin': typeof AdminRouteWithChildren
   '/create': typeof CreateRoute
   '/game': typeof GameRoute
   '/how-to-play': typeof HowToPlayRoute
   '/join': typeof JoinRoute
   '/lab': typeof LabRoute
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
   '/result': typeof ResultRoute
   '/spectate': typeof SpectateRoute
   '/take': typeof TakeRoute
+  '/admin/login': typeof AdminLoginRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
+  '/_admin/admin/': typeof AdminAdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -117,10 +159,14 @@ export interface FileRouteTypes {
     | '/how-to-play'
     | '/join'
     | '/lab'
+    | '/login'
+    | '/register'
     | '/result'
     | '/spectate'
     | '/take'
+    | '/admin/login'
     | '/lobby/$roomCode'
+    | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -129,34 +175,47 @@ export interface FileRouteTypes {
     | '/how-to-play'
     | '/join'
     | '/lab'
+    | '/login'
+    | '/register'
     | '/result'
     | '/spectate'
     | '/take'
+    | '/admin/login'
     | '/lobby/$roomCode'
+    | '/admin'
   id:
     | '__root__'
     | '/'
+    | '/_admin'
     | '/create'
     | '/game'
     | '/how-to-play'
     | '/join'
     | '/lab'
+    | '/login'
+    | '/register'
     | '/result'
     | '/spectate'
     | '/take'
+    | '/admin/login'
     | '/lobby/$roomCode'
+    | '/_admin/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   CreateRoute: typeof CreateRoute
   GameRoute: typeof GameRoute
   HowToPlayRoute: typeof HowToPlayRoute
   JoinRoute: typeof JoinRoute
   LabRoute: typeof LabRoute
+  LoginRoute: typeof LoginRoute
+  RegisterRoute: typeof RegisterRoute
   ResultRoute: typeof ResultRoute
   SpectateRoute: typeof SpectateRoute
   TakeRoute: typeof TakeRoute
+  AdminLoginRoute: typeof AdminLoginRoute
   LobbyRoomCodeRoute: typeof LobbyRoomCodeRoute
 }
 
@@ -167,6 +226,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_admin': {
+      id: '/_admin'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/create': {
@@ -204,6 +270,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LabRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/result': {
       id: '/result'
       path: '/result'
@@ -225,6 +305,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TakeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/admin/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lobby/$roomCode': {
       id: '/lobby/$roomCode'
       path: '/lobby/$roomCode'
@@ -232,19 +319,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LobbyRoomCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_admin/admin/': {
+      id: '/_admin/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminAdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminAdminIndexRoute: typeof AdminAdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAdminIndexRoute: AdminAdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   CreateRoute: CreateRoute,
   GameRoute: GameRoute,
   HowToPlayRoute: HowToPlayRoute,
   JoinRoute: JoinRoute,
   LabRoute: LabRoute,
+  LoginRoute: LoginRoute,
+  RegisterRoute: RegisterRoute,
   ResultRoute: ResultRoute,
   SpectateRoute: SpectateRoute,
   TakeRoute: TakeRoute,
+  AdminLoginRoute: AdminLoginRoute,
   LobbyRoomCodeRoute: LobbyRoomCodeRoute,
 }
 export const routeTree = rootRouteImport

@@ -20,7 +20,22 @@ const CODE_NOT_FOUND_BANNER: BannerError = {
         "Aucune salle avec ce code. Vérifie les chiffres, ou demande un nouveau lien à l'hôte.",
 };
 
-export const mapJoinError = (error: unknown, isInvitation: boolean): JoinErrorOutcome => {
+export const LOCKED_PSEUDO_TAKEN_BANNER: BannerError = {
+    title: "Pseudo déjà utilisé",
+    description:
+        "Un joueur de la salle porte déjà le pseudo de ton compte. Si c'est toi en invité, quitte la salle d'abord.",
+};
+
+const ALREADY_IN_ROOM_BANNER: BannerError = {
+    title: "Déjà dans la salle",
+    description: "Ton compte est déjà dans cette salle.",
+};
+
+export const mapJoinError = (
+    error: unknown,
+    isInvitation: boolean,
+    pseudoLocked = false,
+): JoinErrorOutcome => {
     if (error instanceof RoomError) {
         switch (error.code) {
             case "ROOM_NOT_FOUND":
@@ -30,7 +45,13 @@ export const mapJoinError = (error: unknown, isInvitation: boolean): JoinErrorOu
                     codeInvalid: true,
                 };
             case "NICKNAME_TAKEN":
+                return pseudoLocked
+                    ? { kind: "banner", banner: LOCKED_PSEUDO_TAKEN_BANNER, codeInvalid: false }
+                    : { kind: "pseudo", message: error.message };
+            case "NICKNAME_RESERVED":
                 return { kind: "pseudo", message: error.message };
+            case "ALREADY_IN_ROOM":
+                return { kind: "banner", banner: ALREADY_IN_ROOM_BANNER, codeInvalid: false };
             case "COLOR_TAKEN":
                 return { kind: "color", message: error.message };
             case "ROOM_FULL":

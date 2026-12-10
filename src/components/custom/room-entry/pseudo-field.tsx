@@ -8,9 +8,10 @@ type PseudoFieldProps = {
     error?: string | null;
     hint?: string;
     maxLength?: number;
+    locked?: boolean;
 };
 
-const PseudoField = ({ value, onChange, error, hint, maxLength }: PseudoFieldProps) => (
+const PseudoField = ({ value, onChange, error, hint, maxLength, locked }: PseudoFieldProps) => (
     <div className="flex flex-col gap-2">
         <Label htmlFor="pseudo" className="font-sans text-base font-bold">
             Ton pseudo
@@ -21,12 +22,17 @@ const PseudoField = ({ value, onChange, error, hint, maxLength }: PseudoFieldPro
             onChange={(event) => onChange(event.target.value)}
             placeholder="Ton pseudo"
             maxLength={maxLength}
-            className={cn(error && "border-[3px] border-main")}
+            readOnly={locked}
+            className={cn(error && "border-[3px] border-main", locked && "opacity-70")}
         />
         {error ? (
             <p className="text-sm font-medium text-main">{error}</p>
         ) : (
-            hint && <p className="text-sm text-muted-foreground">{hint}</p>
+            (locked || hint) && (
+                <p className="text-sm text-muted-foreground">
+                    {locked ? "Pseudo de ton compte." : hint}
+                </p>
+            )
         )}
     </div>
 );

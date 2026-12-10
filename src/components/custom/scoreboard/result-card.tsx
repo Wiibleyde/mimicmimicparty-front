@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import ComparisonRow, {
     type ResultTrack,
     type TakeTrack,
@@ -21,6 +22,7 @@ interface ResultCardProps {
     criteria: Criterion[];
     original: ResultTrack;
     take: TakeTrack | null;
+    action?: ReactNode;
 }
 
 const ResultCard = ({
@@ -31,6 +33,7 @@ const ResultCard = ({
     criteria,
     original,
     take,
+    action,
 }: ResultCardProps) => {
     return (
         <Card className="@container w-full flex-1 bg-white lg:w-2/3 lg:flex-none lg:shadow-none!">
@@ -111,6 +114,7 @@ const ResultCard = ({
                             {original.player.isPlaying ? "Pause" : "Écouter l'original"}
                         </Button>
                     </div>
+                    {action}
                 </div>
             </CardContent>
         </Card>

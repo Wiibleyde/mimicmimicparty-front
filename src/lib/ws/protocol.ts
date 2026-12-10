@@ -16,6 +16,8 @@ export type ClientMessage =
     | { type: "rejoin"; payload: { code: string; sessionToken: string } }
     | { type: "start_game"; payload?: { rounds?: number } }
     | { type: "next" }
+    | { type: "reveal_player"; payload: { playerId: string } }
+    | { type: "favorite"; payload: { roundId: string; playerId: string } }
     | { type: "lobby_ready"; payload: { ready: boolean } }
     | { type: "play_again" }
     | { type: "ready"; payload: { roundId: string } }
@@ -79,6 +81,12 @@ export type LeaderboardEntry = {
     rank: number;
 };
 
+export type FavoriteResults = {
+    roundId: string;
+    votes: Record<string, number>;
+    totals: Record<string, number>;
+};
+
 export type PlaybackReport = {
     roundId: string;
     startAt: number;
@@ -100,6 +108,7 @@ export type ServerMessage =
     | { type: "round_started"; payload: { roundId: string; startAt: number } }
     | { type: "round_results"; payload: RoundResults }
     | { type: "leaderboard"; payload: { entries: LeaderboardEntry[] } }
+    | { type: "favorites"; payload: FavoriteResults }
     | { type: "playback_report"; payload: PlaybackReport }
     | { type: "pong"; payload: { ts: number; serverTs: number } }
     | { type: "echo"; payload: { text: string } }
@@ -129,8 +138,10 @@ export type ErrorCode =
     | "NOT_ENOUGH_SOUNDS"
     | "ROUND_NOT_FOUND"
     | "INVALID_PHASE"
-    | "INVALID_SESSION"
+    | "INVALID_REVEAL_TARGET"
+    | "INVALID_FAVORITE"
     | "PLAYER_SKIPPED"
+    | "INVALID_SESSION"
     | "INTERNAL_ERROR";
 
 const SERVER_MESSAGE_TYPES = new Set<string>([
@@ -144,6 +155,7 @@ const SERVER_MESSAGE_TYPES = new Set<string>([
     "round_started",
     "round_results",
     "leaderboard",
+    "favorites",
     "playback_report",
     "pong",
     "echo",
