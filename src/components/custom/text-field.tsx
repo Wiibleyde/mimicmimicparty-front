@@ -1,22 +1,22 @@
 import { useId } from "react";
-import { adminLabelClassName } from "@/components/custom/admin/admin-styles";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-type AdminTextFieldProps = {
+type TextFieldProps = {
     label: string;
     value: string;
     onChange: (value: string) => void;
+    labelClassName?: string;
     placeholder?: string;
     maxLength?: number;
     required?: boolean;
 };
 
-const AdminTextField = ({ label, value, onChange, ...input }: AdminTextFieldProps) => {
+const TextField = ({ label, value, onChange, labelClassName, ...input }: TextFieldProps) => {
     const id = useId();
     return (
-        <>
-            <Label htmlFor={id} className={adminLabelClassName}>
+        <div className="flex flex-col gap-1.5">
+            <Label htmlFor={id} className={labelClassName}>
                 {label}
             </Label>
             <Input
@@ -25,8 +25,8 @@ const AdminTextField = ({ label, value, onChange, ...input }: AdminTextFieldProp
                 onChange={(event) => onChange(event.target.value)}
                 {...input}
             />
-        </>
+        </div>
     );
 };
 
-export default AdminTextField;
+export default TextField;

@@ -13,6 +13,7 @@ type RoundIntermissionScreenProps = {
     message?: string;
     hostControls?: { onNext: () => boolean } | null;
     highlight?: string | null;
+    children?: React.ReactNode;
 };
 
 const WAITING_FOR_HOST = "En attente de l'hôte pour continuer.";
@@ -34,6 +35,7 @@ const RoundIntermissionScreen = ({
     message,
     hostControls = null,
     highlight,
+    children,
 }: RoundIntermissionScreenProps) => {
     const [advancing, setAdvancing] = useState(false);
 
@@ -69,6 +71,7 @@ const RoundIntermissionScreen = ({
                             Suivant
                         </Button>
                     )}
+                    {children}
                 </CardContent>
             </Card>
         </RoundLayout>

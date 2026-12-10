@@ -1,5 +1,5 @@
 import type { SoundFeatures } from "@/lib/ws/protocol";
-import { jsonRequest, requestAdmin } from "./admin-request";
+import { jsonRequest, requestApi } from "./api-request";
 import { fetchAllPages } from "./fetch-all-pages";
 
 export type AdminSound = {
@@ -47,22 +47,22 @@ export function listAdminSounds({ page, packId, category, active }: SoundQuery) 
     if (packId) params.set("packId", packId);
     if (category) params.set("category", category);
     if (active !== undefined) params.set("active", String(active));
-    return requestAdmin<SoundPage>(`/admin/sounds?${params}`);
+    return requestApi<SoundPage>(`/admin/sounds?${params}`);
 }
 
 export const listAllAdminSounds = (): Promise<AdminSound[]> =>
     fetchAllPages((page) =>
-        requestAdmin<SoundPage>(`/admin/sounds?page=${page}&pageSize=${CATALOGUE_PAGE_SIZE}`),
+        requestApi<SoundPage>(`/admin/sounds?page=${page}&pageSize=${CATALOGUE_PAGE_SIZE}`),
     );
 
 export function regenerateAdminSoundFeatures(soundId: string) {
-    return requestAdmin<AdminSound>(`/admin/sounds/${soundId}/features/regenerate`, {
+    return requestApi<AdminSound>(`/admin/sounds/${soundId}/features/regenerate`, {
         method: "POST",
     });
 }
 
 export async function fetchAdminSoundFeatures(soundId: string): Promise<SoundFeatures> {
-    const { features } = await requestAdmin<{ features: SoundFeatures }>(
+    const { features } = await requestApi<{ features: SoundFeatures }>(
         `/admin/sounds/${soundId}/features`,
     );
     return features;
@@ -74,9 +74,9 @@ export function uploadAdminSound({ file, name, aliases, category }: SoundUpload)
     form.append("name", name);
     if (aliases.length > 0) form.append("aliases", aliases.join(","));
     if (category) form.append("category", category);
-    return requestAdmin<AdminSound>("/admin/sounds", { method: "POST", body: form });
+    return requestApi<AdminSound>("/admin/sounds", { method: "POST", body: form });
 }
 
 export function updateAdminSound(soundId: string, patch: SoundPatch) {
-    return requestAdmin<AdminSound>(`/admin/sounds/${soundId}`, jsonRequest("PATCH", patch));
+    return requestApi<AdminSound>(`/admin/sounds/${soundId}`, jsonRequest("PATCH", patch));
 }

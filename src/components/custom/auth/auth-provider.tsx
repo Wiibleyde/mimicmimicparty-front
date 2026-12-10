@@ -30,6 +30,9 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             logout: async () => {
                 await logoutAccount();
                 queryClient.setQueryData(ACCOUNT_QUERY_KEY, null);
+                queryClient.removeQueries({
+                    predicate: (query) => query.queryKey[0] !== ACCOUNT_QUERY_KEY[0],
+                });
             },
         };
     }, [data, isPending, queryClient]);

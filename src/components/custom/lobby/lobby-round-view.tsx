@@ -1,6 +1,8 @@
 import RoundIntermissionScreen from "@/components/custom/round/round-intermission-screen";
 import FinalRankingScreen from "@/components/custom/scoreboard/final-ranking-screen";
 import type { ScorePlayer } from "@/components/custom/scoreboard/score";
+import ChainLinkList from "@/components/custom/telephone/chain-link-list";
+import DriftCurveChart from "@/components/custom/telephone/drift-curve-chart";
 import type { useLobbyFavorite } from "@/hooks/lobby/use-lobby-favorite";
 import type { useLobbyRound } from "@/hooks/lobby/use-lobby-round";
 import { gameFavoriteSummary, roundFavoriteSummary } from "@/lib/lobby/favorites";
@@ -8,6 +10,7 @@ import { toFinalRanking } from "@/lib/lobby/final-ranking";
 import { nicknameOf, type RoomState } from "@/lib/lobby/room-state";
 import type { Standings } from "@/lib/lobby/score-board";
 import type { TakeAudio } from "@/lib/take/take-recorder";
+import { chainSteps } from "@/lib/telephone/chain-steps";
 import type { PhaseChange, SoundFeatures } from "@/lib/ws/protocol";
 import LobbyActiveRoundView, { ACTIVE_ROUND_PHASES } from "./lobby-active-round-view";
 import LobbyRevealView from "./lobby-reveal-view";
@@ -76,6 +79,8 @@ const LobbyRoundView = ({
             <LobbyActiveRoundView
                 roomCode={roomCode}
                 game={game}
+                selfId={playerId}
+                nameOf={nameOf}
                 scorePlayers={scorePlayers}
                 round={round}
                 serverNow={serverNow}
@@ -100,6 +105,7 @@ const LobbyRoundView = ({
         return (
             <LobbyRevealView
                 key={`${revealRound.id}:${revealRound.revealedPlayerId}`}
+                roomCode={roomCode}
                 revealRound={revealRound}
                 revealedPlayerId={revealRound.revealedPlayerId}
                 revealedScore={revealRound.revealedScore}
@@ -123,7 +129,17 @@ const LobbyRoundView = ({
             secondsLeft={intermissionSecondsLeft}
             hostControls={hostControls}
             highlight={roundFavoriteSummary(game, favorite.results, nameOf)}
-        />
+        >
+            {game.round?.chain && (
+                <div className="flex w-full max-w-md flex-col gap-3">
+                    <DriftCurveChart
+                        links={game.round.chain.links}
+                        revealOrder={game.round.revealOrder}
+                    />
+                    <ChainLinkList steps={chainSteps(game.round.chain, playerId, nameOf)} />
+                </div>
+            )}
+        </RoundIntermissionScreen>
     );
 };
 

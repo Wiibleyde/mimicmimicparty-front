@@ -48,6 +48,8 @@ const round = (overrides: Partial<PhaseRound> = {}): PhaseRound => ({
     revealedScore: null,
     revealedTotal: null,
     scores: {},
+    mode: "classic",
+    chain: null,
     ...overrides,
 });
 

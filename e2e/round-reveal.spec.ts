@@ -26,6 +26,8 @@ const round = (id: string, index: number, overrides: Record<string, unknown> = {
     revealedScore: null,
     revealedTotal: null,
     scores: {},
+    mode: "classic",
+    chain: null,
     ...overrides,
 });
 

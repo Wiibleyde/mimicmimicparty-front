@@ -72,6 +72,8 @@ async function openImitating(
                         revealedScore: null,
                         revealedTotal: null,
                         scores: {},
+                        mode: "classic",
+                        chain: null,
                     },
                 },
             }),
@@ -110,6 +112,7 @@ test("the take audio is uploaded before the features are sent", async ({ page })
         });
         await new Promise((resolve) => setTimeout(resolve, 500));
     });
+    await expect(page.getByRole("button", { name: "Arrêter la prise" })).toBeVisible();
     await page.waitForTimeout(1500);
     await page.getByRole("button", { name: "Arrêter la prise" }).click();
 
@@ -128,7 +131,7 @@ test("the take audio is uploaded before the features are sent", async ({ page })
 test("the features beat the grace delay even if the upload hangs", async ({ page }) => {
     const { events, imitation, submittedAfterDeadlineMs } = await openImitating(
         page,
-        2,
+        5,
         () => new Promise(() => {}),
     );
 

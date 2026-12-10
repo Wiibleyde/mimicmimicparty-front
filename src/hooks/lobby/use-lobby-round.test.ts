@@ -1,11 +1,13 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { PhaseChange, PhaseRound } from "@/lib/ws/protocol";
-import { fakeAudioContext } from "@/test/fake-round-playback";
 import { useLobbyRound } from "./use-lobby-round";
 
-vi.mock("@/lib/audio/audio-context", () => ({
-    sharedAudioContext: () => fakeAudioContext(),
+vi.mock("@/hooks/audio/use-round-playback", () => ({
+    useRoundPlayback: () => ({ roundId: null, status: "pending", duration: 0 }),
+}));
+vi.mock("@/hooks/audio/use-sound-preload", () => ({
+    useSoundPreload: () => ({ roundId: null, status: "loading", slow: false }),
 }));
 
 const baseConnection = { status: "open" as const, serverNow: () => Date.now() };
@@ -27,10 +29,15 @@ function revealGame(overrides: Partial<PhaseRound> & { roundId?: string } = {}):
         revealedScore: null,
         revealedTotal: null,
         scores: {},
+        mode: "classic",
+        chain: null,
         ...roundOverrides,
     };
     return { phase: "reveal", round, deadline: null };
 }
+
+const imitating = (deadline: number) =>
+    ({ phase: "imitating", round: null, deadline }) satisfies PhaseChange;
 
 describe("useLobbyRound controls", () => {
     it("onNext envoie next", () => {
@@ -121,5 +128,25 @@ describe("useLobbyRound isFirstReveal", () => {
         rerender({ game: revealGame({ roundId: "r2", revealedPlayerId: "a" }) });
 
         expect(result.current.isFirstReveal).toBe(true);
+    });
+});
+
+describe("useLobbyRound", () => {
+    it("takes the countdown out of the time left to record", () => {
+        const connection = {
+            status: "open" as const,
+            send: vi.fn(),
+            serverNow: () => 1000,
+        };
+        const { result } = renderHook(() =>
+            useLobbyRound({
+                game: imitating(16_000),
+                readyProgress: null,
+                selfId: "me",
+                connection,
+            }),
+        );
+
+        expect(result.current.imitatingMaxSeconds).toBe(12);
     });
 });

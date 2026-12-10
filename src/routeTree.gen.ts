@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as CreateRouteImport } from './routes/create'
+import { Route as FriendsRouteImport } from './routes/friends'
 import { Route as GameRouteImport } from './routes/game'
 import { Route as HowToPlayRouteImport } from './routes/how-to-play'
 import { Route as JoinRouteImport } from './routes/join'
@@ -20,6 +21,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResultRouteImport } from './routes/result'
 import { Route as SpectateRouteImport } from './routes/spectate'
+import { Route as SubmissionsRouteImport } from './routes/submissions'
 import { Route as TakeRouteImport } from './routes/take'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as LobbyRoomCodeRouteImport } from './routes/lobby.$roomCode'
@@ -41,6 +43,11 @@ const AdminRoute = AdminRouteImport.update({
 const CreateRoute = CreateRouteImport.update({
   id: '/create',
   path: '/create',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FriendsRoute = FriendsRouteImport.update({
+  id: '/friends',
+  path: '/friends',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GameRoute = GameRouteImport.update({
@@ -81,6 +88,11 @@ const ResultRoute = ResultRouteImport.update({
 const SpectateRoute = SpectateRouteImport.update({
   id: '/spectate',
   path: '/spectate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SubmissionsRoute = SubmissionsRouteImport.update({
+  id: '/submissions',
+  path: '/submissions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TakeRoute = TakeRouteImport.update({
@@ -127,6 +139,7 @@ const AdminAdminSubmissionsRoute = AdminAdminSubmissionsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/create': typeof CreateRoute
+  '/friends': typeof FriendsRoute
   '/game': typeof GameRoute
   '/how-to-play': typeof HowToPlayRoute
   '/join': typeof JoinRoute
@@ -135,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/result': typeof ResultRoute
   '/spectate': typeof SpectateRoute
+  '/submissions': typeof SubmissionsRoute
   '/take': typeof TakeRoute
   '/admin/login': typeof AdminLoginRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
@@ -147,6 +161,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/create': typeof CreateRoute
+  '/friends': typeof FriendsRoute
   '/game': typeof GameRoute
   '/how-to-play': typeof HowToPlayRoute
   '/join': typeof JoinRoute
@@ -155,6 +170,7 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/result': typeof ResultRoute
   '/spectate': typeof SpectateRoute
+  '/submissions': typeof SubmissionsRoute
   '/take': typeof TakeRoute
   '/admin/login': typeof AdminLoginRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
@@ -169,6 +185,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_admin': typeof AdminRouteWithChildren
   '/create': typeof CreateRoute
+  '/friends': typeof FriendsRoute
   '/game': typeof GameRoute
   '/how-to-play': typeof HowToPlayRoute
   '/join': typeof JoinRoute
@@ -177,6 +194,7 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/result': typeof ResultRoute
   '/spectate': typeof SpectateRoute
+  '/submissions': typeof SubmissionsRoute
   '/take': typeof TakeRoute
   '/admin/login': typeof AdminLoginRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
@@ -191,6 +209,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/create'
+    | '/friends'
     | '/game'
     | '/how-to-play'
     | '/join'
@@ -199,6 +218,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/result'
     | '/spectate'
+    | '/submissions'
     | '/take'
     | '/admin/login'
     | '/lobby/$roomCode'
@@ -211,6 +231,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/create'
+    | '/friends'
     | '/game'
     | '/how-to-play'
     | '/join'
@@ -219,6 +240,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/result'
     | '/spectate'
+    | '/submissions'
     | '/take'
     | '/admin/login'
     | '/lobby/$roomCode'
@@ -232,6 +254,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_admin'
     | '/create'
+    | '/friends'
     | '/game'
     | '/how-to-play'
     | '/join'
@@ -240,6 +263,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/result'
     | '/spectate'
+    | '/submissions'
     | '/take'
     | '/admin/login'
     | '/lobby/$roomCode'
@@ -254,6 +278,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   CreateRoute: typeof CreateRoute
+  FriendsRoute: typeof FriendsRoute
   GameRoute: typeof GameRoute
   HowToPlayRoute: typeof HowToPlayRoute
   JoinRoute: typeof JoinRoute
@@ -262,6 +287,7 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   ResultRoute: typeof ResultRoute
   SpectateRoute: typeof SpectateRoute
+  SubmissionsRoute: typeof SubmissionsRoute
   TakeRoute: typeof TakeRoute
   AdminLoginRoute: typeof AdminLoginRoute
   LobbyRoomCodeRoute: typeof LobbyRoomCodeRoute
@@ -288,6 +314,13 @@ declare module '@tanstack/react-router' {
       path: '/create'
       fullPath: '/create'
       preLoaderRoute: typeof CreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/friends': {
+      id: '/friends'
+      path: '/friends'
+      fullPath: '/friends'
+      preLoaderRoute: typeof FriendsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/game': {
@@ -344,6 +377,13 @@ declare module '@tanstack/react-router' {
       path: '/spectate'
       fullPath: '/spectate'
       preLoaderRoute: typeof SpectateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/submissions': {
+      id: '/submissions'
+      path: '/submissions'
+      fullPath: '/submissions'
+      preLoaderRoute: typeof SubmissionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/take': {
@@ -427,6 +467,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   CreateRoute: CreateRoute,
+  FriendsRoute: FriendsRoute,
   GameRoute: GameRoute,
   HowToPlayRoute: HowToPlayRoute,
   JoinRoute: JoinRoute,
@@ -435,6 +476,7 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   ResultRoute: ResultRoute,
   SpectateRoute: SpectateRoute,
+  SubmissionsRoute: SubmissionsRoute,
   TakeRoute: TakeRoute,
   AdminLoginRoute: AdminLoginRoute,
   LobbyRoomCodeRoute: LobbyRoomCodeRoute,

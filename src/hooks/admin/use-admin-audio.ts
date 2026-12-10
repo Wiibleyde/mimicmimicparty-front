@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useObjectUrl } from "@/hooks/audio/use-object-url";
 import { fetchAdminAudio } from "@/lib/api/admin-audio";
 
 export function useAdminAudio(audioUrl: string, unavailableMessage: string) {
@@ -9,17 +9,7 @@ export function useAdminAudio(audioUrl: string, unavailableMessage: string) {
         retry: false,
         staleTime: Number.POSITIVE_INFINITY,
     });
-    const [objectUrl, setObjectUrl] = useState<string | null>(null);
-
-    useEffect(() => {
-        if (!query.data) return;
-        const url = URL.createObjectURL(query.data);
-        setObjectUrl(url);
-        return () => {
-            URL.revokeObjectURL(url);
-            setObjectUrl(null);
-        };
-    }, [query.data]);
+    const objectUrl = useObjectUrl(query.data ?? null);
 
     return { objectUrl, error: query.error };
 }

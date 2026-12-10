@@ -5,6 +5,7 @@ import { useSoundPreload } from "@/hooks/audio/use-sound-preload";
 import { useCountdown } from "@/hooks/realtime/use-countdown";
 import { useDeadlineDuration } from "@/hooks/realtime/use-deadline-duration";
 import { deriveRoundView, imitatingMaxSeconds } from "@/lib/lobby/round-view";
+import { TAKE_COUNTDOWN_SECONDS } from "@/lib/take/take-countdown";
 import type { PhaseChange, ReadyProgress } from "@/lib/ws/protocol";
 import type { LobbyConnection } from "./lobby-connection";
 
@@ -36,9 +37,13 @@ export function useLobbyRound({ game, readyProgress, selfId, connection }: Lobby
         view.isIntermissionPhase || view.skippedFromRound ? (game?.deadline ?? null) : null,
         serverNow,
     );
-    const imitatingDeadlineSeconds = useDeadlineDuration(
-        view.imitatingDeadline,
+    const chainSecondsLeft = useCountdown(
+        view.chainWaiting ? (game?.deadline ?? null) : null,
         serverNow,
+    );
+    const recordableSeconds = useDeadlineDuration(
+        view.imitatingDeadline,
+        () => serverNow() + TAKE_COUNTDOWN_SECONDS * 1000,
         FALLBACK_IMITATING_SECONDS,
     );
     const roundSoundSeconds =
@@ -66,7 +71,7 @@ export function useLobbyRound({ game, readyProgress, selfId, connection }: Lobby
         send({ type: "ready", payload: { roundId: preload.roundId } });
     }, [preload.status, preload.roundId, loadingRound?.id, connectionStatus, send]);
 
-    const listeningSoundId = listeningRound?.soundId ?? null;
+    const listeningSoundId = view.showReferencePitch ? (listeningRound?.soundId ?? null) : null;
     const listeningSoundUrl = listeningRound?.soundUrl ?? null;
     useEffect(() => {
         if (playback.status !== "playing") return;
@@ -83,7 +88,8 @@ export function useLobbyRound({ game, readyProgress, selfId, connection }: Lobby
         roundProgress,
         isFirstReveal,
         intermissionSecondsLeft,
-        imitatingMaxSeconds: imitatingMaxSeconds(roundSoundSeconds, imitatingDeadlineSeconds),
+        chainSecondsLeft,
+        imitatingMaxSeconds: imitatingMaxSeconds(roundSoundSeconds, recordableSeconds),
         onNext: () => send({ type: "next" }),
         onRevealPlayer: (playerId: string) =>
             send({ type: "reveal_player", payload: { playerId } }),

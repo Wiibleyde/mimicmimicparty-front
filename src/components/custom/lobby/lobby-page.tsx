@@ -18,7 +18,7 @@ type LobbyPageProps = {
 
 const LobbyPage = ({ roomCode }: LobbyPageProps) => {
     const lobby = useLobby(roomCode);
-    const { session, selfId, connection, ready, room, game, actions, packs, round } = lobby;
+    const { session, selfId, connection, ready, room, game, actions, packs, mode, round } = lobby;
     const { roomState } = room;
     const nickname = session?.pseudo ?? DEFAULT_NICKNAME;
     const color = session?.color ?? DEFAULT_COLOR;
@@ -107,6 +107,7 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                     starting={actions.starting}
                     startError={actions.startError}
                     packs={packs}
+                    mode={mode}
                     onStart={actions.startGame}
                     otherPlayersCount={roomState ? roomState.players.length - 1 : 0}
                     notReadyNames={

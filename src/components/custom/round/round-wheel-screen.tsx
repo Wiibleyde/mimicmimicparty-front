@@ -21,6 +21,7 @@ type RoundWheelScreenProps = {
     players: ScorePlayer[];
     rotorRef: Ref<SVGGElement>;
     rule: WheelRule | null;
+    chainOrder?: string | null;
 };
 
 const RoundWheelScreen = ({
@@ -30,6 +31,7 @@ const RoundWheelScreen = ({
     players,
     rotorRef,
     rule,
+    chainOrder,
 }: RoundWheelScreenProps) => (
     <RoundLayout
         roomCode={roomCode}
@@ -48,6 +50,11 @@ const RoundWheelScreen = ({
                     rotorRef={rotorRef}
                     className="h-auto w-60 shrink-0 lg:w-80"
                 />
+                {chainOrder && (
+                    <p className="text-center text-sm font-bold text-foreground">
+                        Ordre de la chaîne : {chainOrder}
+                    </p>
+                )}
                 <div
                     className="flex min-h-36 w-full max-w-md flex-col items-center gap-2"
                     aria-live="polite"

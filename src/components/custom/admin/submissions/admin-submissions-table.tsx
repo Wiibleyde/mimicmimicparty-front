@@ -1,8 +1,8 @@
 import AdminTableShell from "@/components/custom/admin/admin-table-shell";
+import SubmissionStatusBadge from "@/components/custom/submissions/submission-status-badge";
 import { submissionDateLabel } from "@/lib/admin/submission-form";
 import type { AdminSubmission } from "@/lib/api/admin-submissions";
 import { cn } from "@/lib/utils";
-import AdminSubmissionStatusBadge from "./admin-submission-status-badge";
 
 const COLUMNS = ["Son", "Catégorie", "Proposé le", "Statut"];
 
@@ -43,7 +43,7 @@ const AdminSubmissionsTable = ({
                 <td className="px-4 py-3">{submission.category}</td>
                 <td className="px-4 py-3">{submissionDateLabel(submission.createdAt)}</td>
                 <td className="px-4 py-3">
-                    <AdminSubmissionStatusBadge status={submission.status} />
+                    <SubmissionStatusBadge status={submission.status} />
                 </td>
             </tr>
         ))}

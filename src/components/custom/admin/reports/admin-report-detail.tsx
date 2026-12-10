@@ -1,6 +1,6 @@
 import AdminAudio from "@/components/custom/admin/admin-audio";
-import AdminAudioPlayer from "@/components/custom/admin/admin-audio-player";
 import { adminLabelClassName, adminPanelClassName } from "@/components/custom/admin/admin-styles";
+import AudioPlayer from "@/components/custom/audio-player";
 import { REASON_LABELS, type ReportGroup } from "@/lib/admin/report-groups";
 import { REPORT_AUDIO_UNAVAILABLE_MESSAGE, soundPlaybackUrl } from "@/lib/api/admin-reports";
 import { cn } from "@/lib/utils";
@@ -10,7 +10,7 @@ const dateLabel = (iso: string) =>
 
 const AdminReportPlayback = ({ group }: { group: ReportGroup }) => {
     if (group.soundId) {
-        return <AdminAudioPlayer src={soundPlaybackUrl(group.soundId)} label="Son signalé" />;
+        return <AudioPlayer src={soundPlaybackUrl(group.soundId)} label="Son signalé" />;
     }
     if (group.audioUrl)
         return (
