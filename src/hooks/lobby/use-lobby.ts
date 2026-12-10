@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 import { useToastManager } from "@/components/ui/toast";
-import { MODE_DEFAULT_ROUNDS } from "@/lib/lobby/game-modes";
+import { modeDefaultRounds } from "@/lib/lobby/game-modes";
 import { clearLobbySession, getLobbySession, markTokenConsumed } from "@/lib/lobby/session";
 import type { ServerMessage } from "@/lib/ws/protocol";
 import { INITIAL_LOBBY_CONNECTION } from "./lobby-connection";
@@ -31,7 +31,7 @@ export function useLobby(roomCode: string) {
     const packs = useLobbyPacks(connection.send);
     const actions = useLobbyActions(connection);
     const mode = useLobbyMode(connection.send, (next) =>
-        actions.setRounds(MODE_DEFAULT_ROUNDS[next]),
+        actions.setRounds(modeDefaultRounds(next)),
     );
     const favorite = useLobbyFavorite(connection.send);
     const imitation = useImitationSubmitter({
@@ -107,6 +107,10 @@ export function useLobby(roomCode: string) {
                     clearLobbySession(roomCode);
                     addToast({ title: "La partie n'est plus disponible" });
                     navigate({ to: "/" });
+                    break;
+                }
+                if (mode.handleRefusal(message.payload.code)) {
+                    addToast({ title: message.payload.message });
                     break;
                 }
                 if (favorite.handleRefusal(message.payload.code)) break;

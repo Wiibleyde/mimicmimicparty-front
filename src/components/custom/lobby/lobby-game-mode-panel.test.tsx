@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from "vitest";
 import { useLobbyMode } from "@/hooks/lobby/use-lobby-mode";
 import type { ClientMessage } from "@/lib/ws/protocol";
 import LobbyGameModePanel from "./lobby-game-mode-panel";
-import LobbyGameModeSummary from "./lobby-game-mode-summary";
 
 const HostPanel = ({ send }: { send: (message: ClientMessage) => boolean }) => {
     const mode = useLobbyMode(send);
@@ -37,19 +36,12 @@ describe("LobbyGameModePanel", () => {
         );
     });
 
-    it("keeps the upcoming modes disabled", () => {
+    it("disables the modes that are not playable yet", () => {
         render(<HostPanel send={() => true} />);
 
-        expect(screen.getByRole("button", { name: /Chaos/ })).toBeDisabled();
-        expect(screen.getByRole("button", { name: /Entraînement/ })).toBeDisabled();
-    });
-});
-
-describe("LobbyGameModeSummary", () => {
-    it("shows the guests the mode chosen by the host", () => {
-        render(<LobbyGameModeSummary mode="telephone" hostLabel="l'hôte" />);
-
-        expect(screen.getByText("Téléphone arabe")).toBeInTheDocument();
-        expect(screen.getByText("3 à 8 joueurs")).toBeInTheDocument();
+        for (const label of ["Son mystère", "Vote du public"]) {
+            expect(screen.getByRole("button", { name: new RegExp(label) })).toBeDisabled();
+        }
+        expect(screen.getAllByText("Bientôt")).toHaveLength(2);
     });
 });

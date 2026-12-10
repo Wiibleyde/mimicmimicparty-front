@@ -11,7 +11,7 @@ export type SoundFeatures = {
     onsets: number[];
 };
 
-export type GameModeId = "classic" | "telephone";
+export type GameModeId = "classic" | "telephone" | "public_vote" | "mystery";
 
 export type RoomSettings = { packIds: string[]; mode: GameModeId };
 
@@ -199,6 +199,7 @@ export type ErrorCode =
     | "NOT_ENOUGH_SOUNDS"
     | "PACK_UNAVAILABLE"
     | "PACK_LOCKED"
+    | "MODE_UNAVAILABLE"
     | "NOT_ENOUGH_PLAYERS"
     | "NOT_YOUR_TURN"
     | "ROUND_NOT_FOUND"
