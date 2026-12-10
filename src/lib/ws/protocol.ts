@@ -21,6 +21,7 @@ export type ClientMessage =
     | { type: "ready"; payload: { roundId: string } }
     | { type: "playback_started"; payload: { roundId: string; playedAt: number } }
     | { type: "imitation_submitted"; payload: { roundId: string; features: SoundFeatures } }
+    | { type: "favorite"; payload: { roundId: string; playerId: string } }
     | { type: "echo"; payload: { text: string } };
 
 export type RoomPlayer = {
@@ -75,6 +76,12 @@ export type LeaderboardEntry = {
     rank: number;
 };
 
+export type FavoriteResults = {
+    roundId: string;
+    votes: Record<string, number>;
+    totals: Record<string, number>;
+};
+
 export type PlaybackReport = {
     roundId: string;
     startAt: number;
@@ -96,6 +103,7 @@ export type ServerMessage =
     | { type: "round_started"; payload: { roundId: string; startAt: number } }
     | { type: "round_results"; payload: RoundResults }
     | { type: "leaderboard"; payload: { entries: LeaderboardEntry[] } }
+    | { type: "favorites"; payload: FavoriteResults }
     | { type: "playback_report"; payload: PlaybackReport }
     | { type: "pong"; payload: { ts: number; serverTs: number } }
     | { type: "echo"; payload: { text: string } }
@@ -112,6 +120,7 @@ export type ErrorCode =
     | "INVALID_PHASE"
     | "INVALID_SESSION"
     | "PLAYER_SKIPPED"
+    | "INVALID_FAVORITE"
     | "INTERNAL_ERROR";
 
 const SERVER_MESSAGE_TYPES = new Set<string>([
@@ -125,6 +134,7 @@ const SERVER_MESSAGE_TYPES = new Set<string>([
     "round_started",
     "round_results",
     "leaderboard",
+    "favorites",
     "playback_report",
     "pong",
     "echo",

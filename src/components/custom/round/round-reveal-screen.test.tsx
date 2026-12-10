@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AudioPlayer } from "@/hooks/audio/use-audio-player";
 import { useAudioPlayer } from "@/hooks/audio/use-audio-player";
@@ -33,6 +33,7 @@ const defaults = {
     score: { total: 82, pitch: 88, rhythm: 67 },
     soundUrl: SOUND_URL,
     nextStep: null,
+    favorite: null,
 };
 
 describe("RoundRevealScreen autoplay", () => {
@@ -71,5 +72,48 @@ describe("RoundRevealScreen autoplay", () => {
         );
 
         expect(takePlayer.play).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("RoundRevealScreen favorite", () => {
+    beforeEach(() => {
+        vi.mocked(useAudioPlayer).mockImplementation(() => fakePlayer());
+    });
+
+    it("lets the player pick the revealed take as favorite", () => {
+        const onPick = vi.fn();
+        render(
+            <RoundRevealScreen
+                {...defaults}
+                takeUrl={null}
+                favorite={{ chosen: false, currentChoice: "Chloé", onPick }}
+            />,
+        );
+
+        fireEvent.click(screen.getByRole("button", { name: /Coup de cœur/ }));
+
+        expect(onPick).toHaveBeenCalledTimes(1);
+        expect(screen.getByText("Ton coup de cœur actuel : Chloé")).toBeTruthy();
+    });
+
+    it("shows the take already picked as favorite", () => {
+        render(
+            <RoundRevealScreen
+                {...defaults}
+                takeUrl={null}
+                favorite={{ chosen: true, currentChoice: "Bob", onPick: vi.fn() }}
+            />,
+        );
+
+        expect(
+            screen.getByRole("button", { name: /Ton coup de cœur/ }).getAttribute("aria-pressed"),
+        ).toBe("true");
+        expect(screen.queryByText(/actuel/)).toBeNull();
+    });
+
+    it("hides the button on the player's own take", () => {
+        render(<RoundRevealScreen {...defaults} takeUrl={null} revealedIsSelf />);
+
+        expect(screen.queryByRole("button", { name: /coup de cœur/i })).toBeNull();
     });
 });

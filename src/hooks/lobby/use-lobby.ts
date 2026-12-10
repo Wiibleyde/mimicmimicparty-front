@@ -7,6 +7,7 @@ import { INITIAL_LOBBY_CONNECTION } from "./lobby-connection";
 import { useHostChangeNotice } from "./use-host-change-notice";
 import { useImitationSubmitter } from "./use-imitation-submitter";
 import { useLobbyActions } from "./use-lobby-actions";
+import { useLobbyFavorite } from "./use-lobby-favorite";
 import { useLobbyGame } from "./use-lobby-game";
 import { useLobbyReady } from "./use-lobby-ready";
 import { useLobbyRoom } from "./use-lobby-room";
@@ -25,6 +26,7 @@ export function useLobby(roomCode: string) {
     const hostChange = useHostChangeNotice(room.roomState);
     const game = useLobbyGame();
     const actions = useLobbyActions(connection);
+    const favorite = useLobbyFavorite(connection.send);
     const imitation = useImitationSubmitter({
         roomCode,
         sessionToken: session?.sessionToken,
@@ -42,11 +44,13 @@ export function useLobby(roomCode: string) {
     const { resetReady } = ready;
     const { resetStandings } = game;
     const { resetForNextGame: resetActions } = actions;
+    const { reset: resetFavorite } = favorite;
     const resetForNextGame = useCallback(() => {
         resetActions();
         resetStandings();
         resetReady();
-    }, [resetActions, resetStandings, resetReady]);
+        resetFavorite();
+    }, [resetActions, resetStandings, resetReady, resetFavorite]);
 
     const handleServerMessage = (message: ServerMessage) => {
         switch (message.type) {
@@ -63,6 +67,7 @@ export function useLobby(roomCode: string) {
                     imitation.reset();
                 }
                 actions.onPhaseChanged();
+                favorite.onPhaseChanged();
                 if (previousPhase === "finished" && message.payload.phase === "lobby") {
                     resetForNextGame();
                 }
@@ -70,6 +75,9 @@ export function useLobby(roomCode: string) {
             }
             case "leaderboard":
                 game.applyLeaderboard(message.payload.entries);
+                break;
+            case "favorites":
+                favorite.applyResults(message.payload);
                 break;
             case "ready_progress":
                 game.setReadyProgress(message.payload);
@@ -90,6 +98,7 @@ export function useLobby(roomCode: string) {
                     navigate({ to: "/" });
                     break;
                 }
+                if (favorite.handleRefusal(message.payload.code)) break;
                 if (imitation.handleRefusal(message.payload.code)) break;
                 actions.onActionRefused(
                     message.payload,
@@ -111,6 +120,7 @@ export function useLobby(roomCode: string) {
         hostChange,
         game,
         actions,
+        favorite,
         imitation,
         round,
     };

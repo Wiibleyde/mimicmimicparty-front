@@ -1,0 +1,22 @@
+import { Button } from "@/components/ui/button";
+
+export type RevealFavorite = {
+    chosen: boolean;
+    currentChoice: string | null;
+    onPick: () => void;
+};
+
+const FavoriteButton = ({ chosen, currentChoice, onPick }: RevealFavorite) => (
+    <div className="flex flex-col gap-1.5">
+        <Button variant={chosen ? "default" : "neutral"} aria-pressed={chosen} onClick={onPick}>
+            {chosen ? "♥ Ton coup de cœur" : "♡ Coup de cœur"}
+        </Button>
+        {!chosen && currentChoice && (
+            <p className="text-sm text-muted-foreground">
+                Ton coup de cœur actuel : {currentChoice}
+            </p>
+        )}
+    </div>
+);
+
+export default FavoriteButton;
