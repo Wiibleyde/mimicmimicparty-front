@@ -1,4 +1,4 @@
-import { requestAdmin } from "./admin-request";
+import { requestApi } from "./api-request";
 import { apiUrl } from "./url";
 
 export type ReportReason = "OFFENSIVE_AUDIO" | "OFFENSIVE_NAME" | "CHEATING" | "OTHER";
@@ -28,7 +28,7 @@ type ReportPage = {
 const REPORTS_PAGE_SIZE = 100;
 
 const listOpenReportsPage = (page: number) =>
-    requestAdmin<ReportPage>(
+    requestApi<ReportPage>(
         `/admin/reports?${new URLSearchParams({
             status: "OPEN",
             page: String(page),

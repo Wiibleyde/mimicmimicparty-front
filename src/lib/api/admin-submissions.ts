@@ -1,4 +1,4 @@
-import { jsonRequest, requestAdmin } from "./admin-request";
+import { jsonRequest, requestApi } from "./api-request";
 
 export const SUBMISSION_AUDIO_UNAVAILABLE_MESSAGE = "Audio indisponible.";
 
@@ -42,17 +42,11 @@ export type SubmissionDecision = {
 export function listAdminSubmissions({ page, status }: SubmissionQuery) {
     const params = new URLSearchParams({ page: String(page) });
     if (status) params.set("status", status);
-    return requestAdmin<SubmissionPage>(`/admin/submissions?${params}`);
+    return requestApi<SubmissionPage>(`/admin/submissions?${params}`);
 }
 
 export const acceptAdminSubmission = (id: string, acceptance: SubmissionAcceptance) =>
-    requestAdmin<AdminSubmission>(
-        `/admin/submissions/${id}/accept`,
-        jsonRequest("POST", acceptance),
-    );
+    requestApi<AdminSubmission>(`/admin/submissions/${id}/accept`, jsonRequest("POST", acceptance));
 
 export const declineAdminSubmission = (id: string, decision: SubmissionDecision) =>
-    requestAdmin<AdminSubmission>(
-        `/admin/submissions/${id}/decline`,
-        jsonRequest("POST", decision),
-    );
+    requestApi<AdminSubmission>(`/admin/submissions/${id}/decline`, jsonRequest("POST", decision));

@@ -1,4 +1,4 @@
-import { jsonRequest, requestAdmin } from "./admin-request";
+import { jsonRequest, requestApi } from "./api-request";
 
 export type FriendView = {
     userId: string;
@@ -13,22 +13,22 @@ export type FriendList = {
     blocked: FriendView[];
 };
 
-export const fetchFriends = () => requestAdmin<FriendList>("/friends");
+export const fetchFriends = () => requestApi<FriendList>("/friends");
 
 export const sendFriendRequest = (pseudo: string) =>
-    requestAdmin<void>("/friends/requests", jsonRequest("POST", { pseudo }));
+    requestApi<void>("/friends/requests", jsonRequest("POST", { pseudo }));
 
 export const acceptFriendRequest = (userId: string) =>
-    requestAdmin<void>(`/friends/requests/${userId}/accept`, { method: "POST" });
+    requestApi<void>(`/friends/requests/${userId}/accept`, { method: "POST" });
 
 export const declineFriendRequest = (userId: string) =>
-    requestAdmin<void>(`/friends/requests/${userId}`, { method: "DELETE" });
+    requestApi<void>(`/friends/requests/${userId}`, { method: "DELETE" });
 
 export const removeFriend = (userId: string) =>
-    requestAdmin<void>(`/friends/${userId}`, { method: "DELETE" });
+    requestApi<void>(`/friends/${userId}`, { method: "DELETE" });
 
 export const blockUser = (userId: string) =>
-    requestAdmin<void>(`/blocks/${userId}`, { method: "POST" });
+    requestApi<void>(`/blocks/${userId}`, { method: "POST" });
 
 export const unblockUser = (userId: string) =>
-    requestAdmin<void>(`/blocks/${userId}`, { method: "DELETE" });
+    requestApi<void>(`/blocks/${userId}`, { method: "DELETE" });
