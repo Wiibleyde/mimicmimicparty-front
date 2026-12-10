@@ -45,7 +45,7 @@ const renderPage = (mode: "login" | "register", guestPseudo?: string) =>
 const fillRegistration = async () => {
     await userEvent.type(screen.getByLabelText("E-mail"), "alice@example.com");
     await userEvent.type(screen.getByLabelText("Mot de passe"), "correct-horse");
-    await userEvent.click(screen.getByLabelText(/J'accepte les conditions/));
+    await userEvent.click(screen.getByRole("checkbox", { name: /J'accepte les conditions/ }));
 };
 
 describe("AuthPage", () => {

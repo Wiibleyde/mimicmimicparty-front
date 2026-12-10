@@ -1,3 +1,6 @@
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+
 type TermsCheckboxProps = {
     checked: boolean;
     onChange: (checked: boolean) => void;
@@ -6,21 +9,17 @@ type TermsCheckboxProps = {
 
 const TermsCheckbox = ({ checked, onChange, error }: TermsCheckboxProps) => (
     <div className="flex flex-col gap-1.5">
-        <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium leading-[1.45] text-foreground">
-            <input
-                type="checkbox"
+        <div className="flex items-center gap-2.5">
+            <Checkbox
+                id="terms"
                 checked={checked}
-                onChange={(event) => onChange(event.target.checked)}
-                className="peer sr-only"
+                onCheckedChange={onChange}
+                className="size-5.5 rounded-base outline-border data-checked:bg-chart-4"
             />
-            <span
-                aria-hidden="true"
-                className="flex size-5.5 shrink-0 items-center justify-center rounded-base border-2 border-border bg-secondary-background font-bold text-transparent peer-checked:bg-chart-4 peer-checked:text-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-black peer-focus-visible:ring-offset-2"
-            >
-                ✓
-            </span>
-            J'accepte les conditions d'utilisation
-        </label>
+            <Label htmlFor="terms" className="cursor-pointer text-sm font-medium leading-[1.45]">
+                J'accepte les conditions d'utilisation
+            </Label>
+        </div>
         {error && <p className="text-sm text-main">{error}</p>}
     </div>
 );
