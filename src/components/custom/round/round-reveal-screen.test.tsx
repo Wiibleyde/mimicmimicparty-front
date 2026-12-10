@@ -91,6 +91,21 @@ describe("RoundRevealScreen autoplay", () => {
 
         expect(takePlayer.play).toHaveBeenCalledTimes(1);
     });
+
+    it("ne relance pas la prise si le parent se re-rend sans changer de joueur révélé", () => {
+        const { rerender } = render(<RoundRevealScreen {...defaults} takeUrl="/takes/p2.mp3" />);
+        expect(takePlayer.play).toHaveBeenCalledTimes(1);
+
+        rerender(
+            <RoundRevealScreen
+                {...defaults}
+                takeUrl="/takes/p2.mp3"
+                players={[{ name: "Toi", score: 42 }]}
+            />,
+        );
+
+        expect(takePlayer.play).toHaveBeenCalledTimes(1);
+    });
 });
 
 describe("RoundRevealScreen host controls", () => {

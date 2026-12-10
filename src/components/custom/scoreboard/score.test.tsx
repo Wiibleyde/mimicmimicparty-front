@@ -23,4 +23,14 @@ describe("Score", () => {
         expect(onSelectPlayer).toHaveBeenCalledWith("a");
         expect(screen.getByText("Bob").closest("button")).not.toBeInTheDocument();
     });
+
+    it("ne rend aucun joueur cliquable pour un invité sans onSelectPlayer", () => {
+        render(
+            <Score
+                chatEnabled={false}
+                players={[{ name: "Alice", score: 10, playerId: "a", selectable: true }]}
+            />,
+        );
+        expect(screen.getByText("Alice").closest("button")).not.toBeInTheDocument();
+    });
 });
