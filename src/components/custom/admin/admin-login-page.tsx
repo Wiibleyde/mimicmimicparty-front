@@ -19,8 +19,8 @@ const AdminLoginPage = () => {
 
     return (
         <main className="flex min-h-screen items-center justify-center bg-background px-5 py-8">
-            <div className={cn(centeredCardClassName(), "flex-none md:w-110 md:p-8.5")}>
-                <AdminLogo />
+            <div className={cn(centeredCardClassName(), "flex-none md:w-110 md:gap-4.5 md:p-8")}>
+                <AdminLogo inline />
                 <PageTitle>Connexion</PageTitle>
                 <p className="text-sm text-muted-foreground">
                     Accès réservé aux administrateurs et modérateurs.
@@ -28,7 +28,7 @@ const AdminLoginPage = () => {
                 <form
                     onSubmit={form.handleSubmit}
                     noValidate
-                    className="flex w-full flex-col gap-5"
+                    className="flex w-full flex-col gap-4.5"
                 >
                     {form.errors.banner && <AuthFormBanner message={form.errors.banner} />}
                     <EmailPasswordFields {...form} />
@@ -37,7 +37,7 @@ const AdminLoginPage = () => {
                         Se connecter
                     </Button>
                 </form>
-                <p className="rounded-base border-2 border-border bg-chart-4 p-3 text-sm leading-[1.45]">
+                <p className="rounded-base border-2 border-border bg-chart-2 p-2.5 text-sm leading-[1.45]">
                     Le rôle détermine les écrans accessibles : un modérateur ne gère ni les sons ni
                     les packs.
                 </p>

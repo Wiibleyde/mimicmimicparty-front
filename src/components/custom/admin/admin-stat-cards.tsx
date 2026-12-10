@@ -5,7 +5,7 @@ const NO_VALUE = "-";
 const STATS = [
     { label: "Joueurs connectés" },
     { label: "Salles en cours" },
-    { label: "Signalements ouverts", className: "bg-chart-4" },
+    { label: "Signalements ouverts", className: "bg-chart-2" },
     { label: "Prises analysées / h" },
 ];
 
