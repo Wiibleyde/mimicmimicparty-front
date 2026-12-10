@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuth } from "@/hooks/auth/use-auth";
 import AuthProvider from "./auth-provider";
 
-const alice = { id: "1", email: "a@b.fr", pseudo: "Alice", avatarUrl: null, role: "user" };
+const alice = { id: "1", email: "a@b.fr", pseudo: "Alice", avatarUrl: null, role: "PLAYER" };
 
 const json = (status: number, body?: unknown) =>
     new Response(body ? JSON.stringify(body) : null, {
@@ -22,7 +22,7 @@ const Probe = () => {
             <button type="button" onClick={() => login({ email: "a@b.fr", password: "12345678" })}>
                 login
             </button>
-            <button type="button" onClick={() => logout()}>
+            <button type="button" onClick={() => logout().catch(() => undefined)}>
                 logout
             </button>
         </>
@@ -80,6 +80,20 @@ describe("AuthProvider", () => {
         fetchMock.mockResolvedValueOnce(json(204));
         await userEvent.click(screen.getByText("logout"));
         await waitFor(() => expect(screen.getByText("guest")).toBeInTheDocument());
+    });
+
+    it("stays signed in when the server refuses the logout", async () => {
+        fetchMock.mockResolvedValueOnce(json(200, alice));
+        renderProbe();
+        await screen.findByText("Alice");
+
+        fetchMock.mockResolvedValueOnce(
+            json(403, { error: { code: "FORBIDDEN_ORIGIN", message: "Origine refusée" } }),
+        );
+        await userEvent.click(screen.getByText("logout"));
+
+        await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+        expect(screen.getByText("Alice")).toBeInTheDocument();
     });
 
     it("stays a guest when the server is unreachable", async () => {

@@ -1,11 +1,13 @@
 import { apiUrl } from "./url";
 
+export type AccountRole = "PLAYER" | "MODERATOR" | "ADMIN";
+
 export type Account = {
     id: string;
     email: string;
     pseudo: string;
     avatarUrl: string | null;
-    role: string;
+    role: AccountRole;
 };
 
 export type Credentials = {
@@ -37,14 +39,17 @@ async function requestAuthApi(path: string, init?: RequestInit): Promise<Respons
     }
 }
 
+async function throwIfFailed(response: Response): Promise<void> {
+    if (response.ok) return;
+    const body = await response.json().catch(() => null);
+    throw new AuthError(
+        body?.error?.code ?? `HTTP_${response.status}`,
+        body?.error?.message ?? response.statusText,
+    );
+}
+
 async function readAccount(response: Response): Promise<Account> {
-    if (!response.ok) {
-        const body = await response.json().catch(() => null);
-        throw new AuthError(
-            body?.error?.code ?? `HTTP_${response.status}`,
-            body?.error?.message ?? response.statusText,
-        );
-    }
+    await throwIfFailed(response);
     return response.json();
 }
 
@@ -62,7 +67,7 @@ export const loginAccount = async (credentials: Credentials) =>
     readAccount(await postJson("/auth/login", credentials));
 
 export async function logoutAccount(): Promise<void> {
-    await requestAuthApi("/auth/logout", { method: "POST" });
+    await throwIfFailed(await requestAuthApi("/auth/logout", { method: "POST" }));
 }
 
 export async function fetchCurrentAccount(): Promise<Account | null> {
