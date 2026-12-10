@@ -8,7 +8,7 @@ Page `/admin/sounds` de la console admin ([admin.md](admin.md)). Maquette : écr
 - `+ Ajouter un son` ouvre un dialogue : dépôt (drag and drop ou parcours) d'un MP3, WAV, OGG ou FLAC, nom (pré-rempli avec le nom du fichier), alias, catégorie. Envoi en `multipart/form-data` vers `POST /admin/sounds`. Le back calcule les features pendant la requête : il n'y a pas d'état « en cours de génération » côté back, le bouton affiche « Analyse du son en cours... » jusqu'à la réponse, puis la liste est rechargée.
 - `Régénérer les features` envoie `POST /admin/sounds/{id}/features/regenerate` : le back relit le fichier original et relance l'analyse. Le bouton affiche « Analyse en cours... », puis la liste et la courbe de pitch (cache infini par défaut) sont rechargées. Le son garde ses features si l'analyse échoue, et l'erreur est affichée.
 - L'enregistrement envoie un `PATCH /admin/sounds/{id}` avec les seuls champs modifiés (`src/lib/admin/sound-form.ts`).
-- Les erreurs du back (`NAME_TAKEN`, `SOUND_TOO_LONG`, `NO_ONSET`...) sont affichées telles quelles. Le format et les 5 Mio sont vérifiés avant l'envoi (`src/lib/admin/sound-upload.ts`).
+- Les erreurs du back (`NAME_TAKEN`, `SOUND_TOO_LONG`, `NO_ONSET`...) sont affichées telles quelles. Le format et les 5 Mio sont vérifiés avant l'envoi (`src/lib/audio/sound-file.ts`).
 
 ## Accès
 

@@ -8,6 +8,8 @@ import { FAKE_ACCOUNT, FakeAuth } from "@/test/fake-auth";
 import FriendsPage from "./friends-page";
 
 vi.mock("@tanstack/react-router", () => ({
+    useRouterState: ({ select }: { select: (state: unknown) => unknown }) =>
+        select({ location: { pathname: "/friends" } }),
     Link: ({ to, children, ...props }: { to: string; children?: React.ReactNode }) => (
         <a href={to} {...props}>
             {children}

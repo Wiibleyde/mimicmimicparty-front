@@ -21,6 +21,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResultRouteImport } from './routes/result'
 import { Route as SpectateRouteImport } from './routes/spectate'
+import { Route as SubmissionsRouteImport } from './routes/submissions'
 import { Route as TakeRouteImport } from './routes/take'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as LobbyRoomCodeRouteImport } from './routes/lobby.$roomCode'
@@ -89,6 +90,11 @@ const SpectateRoute = SpectateRouteImport.update({
   path: '/spectate',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SubmissionsRoute = SubmissionsRouteImport.update({
+  id: '/submissions',
+  path: '/submissions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TakeRoute = TakeRouteImport.update({
   id: '/take',
   path: '/take',
@@ -142,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/result': typeof ResultRoute
   '/spectate': typeof SpectateRoute
+  '/submissions': typeof SubmissionsRoute
   '/take': typeof TakeRoute
   '/admin/login': typeof AdminLoginRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
@@ -163,6 +170,7 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/result': typeof ResultRoute
   '/spectate': typeof SpectateRoute
+  '/submissions': typeof SubmissionsRoute
   '/take': typeof TakeRoute
   '/admin/login': typeof AdminLoginRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
@@ -186,6 +194,7 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/result': typeof ResultRoute
   '/spectate': typeof SpectateRoute
+  '/submissions': typeof SubmissionsRoute
   '/take': typeof TakeRoute
   '/admin/login': typeof AdminLoginRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
@@ -209,6 +218,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/result'
     | '/spectate'
+    | '/submissions'
     | '/take'
     | '/admin/login'
     | '/lobby/$roomCode'
@@ -230,6 +240,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/result'
     | '/spectate'
+    | '/submissions'
     | '/take'
     | '/admin/login'
     | '/lobby/$roomCode'
@@ -252,6 +263,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/result'
     | '/spectate'
+    | '/submissions'
     | '/take'
     | '/admin/login'
     | '/lobby/$roomCode'
@@ -275,6 +287,7 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   ResultRoute: typeof ResultRoute
   SpectateRoute: typeof SpectateRoute
+  SubmissionsRoute: typeof SubmissionsRoute
   TakeRoute: typeof TakeRoute
   AdminLoginRoute: typeof AdminLoginRoute
   LobbyRoomCodeRoute: typeof LobbyRoomCodeRoute
@@ -364,6 +377,13 @@ declare module '@tanstack/react-router' {
       path: '/spectate'
       fullPath: '/spectate'
       preLoaderRoute: typeof SpectateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/submissions': {
+      id: '/submissions'
+      path: '/submissions'
+      fullPath: '/submissions'
+      preLoaderRoute: typeof SubmissionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/take': {
@@ -456,6 +476,7 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   ResultRoute: ResultRoute,
   SpectateRoute: SpectateRoute,
+  SubmissionsRoute: SubmissionsRoute,
   TakeRoute: TakeRoute,
   AdminLoginRoute: AdminLoginRoute,
   LobbyRoomCodeRoute: LobbyRoomCodeRoute,

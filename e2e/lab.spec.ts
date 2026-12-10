@@ -42,6 +42,7 @@ test("records a solo take, scores it locally, then exports and re-imports the tr
     await expect(page.getByTestId("reference-pitch").first()).toBeVisible();
 
     await page.getByRole("button", { name: "Commencer la prise" }).click();
+    await expect(page.getByRole("button", { name: "Arrêter la prise" })).toBeVisible();
     await page.waitForTimeout(1200);
     await page.getByRole("button", { name: "Arrêter la prise" }).click();
 

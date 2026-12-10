@@ -1,5 +1,6 @@
 export const paths = {
     howToPlay: "/how-to-play",
+    submissions: "/submissions",
     createRoom: "/create",
     joinRoom: "/join",
     login: "/login",

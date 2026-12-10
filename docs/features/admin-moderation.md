@@ -15,7 +15,7 @@ Page `/admin/submissions` de la console admin ([admin.md](admin.md)), entrée «
 - Le bouton « Inverser l'ordre de la page » est enfoncé (`aria-pressed`) quand l'ordre est inversé.
 - Chaque proposition a ses propres mutations (`use-submission-panel-actions.ts`, clé `admin-submission/<id>/<action>`) : une acceptation en cours reste visible (bouton désactivé, erreur affichée) quand on regarde une autre proposition puis qu'on revient. La liste des propositions et celle des sons sont rechargées à la fin de chaque action, réussie ou non (une proposition déjà traitée par un autre modérateur disparaît de « En attente »).
 - Les erreurs du back (`ALREADY_REVIEWED`, `NAME_TAKEN`, `INVALID_AUDIO`...) sont affichées telles quelles dans le panneau.
-- Les composants de liste (mise en page, tableau, boutons de filtre, champ de formulaire, pagination) sont partagés avec la bibliothèque de sons : `admin-list-layout`, `admin-table-shell`, `admin-toggle-buttons`, `admin-text-field`, `use-page-clamp`.
+- Les composants de liste (mise en page, tableau, boutons de filtre, champ de formulaire, pagination) sont partagés avec la bibliothèque de sons : `admin-list-layout`, `admin-table-shell`, `admin-toggle-buttons`, `text-field`, `use-page-clamp`.
 
 ## Limites
 

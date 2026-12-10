@@ -1,8 +1,7 @@
 import { jsonRequest, requestApi } from "./api-request";
+import type { SubmissionStatus } from "./submissions";
 
 export const SUBMISSION_AUDIO_UNAVAILABLE_MESSAGE = "Audio indisponible.";
-
-export type SubmissionStatus = "PENDING" | "NEEDS_CHANGES" | "ACCEPTED" | "REJECTED";
 
 export type AdminSubmission = {
     id: string;

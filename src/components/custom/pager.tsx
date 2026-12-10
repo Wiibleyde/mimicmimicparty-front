@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
-import { pageCount } from "@/lib/admin/pagination";
+import { pageCount } from "@/lib/pagination";
 
-type AdminPagerProps = {
+type PagerProps = {
     page: number;
     pageSize: number;
     total: number;
@@ -9,7 +9,7 @@ type AdminPagerProps = {
     onChange: (page: number) => void;
 };
 
-const AdminPager = ({ page, pageSize, total, totalLabel, onChange }: AdminPagerProps) => {
+const Pager = ({ page, pageSize, total, totalLabel, onChange }: PagerProps) => {
     const last = pageCount({ total, pageSize });
     return (
         <nav aria-label="Pagination" className="flex items-center justify-between gap-3">
@@ -39,4 +39,4 @@ const AdminPager = ({ page, pageSize, total, totalLabel, onChange }: AdminPagerP
     );
 };
 
-export default AdminPager;
+export default Pager;

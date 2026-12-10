@@ -1,4 +1,5 @@
 import { adminLabelClassName } from "@/components/custom/admin/admin-styles";
+import SoundDropzone from "@/components/custom/sound-dropzone";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -11,7 +12,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { useAdminSounds } from "@/hooks/admin/use-admin-sounds";
 import { useSoundUploadForm } from "@/hooks/admin/use-sound-upload-form";
-import AdminSoundDropzone from "./admin-sound-dropzone";
 
 type AdminSoundUploadDialogProps = {
     open: boolean;
@@ -24,7 +24,7 @@ const UploadForm = ({ upload, onClose }: Omit<AdminSoundUploadDialogProps, "open
 
     return (
         <form onSubmit={form.submit} className="flex flex-col gap-3">
-            <AdminSoundDropzone file={form.file} onFile={form.chooseFile} />
+            <SoundDropzone file={form.file} onFile={form.chooseFile} />
             <Label className={adminLabelClassName}>
                 Nom
                 <Input

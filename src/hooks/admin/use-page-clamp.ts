@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { pageCount } from "@/lib/admin/pagination";
+import { pageCount } from "@/lib/pagination";
 
 type PageInfo = { items: readonly unknown[]; page: number; total: number; pageSize: number };
 

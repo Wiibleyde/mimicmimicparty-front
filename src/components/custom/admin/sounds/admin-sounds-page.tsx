@@ -1,7 +1,7 @@
 import { useState } from "react";
 import AdminListLayout from "@/components/custom/admin/admin-list-layout";
-import AdminPager from "@/components/custom/admin/admin-pager";
 import PageTitle from "@/components/custom/page-title";
+import Pager from "@/components/custom/pager";
 import { Button } from "@/components/ui/button";
 import { useAdminPacks, useAdminSounds } from "@/hooks/admin/use-admin-sounds";
 import { usePageClamp } from "@/hooks/admin/use-page-clamp";
@@ -55,7 +55,7 @@ const AdminSoundsPage = () => {
                 }
                 pager={
                     page && (
-                        <AdminPager
+                        <Pager
                             page={page.page}
                             pageSize={page.pageSize}
                             total={page.total}
