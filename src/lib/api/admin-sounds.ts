@@ -1,5 +1,5 @@
 import type { SoundFeatures } from "@/lib/ws/protocol";
-import { apiUrl } from "./url";
+import { jsonRequest, requestAdmin } from "./admin-request";
 
 export type AdminSound = {
     id: string;
@@ -39,54 +39,40 @@ export type SoundUpload = {
 
 export type SoundPatch = Partial<Pick<AdminSound, "name" | "aliases" | "category" | "active">>;
 
-class AdminSoundsError extends Error {
-    code: string;
-
-    constructor(code: string, message: string) {
-        super(message);
-        this.name = "AdminSoundsError";
-        this.code = code;
-    }
-}
-
-async function requestAdminSounds<T>(path: string, init?: RequestInit): Promise<T> {
-    let response: Response;
-    try {
-        response = await fetch(apiUrl(path), { credentials: "include", ...init });
-    } catch {
-        throw new AdminSoundsError("NETWORK_ERROR", "Impossible de joindre le serveur.");
-    }
-    const body = await response.json().catch(() => null);
-    if (!response.ok) {
-        throw new AdminSoundsError(
-            body?.error?.code ?? `HTTP_${response.status}`,
-            body?.error?.message ?? response.statusText,
-        );
-    }
-    return body as T;
-}
+const CATALOGUE_PAGE_SIZE = 100;
 
 export function listAdminSounds({ page, packId, category, active }: SoundQuery) {
     const params = new URLSearchParams({ page: String(page) });
     if (packId) params.set("packId", packId);
     if (category) params.set("category", category);
     if (active !== undefined) params.set("active", String(active));
-    return requestAdminSounds<SoundPage>(`/admin/sounds?${params}`);
+    return requestAdmin<SoundPage>(`/admin/sounds?${params}`);
+}
+
+export async function listAllAdminSounds(): Promise<AdminSound[]> {
+    const sounds: AdminSound[] = [];
+    for (let page = 1; ; page++) {
+        const { items, total } = await requestAdmin<SoundPage>(
+            `/admin/sounds?page=${page}&pageSize=${CATALOGUE_PAGE_SIZE}`,
+        );
+        sounds.push(...items);
+        if (items.length === 0 || sounds.length >= total) return sounds;
+    }
 }
 
 export async function listAdminPacks(): Promise<AdminPackRef[]> {
-    const { packs } = await requestAdminSounds<{ packs: AdminPackRef[] }>("/admin/packs");
+    const { packs } = await requestAdmin<{ packs: AdminPackRef[] }>("/admin/packs");
     return packs.map(({ id, name }) => ({ id, name }));
 }
 
 export function regenerateAdminSoundFeatures(soundId: string) {
-    return requestAdminSounds<AdminSound>(`/admin/sounds/${soundId}/features/regenerate`, {
+    return requestAdmin<AdminSound>(`/admin/sounds/${soundId}/features/regenerate`, {
         method: "POST",
     });
 }
 
 export async function fetchAdminSoundFeatures(soundId: string): Promise<SoundFeatures> {
-    const { features } = await requestAdminSounds<{ features: SoundFeatures }>(
+    const { features } = await requestAdmin<{ features: SoundFeatures }>(
         `/admin/sounds/${soundId}/features`,
     );
     return features;
@@ -98,13 +84,9 @@ export function uploadAdminSound({ file, name, aliases, category }: SoundUpload)
     form.append("name", name);
     if (aliases.length > 0) form.append("aliases", aliases.join(","));
     if (category) form.append("category", category);
-    return requestAdminSounds<AdminSound>("/admin/sounds", { method: "POST", body: form });
+    return requestAdmin<AdminSound>("/admin/sounds", { method: "POST", body: form });
 }
 
 export function updateAdminSound(soundId: string, patch: SoundPatch) {
-    return requestAdminSounds<AdminSound>(`/admin/sounds/${soundId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(patch),
-    });
+    return requestAdmin<AdminSound>(`/admin/sounds/${soundId}`, jsonRequest("PATCH", patch));
 }
