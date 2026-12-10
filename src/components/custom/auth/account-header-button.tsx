@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/auth/use-auth";
 import { useLogout } from "@/hooks/auth/use-logout";
@@ -8,6 +8,7 @@ import AccountAvatar from "./account-avatar";
 const AccountHeaderButton = () => {
     const { account, loading } = useAuth();
     const logout = useLogout();
+    const pathname = useRouterState({ select: (state) => state.location.pathname });
 
     if (loading) return null;
 
@@ -26,14 +27,16 @@ const AccountHeaderButton = () => {
 
     return (
         <>
-            <Button
-                variant="neutral"
-                size="sm"
-                nativeButton={false}
-                render={<Link to={paths.submissions} />}
-            >
-                Proposer un son
-            </Button>
+            {pathname !== paths.submissions && (
+                <Button
+                    variant="neutral"
+                    size="sm"
+                    nativeButton={false}
+                    render={<Link to={paths.submissions} />}
+                >
+                    Proposer un son
+                </Button>
+            )}
             <Button variant="neutral" size="sm" onClick={() => void logout()}>
                 Déconnexion
             </Button>
