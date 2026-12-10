@@ -39,6 +39,7 @@ export type RoomPlayer = {
 
 export type Phase =
     | "lobby"
+    | "wheel"
     | "loading"
     | "listening"
     | "imitating"
@@ -48,13 +49,24 @@ export type Phase =
 
 export type TakeScore = { total: number; pitch: number | null; rhythm: number | null };
 
+export type WheelRuleId =
+    | "saturated"
+    | "double"
+    | "echo"
+    | "bonus"
+    | "transposed"
+    | "chopped"
+    | "fart";
+
 export type PhaseRound = {
     id: string;
     index: number;
     total: number;
+    rule: WheelRuleId;
     soundId: string | null;
     /** Chemin relatif (`/sounds/{id}/playback.mp3`), à préfixer par l'URL de l'API. */
     soundUrl: string | null;
+    /** En `wheel`, départ de l'animation de la roue ; en `listening`, heure de lecture du son. */
     startAt: number | null;
     skippedIds: string[];
     revealOrder: string[];
@@ -65,6 +77,8 @@ export type PhaseRound = {
      */
     takeUrl: string | null;
     revealedScore: TakeScore | null;
+    /** `revealedScore.total` avec la règle de la roue (x2, +50) : le total qui compte au classement. */
+    revealedTotal: number | null;
     scores: Record<string, number>;
 };
 

@@ -3,6 +3,7 @@ import {
     labelFontSize,
     point,
     sliceColor,
+    targetAngle,
     WHEEL_CENTER_X,
     WHEEL_CENTER_Y,
     WHEEL_RADIUS,
@@ -60,5 +61,16 @@ describe("labelFontSize", () => {
 
     it("shrinks long labels", () => {
         expect(labelFontSize("Un libellé vraiment long", 4)).toBeLessThan(14);
+    });
+});
+
+describe("targetAngle", () => {
+    it("stops every slice under the pointer, after the requested full turns", () => {
+        for (let index = 0; index < 7; index++) {
+            const angle = targetAngle(index, 7, 5);
+            expect(winningIndex(angle, 7)).toBe(index);
+            expect(angle).toBeGreaterThan(5 * 360);
+            expect(angle).toBeLessThan(6 * 360);
+        }
     });
 });

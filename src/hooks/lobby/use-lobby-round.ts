@@ -24,7 +24,7 @@ export function useLobbyRound({ game, readyProgress, selfId, connection }: Lobby
     const gameRoundId = game?.round?.id;
 
     const playback = useRoundPlayback(listeningRound, serverNow);
-    const preload = useSoundPreload(loadingRound);
+    const preload = useSoundPreload(view.preloadRound);
     const roundPreload =
         preload.roundId === gameRoundId
             ? preload

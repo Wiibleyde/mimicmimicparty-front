@@ -5,6 +5,7 @@ export type PlaybackAudioContext = Pick<
     | "outputLatency"
     | "destination"
     | "createBufferSource"
+    | "createBuffer"
     | "resume"
 >;
 

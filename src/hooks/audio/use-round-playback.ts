@@ -3,6 +3,7 @@ import { apiUrl } from "@/lib/api/url";
 import { sharedAudioContext } from "@/lib/audio/audio-context";
 import { peaksFromBuffer } from "@/lib/audio/audio-peaks";
 import { type PlaybackAudioContext, playBufferAtServerTime } from "@/lib/audio/buffer-playback";
+import { sabotageBuffer } from "@/lib/audio/sabotage";
 import { type SoundLoader, soundLoader } from "@/lib/audio/sound-loader";
 import { errorReporter } from "@/lib/sentry";
 import type { PhaseRound } from "@/lib/ws/protocol";
@@ -41,7 +42,7 @@ const TICK_MS = 100;
 const DEFAULT_PEAK_COUNT = 48;
 
 export function useRoundPlayback(
-    round: Pick<PhaseRound, "id" | "soundId" | "soundUrl" | "startAt"> | null,
+    round: Pick<PhaseRound, "id" | "soundId" | "soundUrl" | "startAt" | "rule"> | null,
     serverNow: () => number,
     {
         loader = soundLoader,
@@ -60,6 +61,7 @@ export function useRoundPlayback(
     const soundId = round?.soundId ?? null;
     const soundUrl = round?.soundUrl ?? null;
     const startAt = round?.startAt ?? null;
+    const rule = round?.rule ?? null;
 
     useEffect(() => {
         if (!roundId || startAt === null) return;
@@ -75,8 +77,9 @@ export function useRoundPlayback(
         let playingSource: AudioBufferSourceNode | null = null;
 
         loader.load(soundId, apiUrl(soundUrl)).then(
-            (buffer) => {
+            (loaded) => {
                 if (cancelled) return;
+                const buffer = rule ? sabotageBuffer(audioContext, loaded, rule) : loaded;
                 playingSource = playBufferAtServerTime(
                     audioContext,
                     buffer,
@@ -104,7 +107,7 @@ export function useRoundPlayback(
             cancelled = true;
             playingSource?.stop();
         };
-    }, [roundId, soundId, soundUrl, startAt, loader, audioContext, peakCount]);
+    }, [roundId, soundId, soundUrl, startAt, rule, loader, audioContext, peakCount]);
 
     useEffect(() => {
         if (state.status !== "playing" || startAt === null) return;

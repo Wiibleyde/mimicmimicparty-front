@@ -70,6 +70,7 @@ async function openImitating(
                         revealedPlayerId: null,
                         takeUrl: null,
                         revealedScore: null,
+                        revealedTotal: null,
                         scores: {},
                     },
                 },

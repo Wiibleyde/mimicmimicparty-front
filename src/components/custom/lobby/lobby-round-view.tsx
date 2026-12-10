@@ -1,7 +1,4 @@
 import RoundIntermissionScreen from "@/components/custom/round/round-intermission-screen";
-import RoundListeningScreen from "@/components/custom/round/round-listening-screen";
-import RoundLoadingScreen from "@/components/custom/round/round-loading-screen";
-import RoundTakeScreen from "@/components/custom/round/round-take-screen";
 import FinalRankingScreen from "@/components/custom/scoreboard/final-ranking-screen";
 import type { ScorePlayer } from "@/components/custom/scoreboard/score";
 import type { useLobbyFavorite } from "@/hooks/lobby/use-lobby-favorite";
@@ -12,6 +9,7 @@ import { nicknameOf, type RoomState } from "@/lib/lobby/room-state";
 import type { Standings } from "@/lib/lobby/score-board";
 import type { TakeAudio } from "@/lib/take/take-recorder";
 import type { PhaseChange, SoundFeatures } from "@/lib/ws/protocol";
+import LobbyActiveRoundView, { ACTIVE_ROUND_PHASES } from "./lobby-active-round-view";
 import LobbyRevealView from "./lobby-reveal-view";
 
 type LobbyRoundViewProps = {
@@ -48,7 +46,7 @@ const LobbyRoundView = ({
     replay,
     imitation,
 }: LobbyRoundViewProps) => {
-    const { view, playback, preload, roundPreload, roundProgress, intermissionSecondsLeft } = round;
+    const { view, intermissionSecondsLeft } = round;
     const roundNumber = (game.round?.index ?? 0) + 1;
     const roundTotal = game.round?.total ?? 1;
     const { revealRound } = view;
@@ -66,50 +64,16 @@ const LobbyRoundView = ({
             />
         );
     }
-    if (game.phase === "listening") {
+    if (ACTIVE_ROUND_PHASES.includes(game.phase)) {
         return (
-            <RoundListeningScreen
+            <LobbyActiveRoundView
                 roomCode={roomCode}
-                roundNumber={roundNumber}
-                roundTotal={roundTotal}
-                players={scorePlayers}
-                status={playback.status}
-                waveform={playback.peaks}
-                currentTime={playback.currentTime}
-                duration={playback.duration}
-            />
-        );
-    }
-    if (game.phase === "imitating") {
-        return (
-            <RoundTakeScreen
-                roomCode={roomCode}
-                roundNumber={roundNumber}
-                roundTotal={roundTotal}
-                maxSeconds={round.imitatingMaxSeconds}
-                deadline={view.imitatingDeadline}
+                game={game}
+                scorePlayers={scorePlayers}
+                round={round}
                 serverNow={serverNow}
-                players={scorePlayers}
-                sound={
-                    game.round?.soundId && game.round.soundUrl
-                        ? { id: game.round.soundId, url: game.round.soundUrl }
-                        : null
-                }
-                showReferencePitch
-                onImitation={{ onAudio: imitation.onAudio, onFeatures: imitation.onFeatures }}
-            />
-        );
-    }
-    if (game.phase === "loading") {
-        return (
-            <RoundLoadingScreen
-                roundNumber={roundNumber}
-                roundTotal={roundTotal}
-                status={roundPreload.status}
-                slow={roundPreload.slow}
-                readyCount={roundProgress?.ready ?? 0}
-                playerCount={roundProgress?.total ?? playerCount}
-                onRetry={preload.retry}
+                playerCount={playerCount}
+                imitation={imitation}
             />
         );
     }

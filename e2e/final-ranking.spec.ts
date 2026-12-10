@@ -19,6 +19,7 @@ const FINISHED_ROUND = {
     revealedPlayerId: null,
     takeUrl: null,
     revealedScore: null,
+    revealedTotal: null,
     scores: { p1: 120, p2: 300 },
 };
 

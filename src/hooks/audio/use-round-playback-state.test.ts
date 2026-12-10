@@ -42,11 +42,10 @@ describe("useRoundPlayback state", () => {
         const { loader } = deferredLoader();
         const audioContext = fakeAudioContext();
         const { result } = renderHook(() =>
-            useRoundPlayback(
-                { id: "r1", soundId: null, soundUrl: null, startAt: 10_000 },
-                () => 9_000,
-                { loader, audioContext },
-            ),
+            useRoundPlayback({ ...round, soundId: null, soundUrl: null }, () => 9_000, {
+                loader,
+                audioContext,
+            }),
         );
 
         expect(result.current).toMatchObject({
@@ -61,16 +60,7 @@ describe("useRoundPlayback state", () => {
         const { loader, load } = deferredLoader();
         const audioContext = fakeAudioContext();
         const { result } = renderHook(() =>
-            useRoundPlayback(
-                {
-                    id: "r1",
-                    soundId: "s1",
-                    soundUrl: "/sounds/s1/playback.mp3",
-                    startAt: null,
-                },
-                () => 9_000,
-                { loader, audioContext },
-            ),
+            useRoundPlayback({ ...round, startAt: null }, () => 9_000, { loader, audioContext }),
         );
 
         expect(result.current).toMatchObject({ roundId: null, status: "pending" });

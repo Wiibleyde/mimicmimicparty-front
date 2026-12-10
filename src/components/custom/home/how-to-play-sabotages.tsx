@@ -1,6 +1,6 @@
-import { SABOTAGES } from "@/components/custom/home/how-to-play-content";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { SABOTAGE_RULES } from "@/lib/wheel/wheel-rules";
 
 export default function HowToPlaySabotages() {
     return (
@@ -8,16 +8,25 @@ export default function HowToPlaySabotages() {
             <div className="flex flex-col gap-0.5 text-foreground">
                 <p className="text-base font-bold leading-[1.5]">Les sabotages</p>
                 <p className="hidden text-sm leading-[1.45] lg:block">
-                    Ta prochaine prise peut revenir…
+                    Le prochain son peut arriver…
                 </p>
             </div>
             <div className="flex w-full flex-wrap items-start gap-1.5 lg:w-auto lg:flex-1 lg:justify-end">
-                {SABOTAGES.map(({ label, color, icon }) => (
+                {SABOTAGE_RULES.map(({ id, label, badgeClass, icon }) => (
                     <Badge
-                        key={label}
-                        className={cn("gap-2 px-3 py-1 text-base font-bold text-foreground", color)}
+                        key={id}
+                        className={cn(
+                            "gap-2 px-3 py-1 text-base font-bold text-foreground",
+                            badgeClass,
+                        )}
                     >
-                        <img src={icon} alt="" className="size-[18px] max-w-none object-contain" />
+                        {icon && (
+                            <img
+                                src={icon}
+                                alt=""
+                                className="size-[18px] max-w-none object-contain"
+                            />
+                        )}
                         {label}
                     </Badge>
                 ))}

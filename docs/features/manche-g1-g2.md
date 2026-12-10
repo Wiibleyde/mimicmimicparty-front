@@ -14,7 +14,8 @@ G-2 s'affiche donc à tout le monde en même temps, et l'écran spectateur (G-3)
 composants du visuel de référence (`Game`, `Score`, `VoiceChat`, voir la page mock `/game`) avec
 les vraies données : `label` = manche courante, `audio` alimenté par `useRoundPlayback` (voir
 [lecture-synchronisee.md](https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/features/lecture-synchronisee.md)
-du dépôt parent). `waveform` est remis à l'échelle des pics
+du dépôt parent). Si la règle de la manche est un sabotage, c'est le son saboté qui est joué
+(voir [roue.md](roue.md#sabotages-à-lécoute)). `waveform` est remis à l'échelle des pics
 0-1 du hook vers la hauteur en pixels attendue par `Waveform` (`peak * MAX_BAR_HEIGHT`, plancher
 `MIN_BAR_HEIGHT` pour rester visible).
 

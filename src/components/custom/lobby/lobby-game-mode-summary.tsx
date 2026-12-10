@@ -14,7 +14,7 @@ const LobbyGameModeSummary = ({ hostLabel }: LobbyGameModeSummaryProps) => {
                     <Badge className="bg-secondary-background">Choisi par {hostLabel}</Badge>
                 </div>
                 <p className="text-sm text-foreground">
-                    Une roue à chaque fin de manche : points, multiplicateurs et un sabotage.
+                    Une roue avant chaque manche : des points, un multiplicateur ou un sabotage.
                 </p>
                 <p className="font-mono text-xs uppercase tracking-[1.44px] text-muted-foreground">
                     2 à 8 joueurs
