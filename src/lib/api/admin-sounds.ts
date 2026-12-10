@@ -1,5 +1,6 @@
 import type { SoundFeatures } from "@/lib/ws/protocol";
 import { jsonRequest, requestAdmin } from "./admin-request";
+import { fetchAllPages } from "./fetch-all-pages";
 
 export type AdminSound = {
     id: string;
@@ -49,21 +50,10 @@ export function listAdminSounds({ page, packId, category, active }: SoundQuery) 
     return requestAdmin<SoundPage>(`/admin/sounds?${params}`);
 }
 
-export async function listAllAdminSounds(): Promise<AdminSound[]> {
-    const sounds: AdminSound[] = [];
-    for (let page = 1; ; page++) {
-        const { items, total } = await requestAdmin<SoundPage>(
-            `/admin/sounds?page=${page}&pageSize=${CATALOGUE_PAGE_SIZE}`,
-        );
-        sounds.push(...items);
-        if (items.length === 0 || sounds.length >= total) return sounds;
-    }
-}
-
-export async function listAdminPacks(): Promise<AdminPackRef[]> {
-    const { packs } = await requestAdmin<{ packs: AdminPackRef[] }>("/admin/packs");
-    return packs.map(({ id, name }) => ({ id, name }));
-}
+export const listAllAdminSounds = (): Promise<AdminSound[]> =>
+    fetchAllPages((page) =>
+        requestAdmin<SoundPage>(`/admin/sounds?page=${page}&pageSize=${CATALOGUE_PAGE_SIZE}`),
+    );
 
 export function regenerateAdminSoundFeatures(soundId: string) {
     return requestAdmin<AdminSound>(`/admin/sounds/${soundId}/features/regenerate`, {

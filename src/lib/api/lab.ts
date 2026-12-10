@@ -1,4 +1,5 @@
 import type { SoundFeatures } from "@/lib/ws/protocol";
+import { fetchAllPages } from "./fetch-all-pages";
 import { apiUrl } from "./url";
 
 export type LabSound = {
@@ -40,17 +41,13 @@ async function adminGet<T>(path: string, adminKey: string): Promise<T> {
 
 const LAB_PAGE_SIZE = 100;
 
-export async function listLabSounds(adminKey: string): Promise<LabSound[]> {
-    const sounds: LabSound[] = [];
-    for (let page = 1; ; page++) {
-        const { items, total } = await adminGet<{ items: LabSound[]; total: number }>(
+export const listLabSounds = (adminKey: string): Promise<LabSound[]> =>
+    fetchAllPages((page) =>
+        adminGet<{ items: LabSound[]; total: number }>(
             `/admin/sounds?page=${page}&pageSize=${LAB_PAGE_SIZE}`,
             adminKey,
-        );
-        sounds.push(...items);
-        if (items.length === 0 || sounds.length >= total) return sounds;
-    }
-}
+        ),
+    );
 
 export async function fetchReferenceFeatures(
     adminKey: string,
