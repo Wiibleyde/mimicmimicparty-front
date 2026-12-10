@@ -9,6 +9,7 @@ import { useImitationSubmitter } from "./use-imitation-submitter";
 import { useLobbyActions } from "./use-lobby-actions";
 import { useLobbyFavorite } from "./use-lobby-favorite";
 import { useLobbyGame } from "./use-lobby-game";
+import { useLobbyPacks } from "./use-lobby-packs";
 import { useLobbyReady } from "./use-lobby-ready";
 import { useLobbyRoom } from "./use-lobby-room";
 import { useLobbyRound } from "./use-lobby-round";
@@ -25,7 +26,8 @@ export function useLobby(roomCode: string) {
     const room = useLobbyRoom(playerId);
     const hostChange = useHostChangeNotice(room.roomState);
     const game = useLobbyGame();
-    const actions = useLobbyActions(connection);
+    const packs = useLobbyPacks();
+    const actions = useLobbyActions(connection, packs.packIds);
     const favorite = useLobbyFavorite(connection.send);
     const imitation = useImitationSubmitter({
         roomCode,
@@ -120,6 +122,7 @@ export function useLobby(roomCode: string) {
         hostChange,
         game,
         actions,
+        packs,
         favorite,
         imitation,
         round,

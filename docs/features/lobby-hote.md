@@ -24,11 +24,15 @@ par défaut.
   `ROOM_CAPACITY = 8`, cf. `rooms.md`), tant que la salle n'est pas pleine. Si l'hôte quitte, le
   back réassigne automatiquement l'hôte et une modale prévient les joueurs restants (voir
   `hote-parti.md`).
-- **Mode de jeu** / **Pack de sons** : seuls "Classique" (mode) et "Aléatoire" (pack) sont
-  réellement prévus côté back pour l'instant ; les autres (Chaos, Entraînement, Animaux, Machines,
-  Voix) sont affichés désactivés avec un badge "Bientôt", non sélectionnables. Sélection en état
-  local (`useState`), non persistée : il n'existe pas encore d'endpoint pour choisir/lire le mode
-  ou le pack d'une salle.
+- **Mode de jeu** : seul "Classique" est prévu côté back ; Chaos et Entraînement sont affichés
+  désactivés avec un badge "Bientôt". Sélection en état local, non persistée.
+- **Packs de sons** (`lobby-sound-pack-panel.tsx`, `use-lobby-packs.ts`) : liste des packs publiés
+  (`GET /packs`) avec leur nombre de sons, multi-sélection. Tous les packs gratuits non vides sont
+  cochés par défaut, les packs payants sont grisés, la sélection est plafonnée à
+  `MAX_GAME_PACKS = 20` (`src/lib/lobby/pack-selection.ts`). Sans pack sélectionné, "Lancer la
+  partie" est désactivé. Si `GET /packs` échoue ou ne renvoie rien, `packIds` n'est pas envoyé et le
+  back tire dans tout le catalogue. Les invités ne voient pas la sélection : le back ne la diffuse
+  pas. Pas de visuel ni d'aperçu audio par pack : l'API publique n'expose ni image ni son d'aperçu.
 - **Inviter des amis** : code de la salle (réel, depuis l'URL, centré dans le panneau) et lien d'invitation construit en
   `${origin}/join?code={roomCode}` — compatible avec le pré-remplissage déjà géré par `/join`.
   Copie via `copy-button.tsx`.
@@ -36,7 +40,7 @@ par défaut.
   à 10, 3 par défaut (`src/lib/lobby/rounds.ts`). Le choix vit dans l'état du hook `src/hooks/lobby/use-lobby-actions.ts` et n'est
   pas persisté ; le sélecteur est désactivé dès que "Lancer la partie" est cliqué. La durée n'est
   plus affichée sur les modes : elle dépend du nombre de manches.
-- **"Lancer la partie"** : envoie `start_game` avec `payload.rounds` (le nombre choisi) sur le
+- **"Lancer la partie"** : envoie `start_game` avec `payload.rounds` (le nombre choisi) et `payload.packIds` (les packs cochés) sur le
   WebSocket, puis tous les joueurs passent sur l'écran de chargement de la manche. Un refus du
   serveur s'affiche dans un bandeau au-dessus du bouton, voir
   [`chargement-manche.md`](https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/features/chargement-manche.md#refus-du-lancement) du dépôt parent. Désactivé tant qu'il n'y a aucun autre joueur dans la salle (minimum 2 joueurs pour lancer), ou tant qu'un
@@ -64,7 +68,7 @@ places), voir `rejoindre-salle.md`.
 - `src/components/custom/lobby/lobby-players-panel.tsx` : liste des joueurs (props `LobbyPlayer[]`,
   réutilisée par D-5 et D-6) + places vides. Le type `LobbyPlayer` et la construction de la liste (`waitingRoomPlayers`) sont dans `src/lib/lobby/waiting-room.ts`.
 - `src/components/custom/lobby/lobby-game-mode-panel.tsx`, `lobby-sound-pack-panel.tsx` : sélecteurs
-  interactifs (vue hôte), état local.
+  interactifs (vue hôte).
 - `src/components/custom/lobby/lobby-invite-panel.tsx` : code + lien copiables, réutilise `CopyButton`
   (qui accepte maintenant un `className` pour s'adapter en `flex-1`).
 - `src/lib/ws/protocol.ts` : type `players_updated` ajouté au protocole partagé avec le repo back.

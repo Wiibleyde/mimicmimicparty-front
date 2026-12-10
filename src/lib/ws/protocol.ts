@@ -14,7 +14,7 @@ export type SoundFeatures = {
 export type ClientMessage =
     | { type: "ping"; payload: { ts: number } }
     | { type: "rejoin"; payload: { code: string; sessionToken: string } }
-    | { type: "start_game"; payload?: { rounds?: number } }
+    | { type: "start_game"; payload?: { rounds?: number; packIds?: string[] } }
     | { type: "next" }
     | { type: "reveal_player"; payload: { playerId: string } }
     | { type: "favorite"; payload: { roundId: string; playerId: string } }
@@ -167,6 +167,8 @@ export type ErrorCode =
     | "GAME_ALREADY_STARTED"
     | "PLAYERS_NOT_READY"
     | "NOT_ENOUGH_SOUNDS"
+    | "PACK_UNAVAILABLE"
+    | "PACK_LOCKED"
     | "ROUND_NOT_FOUND"
     | "INVALID_PHASE"
     | "INVALID_REVEAL_TARGET"

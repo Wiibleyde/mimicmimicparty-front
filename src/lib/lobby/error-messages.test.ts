@@ -11,8 +11,13 @@ describe("startErrorMessage", () => {
 
     it("reuses the server message when there are not enough sounds", () => {
         expect(startErrorMessage("NOT_ENOUGH_SOUNDS", "Pas assez de sons.")).toBe(
-            "Pas assez de sons. Réduis le nombre de manches.",
+            "Pas assez de sons. Réduis le nombre de manches ou ajoute des packs.",
         );
+    });
+
+    it("explains refused packs", () => {
+        expect(startErrorMessage("PACK_UNAVAILABLE", "")).toContain("plus disponible");
+        expect(startErrorMessage("PACK_LOCKED", "")).toContain("payant");
     });
 
     it("ignores unrelated codes", () => {
