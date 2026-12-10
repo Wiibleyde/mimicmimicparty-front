@@ -1,33 +1,55 @@
-import type { useAdminSubmissions } from "@/hooks/admin/use-admin-submissions";
-import type {
-    AdminSubmission,
-    SubmissionAcceptance,
-    SubmissionDecision,
+import { useMutation, useMutationState, useQueryClient } from "@tanstack/react-query";
+import {
+    acceptAdminSubmission,
+    declineAdminSubmission,
+    type SubmissionAcceptance,
+    type SubmissionDecision,
 } from "@/lib/api/admin-submissions";
 
-type Mutations = Pick<ReturnType<typeof useAdminSubmissions>, "accept" | "decline">;
+const SUBMISSION_MUTATION = "admin-submission";
+const SUBMISSIONS_KEY = "admin-submissions";
+const SOUNDS_KEY = "admin-sounds";
 
-export function useSubmissionPanelActions(
-    submission: AdminSubmission,
-    { accept, decline }: Mutations,
-) {
-    const ownAccept = accept.variables?.id === submission.id;
-    const ownDecline = decline.variables?.id === submission.id;
-    const error = (ownAccept ? accept.error : null) ?? (ownDecline ? decline.error : null);
-    const accepting = ownAccept && accept.isPending;
-    const declining = ownDecline && decline.isPending;
+export function useSubmissionPanelActions(submissionId: string) {
+    const queryClient = useQueryClient();
+    const settled = () =>
+        Promise.all([
+            queryClient.invalidateQueries({ queryKey: [SUBMISSIONS_KEY] }),
+            queryClient.invalidateQueries({ queryKey: [SOUNDS_KEY] }),
+        ]);
+
+    const accept = useMutation({
+        mutationKey: [SUBMISSION_MUTATION, submissionId, "accept"],
+        mutationFn: (acceptance: SubmissionAcceptance) =>
+            acceptAdminSubmission(submissionId, acceptance),
+        onSettled: settled,
+    });
+    const decline = useMutation({
+        mutationKey: [SUBMISSION_MUTATION, submissionId, "decline"],
+        mutationFn: (decision: SubmissionDecision) =>
+            declineAdminSubmission(submissionId, decision),
+        onSettled: settled,
+    });
+
+    const runs = useMutationState({
+        filters: { mutationKey: [SUBMISSION_MUTATION, submissionId] },
+        select: (mutation) => ({
+            action: mutation.options.mutationKey?.[2],
+            status: mutation.state.status,
+            error: mutation.state.error,
+            submittedAt: mutation.state.submittedAt,
+        }),
+    });
+    const latest = runs.reduce<(typeof runs)[number] | null>(
+        (last, run) => (last && last.submittedAt > run.submittedAt ? last : run),
+        null,
+    );
 
     return {
-        busy: accepting || declining,
-        accepting,
-        errorMessage: error?.message ?? null,
-        accept: (acceptance: SubmissionAcceptance) => {
-            decline.reset();
-            accept.mutate({ id: submission.id, acceptance });
-        },
-        decline: (decision: SubmissionDecision) => {
-            accept.reset();
-            decline.mutate({ id: submission.id, decision });
-        },
+        busy: runs.some((run) => run.status === "pending"),
+        accepting: runs.some((run) => run.status === "pending" && run.action === "accept"),
+        errorMessage: latest?.status === "error" ? (latest.error?.message ?? null) : null,
+        accept: accept.mutate,
+        decline: decline.mutate,
     };
 }
