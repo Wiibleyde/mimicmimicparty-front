@@ -19,6 +19,8 @@ type LobbyWaitingRoomProps = {
     isHost: boolean;
     rounds: number;
     onRoundsChange: (rounds: number) => void;
+    advance: "auto" | "manual";
+    onAdvanceChange: (advance: "auto" | "manual") => void;
     starting: boolean;
     startError: string | null;
     onStart: () => void;
@@ -34,6 +36,8 @@ const LobbyWaitingRoom = ({
     isHost,
     rounds,
     onRoundsChange,
+    advance,
+    onAdvanceChange,
     starting,
     startError,
     onStart,
@@ -63,6 +67,8 @@ const LobbyWaitingRoom = ({
                         <LobbyGameModePanel
                             rounds={rounds}
                             onRoundsChange={onRoundsChange}
+                            advance={advance}
+                            onAdvanceChange={onAdvanceChange}
                             disabled={starting}
                         />
                         <LobbySoundPackPanel />

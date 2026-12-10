@@ -14,7 +14,7 @@ export type SoundFeatures = {
 export type ClientMessage =
     | { type: "ping"; payload: { ts: number } }
     | { type: "rejoin"; payload: { code: string; sessionToken: string } }
-    | { type: "start_game"; payload?: { rounds?: number } }
+    | { type: "start_game"; payload?: { rounds?: number; advance?: "auto" | "manual" } }
     | { type: "next" }
     | { type: "reveal_player"; payload: { playerId: string } }
     | { type: "favorite"; payload: { roundId: string; playerId: string } }

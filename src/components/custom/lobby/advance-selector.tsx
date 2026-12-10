@@ -1,0 +1,39 @@
+import { Button } from "@/components/ui/button";
+
+type AdvanceMode = "auto" | "manual";
+
+type AdvanceSelectorProps = {
+    value: AdvanceMode;
+    onChange: (value: AdvanceMode) => void;
+    disabled?: boolean;
+};
+
+const AdvanceSelector = ({ value, onChange, disabled }: AdvanceSelectorProps) => (
+    <div className="flex w-full items-center justify-between gap-3 rounded-base border-2 border-border bg-secondary-background px-4.5 py-3.5">
+        <p className="font-bold text-base text-foreground">Enchaînement</p>
+        <div className="flex items-center gap-3">
+            <Button
+                type="button"
+                variant="neutral"
+                size="sm"
+                aria-pressed={value === "auto"}
+                disabled={disabled}
+                onClick={() => onChange("auto")}
+            >
+                Automatique
+            </Button>
+            <Button
+                type="button"
+                variant="neutral"
+                size="sm"
+                aria-pressed={value === "manual"}
+                disabled={disabled}
+                onClick={() => onChange("manual")}
+            >
+                Manuel
+            </Button>
+        </div>
+    </div>
+);
+
+export default AdvanceSelector;

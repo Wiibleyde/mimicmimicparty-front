@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import AdvanceSelector from "./advance-selector";
 import RoundsSelector from "./rounds-selector";
 
 const GAME_MODES = [
@@ -32,10 +33,18 @@ type GameModeId = (typeof GAME_MODES)[number]["id"];
 type LobbyGameModePanelProps = {
     rounds: number;
     onRoundsChange: (rounds: number) => void;
+    advance: "auto" | "manual";
+    onAdvanceChange: (advance: "auto" | "manual") => void;
     disabled?: boolean;
 };
 
-const LobbyGameModePanel = ({ rounds, onRoundsChange, disabled }: LobbyGameModePanelProps) => {
+const LobbyGameModePanel = ({
+    rounds,
+    onRoundsChange,
+    advance,
+    onAdvanceChange,
+    disabled,
+}: LobbyGameModePanelProps) => {
     const [selected, setSelected] = useState<GameModeId>("classic");
 
     return (
@@ -80,6 +89,7 @@ const LobbyGameModePanel = ({ rounds, onRoundsChange, disabled }: LobbyGameModeP
                     </button>
                 );
             })}
+            <AdvanceSelector value={advance} onChange={onAdvanceChange} disabled={disabled} />
             <RoundsSelector value={rounds} onChange={onRoundsChange} disabled={disabled} />
             <p className="text-sm text-muted-foreground">Chaque manche utilise un son différent.</p>
         </div>

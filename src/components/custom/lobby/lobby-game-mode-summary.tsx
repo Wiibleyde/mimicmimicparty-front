@@ -21,7 +21,7 @@ const LobbyGameModeSummary = ({ hostLabel }: LobbyGameModeSummaryProps) => {
                 </p>
             </div>
             <p className="text-sm text-muted-foreground">
-                Seul·e l'hôte peut changer le mode et le pack.
+                Seul·e l'hôte peut changer le mode, le pack et l'enchaînement.
             </p>
         </div>
     );
