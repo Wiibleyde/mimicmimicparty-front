@@ -24,6 +24,7 @@ import { Route as TakeRouteImport } from './routes/take'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as LobbyRoomCodeRouteImport } from './routes/lobby.$roomCode'
 import { Route as AdminAdminIndexRouteImport } from './routes/_admin.admin.index'
+import { Route as AdminAdminPacksRouteImport } from './routes/_admin.admin.packs'
 import { Route as AdminAdminSoundsRouteImport } from './routes/_admin.admin.sounds'
 
 const IndexRoute = IndexRouteImport.update({
@@ -100,6 +101,11 @@ const AdminAdminIndexRoute = AdminAdminIndexRouteImport.update({
   path: '/admin/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminAdminPacksRoute = AdminAdminPacksRouteImport.update({
+  id: '/admin/packs',
+  path: '/admin/packs',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminAdminSoundsRoute = AdminAdminSoundsRouteImport.update({
   id: '/admin/sounds',
   path: '/admin/sounds',
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/take': typeof TakeRoute
   '/admin/login': typeof AdminLoginRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
+  '/admin/packs': typeof AdminAdminPacksRoute
   '/admin/sounds': typeof AdminAdminSoundsRoute
   '/admin/': typeof AdminAdminIndexRoute
 }
@@ -137,6 +144,7 @@ export interface FileRoutesByTo {
   '/take': typeof TakeRoute
   '/admin/login': typeof AdminLoginRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
+  '/admin/packs': typeof AdminAdminPacksRoute
   '/admin/sounds': typeof AdminAdminSoundsRoute
   '/admin': typeof AdminAdminIndexRoute
 }
@@ -156,6 +164,7 @@ export interface FileRoutesById {
   '/take': typeof TakeRoute
   '/admin/login': typeof AdminLoginRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
+  '/_admin/admin/packs': typeof AdminAdminPacksRoute
   '/_admin/admin/sounds': typeof AdminAdminSoundsRoute
   '/_admin/admin/': typeof AdminAdminIndexRoute
 }
@@ -175,6 +184,7 @@ export interface FileRouteTypes {
     | '/take'
     | '/admin/login'
     | '/lobby/$roomCode'
+    | '/admin/packs'
     | '/admin/sounds'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
@@ -192,6 +202,7 @@ export interface FileRouteTypes {
     | '/take'
     | '/admin/login'
     | '/lobby/$roomCode'
+    | '/admin/packs'
     | '/admin/sounds'
     | '/admin'
   id:
@@ -210,6 +221,7 @@ export interface FileRouteTypes {
     | '/take'
     | '/admin/login'
     | '/lobby/$roomCode'
+    | '/_admin/admin/packs'
     | '/_admin/admin/sounds'
     | '/_admin/admin/'
   fileRoutesById: FileRoutesById
@@ -338,6 +350,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_admin/admin/packs': {
+      id: '/_admin/admin/packs'
+      path: '/admin/packs'
+      fullPath: '/admin/packs'
+      preLoaderRoute: typeof AdminAdminPacksRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/_admin/admin/sounds': {
       id: '/_admin/admin/sounds'
       path: '/admin/sounds'
@@ -349,11 +368,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminAdminPacksRoute: typeof AdminAdminPacksRoute
   AdminAdminSoundsRoute: typeof AdminAdminSoundsRoute
   AdminAdminIndexRoute: typeof AdminAdminIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminAdminPacksRoute: AdminAdminPacksRoute,
   AdminAdminSoundsRoute: AdminAdminSoundsRoute,
   AdminAdminIndexRoute: AdminAdminIndexRoute,
 }
