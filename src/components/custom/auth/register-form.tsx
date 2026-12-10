@@ -6,6 +6,7 @@ import AuthField from "./auth-field";
 import AuthFormBanner from "./auth-form-banner";
 import AuthTabs from "./auth-tabs";
 import AuthWelcome from "./auth-welcome";
+import EmailPasswordFields from "./email-password-fields";
 import GuestBanner from "./guest-banner";
 import TermsCheckbox from "./terms-checkbox";
 
@@ -36,30 +37,7 @@ const RegisterForm = ({ guestPseudo }: RegisterFormProps) => {
                     }}
                     error={form.errors.fields.pseudo}
                 />
-                <AuthField
-                    id="email"
-                    label="E-mail"
-                    type="email"
-                    autoComplete="email"
-                    value={form.email}
-                    onChange={(value) => {
-                        form.setEmail(value);
-                        form.clearFieldError("email");
-                    }}
-                    error={form.errors.fields.email}
-                />
-                <AuthField
-                    id="password"
-                    label="Mot de passe"
-                    type="password"
-                    autoComplete="new-password"
-                    value={form.password}
-                    onChange={(value) => {
-                        form.setPassword(value);
-                        form.clearFieldError("password");
-                    }}
-                    error={form.errors.fields.password}
-                />
+                <EmailPasswordFields {...form} newPassword />
                 <TermsCheckbox
                     checked={form.termsAccepted}
                     onChange={(checked) => {
