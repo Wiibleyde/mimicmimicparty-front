@@ -3,27 +3,15 @@ import {
     SUBMISSION_FILTER_LABELS,
     SUBMISSION_FILTERS,
     type SubmissionFilter,
-    type SubmissionOrder,
 } from "@/lib/admin/submission-filter";
 
 type AdminSubmissionFiltersProps = {
     filter: SubmissionFilter;
-    order: SubmissionOrder;
     onFilter: (filter: SubmissionFilter) => void;
-    onOrder: (order: SubmissionOrder) => void;
+    onReverse: () => void;
 };
 
-const ORDER_LABELS: Record<SubmissionOrder, string> = {
-    oldest: "Plus anciennes d'abord",
-    newest: "Plus récentes d'abord",
-};
-
-const AdminSubmissionFilters = ({
-    filter,
-    order,
-    onFilter,
-    onOrder,
-}: AdminSubmissionFiltersProps) => (
+const AdminSubmissionFilters = ({ filter, onFilter, onReverse }: AdminSubmissionFiltersProps) => (
     <fieldset aria-label="Filtrer les propositions" className="flex flex-wrap items-center gap-2">
         {SUBMISSION_FILTERS.map((value) => (
             <Button
@@ -36,12 +24,8 @@ const AdminSubmissionFilters = ({
                 {SUBMISSION_FILTER_LABELS[value]}
             </Button>
         ))}
-        <Button
-            size="xs"
-            variant="neutral"
-            onClick={() => onOrder(order === "oldest" ? "newest" : "oldest")}
-        >
-            {ORDER_LABELS[order]}
+        <Button size="xs" variant="neutral" onClick={onReverse}>
+            Inverser l'ordre de la page
         </Button>
     </fieldset>
 );

@@ -28,6 +28,8 @@ export function submissionAcceptance(
 }
 
 export const SUBMISSION_COMMENT_MAX_LENGTH = 500;
+export const SUBMISSION_NAME_MAX_LENGTH = 60;
+export const SUBMISSION_CATEGORY_MAX_LENGTH = 40;
 
 const DATE_FORMAT = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short" });
 
