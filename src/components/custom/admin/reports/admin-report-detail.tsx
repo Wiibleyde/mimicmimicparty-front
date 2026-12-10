@@ -1,9 +1,9 @@
+import AdminAudio from "@/components/custom/admin/admin-audio";
+import AdminAudioPlayer from "@/components/custom/admin/admin-audio-player";
 import { adminLabelClassName, adminPanelClassName } from "@/components/custom/admin/admin-styles";
 import { REASON_LABELS, type ReportGroup } from "@/lib/admin/report-groups";
-import { soundPlaybackUrl } from "@/lib/api/admin-reports";
+import { REPORT_AUDIO_UNAVAILABLE_MESSAGE, soundPlaybackUrl } from "@/lib/api/admin-reports";
 import { cn } from "@/lib/utils";
-import AdminAudioPlayer from "./admin-audio-player";
-import AdminReportAudio from "./admin-report-audio";
 
 const dateLabel = (iso: string) =>
     new Date(iso).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
@@ -12,7 +12,15 @@ const AdminReportPlayback = ({ group }: { group: ReportGroup }) => {
     if (group.soundId) {
         return <AdminAudioPlayer src={soundPlaybackUrl(group.soundId)} label="Son signalé" />;
     }
-    if (group.audioUrl) return <AdminReportAudio audioUrl={group.audioUrl} />;
+    if (group.audioUrl)
+        return (
+            <AdminAudio
+                audioUrl={group.audioUrl}
+                label="Imitation signalée"
+                loadingLabel="Chargement de l'imitation..."
+                unavailableMessage={REPORT_AUDIO_UNAVAILABLE_MESSAGE}
+            />
+        );
     return <p className="text-sm text-muted-foreground">Aucune imitation conservée.</p>;
 };
 

@@ -5,7 +5,7 @@ import { type Call, mockSubmissionsApi, renderSubmissionsPage } from "@/test/adm
 
 const BLOB_URL = "blob:http://localhost/audio-1";
 
-describe("AdminSubmissionAudio", () => {
+describe("AdminAudio", () => {
     beforeEach(() => {
         URL.createObjectURL = vi.fn(() => BLOB_URL);
         URL.revokeObjectURL = vi.fn();

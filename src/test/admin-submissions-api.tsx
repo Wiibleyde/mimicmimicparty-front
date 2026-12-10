@@ -19,7 +19,7 @@ const submission = (id: string, name: string, createdAt: string): AdminSubmissio
     audioUrl: `/admin/submissions/${id}/audio`,
 });
 
-export const SUBMISSIONS = [
+const SUBMISSIONS = [
     submission("1", "Chèvre", "2026-12-01T10:00:00.000Z"),
     submission("2", "Klaxon", "2026-12-02T10:00:00.000Z"),
 ];

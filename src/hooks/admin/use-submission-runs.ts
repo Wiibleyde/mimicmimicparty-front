@@ -2,7 +2,7 @@ import { useMutationState } from "@tanstack/react-query";
 
 export const SUBMISSION_MUTATION = "admin-submission";
 
-export function useSubmissionRuns(submissionId: string) {
+export function useSubmissionRuns(submissionId: string | undefined) {
     const runs = useMutationState({
         filters: { mutationKey: [SUBMISSION_MUTATION, submissionId] },
         select: (mutation) => ({

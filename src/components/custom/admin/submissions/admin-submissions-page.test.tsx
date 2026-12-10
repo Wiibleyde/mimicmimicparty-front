@@ -144,4 +144,46 @@ describe("AdminSubmissionsPage", () => {
         await userEvent.click(screen.getByRole("button", { name: "Accepter" }));
         expect((await screen.findByRole("alert")).textContent).toBe("Déjà traitée");
     });
+
+    it("masque les actions d'une proposition qui n'est plus dans la liste", async () => {
+        let reloaded = false;
+        mockSubmissionsApi([], ({ method, url }) => {
+            if (method === "POST") {
+                reloaded = true;
+                return Promise.resolve(
+                    Response.json(
+                        { error: { code: "ALREADY_REVIEWED", message: "Déjà traitée" } },
+                        { status: 409 },
+                    ),
+                );
+            }
+            return reloaded && !url.endsWith("/audio")
+                ? Promise.resolve(Response.json({ items: [], total: 0, page: 1, pageSize: 20 }))
+                : undefined;
+        });
+        renderSubmissionsPage();
+        await userEvent.click(await screen.findByRole("button", { name: "Chèvre" }));
+        await userEvent.click(screen.getByRole("button", { name: "Accepter" }));
+        await screen.findByText("Déjà traitée");
+        await waitFor(() => expect(screen.queryByRole("button", { name: "Accepter" })).toBeNull());
+    });
+
+    it("ferme le panneau au changement de filtre", async () => {
+        mockSubmissionsApi();
+        renderSubmissionsPage();
+        await userEvent.click(await screen.findByRole("button", { name: "Chèvre" }));
+        await screen.findByRole("region", { name: "Modérer Chèvre" });
+        await userEvent.click(screen.getByRole("button", { name: "Refusées" }));
+        expect(screen.queryByRole("region", { name: "Modérer Chèvre" })).toBeNull();
+    });
+
+    it("indique l'ordre inversé", async () => {
+        mockSubmissionsApi();
+        renderSubmissionsPage();
+        await screen.findByText("Chèvre");
+        const reverse = screen.getByRole("button", { name: "Inverser l'ordre de la page" });
+        expect(reverse.getAttribute("aria-pressed")).toBe("false");
+        await userEvent.click(reverse);
+        expect(reverse.getAttribute("aria-pressed")).toBe("true");
+    });
 });

@@ -1,5 +1,6 @@
-import { requestAdmin } from "./admin-request";
-import { apiUrl } from "./url";
+import { jsonRequest, requestAdmin } from "./admin-request";
+
+export const SUBMISSION_AUDIO_UNAVAILABLE_MESSAGE = "Audio indisponible.";
 
 export type SubmissionStatus = "PENDING" | "NEEDS_CHANGES" | "ACCEPTED" | "REJECTED";
 
@@ -38,12 +39,6 @@ export type SubmissionDecision = {
     comment: string;
 };
 
-const postJson = (body: unknown): RequestInit => ({
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-});
-
 export function listAdminSubmissions({ page, status }: SubmissionQuery) {
     const params = new URLSearchParams({ page: String(page) });
     if (status) params.set("status", status);
@@ -51,18 +46,13 @@ export function listAdminSubmissions({ page, status }: SubmissionQuery) {
 }
 
 export const acceptAdminSubmission = (id: string, acceptance: SubmissionAcceptance) =>
-    requestAdmin<AdminSubmission>(`/admin/submissions/${id}/accept`, postJson(acceptance));
+    requestAdmin<AdminSubmission>(
+        `/admin/submissions/${id}/accept`,
+        jsonRequest("POST", acceptance),
+    );
 
 export const declineAdminSubmission = (id: string, decision: SubmissionDecision) =>
-    requestAdmin<AdminSubmission>(`/admin/submissions/${id}/decline`, postJson(decision));
-
-export async function fetchSubmissionAudio(audioUrl: string): Promise<Blob> {
-    let response: Response;
-    try {
-        response = await fetch(apiUrl(audioUrl), { credentials: "include" });
-    } catch {
-        throw new Error("Impossible de joindre le serveur.");
-    }
-    if (!response.ok) throw new Error("Audio indisponible.");
-    return response.blob();
-}
+    requestAdmin<AdminSubmission>(
+        `/admin/submissions/${id}/decline`,
+        jsonRequest("POST", decision),
+    );

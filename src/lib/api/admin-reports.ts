@@ -26,8 +26,6 @@ type ReportPage = {
 };
 
 const REPORTS_PAGE_SIZE = 100;
-const NETWORK_ERROR_MESSAGE = "Impossible de joindre le serveur.";
-const AUDIO_UNAVAILABLE_MESSAGE = "Imitation indisponible.";
 
 const listOpenReportsPage = (page: number) =>
     requestAdmin<ReportPage>(
@@ -49,15 +47,6 @@ export async function listAllOpenReports(): Promise<AdminReport[]> {
     return [first, ...others].flatMap((page) => page.items);
 }
 
-export const soundPlaybackUrl = (soundId: string) => apiUrl(`/sounds/${soundId}/playback.mp3`);
+export const REPORT_AUDIO_UNAVAILABLE_MESSAGE = "Imitation indisponible.";
 
-export async function fetchReportAudio(audioUrl: string): Promise<Blob> {
-    let response: Response;
-    try {
-        response = await fetch(apiUrl(audioUrl), { credentials: "include" });
-    } catch {
-        throw new Error(NETWORK_ERROR_MESSAGE);
-    }
-    if (!response.ok) throw new Error(AUDIO_UNAVAILABLE_MESSAGE);
-    return response.blob();
-}
+export const soundPlaybackUrl = (soundId: string) => apiUrl(`/sounds/${soundId}/playback.mp3`);

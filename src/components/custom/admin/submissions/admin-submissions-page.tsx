@@ -26,16 +26,21 @@ const AdminSubmissionsPage = () => {
     );
     const [chosen, setChosen] = useState<AdminSubmission | null>(null);
     const submissions = sortSubmissions(page?.items ?? [], order);
-    const { latest } = useSubmissionRuns(chosen?.id ?? "");
+    const { latest } = useSubmissionRuns(chosen?.id);
     const failedAfterLeaving = latest?.status === "error" ? chosen : null;
-    const selected =
-        submissions.find((submission) => submission.id === chosen?.id) ?? failedAfterLeaving;
+    const listed = submissions.find((submission) => submission.id === chosen?.id);
+    const selected = listed ?? failedAfterLeaving;
 
     usePageClamp(page, setPageNumber);
 
+    const changePage = (next: number) => {
+        setPageNumber(next);
+        setChosen(null);
+    };
+
     const changeFilter = (next: SubmissionFilter) => {
         setFilter(next);
-        setPageNumber(1);
+        changePage(1);
     };
 
     return (
@@ -43,6 +48,7 @@ const AdminSubmissionsPage = () => {
             <PageTitle>File de modération</PageTitle>
             <AdminSubmissionFilters
                 filter={filter}
+                order={order}
                 onFilter={changeFilter}
                 onReverse={() => setOrder(order === "oldest" ? "newest" : "oldest")}
             />
@@ -69,11 +75,19 @@ const AdminSubmissionsPage = () => {
                             pageSize={page.pageSize}
                             total={page.total}
                             totalLabel={`${page.total} ${page.total > 1 ? "propositions" : "proposition"}`}
-                            onChange={setPageNumber}
+                            onChange={changePage}
                         />
                     )
                 }
-                panel={selected && <AdminSubmissionPanel key={selected.id} submission={selected} />}
+                panel={
+                    selected && (
+                        <AdminSubmissionPanel
+                            key={selected.id}
+                            submission={selected}
+                            decidable={listed !== undefined}
+                        />
+                    )
+                }
             />
         </>
     );

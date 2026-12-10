@@ -1,4 +1,5 @@
 import { useState } from "react";
+import AdminAudio from "@/components/custom/admin/admin-audio";
 import AdminErrorText from "@/components/custom/admin/admin-error-text";
 import {
     adminFormPanelClassName,
@@ -14,12 +15,19 @@ import {
     submissionDateLabel,
     submissionFormValues,
 } from "@/lib/admin/submission-form";
-import type { AdminSubmission } from "@/lib/api/admin-submissions";
-import AdminSubmissionAudio from "./admin-submission-audio";
+import {
+    type AdminSubmission,
+    SUBMISSION_AUDIO_UNAVAILABLE_MESSAGE,
+} from "@/lib/api/admin-submissions";
 import AdminSubmissionDecision from "./admin-submission-decision";
 import AdminSubmissionStatusBadge from "./admin-submission-status-badge";
 
-const AdminSubmissionPanel = ({ submission }: { submission: AdminSubmission }) => {
+type AdminSubmissionPanelProps = {
+    submission: AdminSubmission;
+    decidable: boolean;
+};
+
+const AdminSubmissionPanel = ({ submission, decidable }: AdminSubmissionPanelProps) => {
     const [values, setValues] = useState(() => submissionFormValues(submission));
     const actions = useSubmissionPanelActions(submission.id);
     const field = (key: keyof typeof values) => ({
@@ -36,7 +44,12 @@ const AdminSubmissionPanel = ({ submission }: { submission: AdminSubmission }) =
             <p className={adminLabelClassName}>
                 Proposé le {submissionDateLabel(submission.createdAt)}
             </p>
-            <AdminSubmissionAudio audioUrl={submission.audioUrl} />
+            <AdminAudio
+                audioUrl={submission.audioUrl}
+                label="Proposition"
+                loadingLabel="Chargement de l'audio..."
+                unavailableMessage={SUBMISSION_AUDIO_UNAVAILABLE_MESSAGE}
+            />
             {submission.source && (
                 <a
                     href={submission.source}
@@ -50,7 +63,7 @@ const AdminSubmissionPanel = ({ submission }: { submission: AdminSubmission }) =
             {submission.reviewComment && (
                 <p className="text-sm">Motif : {submission.reviewComment}</p>
             )}
-            {submission.status === "PENDING" && (
+            {decidable && submission.status === "PENDING" && (
                 <>
                     <AdminTextField
                         label="Nom"
