@@ -40,6 +40,7 @@ export function toScorePlayers({
         highlighted: row.isSelf,
         badge: showRoundResults ? roundResultBadge(row) : undefined,
         playerId: row.id,
-        selectable: revealNavigable && row.roundScore !== null,
+        selectable:
+            revealNavigable && row.roundScore !== null && row.id !== round?.revealedPlayerId,
     }));
 }

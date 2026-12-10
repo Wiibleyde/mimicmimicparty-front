@@ -14,7 +14,7 @@ En phase `reveal`, `/lobby/$roomCode` affiche `RoundRevealScreen` (`src/componen
 - L'écran est remonté à chaque nouvelle prise révélée (clé manche + joueur) : la lecture en cours s'arrête et les formes d'onde de la prise précédente ne s'affichent pas sous le nom du joueur suivant.
 - **Revenir sur une prise révélée** : l'hôte seul a un bouton « Précédent » (masqué pour la première prise révélée de la manche) et peut cliquer un joueur déjà révélé dans le panneau des scores ; les deux envoient `reveal_player` pour rejouer sa prise, voir `websocket.md` du dépôt parent.
 
-`results` garde l'écran d'intermission (`RoundIntermissionScreen`), avec le panneau des scores à jour. En mode `manual`, le même bouton « Suivant » y apparaît pour l'hôte ; les autres joueurs voient « En attente de l'hôte pour continuer », sauf en toute fin de partie où le message reste « Partie terminée ».
+`results` garde l'écran d'intermission (`RoundIntermissionScreen`), avec le panneau des scores à jour. Le bouton « Suivant » y apparaît aussi pour l'hôte, dans les deux modes (en mode `auto`, il laisse l'hôte écourter le compte à rebours) ; en mode `manual`, les autres joueurs voient « En attente de l'hôte pour continuer » à la place du compte à rebours. La fin de partie (phase `finished`) n'affiche jamais cet écran : elle passe directement par `FinalRankingScreen`.
 
 Le bouton « Coup de cœur » sous les boutons d'écoute est décrit dans [coup-de-coeur.md](coup-de-coeur.md).
 

@@ -21,43 +21,31 @@ describe("RoundIntermissionScreen", () => {
         expect(screen.getByText("3")).toBeInTheDocument();
     });
 
-    it("shows that the game is over without a deadline", () => {
-        render(
-            <RoundIntermissionScreen
-                {...defaults}
-                secondsLeft={null}
-                gameOver
-                hostControls={null}
-            />,
-        );
-
-        expect(screen.getByText(/Partie terminée/)).toBeInTheDocument();
-    });
-
-    it("montre le bouton Suivant à l'hôte en mode manuel, pas 'Partie terminée'", () => {
+    it("montre le bouton Suivant à l'hôte en mode manuel, pas de message d'attente", () => {
         const onNext = vi.fn();
         render(
-            <RoundIntermissionScreen
-                {...defaults}
-                secondsLeft={null}
-                gameOver={false}
-                hostControls={{ onNext }}
-            />,
+            <RoundIntermissionScreen {...defaults} secondsLeft={null} hostControls={{ onNext }} />,
         );
-        expect(screen.queryByText(/Partie terminée/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/En attente de l'hôte/)).not.toBeInTheDocument();
         fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
         expect(onNext).toHaveBeenCalled();
     });
 
     it("montre 'En attente de l'hôte' à un invité en mode manuel", () => {
-        render(
-            <RoundIntermissionScreen
-                {...defaults}
-                secondsLeft={null}
-                gameOver={false}
-                hostControls={null}
-            />,
-        );
+        render(<RoundIntermissionScreen {...defaults} secondsLeft={null} hostControls={null} />);
         expect(screen.getByText(/En attente de l'hôte/)).toBeInTheDocument();
+    });
+
+    it("montre aussi le bouton Suivant à l'hôte en mode auto, pendant le compte à rebours", () => {
+        const onNext = vi.fn();
+        render(<RoundIntermissionScreen {...defaults} secondsLeft={5} hostControls={{ onNext }} />);
+        expect(screen.getByText("5")).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
+        expect(onNext).toHaveBeenCalled();
+    });
+
+    it("ne montre pas de bouton Suivant à un invité en mode auto", () => {
+        render(<RoundIntermissionScreen {...defaults} secondsLeft={5} hostControls={null} />);
+        expect(screen.queryByRole("button", { name: "Suivant" })).not.toBeInTheDocument();
     });
 });

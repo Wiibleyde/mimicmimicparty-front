@@ -10,19 +10,18 @@ type RoundIntermissionScreenProps = {
     players: ScorePlayer[];
     secondsLeft: number | null;
     message?: string;
-    gameOver?: boolean;
     hostControls?: { onNext: () => void } | null;
     highlight?: string | null;
 };
 
+const WAITING_FOR_HOST = "En attente de l'hôte pour continuer.";
+
 const waitingMessage = (
     secondsLeft: number | null,
-    gameOver: boolean,
     hostControls: { onNext: () => void } | null | undefined,
 ) => {
     if (secondsLeft !== null) return "Prochaine étape dans un instant…";
-    if (gameOver) return "Partie terminée. En attente de l'hôte pour continuer.";
-    return hostControls ? null : "En attente de l'hôte pour continuer.";
+    return hostControls ? null : WAITING_FOR_HOST;
 };
 
 const RoundIntermissionScreen = ({
@@ -32,7 +31,6 @@ const RoundIntermissionScreen = ({
     players,
     secondsLeft,
     message,
-    gameOver = false,
     hostControls = null,
     highlight,
 }: RoundIntermissionScreenProps) => {
@@ -47,18 +45,18 @@ const RoundIntermissionScreen = ({
                     <p className="text-muted-foreground font-mono uppercase text-xs lg:text-lg font-bold text-center">
                         Manche {roundNumber} / {roundTotal}
                     </p>
-                    <p className="font-grotesque text-[80px] leading-none font-extrabold tracking-[-0.02em] text-foreground">
-                        {secondsLeft ?? "🏁"}
-                    </p>
+                    {secondsLeft !== null && (
+                        <p className="font-grotesque text-[80px] leading-none font-extrabold tracking-[-0.02em] text-foreground">
+                            {secondsLeft}
+                        </p>
+                    )}
                     <p className="text-center text-base font-bold text-muted-foreground">
-                        {message ?? waitingMessage(secondsLeft, gameOver, hostControls)}
+                        {message ?? waitingMessage(secondsLeft, hostControls)}
                     </p>
                     {highlight && (
                         <p className="text-center text-lg font-bold text-foreground">{highlight}</p>
                     )}
-                    {!gameOver && secondsLeft === null && hostControls && (
-                        <Button onClick={hostControls.onNext}>Suivant</Button>
-                    )}
+                    {hostControls && <Button onClick={hostControls.onNext}>Suivant</Button>}
                 </CardContent>
             </Card>
         </RoundLayout>

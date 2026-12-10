@@ -124,7 +124,6 @@ const LobbyRoundView = ({
             roundTotal={roundTotal}
             players={scorePlayers}
             secondsLeft={intermissionSecondsLeft}
-            gameOver={false}
             hostControls={hostControls}
             highlight={roundFavoriteSummary(game, favorite.results, nameOf)}
         />
