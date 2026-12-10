@@ -1,0 +1,80 @@
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import type { ChainStep } from "@/lib/telephone/chain-steps";
+import { cn } from "@/lib/utils";
+import type { ChainLinkStatus } from "@/lib/ws/protocol";
+
+const STATUS_LABELS: Record<ChainLinkStatus, string> = {
+    waiting: "En attente",
+    active: "En cours",
+    done: "Prise envoyée",
+    missed: "Manqué",
+};
+const UNREVEALED_LABEL = "À venir";
+
+type ChainLinkListProps = {
+    steps: ChainStep[];
+    revealing?: boolean;
+    playingUrl?: string | null;
+    onReplay?: (takeUrl: string) => void;
+};
+
+function statusLabel(step: ChainStep, revealing: boolean) {
+    return revealing && step.status === "done" ? UNREVEALED_LABEL : STATUS_LABELS[step.status];
+}
+
+const ChainLinkList = ({ steps, revealing = false, playingUrl, onReplay }: ChainLinkListProps) => (
+    <ol aria-label="La chaîne" className="flex w-full flex-col gap-2">
+        {steps.map((step, index) => (
+            <li
+                key={step.playerId}
+                aria-current={step.status === "active" ? "step" : undefined}
+                className={cn(
+                    "flex items-center gap-3 rounded-base border-2 border-border px-3 py-2",
+                    step.status === "active"
+                        ? "bg-chart-2 shadow-shadow"
+                        : "bg-secondary-background",
+                    step.status === "missed" && "opacity-60",
+                )}
+            >
+                <span className="font-mono text-sm font-bold text-muted-foreground">
+                    {index + 1}
+                </span>
+                <div className="flex min-w-0 flex-1 flex-col">
+                    <p className="truncate font-bold text-foreground">
+                        {step.name}
+                        {step.isSelf && " (toi)"}
+                    </p>
+                    {step.sourceLabel && (
+                        <p className="truncate text-xs text-muted-foreground">
+                            A écouté {step.sourceLabel}
+                        </p>
+                    )}
+                </div>
+                {step.originalScore !== null ? (
+                    <p className="text-right font-mono text-xs font-bold text-foreground">
+                        Original {Math.round(step.originalScore)}
+                        {step.previousScore !== null &&
+                            ` · Précédent ${Math.round(step.previousScore)}`}
+                    </p>
+                ) : (
+                    <Badge className="bg-background">{statusLabel(step, revealing)}</Badge>
+                )}
+                {onReplay && step.takeUrl && (
+                    <Button
+                        type="button"
+                        size="sm"
+                        variant="neutral"
+                        aria-label={`Réécouter la prise de ${step.name}`}
+                        disabled={playingUrl === step.takeUrl}
+                        onClick={() => step.takeUrl && onReplay(step.takeUrl)}
+                    >
+                        {playingUrl === step.takeUrl ? "Lecture…" : "Réécouter"}
+                    </Button>
+                )}
+            </li>
+        ))}
+    </ol>
+);
+
+export default ChainLinkList;

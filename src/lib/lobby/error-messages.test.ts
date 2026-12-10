@@ -25,6 +25,12 @@ describe("startErrorMessage", () => {
         expect(startErrorMessage("PACK_LOCKED", "")).toContain("payant");
     });
 
+    it("explains the telephone minimum of players", () => {
+        expect(startErrorMessage("NOT_ENOUGH_PLAYERS", "")).toBe(
+            "Il faut au moins 3 joueurs pour le Téléphone arabe.",
+        );
+    });
+
     it("ignores unrelated codes", () => {
         expect(startErrorMessage("INVALID_JSON", "")).toBeUndefined();
     });
@@ -40,6 +46,7 @@ describe("replayErrorMessage", () => {
 describe("isSubmissionRefusal", () => {
     it("flags the codes that refuse an imitation", () => {
         expect(isSubmissionRefusal("PLAYER_SKIPPED")).toBe(true);
+        expect(isSubmissionRefusal("NOT_YOUR_TURN")).toBe(true);
         expect(isSubmissionRefusal("NOT_HOST")).toBe(false);
     });
 });

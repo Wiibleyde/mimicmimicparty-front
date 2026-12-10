@@ -2,7 +2,9 @@ import GuestSignupButton from "@/components/custom/auth/guest-signup-button";
 import LeaveButton from "@/components/custom/leave-button";
 import PageLayout from "@/components/custom/page-layout";
 import { Badge } from "@/components/ui/badge";
+import type { useLobbyMode } from "@/hooks/lobby/use-lobby-mode";
 import type { useLobbyPacks } from "@/hooks/lobby/use-lobby-packs";
+import { modeStartBlocker } from "@/lib/lobby/game-modes";
 import type { LobbyPlayer } from "@/lib/lobby/waiting-room";
 import { paths } from "@/lib/paths";
 import LobbyGameModePanel from "./lobby-game-mode-panel";
@@ -20,6 +22,7 @@ type LobbyWaitingRoomProps = {
     isHost: boolean;
     rounds: number;
     onRoundsChange: (rounds: number) => void;
+    mode: ReturnType<typeof useLobbyMode>;
     packs: ReturnType<typeof useLobbyPacks>;
     starting: boolean;
     startError: string | null;
@@ -36,6 +39,7 @@ const LobbyWaitingRoom = ({
     isHost,
     rounds,
     onRoundsChange,
+    mode,
     packs,
     starting,
     startError,
@@ -64,6 +68,8 @@ const LobbyWaitingRoom = ({
                 {isHost ? (
                     <>
                         <LobbyGameModePanel
+                            mode={mode.mode}
+                            onModeChange={mode.select}
                             rounds={rounds}
                             onRoundsChange={onRoundsChange}
                             disabled={starting}
@@ -79,7 +85,7 @@ const LobbyWaitingRoom = ({
                     </>
                 ) : (
                     <>
-                        <LobbyGameModeSummary hostLabel="l'hôte" />
+                        <LobbyGameModeSummary mode={mode.mode} hostLabel="l'hôte" />
                         <LobbySoundPackSummary
                             packs={packs.packs}
                             selectedIds={packs.selectedIds}
@@ -95,6 +101,7 @@ const LobbyWaitingRoom = ({
                     <LobbyHostControls
                         otherPlayersCount={otherPlayersCount}
                         notReadyNames={notReadyNames}
+                        modeBlocker={modeStartBlocker(mode.mode, otherPlayersCount + 1)}
                         starting={starting}
                         startError={startError}
                         onStart={onStart}

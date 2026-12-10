@@ -37,6 +37,10 @@ export function useLobbyRound({ game, readyProgress, selfId, connection }: Lobby
         view.isIntermissionPhase || view.skippedFromRound ? (game?.deadline ?? null) : null,
         serverNow,
     );
+    const chainSecondsLeft = useCountdown(
+        view.chainWaiting ? (game?.deadline ?? null) : null,
+        serverNow,
+    );
     const recordableSeconds = useDeadlineDuration(
         view.imitatingDeadline,
         () => serverNow() + TAKE_COUNTDOWN_SECONDS * 1000,
@@ -53,7 +57,7 @@ export function useLobbyRound({ game, readyProgress, selfId, connection }: Lobby
         send({ type: "ready", payload: { roundId: preload.roundId } });
     }, [preload.status, preload.roundId, loadingRound?.id, connectionStatus, send]);
 
-    const listeningSoundId = listeningRound?.soundId ?? null;
+    const listeningSoundId = view.showReferencePitch ? (listeningRound?.soundId ?? null) : null;
     const listeningSoundUrl = listeningRound?.soundUrl ?? null;
     useEffect(() => {
         if (playback.status !== "playing") return;
@@ -69,6 +73,7 @@ export function useLobbyRound({ game, readyProgress, selfId, connection }: Lobby
         roundPreload,
         roundProgress,
         intermissionSecondsLeft,
+        chainSecondsLeft,
         imitatingMaxSeconds: imitatingMaxSeconds(roundSoundSeconds, recordableSeconds),
     };
 }
