@@ -31,36 +31,12 @@ export const STEPS = [
         number: 4,
         title: "La roue",
         description:
-            "Entre les manches, elle distribue des points, des multiplicateurs… et des sabotages.",
+            "Avant chaque manche, elle tire des points, un multiplicateur… ou un sabotage.",
         descriptionMobile: "Points, multiplicateurs… et sabotages.",
         icon: "/how-to-play/step-roue.svg",
         color: "bg-chart-4",
         rotation: "-rotate-3",
     },
-] as const;
-
-export const SABOTAGES = [
-    {
-        label: "Saturé",
-        color: "bg-chart-1",
-        icon: "/how-to-play/sabotage-sature.svg",
-    },
-    {
-        label: "Écho",
-        color: "bg-chart-2",
-        icon: "/how-to-play/sabotage-echo.svg",
-    },
-    {
-        label: "Pitch",
-        color: "bg-chart-3",
-        icon: "/how-to-play/sabotage-pitch.svg",
-    },
-    {
-        label: "Découpé",
-        color: "bg-chart-4",
-        icon: "/how-to-play/sabotage-decoupe.svg",
-    },
-    { label: "Pet", color: "bg-chart-5", icon: "/how-to-play/sabotage-pet.svg" },
 ] as const;
 
 export const META = [

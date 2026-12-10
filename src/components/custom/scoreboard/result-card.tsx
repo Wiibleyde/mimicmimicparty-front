@@ -19,6 +19,7 @@ interface ResultCardProps {
     score: number;
     maxScore: number;
     verdict: string;
+    boost?: string | null;
     criteria: Criterion[];
     original: ResultTrack;
     take: TakeTrack | null;
@@ -30,6 +31,7 @@ const ResultCard = ({
     score,
     maxScore,
     verdict,
+    boost,
     criteria,
     original,
     take,
@@ -57,6 +59,7 @@ const ResultCard = ({
                         <span className="text-2xl font-medium">/{maxScore}</span>
                     </p>
                     <Badge className="bg-chart-2">{verdict}</Badge>
+                    {boost && <Badge className="bg-chart-4">{boost}</Badge>}
                 </div>
                 <div className="@container/detail flex w-full max-w-130 min-w-0 flex-col gap-4.5">
                     <h2 className="font-grotesque text-2xl font-bold text-foreground">

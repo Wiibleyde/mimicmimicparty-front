@@ -6,6 +6,7 @@ const round = (overrides: Partial<PhaseRound> = {}): PhaseRound => ({
     id: "r1",
     index: 0,
     total: 3,
+    rule: "echo",
     soundId: "s1",
     soundUrl: "/sounds/s1/playback.mp3",
     startAt: null,
@@ -30,6 +31,16 @@ describe("deriveRoundView", () => {
         expect(view.loadingRound?.id).toBe("r1");
         expect(view.listeningRound).toBeNull();
         expect(view.isIntermissionPhase).toBe(false);
+    });
+
+    it("preloads the round sound from the wheel on, but loads it only in loading", () => {
+        const wheel = deriveRoundView(phase("wheel"), "me");
+        expect(wheel.preloadRound?.id).toBe("r1");
+        expect(wheel.loadingRound).toBeNull();
+        expect(wheel.isIntermissionPhase).toBe(false);
+
+        const loading = deriveRoundView(phase("loading"), "me");
+        expect(loading.preloadRound?.id).toBe("r1");
     });
 
     it("treats a skipped player as out of the listening round", () => {

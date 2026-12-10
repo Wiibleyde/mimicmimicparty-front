@@ -63,7 +63,8 @@ export function useLobby(roomCode: string) {
                 break;
             case "phase_changed": {
                 const previousPhase = game.applyPhaseChange(message.payload);
-                if (message.payload.phase === "loading" || message.payload.phase === "lobby") {
+                const { phase } = message.payload;
+                if (phase === "wheel" || phase === "loading" || phase === "lobby") {
                     imitation.reset();
                 }
                 actions.onPhaseChanged();

@@ -4,7 +4,7 @@
 
 En phase `reveal`, `/lobby/$roomCode` affiche `RoundRevealScreen` (`src/components/custom/round/round-reveal-screen.tsx`), maquette Figma G-4. Le back révèle les prises une par une dans un ordre tiré au hasard (`round.revealOrder`, voir `game-phases.md` du repo back). Chaque `reveal` dure le temps de la prise plus 3 s, et tous les joueurs voient la même prise :
 
-- **Score** : `round.revealedScore.total`, arrondi, sur 100, avec un verdict selon la note (85 et plus « Imitation bluffante », 70 « Belle imitation », 50 « Pas mal du tout », 30 « On reconnaît à peine », en dessous « Ça ne ressemble à rien »).
+- **Score** : `round.revealedScore.total`, arrondi, sur 100, avec un verdict selon la note (85 et plus « Imitation bluffante », 70 « Belle imitation », 50 « Pas mal du tout », 30 « On reconnaît à peine », en dessous « Ça ne ressemble à rien »). Avec la règle ×2 ou +50, la note et le verdict portent sur le score de l'imitation, et le bonus s'affiche dans un badge (voir [roue.md](roue.md#bonus-de-score)).
 - **Titre** : « Ta prise » pour le joueur révélé, « Prise de <pseudo> » pour les autres.
 - **Détail de la note** : barres « Mélodie » (`pitch`) et « Rythme » (`rhythm`). Un sous-score `null` (son de référence trop plat pour noter la mélodie, par exemple) masque sa barre. Le back ne note pas les attaques : la barre « Attaques » de la maquette n'est pas affichée.
 - **Comparaison** : formes d'onde et lecture de l'original (`round.soundUrl`) et de la prise (`round.takeUrl`), via `useAudioPlayer` et `useAudioPeaks` (voir [lecture-audio.md](lecture-audio.md)). Sans `takeUrl` (le joueur n'a pas envoyé d'audio), la ligne et le bouton « Réécouter » de la prise sont masqués : seul le score s'affiche.

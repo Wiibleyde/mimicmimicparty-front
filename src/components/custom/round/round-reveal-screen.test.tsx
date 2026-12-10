@@ -31,6 +31,7 @@ const defaults = {
     revealedNickname: "Bob",
     revealedIsSelf: false,
     score: { total: 82, pitch: 88, rhythm: 67 },
+    rule: "echo" as const,
     soundUrl: SOUND_URL,
     nextStep: null,
     favorite: null,
@@ -117,5 +118,20 @@ describe("RoundRevealScreen favorite", () => {
         render(<RoundRevealScreen {...defaults} takeUrl={null} revealedIsSelf />);
 
         expect(screen.queryByRole("button", { name: /coup de cœur/i })).toBeNull();
+    });
+
+    it("grades the take alone and shows the wheel boost apart", () => {
+        render(
+            <RoundRevealScreen
+                {...defaults}
+                takeUrl={null}
+                rule="double"
+                score={{ total: 164, pitch: 88, rhythm: 67 }}
+            />,
+        );
+
+        expect(screen.getByText("82")).toBeInTheDocument();
+        expect(screen.getByText("Belle imitation")).toBeInTheDocument();
+        expect(screen.getByText("×2 : 164 pts")).toBeInTheDocument();
     });
 });

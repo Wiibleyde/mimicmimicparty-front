@@ -40,6 +40,7 @@ const LobbyRevealView = ({
             revealedNickname={nicknameOf(roomState, revealedPlayerId)}
             revealedIsSelf={revealedIsSelf}
             score={revealedScore}
+            rule={revealRound.rule}
             soundUrl={revealRound.soundUrl ? apiUrl(revealRound.soundUrl) : null}
             takeUrl={revealRound.takeUrl ? apiUrl(revealRound.takeUrl) : null}
             nextStep={

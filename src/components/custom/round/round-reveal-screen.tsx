@@ -6,7 +6,8 @@ import Score, { type ScorePlayer } from "@/components/custom/scoreboard/score";
 import { Badge } from "@/components/ui/badge";
 import { useAudioPeaks } from "@/hooks/audio/use-audio-peaks";
 import { useAudioPlayer } from "@/hooks/audio/use-audio-player";
-import type { TakeScore } from "@/lib/ws/protocol";
+import { ruleBoost } from "@/lib/wheel/rule-score";
+import type { TakeScore, WheelRuleId } from "@/lib/ws/protocol";
 import FavoriteButton, { type RevealFavorite } from "./favorite-button";
 
 const MAX_SCORE = 100;
@@ -27,6 +28,7 @@ type RoundRevealScreenProps = {
     revealedNickname: string;
     revealedIsSelf: boolean;
     score: TakeScore;
+    rule: WheelRuleId;
     soundUrl: string | null;
     takeUrl: string | null;
     nextStep: { label: string; secondsLeft: number } | null;
@@ -40,6 +42,7 @@ const RoundRevealScreen = ({
     revealedNickname,
     revealedIsSelf,
     score,
+    rule,
     soundUrl,
     takeUrl,
     nextStep,
@@ -54,7 +57,8 @@ const RoundRevealScreen = ({
 
     const originalPeaks = useAudioPeaks(soundUrl, PEAK_COUNT);
     const takePeaks = useAudioPeaks(takeUrl, PEAK_COUNT);
-    const total = Math.round(score.total);
+    const boost = ruleBoost(rule, score);
+    const total = Math.round(boost?.baseTotal ?? score.total);
     const criteria = [
         { label: "Mélodie", value: score.pitch, color: "bg-main" },
         { label: "Rythme", value: score.rhythm, color: "bg-chart-3" },
@@ -87,6 +91,7 @@ const RoundRevealScreen = ({
                 score={total}
                 maxScore={MAX_SCORE}
                 verdict={VERDICTS.find(({ minScore }) => total >= minScore)?.label ?? ""}
+                boost={boost && `${boost.label} : ${Math.round(score.total)} pts`}
                 criteria={criteria}
                 original={{ peaks: originalPeaks, player: originalPlayer }}
                 take={

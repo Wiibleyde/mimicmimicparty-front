@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import {
     labelFontSize,
@@ -10,20 +10,16 @@ import {
     WHEEL_INK,
     WHEEL_LABEL_RADIUS,
     WHEEL_RADIUS,
-    winningIndex,
 } from "@/lib/wheel/wheel-geometry";
 import WheelHub from "./wheel-hub";
 
 const DEFAULT_COLORS = ["#2EC4F1", "#7BE07A", "#FF3D7F", "#FFD23F"];
-const DEG_PER_SECOND = 540;
 const FULL_TURN = 360;
 
 type WheelProps = {
     labels: string[];
-    rotate?: boolean;
-    minRotation?: number;
-    maxRotation?: number;
-    onFinish?: (index: number, label: string) => void;
+    /** Rotation en degrés, dans le sens horaire. */
+    angle?: number;
     colors?: string[];
     size?: number;
     className?: string;
@@ -32,10 +28,7 @@ type WheelProps = {
 
 export default function Wheel({
     labels,
-    rotate = false,
-    minRotation = 3,
-    maxRotation = 6,
-    onFinish,
+    angle = 0,
     colors = DEFAULT_COLORS,
     size = 220,
     className,
@@ -43,28 +36,6 @@ export default function Wheel({
 }: WheelProps) {
     const count = Math.max(labels.length, 2);
     const step = FULL_TURN / count;
-
-    const [angle, setAngle] = useState(0);
-    const [duration, setDuration] = useState(0);
-    const spinning = useRef(false);
-
-    useEffect(() => {
-        if (!rotate || spinning.current) return;
-        const lo = Math.min(minRotation, maxRotation);
-        const hi = Math.max(minRotation, maxRotation);
-        const d = lo + Math.random() * (hi - lo);
-
-        spinning.current = true;
-        setDuration(d);
-        setAngle((a) => a + d * DEG_PER_SECOND + Math.random() * FULL_TURN);
-    }, [rotate, minRotation, maxRotation]);
-
-    const handleTransitionEnd = (e: React.TransitionEvent<SVGGElement>) => {
-        if (e.propertyName !== "transform" || !spinning.current) return;
-        spinning.current = false;
-        const index = winningIndex(angle, count);
-        onFinish?.(index, labels[index] ?? "");
-    };
 
     return (
         <svg
@@ -77,11 +48,9 @@ export default function Wheel({
             aria-label="Roue des bonus et sabotages"
         >
             <g
-                onTransitionEnd={handleTransitionEnd}
                 style={{
                     transformOrigin: `${WHEEL_CENTER_X}px ${WHEEL_CENTER_Y}px`,
                     transform: `rotate(${angle}deg)`,
-                    transition: `transform ${duration}s cubic-bezier(0.17, 0.67, 0.12, 1)`,
                 }}
             >
                 {Array.from({ length: count }, (_, i) => (

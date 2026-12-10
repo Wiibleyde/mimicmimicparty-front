@@ -36,6 +36,7 @@ const round = (id: string, overrides: Partial<PhaseRound> = {}): PhaseRound => (
     id,
     index: 1,
     total: 3,
+    rule: "echo",
     soundId: "s1",
     soundUrl: "/sounds/s1/playback.mp3",
     startAt: null,
