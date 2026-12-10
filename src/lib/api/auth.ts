@@ -1,6 +1,6 @@
 import { apiUrl } from "./url";
 
-export type AccountRole = "PLAYER" | "MODERATOR" | "ADMIN";
+type AccountRole = "PLAYER" | "MODERATOR" | "ADMIN";
 
 export type Account = {
     id: string;
