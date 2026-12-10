@@ -10,8 +10,6 @@ import SubmissionStatusBadge from "@/components/custom/submissions/submission-st
 import { Button } from "@/components/ui/button";
 import { useSubmissionPanelActions } from "@/hooks/admin/use-submission-panel-actions";
 import {
-    SUBMISSION_CATEGORY_MAX_LENGTH,
-    SUBMISSION_NAME_MAX_LENGTH,
     submissionAcceptance,
     submissionDateLabel,
     submissionFormValues,
@@ -20,6 +18,10 @@ import {
     type AdminSubmission,
     SUBMISSION_AUDIO_UNAVAILABLE_MESSAGE,
 } from "@/lib/api/admin-submissions";
+import {
+    SUBMISSION_CATEGORY_MAX_LENGTH,
+    SUBMISSION_NAME_MAX_LENGTH,
+} from "@/lib/submissions/submission-limits";
 import AdminSubmissionDecision from "./admin-submission-decision";
 
 type AdminSubmissionPanelProps = {

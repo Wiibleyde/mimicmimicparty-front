@@ -45,13 +45,7 @@ export function listAdminSubmissions({ page, status }: SubmissionQuery) {
 }
 
 export const acceptAdminSubmission = (id: string, acceptance: SubmissionAcceptance) =>
-    requestApi<AdminSubmission>(
-        `/admin/submissions/${id}/accept`,
-        jsonRequest("POST", acceptance),
-    );
+    requestApi<AdminSubmission>(`/admin/submissions/${id}/accept`, jsonRequest("POST", acceptance));
 
 export const declineAdminSubmission = (id: string, decision: SubmissionDecision) =>
-    requestApi<AdminSubmission>(
-        `/admin/submissions/${id}/decline`,
-        jsonRequest("POST", decision),
-    );
+    requestApi<AdminSubmission>(`/admin/submissions/${id}/decline`, jsonRequest("POST", decision));

@@ -4,11 +4,11 @@ import SoundDropzone from "@/components/custom/sound-dropzone";
 import { Button } from "@/components/ui/button";
 import { useObjectUrl } from "@/hooks/audio/use-object-url";
 import { useProposalForm } from "@/hooks/submissions/use-proposal-form";
+import { PROPOSAL_SOURCE_MAX_LENGTH } from "@/lib/submissions/proposal-form";
 import {
-    PROPOSAL_CATEGORY_MAX_LENGTH,
-    PROPOSAL_NAME_MAX_LENGTH,
-    PROPOSAL_SOURCE_MAX_LENGTH,
-} from "@/lib/submissions/proposal-form";
+    SUBMISSION_CATEGORY_MAX_LENGTH,
+    SUBMISSION_NAME_MAX_LENGTH,
+} from "@/lib/submissions/submission-limits";
 import ProposalField from "./proposal-field";
 
 const ProposalForm = () => {
@@ -23,14 +23,14 @@ const ProposalForm = () => {
                 label="Nom du son"
                 value={form.name}
                 onChange={form.setName}
-                maxLength={PROPOSAL_NAME_MAX_LENGTH}
+                maxLength={SUBMISSION_NAME_MAX_LENGTH}
                 required
             />
             <ProposalField
                 label="Catégorie (facultatif)"
                 value={form.category}
                 onChange={form.setCategory}
-                maxLength={PROPOSAL_CATEGORY_MAX_LENGTH}
+                maxLength={SUBMISSION_CATEGORY_MAX_LENGTH}
             />
             <ProposalField
                 label="Lien ou origine (facultatif)"
