@@ -29,9 +29,11 @@ const Probe = () => {
     );
 };
 
+const queryClient = new QueryClient();
+
 const renderProbe = () =>
     render(
-        <QueryClientProvider client={new QueryClient()}>
+        <QueryClientProvider client={queryClient}>
             <AuthProvider>
                 <Probe />
             </AuthProvider>
@@ -42,6 +44,7 @@ describe("AuthProvider", () => {
     const fetchMock = vi.fn<typeof fetch>();
 
     beforeEach(() => {
+        queryClient.clear();
         fetchMock.mockReset();
         vi.stubGlobal("fetch", fetchMock);
     });
@@ -80,6 +83,19 @@ describe("AuthProvider", () => {
         fetchMock.mockResolvedValueOnce(json(204));
         await userEvent.click(screen.getByText("logout"));
         await waitFor(() => expect(screen.getByText("guest")).toBeInTheDocument());
+    });
+
+    it("clears account-bound queries on logout", async () => {
+        fetchMock.mockResolvedValueOnce(json(200, alice));
+        renderProbe();
+        await screen.findByText("Alice");
+        queryClient.setQueryData(["my-submissions", 1], ["alice-sound"]);
+
+        fetchMock.mockResolvedValueOnce(json(204));
+        await userEvent.click(screen.getByText("logout"));
+
+        await screen.findByText("guest");
+        expect(queryClient.getQueryData(["my-submissions", 1])).toBeUndefined();
     });
 
     it("stays signed in when the server refuses the logout", async () => {
