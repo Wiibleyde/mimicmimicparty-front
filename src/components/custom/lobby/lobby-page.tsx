@@ -101,6 +101,7 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                     starting={actions.starting}
                     startError={actions.startError}
                     packs={packs}
+                    mode={lobby.mode}
                     onStart={actions.startGame}
                     otherPlayersCount={roomState ? roomState.players.length - 1 : 0}
                     notReadyNames={

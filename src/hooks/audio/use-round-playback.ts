@@ -6,7 +6,7 @@ import { type PlaybackAudioContext, playBufferAtServerTime } from "@/lib/audio/b
 import { sabotageBuffer } from "@/lib/audio/sabotage";
 import { type SoundLoader, soundLoader } from "@/lib/audio/sound-loader";
 import { errorReporter } from "@/lib/sentry";
-import type { PhaseRound } from "@/lib/ws/protocol";
+import type { PhaseRound, WheelRuleId } from "@/lib/ws/protocol";
 
 export type RoundPlaybackStatus = "pending" | "playing" | "error";
 
@@ -42,7 +42,11 @@ const TICK_MS = 100;
 const DEFAULT_PEAK_COUNT = 48;
 
 export function useRoundPlayback(
-    round: Pick<PhaseRound, "id" | "soundId" | "soundUrl" | "startAt" | "rule"> | null,
+    round:
+        | (Pick<PhaseRound, "id" | "soundId" | "soundUrl" | "startAt"> & {
+              rule: WheelRuleId | null;
+          })
+        | null,
     serverNow: () => number,
     {
         loader = soundLoader,

@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 import { useToastManager } from "@/components/ui/toast";
+import { MODE_DEFAULT_ROUNDS } from "@/lib/lobby/game-modes";
 import { clearLobbySession, getLobbySession, markTokenConsumed } from "@/lib/lobby/session";
 import type { ServerMessage } from "@/lib/ws/protocol";
 import { INITIAL_LOBBY_CONNECTION } from "./lobby-connection";
@@ -9,6 +10,7 @@ import { useImitationSubmitter } from "./use-imitation-submitter";
 import { useLobbyActions } from "./use-lobby-actions";
 import { useLobbyFavorite } from "./use-lobby-favorite";
 import { useLobbyGame } from "./use-lobby-game";
+import { useLobbyMode } from "./use-lobby-mode";
 import { useLobbyPacks } from "./use-lobby-packs";
 import { useLobbyReady } from "./use-lobby-ready";
 import { useLobbyRoom } from "./use-lobby-room";
@@ -28,6 +30,9 @@ export function useLobby(roomCode: string) {
     const game = useLobbyGame();
     const packs = useLobbyPacks(connection.send);
     const actions = useLobbyActions(connection);
+    const mode = useLobbyMode(connection.send, (next) =>
+        actions.setRounds(MODE_DEFAULT_ROUNDS[next]),
+    );
     const favorite = useLobbyFavorite(connection.send);
     const imitation = useImitationSubmitter({
         roomCode,
@@ -61,6 +66,7 @@ export function useLobby(roomCode: string) {
                 break;
             case "settings_updated":
                 packs.applySettings(message.payload);
+                mode.applySettings(message.payload);
                 break;
             case "player_disconnected":
             case "player_reconnected":
@@ -126,6 +132,7 @@ export function useLobby(roomCode: string) {
         game,
         actions,
         packs,
+        mode,
         favorite,
         imitation,
         round,

@@ -24,8 +24,10 @@ par défaut.
   `ROOM_CAPACITY = 8`, cf. `rooms.md`), tant que la salle n'est pas pleine. Si l'hôte quitte, le
   back réassigne automatiquement l'hôte et une modale prévient les joueurs restants (voir
   `hote-parti.md`).
-- **Mode de jeu** : seul "Classique" est prévu côté back ; Chaos et Entraînement sont affichés
-  désactivés avec un badge "Bientôt". Sélection en état local, non persistée.
+- **Mode de jeu** : "Classique" ou "Téléphone arabe" (voir [telephone-arabe.md](telephone-arabe.md)) ;
+  Chaos et Entraînement sont affichés désactivés avec un badge "Bientôt". Le choix est un réglage de
+  salle : l'hôte envoie `update_settings { mode }` et tous suivent `settings_updated`
+  (`use-lobby-mode.ts`). Les invités voient le mode choisi dans `lobby-game-mode-summary.tsx`.
 - **Packs de sons** (`lobby-sound-pack-panel.tsx`, `lobby-sound-pack-card.tsx`, `use-lobby-packs.ts`) :
   liste des packs publiés (`GET /packs`) avec visuel (`coverUrl`), nombre de sons et bouton
   d'aperçu audio (`previewUrl`, lu par `useAudioPlayer`). Multi-sélection plafonnée à
@@ -48,7 +50,8 @@ par défaut.
   invité n'est pas prêt (`lobbyReady` de `players_updated`, SCRUM-406), le back refusant alors
   `start_game` avec `PLAYERS_NOT_READY`. Le texte sous le bouton explique pourquoi il est grisé
   (seul dans la salle, ou pseudos des invités pas encore prêts ou déconnectés, `hostStartHint`
-  dans `src/lib/lobby/waiting-room.ts`), sinon confirme que tout le monde est prêt.
+  dans `src/lib/lobby/waiting-room.ts`), sinon confirme que tout le monde est prêt. En Téléphone arabe, il reste
+  aussi grisé sous 3 joueurs, avec l'explication à la place (`modeStartBlocker`).
 
 ## Limite connue
 

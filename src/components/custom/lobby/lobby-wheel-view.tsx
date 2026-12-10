@@ -8,12 +8,20 @@ import type { PhaseRound } from "@/lib/ws/protocol";
 type LobbyWheelViewProps = {
     roomCode: string;
     round: PhaseRound;
+    chainOrder: string | null;
     deadline: number | null;
     players: ScorePlayer[];
     serverNow: () => number;
 };
 
-const LobbyWheelView = ({ roomCode, round, deadline, players, serverNow }: LobbyWheelViewProps) => {
+const LobbyWheelView = ({
+    roomCode,
+    round,
+    chainOrder,
+    deadline,
+    players,
+    serverNow,
+}: LobbyWheelViewProps) => {
     const rotorRef = useRef<SVGGElement>(null);
     const landed = useWheelSpin({
         rotorRef,
@@ -31,6 +39,7 @@ const LobbyWheelView = ({ roomCode, round, deadline, players, serverNow }: Lobby
             players={players}
             rotorRef={rotorRef}
             rule={landed ? wheelRule(round.rule) : null}
+            chainOrder={chainOrder}
         />
     );
 };

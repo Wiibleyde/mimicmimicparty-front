@@ -15,6 +15,7 @@ const START_ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
     PLAYERS_NOT_READY: "Tous les joueurs ne sont pas encore prêts.",
     PACK_UNAVAILABLE: "Un des packs choisis n'est plus disponible. Choisis-en d'autres.",
     PACK_LOCKED: "Un des packs choisis est payant et n'est pas encore jouable.",
+    NOT_ENOUGH_PLAYERS: "Il faut au moins 3 joueurs pour le Téléphone arabe.",
     INTERNAL_ERROR: "Le serveur n'a pas pu lancer la partie. Réessaie dans un instant.",
 };
 
@@ -24,7 +25,12 @@ const REPLAY_ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
     INTERNAL_ERROR: "Le serveur n'a pas pu relancer la partie. Réessaie dans un instant.",
 };
 
-const SUBMISSION_ERROR_CODES: ErrorCode[] = ["ROUND_NOT_FOUND", "INVALID_PHASE", "PLAYER_SKIPPED"];
+const SUBMISSION_ERROR_CODES: ErrorCode[] = [
+    "ROUND_NOT_FOUND",
+    "INVALID_PHASE",
+    "PLAYER_SKIPPED",
+    "NOT_YOUR_TURN",
+];
 
 export function startErrorMessage(code: ErrorCode, message: string): string | undefined {
     if (code === "NOT_ENOUGH_SOUNDS")

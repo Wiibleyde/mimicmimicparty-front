@@ -26,7 +26,7 @@ type SoundPreloadOptions = {
 type PreloadState = { roundId: string | null; status: SoundPreloadStatus; slow: boolean };
 
 export function useSoundPreload(
-    round: (Pick<PhaseRound, "id" | "soundId" | "soundUrl"> & { rule?: WheelRuleId }) | null,
+    round: (Pick<PhaseRound, "id" | "soundId" | "soundUrl"> & { rule?: WheelRuleId | null }) | null,
     {
         loader = soundLoader,
         slowAfterMs = SLOW_AFTER_MS,

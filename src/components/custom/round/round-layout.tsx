@@ -7,6 +7,7 @@ import VoiceChat from "./voice-chat";
 type RoundLayoutProps = {
     roomCode: string;
     roundLabel?: string;
+    nextStep?: { label: string; secondsLeft: number } | null;
     players: ScorePlayer[];
     chatDescription: string;
     children: React.ReactNode;
@@ -15,6 +16,7 @@ type RoundLayoutProps = {
 const RoundLayout = ({
     roomCode,
     roundLabel,
+    nextStep,
     players,
     chatDescription,
     children,
@@ -27,6 +29,11 @@ const RoundLayout = ({
             roundLabel && (
                 <Badge key="round" variant="neutral">
                     {roundLabel}
+                </Badge>
+            ),
+            nextStep && (
+                <Badge key="next" className="bg-chart-3">
+                    {nextStep.label} dans {nextStep.secondsLeft} s
                 </Badge>
             ),
             <LeaveButton key="leave" />,
