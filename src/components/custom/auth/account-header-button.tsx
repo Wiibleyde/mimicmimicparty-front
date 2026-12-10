@@ -26,6 +26,14 @@ const AccountHeaderButton = () => {
 
     return (
         <>
+            <Button
+                variant="neutral"
+                size="sm"
+                nativeButton={false}
+                render={<Link to={paths.friends} />}
+            >
+                Amis
+            </Button>
             <Button variant="neutral" size="sm" onClick={() => void logout()}>
                 Déconnexion
             </Button>
