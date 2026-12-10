@@ -48,6 +48,12 @@ describe("LobbySoundPackPanel", () => {
         );
     });
 
+    it("shows the initial when a pack has no cover", () => {
+        renderPanel();
+
+        expect(screen.getByText("P")).toBeInTheDocument();
+    });
+
     it("explains that no selection means the whole catalogue", () => {
         renderPanel({ selectedIds: [] });
 

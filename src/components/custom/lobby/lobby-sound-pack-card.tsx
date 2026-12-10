@@ -43,7 +43,12 @@ const LobbySoundPackCard = ({ pack, selected, disabled, onToggle }: LobbySoundPa
                         className="size-14 shrink-0 rounded-base border-2 border-border object-cover"
                     />
                 ) : (
-                    <div className="size-14 shrink-0 rounded-base border-2 border-border bg-background" />
+                    <div
+                        aria-hidden="true"
+                        className="flex size-14 shrink-0 items-center justify-center rounded-base border-2 border-border bg-chart-2 font-grotesque text-2xl font-bold"
+                    >
+                        {pack.name.trim().charAt(0).toUpperCase() || "?"}
+                    </div>
                 )}
                 <span className="flex min-w-0 flex-col gap-1">
                     <span className="flex items-center gap-2">
