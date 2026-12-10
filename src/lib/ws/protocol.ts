@@ -125,7 +125,7 @@ export type LeaderboardEntry = {
     rank: number;
 };
 
-export type GameTitle = {
+type GameTitle = {
     id: "funniest";
     playerIds: string[];
 };
