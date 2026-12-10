@@ -1,44 +1,34 @@
-import { useId, useState } from "react";
-import { adminLabelClassName, adminPanelClassName } from "@/components/custom/admin/admin-styles";
+import { useState } from "react";
+import AdminErrorText from "@/components/custom/admin/admin-error-text";
+import {
+    adminFormPanelClassName,
+    adminLabelClassName,
+} from "@/components/custom/admin/admin-styles";
+import AdminTextField from "@/components/custom/admin/admin-text-field";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import type { useAdminSubmissions } from "@/hooks/admin/use-admin-submissions";
 import { useSubmissionPanelActions } from "@/hooks/admin/use-submission-panel-actions";
 import {
+    SUBMISSION_CATEGORY_MAX_LENGTH,
+    SUBMISSION_NAME_MAX_LENGTH,
     submissionAcceptance,
     submissionDateLabel,
     submissionFormValues,
 } from "@/lib/admin/submission-form";
 import type { AdminSubmission } from "@/lib/api/admin-submissions";
-import { apiUrl } from "@/lib/api/url";
-import { cn } from "@/lib/utils";
+import AdminSubmissionAudio from "./admin-submission-audio";
 import AdminSubmissionDecision from "./admin-submission-decision";
 import AdminSubmissionStatusBadge from "./admin-submission-status-badge";
 
-type AdminSubmissionPanelProps = {
-    submission: AdminSubmission;
-    accept: ReturnType<typeof useAdminSubmissions>["accept"];
-    decline: ReturnType<typeof useAdminSubmissions>["decline"];
-};
-
-const AdminSubmissionPanel = ({ submission, accept, decline }: AdminSubmissionPanelProps) => {
-    const ids = { name: useId(), aliases: useId(), category: useId() };
+const AdminSubmissionPanel = ({ submission }: { submission: AdminSubmission }) => {
     const [values, setValues] = useState(() => submissionFormValues(submission));
-    const actions = useSubmissionPanelActions(submission, { accept, decline });
-    const reviewable = submission.status === "PENDING";
+    const actions = useSubmissionPanelActions(submission.id);
     const field = (key: keyof typeof values) => ({
-        id: ids[key],
         value: values[key],
-        onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
-            setValues({ ...values, [key]: event.target.value }),
+        onChange: (value: string) => setValues({ ...values, [key]: value }),
     });
 
     return (
-        <section
-            aria-label={`Modérer ${submission.name}`}
-            className={cn(adminPanelClassName, "flex flex-col gap-3 p-5")}
-        >
+        <section aria-label={`Modérer ${submission.name}`} className={adminFormPanelClassName}>
             <div className="flex items-start justify-between gap-2">
                 <h2 className="font-grotesque text-xl font-bold">{submission.name}</h2>
                 <AdminSubmissionStatusBadge status={submission.status} />
@@ -46,8 +36,7 @@ const AdminSubmissionPanel = ({ submission, accept, decline }: AdminSubmissionPa
             <p className={adminLabelClassName}>
                 Proposé le {submissionDateLabel(submission.createdAt)}
             </p>
-            {/* biome-ignore lint/a11y/useMediaCaption: extrait sonore sans transcription */}
-            <audio controls preload="none" src={apiUrl(submission.audioUrl)} className="w-full" />
+            <AdminSubmissionAudio audioUrl={submission.audioUrl} />
             {submission.source && (
                 <a
                     href={submission.source}
@@ -61,20 +50,24 @@ const AdminSubmissionPanel = ({ submission, accept, decline }: AdminSubmissionPa
             {submission.reviewComment && (
                 <p className="text-sm">Motif : {submission.reviewComment}</p>
             )}
-            {reviewable && (
+            {submission.status === "PENDING" && (
                 <>
-                    <Label htmlFor={ids.name} className={adminLabelClassName}>
-                        Nom
-                    </Label>
-                    <Input {...field("name")} required />
-                    <Label htmlFor={ids.aliases} className={adminLabelClassName}>
-                        Alias
-                    </Label>
-                    <Input {...field("aliases")} placeholder="Séparés par des virgules" />
-                    <Label htmlFor={ids.category} className={adminLabelClassName}>
-                        Catégorie
-                    </Label>
-                    <Input {...field("category")} />
+                    <AdminTextField
+                        label="Nom"
+                        {...field("name")}
+                        maxLength={SUBMISSION_NAME_MAX_LENGTH}
+                        required
+                    />
+                    <AdminTextField
+                        label="Alias"
+                        {...field("aliases")}
+                        placeholder="Séparés par des virgules"
+                    />
+                    <AdminTextField
+                        label="Catégorie"
+                        {...field("category")}
+                        maxLength={SUBMISSION_CATEGORY_MAX_LENGTH}
+                    />
                     <Button
                         type="button"
                         disabled={actions.busy || !values.name.trim()}
@@ -85,11 +78,7 @@ const AdminSubmissionPanel = ({ submission, accept, decline }: AdminSubmissionPa
                     <AdminSubmissionDecision disabled={actions.busy} onDecide={actions.decline} />
                 </>
             )}
-            {actions.errorMessage && (
-                <p role="alert" className="text-sm text-red-600">
-                    {actions.errorMessage}
-                </p>
-            )}
+            {actions.errorMessage && <AdminErrorText message={actions.errorMessage} />}
         </section>
     );
 };

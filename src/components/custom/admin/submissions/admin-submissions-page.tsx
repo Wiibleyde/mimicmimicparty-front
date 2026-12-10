@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import AdminListLayout from "@/components/custom/admin/admin-list-layout";
 import AdminPager from "@/components/custom/admin/admin-pager";
 import PageTitle from "@/components/custom/page-title";
 import { useAdminSubmissions } from "@/hooks/admin/use-admin-submissions";
-import { pageCount } from "@/lib/admin/pagination";
+import { usePageClamp } from "@/hooks/admin/use-page-clamp";
 import {
     DEFAULT_SUBMISSION_FILTER,
     type SubmissionFilter,
@@ -10,7 +11,6 @@ import {
     sortSubmissions,
     submissionQuery,
 } from "@/lib/admin/submission-filter";
-import { cn } from "@/lib/utils";
 import AdminSubmissionFilters from "./admin-submission-filters";
 import AdminSubmissionPanel from "./admin-submission-panel";
 import AdminSubmissionsTable from "./admin-submissions-table";
@@ -19,16 +19,14 @@ const AdminSubmissionsPage = () => {
     const [filter, setFilter] = useState<SubmissionFilter>(DEFAULT_SUBMISSION_FILTER);
     const [order, setOrder] = useState<SubmissionOrder>("oldest");
     const [pageNumber, setPageNumber] = useState(1);
-    const { page, pending, refreshing, error, accept, decline } = useAdminSubmissions(
+    const { page, pending, refreshing, error } = useAdminSubmissions(
         submissionQuery(filter, pageNumber),
     );
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const submissions = sortSubmissions(page?.items ?? [], order);
     const selected = submissions.find((submission) => submission.id === selectedId) ?? null;
 
-    useEffect(() => {
-        if (page && page.items.length === 0 && page.page > 1) setPageNumber(pageCount(page));
-    }, [page]);
+    usePageClamp(page, setPageNumber);
 
     const changeFilter = (next: SubmissionFilter) => {
         setFilter(next);
@@ -40,53 +38,34 @@ const AdminSubmissionsPage = () => {
             <PageTitle>File de modération</PageTitle>
             <AdminSubmissionFilters
                 filter={filter}
-                order={order}
                 onFilter={changeFilter}
-                onOrder={setOrder}
+                onReverse={() => setOrder(order === "oldest" ? "newest" : "oldest")}
             />
-            {error && (
-                <p role="alert" className="text-sm text-red-600">
-                    {error.message}
-                </p>
-            )}
-            {pending ? (
-                <p className="text-muted-foreground">Chargement...</p>
-            ) : (
-                <div className="flex flex-col items-start gap-6 xl:flex-row">
-                    <div
-                        aria-busy={refreshing}
-                        className={cn(
-                            "flex w-full min-w-0 flex-1 flex-col gap-3",
-                            refreshing && "opacity-50",
-                        )}
-                    >
-                        <AdminSubmissionsTable
-                            submissions={submissions}
-                            selectedId={selectedId}
-                            onSelect={setSelectedId}
+            <AdminListLayout
+                error={error}
+                pending={pending}
+                refreshing={refreshing}
+                panelClassName="xl:w-96"
+                table={
+                    <AdminSubmissionsTable
+                        submissions={submissions}
+                        selectedId={selectedId}
+                        onSelect={setSelectedId}
+                    />
+                }
+                pager={
+                    page && (
+                        <AdminPager
+                            page={page.page}
+                            pageSize={page.pageSize}
+                            total={page.total}
+                            totalLabel={`${page.total} ${page.total > 1 ? "propositions" : "proposition"}`}
+                            onChange={setPageNumber}
                         />
-                        {page && (
-                            <AdminPager
-                                page={page.page}
-                                pageSize={page.pageSize}
-                                total={page.total}
-                                totalLabel={`${page.total} ${page.total > 1 ? "propositions" : "proposition"}`}
-                                onChange={setPageNumber}
-                            />
-                        )}
-                    </div>
-                    {selected && (
-                        <div className="w-full xl:w-96 xl:shrink-0">
-                            <AdminSubmissionPanel
-                                key={selected.id}
-                                submission={selected}
-                                accept={accept}
-                                decline={decline}
-                            />
-                        </div>
-                    )}
-                </div>
-            )}
+                    )
+                }
+                panel={selected && <AdminSubmissionPanel key={selected.id} submission={selected} />}
+            />
         </>
     );
 };
