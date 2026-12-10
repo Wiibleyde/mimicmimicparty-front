@@ -14,3 +14,6 @@ export function soundFileError(file: File): string | null {
 }
 
 export const nameFromFile = (file: File) => file.name.replace(/\.[^.]+$/, "");
+
+export const canSubmitSound = ({ file, name }: { file: File | null; name: string }) =>
+    file !== null && name.trim() !== "";

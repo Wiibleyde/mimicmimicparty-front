@@ -1,25 +1,25 @@
 import { apiUrl } from "./url";
 
-class AdminApiError extends Error {
+class ApiError extends Error {
     code: string;
 
     constructor(code: string, message: string) {
         super(message);
-        this.name = "AdminApiError";
+        this.name = "ApiError";
         this.code = code;
     }
 }
 
-export async function requestAdmin<T>(path: string, init?: RequestInit): Promise<T> {
+export async function requestApi<T>(path: string, init?: RequestInit): Promise<T> {
     let response: Response;
     try {
         response = await fetch(apiUrl(path), { credentials: "include", ...init });
     } catch {
-        throw new AdminApiError("NETWORK_ERROR", "Impossible de joindre le serveur.");
+        throw new ApiError("NETWORK_ERROR", "Impossible de joindre le serveur.");
     }
     const body = await response.json().catch(() => null);
     if (!response.ok) {
-        throw new AdminApiError(
+        throw new ApiError(
             body?.error?.code ?? `HTTP_${response.status}`,
             body?.error?.message ?? response.statusText,
         );

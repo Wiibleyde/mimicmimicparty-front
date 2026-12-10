@@ -5,12 +5,11 @@ import {
     adminFormPanelClassName,
     adminLabelClassName,
 } from "@/components/custom/admin/admin-styles";
-import AdminTextField from "@/components/custom/admin/admin-text-field";
+import SubmissionStatusBadge from "@/components/custom/submissions/submission-status-badge";
+import TextField from "@/components/custom/text-field";
 import { Button } from "@/components/ui/button";
 import { useSubmissionPanelActions } from "@/hooks/admin/use-submission-panel-actions";
 import {
-    SUBMISSION_CATEGORY_MAX_LENGTH,
-    SUBMISSION_NAME_MAX_LENGTH,
     submissionAcceptance,
     submissionDateLabel,
     submissionFormValues,
@@ -19,8 +18,11 @@ import {
     type AdminSubmission,
     SUBMISSION_AUDIO_UNAVAILABLE_MESSAGE,
 } from "@/lib/api/admin-submissions";
+import {
+    SUBMISSION_CATEGORY_MAX_LENGTH,
+    SUBMISSION_NAME_MAX_LENGTH,
+} from "@/lib/submissions/submission-limits";
 import AdminSubmissionDecision from "./admin-submission-decision";
-import AdminSubmissionStatusBadge from "./admin-submission-status-badge";
 
 type AdminSubmissionPanelProps = {
     submission: AdminSubmission;
@@ -39,7 +41,7 @@ const AdminSubmissionPanel = ({ submission, decidable }: AdminSubmissionPanelPro
         <section aria-label={`Modérer ${submission.name}`} className={adminFormPanelClassName}>
             <div className="flex items-start justify-between gap-2">
                 <h2 className="font-grotesque text-xl font-bold">{submission.name}</h2>
-                <AdminSubmissionStatusBadge status={submission.status} />
+                <SubmissionStatusBadge status={submission.status} />
             </div>
             <p className={adminLabelClassName}>
                 Proposé le {submissionDateLabel(submission.createdAt)}
@@ -65,18 +67,21 @@ const AdminSubmissionPanel = ({ submission, decidable }: AdminSubmissionPanelPro
             )}
             {decidable && submission.status === "PENDING" && (
                 <>
-                    <AdminTextField
+                    <TextField
+                        labelClassName={adminLabelClassName}
                         label="Nom"
                         {...field("name")}
                         maxLength={SUBMISSION_NAME_MAX_LENGTH}
                         required
                     />
-                    <AdminTextField
+                    <TextField
+                        labelClassName={adminLabelClassName}
                         label="Alias"
                         {...field("aliases")}
                         placeholder="Séparés par des virgules"
                     />
-                    <AdminTextField
+                    <TextField
+                        labelClassName={adminLabelClassName}
                         label="Catégorie"
                         {...field("category")}
                         maxLength={SUBMISSION_CATEGORY_MAX_LENGTH}

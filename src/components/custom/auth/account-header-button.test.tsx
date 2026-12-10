@@ -1,12 +1,16 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Toaster } from "@/components/ui/toast";
 import { AuthError } from "@/lib/api/auth";
 import { FAKE_ACCOUNT, FakeAuth } from "@/test/fake-auth";
 import AccountHeaderButton from "./account-header-button";
 
+let pathname = "/";
+
 vi.mock("@tanstack/react-router", () => ({
+    useRouterState: ({ select }: { select: (state: unknown) => unknown }) =>
+        select({ location: { pathname } }),
     Link: ({ to, children, ...props }: { to: string; children?: React.ReactNode }) => (
         <a href={to} {...props}>
             {children}
@@ -15,6 +19,10 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 describe("AccountHeaderButton", () => {
+    beforeEach(() => {
+        pathname = "/";
+    });
+
     it("offers to sign in to a guest", () => {
         render(
             <Toaster>
@@ -59,5 +67,18 @@ describe("AccountHeaderButton", () => {
 
         expect(await screen.findByText("Déconnexion impossible")).toBeInTheDocument();
         expect(screen.getByText("Serveur injoignable")).toBeInTheDocument();
+    });
+
+    it("hides the proposal link on the proposal page", () => {
+        pathname = "/submissions";
+        render(
+            <Toaster>
+                <FakeAuth account={FAKE_ACCOUNT}>
+                    <AccountHeaderButton />
+                </FakeAuth>
+            </Toaster>,
+        );
+
+        expect(screen.queryByRole("button", { name: "Proposer un son" })).not.toBeInTheDocument();
     });
 });

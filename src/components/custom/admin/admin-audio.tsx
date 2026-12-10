@@ -1,5 +1,5 @@
-import AdminAudioPlayer from "@/components/custom/admin/admin-audio-player";
 import AdminErrorText from "@/components/custom/admin/admin-error-text";
+import AudioPlayer from "@/components/custom/audio-player";
 import { useAdminAudio } from "@/hooks/admin/use-admin-audio";
 
 type AdminAudioProps = {
@@ -14,7 +14,7 @@ const AdminAudio = ({ audioUrl, label, loadingLabel, unavailableMessage }: Admin
 
     if (error) return <AdminErrorText message={error.message} />;
     if (!objectUrl) return <p className="text-sm text-muted-foreground">{loadingLabel}</p>;
-    return <AdminAudioPlayer src={objectUrl} label={label} />;
+    return <AudioPlayer src={objectUrl} label={label} />;
 };
 
 export default AdminAudio;

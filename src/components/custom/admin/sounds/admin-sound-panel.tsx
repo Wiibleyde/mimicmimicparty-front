@@ -4,7 +4,7 @@ import {
     adminFormPanelClassName,
     adminLabelClassName,
 } from "@/components/custom/admin/admin-styles";
-import AdminTextField from "@/components/custom/admin/admin-text-field";
+import TextField from "@/components/custom/text-field";
 import { Button } from "@/components/ui/button";
 import type { useAdminSounds } from "@/hooks/admin/use-admin-sounds";
 import { useSoundPanelActions } from "@/hooks/admin/use-sound-panel-actions";
@@ -40,13 +40,23 @@ const AdminSoundPanel = ({ sound, update, regenerate }: AdminSoundPanelProps) =>
         >
             <h2 className="font-grotesque text-xl font-bold">{sound.name}</h2>
             <AdminSoundPreview sound={sound} />
-            <AdminTextField label="Nom" {...field("name")} required />
-            <AdminTextField
+            <TextField
+                labelClassName={adminLabelClassName}
+                label="Nom"
+                {...field("name")}
+                required
+            />
+            <TextField
+                labelClassName={adminLabelClassName}
                 label="Alias"
                 {...field("aliases")}
                 placeholder="Séparés par des virgules"
             />
-            <AdminTextField label="Catégorie" {...field("category")} />
+            <TextField
+                labelClassName={adminLabelClassName}
+                label="Catégorie"
+                {...field("category")}
+            />
             <p className={adminLabelClassName}>Packs</p>
             <p className="text-sm">{sound.packs.map((pack) => pack.name).join(", ") || "Aucun"}</p>
             {actions.errorMessage && <AdminErrorText message={actions.errorMessage} />}

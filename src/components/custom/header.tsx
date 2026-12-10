@@ -14,7 +14,9 @@ const Header = ({ buttons }: HeaderProps) => {
                 <span className="size-4.5 rounded-full bg-main lg:size-5.5" aria-hidden="true" />
                 Mimic Party x2
             </Link>
-            <div className="ml-auto flex flex-row gap-2 items-center lg:gap-3">{buttons}</div>
+            <div className="ml-auto flex flex-row flex-wrap justify-end gap-2 items-center lg:gap-3">
+                {buttons}
+            </div>
         </nav>
     );
 };

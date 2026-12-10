@@ -1,8 +1,5 @@
-import type {
-    AdminSubmission,
-    SubmissionQuery,
-    SubmissionStatus,
-} from "@/lib/api/admin-submissions";
+import type { AdminSubmission, SubmissionQuery } from "@/lib/api/admin-submissions";
+import type { SubmissionStatus } from "@/lib/api/submissions";
 
 export type SubmissionFilter = "all" | SubmissionStatus;
 

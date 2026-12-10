@@ -1,0 +1,1 @@
+export const PROPOSAL_SOURCE_MAX_LENGTH = 300;
