@@ -100,7 +100,16 @@ describe("RoundRevealScreen host controls", () => {
 
     it("affiche le bouton Suivant pour l'hôte, qui envoie next", () => {
         const onNext = vi.fn();
-        render(<RoundRevealScreen {...defaults} hostControls={{ onNext }} />);
+        render(
+            <RoundRevealScreen
+                {...defaults}
+                hostControls={{
+                    onNext,
+                    onRevealPlayer: vi.fn(),
+                    previousPlayerId: null,
+                }}
+            />,
+        );
         fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
         expect(onNext).toHaveBeenCalled();
     });
@@ -108,6 +117,36 @@ describe("RoundRevealScreen host controls", () => {
     it("n'affiche pas de bouton Suivant pour un invité", () => {
         render(<RoundRevealScreen {...defaults} hostControls={null} />);
         expect(screen.queryByRole("button", { name: "Suivant" })).not.toBeInTheDocument();
+    });
+
+    it("le bouton Précédent envoie reveal_player pour le joueur précédent", () => {
+        const onRevealPlayer = vi.fn();
+        render(
+            <RoundRevealScreen
+                {...defaults}
+                hostControls={{
+                    onNext: vi.fn(),
+                    onRevealPlayer,
+                    previousPlayerId: "alice",
+                }}
+            />,
+        );
+        fireEvent.click(screen.getByRole("button", { name: "Précédent" }));
+        expect(onRevealPlayer).toHaveBeenCalledWith("alice");
+    });
+
+    it("pas de bouton Précédent pour le premier joueur révélé", () => {
+        render(
+            <RoundRevealScreen
+                {...defaults}
+                hostControls={{
+                    onNext: vi.fn(),
+                    onRevealPlayer: vi.fn(),
+                    previousPlayerId: null,
+                }}
+            />,
+        );
+        expect(screen.queryByRole("button", { name: "Précédent" })).not.toBeInTheDocument();
     });
 });
 

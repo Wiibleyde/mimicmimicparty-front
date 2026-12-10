@@ -11,6 +11,7 @@ type ScorePlayersInput = {
     round: PhaseRound | null;
     selfId: string | undefined;
     showRoundResults: boolean;
+    revealNavigable: boolean;
     fallbackSelf: Pick<ScorePlayer, "name" | "color">;
 };
 
@@ -28,6 +29,7 @@ export function toScorePlayers({
     round,
     selfId,
     showRoundResults,
+    revealNavigable,
     fallbackSelf,
 }: ScorePlayersInput): ScorePlayer[] {
     if (!roomState) return [{ ...fallbackSelf, score: 0, highlighted: true }];
@@ -37,5 +39,7 @@ export function toScorePlayers({
         color: playerColorClassName(row.color),
         highlighted: row.isSelf,
         badge: showRoundResults ? roundResultBadge(row) : undefined,
+        playerId: row.id,
+        selectable: revealNavigable && row.roundScore !== null,
     }));
 }

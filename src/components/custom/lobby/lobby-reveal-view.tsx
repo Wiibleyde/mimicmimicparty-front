@@ -16,7 +16,11 @@ type LobbyRevealViewProps = {
     roomState: RoomState | null;
     scorePlayers: ScorePlayer[];
     favorite: ReturnType<typeof useLobbyFavorite>;
-    hostControls: { onNext: () => void } | null;
+    hostControls: {
+        onNext: () => void;
+        onRevealPlayer: (playerId: string) => void;
+        previousPlayerId: string | null;
+    } | null;
 };
 
 const LobbyRevealView = ({

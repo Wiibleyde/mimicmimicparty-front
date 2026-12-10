@@ -12,6 +12,7 @@ En phase `reveal`, `/lobby/$roomCode` affiche `RoundRevealScreen` (`src/componen
 - **En-tête** : manche en cours et compte à rebours jusqu'à la fin du reveal (`phase_changed.deadline`) : « <prochain joueur> dans N s », ou « Résultats dans N s » pour la dernière prise. En mode `manual` (voir [lobby-hote.md](lobby-hote.md)), pas de `deadline` : l'hôte a un bouton « Suivant » à la place (envoie `next`, voir `websocket.md` du dépôt parent), les autres joueurs n'ont que le compte à rebours ou rien à afficher.
 - Sur mobile, la carte passe au-dessus du panneau des scores, comme sur la maquette.
 - L'écran est remonté à chaque nouvelle prise révélée (clé manche + joueur) : la lecture en cours s'arrête et les formes d'onde de la prise précédente ne s'affichent pas sous le nom du joueur suivant.
+- **Revenir sur une prise révélée** : l'hôte seul a un bouton « Précédent » (masqué pour la première prise révélée de la manche) et peut cliquer un joueur déjà révélé dans le panneau des scores ; les deux envoient `reveal_player` pour rejouer sa prise, voir `websocket.md` du dépôt parent.
 
 `results` garde l'écran d'intermission (`RoundIntermissionScreen`), avec le panneau des scores à jour. En mode `manual`, le même bouton « Suivant » y apparaît pour l'hôte ; les autres joueurs voient « En attente de l'hôte pour continuer », sauf en toute fin de partie où le message reste « Partie terminée ».
 

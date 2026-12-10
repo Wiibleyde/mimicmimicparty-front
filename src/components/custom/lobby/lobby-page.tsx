@@ -40,6 +40,7 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
         round: game.game?.round ?? null,
         selfId: session?.playerId,
         showRoundResults: game.game?.phase === "reveal" || game.game?.phase === "results",
+        revealNavigable: game.game?.phase === "reveal",
         fallbackSelf: {
             name: `${nickname} (toi)`,
             color: playerColorClassName(color),

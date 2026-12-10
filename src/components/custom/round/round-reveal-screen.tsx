@@ -34,7 +34,11 @@ type RoundRevealScreenProps = {
     soundUrl: string | null;
     takeUrl: string | null;
     nextStep: { label: string; secondsLeft: number } | null;
-    hostControls: { onNext: () => void } | null;
+    hostControls: {
+        onNext: () => void;
+        onRevealPlayer: (playerId: string) => void;
+        previousPlayerId: string | null;
+    } | null;
     favorite: RevealFavorite | null;
 };
 
@@ -85,6 +89,18 @@ const RoundRevealScreen = ({
                         {nextStep.label} dans {nextStep.secondsLeft} s
                     </Badge>
                 ),
+                hostControls?.previousPlayerId && (
+                    <Button
+                        key="previous-button"
+                        variant="neutral"
+                        size="sm"
+                        onClick={() =>
+                            hostControls.onRevealPlayer(hostControls.previousPlayerId as string)
+                        }
+                    >
+                        Précédent
+                    </Button>
+                ),
                 hostControls && (
                     <Button key="next-button" size="sm" onClick={hostControls.onNext}>
                         Suivant
@@ -98,6 +114,7 @@ const RoundRevealScreen = ({
                 chatEnabled={false}
                 chatDescription="Coupé pendant le reveal des prises."
                 players={players}
+                onSelectPlayer={hostControls?.onRevealPlayer}
             />
             <ResultCard
                 label={revealedIsSelf ? "Ta prise" : `Prise de ${revealedNickname}`}
