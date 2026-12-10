@@ -14,7 +14,7 @@ const AdvanceSelector = ({ value, onChange, disabled }: AdvanceSelectorProps) =>
         <div className="flex items-center gap-3">
             <Button
                 type="button"
-                variant="neutral"
+                variant={value === "auto" ? "default" : "neutral"}
                 size="sm"
                 aria-pressed={value === "auto"}
                 disabled={disabled}
@@ -24,7 +24,7 @@ const AdvanceSelector = ({ value, onChange, disabled }: AdvanceSelectorProps) =>
             </Button>
             <Button
                 type="button"
-                variant="neutral"
+                variant={value === "manual" ? "default" : "neutral"}
                 size="sm"
                 aria-pressed={value === "manual"}
                 disabled={disabled}

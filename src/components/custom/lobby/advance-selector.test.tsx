@@ -29,4 +29,11 @@ describe("AdvanceSelector", () => {
         expect(screen.getByRole("button", { name: "Automatique" })).toBeDisabled();
         expect(screen.getByRole("button", { name: "Manuel" })).toBeDisabled();
     });
+
+    it("distingue visuellement le mode actif de l'inactif", () => {
+        render(<AdvanceSelector value="manual" onChange={() => {}} />);
+        const active = screen.getByRole("button", { name: "Manuel" });
+        const inactive = screen.getByRole("button", { name: "Automatique" });
+        expect(active.className).not.toBe(inactive.className);
+    });
 });
