@@ -46,3 +46,13 @@ Le rééchantillonnage passe ici par la moyenne simple d'`extractFeatures`, et n
 - `src/lib/mic/mic-capture.test.ts` et `src/hooks/take/use-take-capture.test.ts` : blocs transmis au dernier `onChunk`.
 - `src/hooks/audio/use-reference-pitch.test.ts` : un seul calcul par son (préchargement compris), pas de courbe d'un autre son, échec de téléchargement signalé une fois puis nouvel essai.
 - `e2e/pitch-curve.spec.ts` : avec un faux micro qui chante un son tenu (`--use-file-for-fake-audio-capture`), la courbe du son de la manche (WAV mélodique servi par la route simulée) puis celle de la voix sont dessinées sur le canvas pendant la prise.
+
+## Position dans le son original
+
+SCRUM-435. La courbe de hauteur donne la mélodie, pas le rythme : `SoundPositionCard` (`src/components/custom/round/sound-position-card.tsx`, deux `Waveform` en mode `slots`) montre où en est le joueur dans le son à imiter.
+
+- `useReferenceTimeline` (`src/hooks/audio/use-reference-timeline.ts`) relit le buffer du son dans le cache de `soundLoader` et reçoit le contour de `useReferencePitch` : les attaques viennent de ses `onsets`, calculés localement comme la courbe de référence. Il suit donc `showReferencePitch` (pas de timeline si l'aide est masquée).
+- `buildReferenceTimeline` (`src/lib/take/reference-timeline.ts`, pur) place le son sur l'axe de la prise : il commence avec elle et n'occupe que la part `durée du son / maxSeconds` de la largeur, les pics venant de `peaksFromBuffer`. Un son plus long que `maxSeconds` est coupé à la fin de l'axe (pics et attaques au-delà ignorés), comme la `PitchCurve` : le curseur et le son restent alignés. La timeline porte son `slotCount` (nombre de barres de l'axe), que la carte réutilise pour la voix.
+- Le curseur et la couleur de la partie déjà passée dépendent de `takeProgress(elapsedSeconds, maxSeconds)` : 0 au début de la capture, 1 à `maxSeconds`. Le compte à rebours 3, 2, 1 n'avance pas le curseur.
+- Repli : tant que le son ou son contour n'est pas prêt, ou s'ils échouent, `TakeScreen` garde la waveform de la voix. La barre de progression sous la carte reste dans les deux cas.
+- Écarts avec la maquette G8 : les attaques sont marquées par de petits points sous l'onde originale (la maquette n'en montre pas, le ticket les demande), et la `PitchCurve` reste affichée sous la carte (absente des maquettes G2 et G8).
