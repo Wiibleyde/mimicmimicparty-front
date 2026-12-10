@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+    type AccountServerMessage,
     type LeaderboardEntry,
     type PhaseChange,
+    parseAccountServerMessage,
     parseServerMessage,
     type RoundResults,
 } from "./protocol";
@@ -123,5 +125,43 @@ describe("parseServerMessage", () => {
     it("rejects JSON that is not an object", () => {
         expect(parseServerMessage("42")).toBeNull();
         expect(parseServerMessage("null")).toBeNull();
+    });
+});
+
+describe("parseAccountServerMessage", () => {
+    it("parses an invitation", () => {
+        const message: AccountServerMessage = {
+            type: "invitation_received",
+            payload: {
+                invitationId: "i1",
+                roomCode: "12345",
+                from: { userId: "u1", pseudo: "Alice", avatarUrl: null },
+                expiresAt: 1_000,
+            },
+        };
+        expect(parseAccountServerMessage(JSON.stringify(message))).toEqual(message);
+    });
+
+    it("parses a moderation notice", () => {
+        const message: AccountServerMessage = {
+            type: "sanction_received",
+            payload: { sanctionType: "MUTE", reason: "Spam", expiresAt: 2_000 },
+        };
+        expect(parseAccountServerMessage(JSON.stringify(message))).toEqual(message);
+    });
+
+    it("parses a message without payload", () => {
+        expect(parseAccountServerMessage('{"type":"friends_changed"}')).toEqual({
+            type: "friends_changed",
+        });
+    });
+
+    it("rejects a room message", () => {
+        const pong = JSON.stringify({ type: "pong", payload: { ts: 1, serverTs: 2 } });
+        expect(parseAccountServerMessage(pong)).toBeNull();
+    });
+
+    it("rejects invalid JSON", () => {
+        expect(parseAccountServerMessage("{not json")).toBeNull();
     });
 });

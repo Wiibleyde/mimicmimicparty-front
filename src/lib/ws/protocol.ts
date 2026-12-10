@@ -29,6 +29,10 @@ export type RoomPlayer = {
     id: string;
     nickname: string;
     color: PlayerColorId;
+    /** `null` pour un invité. */
+    userId: string | null;
+    /** Chemin relatif (`/avatars/{fichier}.webp`), à préfixer par l'URL de l'API. `null` sans avatar. */
+    avatarUrl: string | null;
     lobbyReady: boolean;
     connected: boolean;
 };
@@ -110,6 +114,38 @@ export type ServerMessage =
     | { type: "echo"; payload: { text: string } }
     | { type: "error"; payload: { code: ErrorCode; message: string } };
 
+export type AccountServerMessage =
+    | { type: "presence_snapshot"; payload: { onlineIds: string[] } }
+    | { type: "friend_presence"; payload: { userId: string; online: boolean } }
+    | { type: "friends_changed" }
+    | {
+          type: "invitation_received";
+          payload: {
+              invitationId: string;
+              roomCode: string;
+              from: { userId: string; pseudo: string; avatarUrl: string | null };
+              expiresAt: number;
+          };
+      }
+    | { type: "invitation_expired"; payload: { invitationId: string } }
+    | {
+          type: "sanction_received";
+          payload: {
+              sanctionType: "WARNING" | "MUTE" | "BAN";
+              reason: string;
+              expiresAt: number | null;
+          };
+      }
+    | {
+          type: "submission_reviewed";
+          payload: {
+              submissionId: string;
+              name: string;
+              status: "ACCEPTED" | "REJECTED" | "NEEDS_CHANGES";
+              comment: string | null;
+          };
+      };
+
 export type ErrorCode =
     | "INVALID_JSON"
     | "INVALID_MESSAGE"
@@ -143,7 +179,17 @@ const SERVER_MESSAGE_TYPES = new Set<string>([
     "error",
 ]);
 
-export function parseServerMessage(raw: unknown): ServerMessage | null {
+const ACCOUNT_SERVER_MESSAGE_TYPES = new Set<string>([
+    "presence_snapshot",
+    "friend_presence",
+    "friends_changed",
+    "invitation_received",
+    "invitation_expired",
+    "sanction_received",
+    "submission_reviewed",
+]);
+
+function parseKnownMessage(raw: unknown, types: Set<string>): unknown {
     if (typeof raw !== "string") return null;
     try {
         const data: unknown = JSON.parse(raw);
@@ -152,10 +198,18 @@ export function parseServerMessage(raw: unknown): ServerMessage | null {
             data !== null &&
             "type" in data &&
             typeof data.type === "string" &&
-            SERVER_MESSAGE_TYPES.has(data.type)
+            types.has(data.type)
         ) {
-            return data as ServerMessage;
+            return data;
         }
     } catch {}
     return null;
+}
+
+export function parseServerMessage(raw: unknown): ServerMessage | null {
+    return parseKnownMessage(raw, SERVER_MESSAGE_TYPES) as ServerMessage | null;
+}
+
+export function parseAccountServerMessage(raw: unknown): AccountServerMessage | null {
+    return parseKnownMessage(raw, ACCOUNT_SERVER_MESSAGE_TYPES) as AccountServerMessage | null;
 }

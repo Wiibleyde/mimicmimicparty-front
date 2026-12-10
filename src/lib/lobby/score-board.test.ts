@@ -3,9 +3,33 @@ import type { PhaseRound, RoomPlayer } from "@/lib/ws/protocol";
 import { EMPTY_STANDINGS, scoreBoard } from "./score-board";
 
 const players: RoomPlayer[] = [
-    { id: "a", nickname: "Léa", color: "chart-1", lobbyReady: false, connected: true },
-    { id: "b", nickname: "Tom", color: "chart-3", lobbyReady: false, connected: true },
-    { id: "c", nickname: "Inès", color: "chart-2", lobbyReady: false, connected: true },
+    {
+        id: "a",
+        nickname: "Léa",
+        color: "chart-1",
+        userId: null,
+        avatarUrl: null,
+        lobbyReady: false,
+        connected: true,
+    },
+    {
+        id: "b",
+        nickname: "Tom",
+        color: "chart-3",
+        userId: null,
+        avatarUrl: null,
+        lobbyReady: false,
+        connected: true,
+    },
+    {
+        id: "c",
+        nickname: "Inès",
+        color: "chart-2",
+        userId: null,
+        avatarUrl: null,
+        lobbyReady: false,
+        connected: true,
+    },
 ];
 
 const round = (id: string, overrides: Partial<PhaseRound> = {}): PhaseRound => ({
