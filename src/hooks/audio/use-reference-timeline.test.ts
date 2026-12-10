@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SoundLoader } from "@/lib/audio/sound-loader";
 import type { SoundFeatures } from "@/lib/ws/protocol";
@@ -34,6 +34,7 @@ describe("useReferenceTimeline", () => {
 
         await waitFor(() => expect(result.current).not.toBeNull());
         expect(result.current?.peaks).toHaveLength(20);
+        expect(result.current?.slotCount).toBe(40);
         expect(result.current?.onsets).toEqual([0, 0.25]);
     });
 
@@ -53,6 +54,7 @@ describe("useReferenceTimeline", () => {
         );
 
         await waitFor(() => expect(load).toHaveBeenCalled());
+        await act(() => Promise.resolve());
         expect(result.current).toBeNull();
     });
 

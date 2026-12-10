@@ -58,7 +58,9 @@ const TakeScreen = ({
         recording: RECORDING_ANNOUNCEMENT,
         done: buttonLabel,
     };
-    const bars = levels.map((level) => Math.max(MIN_BAR_HEIGHT, level * MAX_BAR_HEIGHT));
+    const scaleBars = (heights: number[]) =>
+        heights.map((height) => Math.max(MIN_BAR_HEIGHT, height * MAX_BAR_HEIGHT));
+    const bars = scaleBars(levels);
 
     return (
         <Card className="w-full flex-1 bg-white lg:w-2/3 lg:flex-none lg:shadow-none!">
@@ -106,9 +108,10 @@ const TakeScreen = ({
                 </div>
                 {referenceTimeline ? (
                     <SoundPositionCard
-                        reference={referenceTimeline}
-                        voiceBars={levels}
-                        slots={levels.length}
+                        referenceBars={scaleBars(referenceTimeline.peaks)}
+                        onsets={referenceTimeline.onsets}
+                        voiceBars={bars}
+                        slots={referenceTimeline.slotCount}
                         elapsedSeconds={elapsedSeconds}
                         maxSeconds={maxSeconds}
                     />

@@ -23,13 +23,14 @@ export function useReferenceTimeline(
         loader
             .load(soundId, apiUrl(soundUrl))
             .then((buffer) => {
+                if (cancelled) return;
                 const value = buildReferenceTimeline(
                     buffer,
                     features.onsets,
                     maxSeconds,
                     slotCount,
                 );
-                if (!cancelled && value) setTimeline({ soundId, value });
+                if (value) setTimeline({ soundId, value });
             })
             .catch(() => undefined);
         return () => {

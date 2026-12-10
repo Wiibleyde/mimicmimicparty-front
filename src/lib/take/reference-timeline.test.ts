@@ -29,6 +29,7 @@ describe("buildReferenceTimeline", () => {
         const timeline = buildReferenceTimeline(bufferOf(5), [0, 2500], 5, 40);
 
         expect(timeline?.peaks).toHaveLength(40);
+        expect(timeline?.slotCount).toBe(40);
         expect(timeline?.onsets).toEqual([0, 0.5]);
     });
 
@@ -39,11 +40,23 @@ describe("buildReferenceTimeline", () => {
         expect(timeline?.onsets).toEqual([0.2]);
     });
 
-    it("squeezes a longer sound onto the axis", () => {
-        const timeline = buildReferenceTimeline(bufferOf(10), [5000], 5, 40);
+    it("cuts a longer sound at maxSeconds without moving its attacks", () => {
+        const timeline = buildReferenceTimeline(bufferOf(10), [2500, 5000, 7500], 5, 40);
 
         expect(timeline?.peaks).toHaveLength(40);
-        expect(timeline?.onsets).toEqual([0.5]);
+        expect(timeline?.onsets).toEqual([0.5, 1]);
+    });
+
+    it("keeps the first seconds of a longer sound at the same scale as the axis", () => {
+        const samples = new Float32Array(1000);
+        samples.fill(0.1, 0, 500);
+        samples.fill(1, 500);
+        const buffer = { duration: 10, getChannelData: () => samples } as unknown as AudioBuffer;
+
+        const timeline = buildReferenceTimeline(buffer, [], 5, 4);
+
+        expect(timeline?.peaks).toHaveLength(4);
+        for (const peak of timeline?.peaks ?? []) expect(peak).toBeCloseTo(0.1, 5);
     });
 
     it("has no timeline for an empty sound", () => {

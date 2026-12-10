@@ -41,4 +41,32 @@ describe("Waveform", () => {
             "25",
         );
     });
+
+    describe("with slots", () => {
+        const cellsOf = (progressbar: HTMLElement) =>
+            Array.from(progressbar.children) as HTMLElement[];
+
+        it("gives every slot a cell and leaves the missing bars empty", () => {
+            render(<Waveform bars={[50, 100]} slots={4} progress={0} />);
+
+            const cells = cellsOf(screen.getByRole("progressbar"));
+            expect(cells.map((cell) => cell.children.length)).toEqual([1, 1, 0, 0]);
+        });
+
+        it("colors a bar only once the progress has fully passed it", () => {
+            render(
+                <Waveform
+                    bars={[10, 10, 10, 10]}
+                    slots={4}
+                    progress={0.49}
+                    playedClassName="bg-chart-3"
+                />,
+            );
+
+            const cells = cellsOf(screen.getByRole("progressbar"));
+            expect(
+                cells.map((cell) => cell.firstElementChild?.classList.contains("bg-chart-3")),
+            ).toEqual([true, false, false, false]);
+        });
+    });
 });

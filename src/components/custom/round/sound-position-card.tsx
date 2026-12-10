@@ -1,19 +1,23 @@
-import { type ReferenceTimeline, takeProgress } from "@/lib/take/reference-timeline";
-import TimelineBars from "./timeline-bars";
+import { takeProgress } from "@/lib/take/reference-timeline";
+import Waveform from "./waveform";
 
 type SoundPositionCardProps = {
-    reference: ReferenceTimeline;
+    referenceBars: number[];
+    onsets: number[];
     voiceBars: number[];
     slots: number;
     elapsedSeconds: number;
     maxSeconds: number;
 };
 
+const WAVEFORM_CLASS_NAME = "h-11 lg:h-14";
+
 const formatSeconds = (seconds: number) =>
     `${seconds.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`;
 
 const SoundPositionCard = ({
-    reference,
+    referenceBars,
+    onsets,
     voiceBars,
     slots,
     elapsedSeconds,
@@ -36,14 +40,16 @@ const SoundPositionCard = ({
             </div>
             <div className="relative mt-2 flex flex-col gap-1">
                 <p className="text-sm font-medium text-muted-foreground">Original</p>
-                <TimelineBars
-                    bars={reference.peaks}
+                <Waveform
+                    bars={referenceBars}
                     slots={slots}
                     progress={progress}
                     playedClassName="bg-chart-3"
+                    className={WAVEFORM_CLASS_NAME}
+                    label="Son original"
                 />
                 <div className="relative h-2" aria-hidden>
-                    {reference.onsets.map((onset) => (
+                    {onsets.map((onset) => (
                         <span
                             key={onset}
                             data-testid="onset"
@@ -53,11 +59,13 @@ const SoundPositionCard = ({
                     ))}
                 </div>
                 <p className="text-sm font-medium text-muted-foreground">Ta prise</p>
-                <TimelineBars
+                <Waveform
                     bars={voiceBars}
                     slots={slots}
                     progress={progress}
                     playedClassName="bg-chart-1"
+                    className={WAVEFORM_CLASS_NAME}
+                    label="Ta prise"
                 />
                 <span
                     data-testid="cursor"
