@@ -8,6 +8,7 @@ export interface ScorePlayer {
     color?: string;
     badge?: React.ReactNode;
     highlighted?: boolean;
+    focused?: boolean;
     playerId?: string;
     selectable?: boolean;
 }
@@ -45,6 +46,7 @@ const Score = ({ chatEnabled, chatDescription, players, onSelectPlayer }: ScoreP
                                     color={player.color ?? "bg-main"}
                                     badge={player.badge}
                                     highlighted={player.highlighted}
+                                    focused={player.focused}
                                 />
                             </button>
                         );
@@ -57,6 +59,7 @@ const Score = ({ chatEnabled, chatDescription, players, onSelectPlayer }: ScoreP
                             color={player.color ?? "bg-main"}
                             badge={player.badge}
                             highlighted={player.highlighted}
+                            focused={player.focused}
                         />
                     );
                 })}

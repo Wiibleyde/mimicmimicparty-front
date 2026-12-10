@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import type { PhaseChange, PhaseRound } from "@/lib/ws/protocol";
 import { fakeAudioContext } from "@/test/fake-round-playback";
 import { useLobbyRound } from "./use-lobby-round";
 
@@ -8,6 +9,28 @@ vi.mock("@/lib/audio/audio-context", () => ({
 }));
 
 const baseConnection = { status: "open" as const, serverNow: () => Date.now() };
+
+function revealGame(overrides: Partial<PhaseRound> & { roundId?: string } = {}): PhaseChange {
+    const { roundId, ...roundOverrides } = overrides;
+    const round: PhaseRound = {
+        id: roundId ?? "r1",
+        index: 0,
+        total: 3,
+        rule: "echo",
+        soundId: "s1",
+        soundUrl: "/sounds/s1/playback.mp3",
+        startAt: null,
+        skippedIds: [],
+        revealOrder: ["a", "b"],
+        revealedPlayerId: "a",
+        takeUrl: null,
+        revealedScore: null,
+        revealedTotal: null,
+        scores: {},
+        ...roundOverrides,
+    };
+    return { phase: "reveal", round, deadline: null };
+}
 
 describe("useLobbyRound controls", () => {
     it("onNext envoie next", () => {
@@ -39,5 +62,64 @@ describe("useLobbyRound controls", () => {
             type: "reveal_player",
             payload: { playerId: "bob" },
         });
+    });
+});
+
+describe("useLobbyRound isFirstReveal", () => {
+    const send = vi.fn(() => true);
+
+    it("est vrai pour le premier joueur révélé d'une manche", () => {
+        const { result } = renderHook(() =>
+            useLobbyRound({
+                game: revealGame({ revealedPlayerId: "a" }),
+                readyProgress: null,
+                selfId: "self",
+                connection: { ...baseConnection, send },
+            }),
+        );
+
+        expect(result.current.isFirstReveal).toBe(true);
+    });
+
+    it("redevient faux en revenant sur un joueur déjà révélé", () => {
+        const { result, rerender } = renderHook(
+            ({ game }) =>
+                useLobbyRound({
+                    game,
+                    readyProgress: null,
+                    selfId: "self",
+                    connection: { ...baseConnection, send },
+                }),
+            { initialProps: { game: revealGame({ revealedPlayerId: "a" }) } },
+        );
+        expect(result.current.isFirstReveal).toBe(true);
+
+        rerender({ game: revealGame({ revealedPlayerId: "b" }) });
+        expect(result.current.isFirstReveal).toBe(true);
+
+        rerender({ game: revealGame({ revealedPlayerId: "a" }) });
+        expect(result.current.isFirstReveal).toBe(false);
+    });
+
+    it("réinitialise le suivi pour une nouvelle manche", () => {
+        const { result, rerender } = renderHook(
+            ({ game }) =>
+                useLobbyRound({
+                    game,
+                    readyProgress: null,
+                    selfId: "self",
+                    connection: { ...baseConnection, send },
+                }),
+            {
+                initialProps: {
+                    game: revealGame({ roundId: "r1", revealedPlayerId: "a" }),
+                },
+            },
+        );
+        expect(result.current.isFirstReveal).toBe(true);
+
+        rerender({ game: revealGame({ roundId: "r2", revealedPlayerId: "a" }) });
+
+        expect(result.current.isFirstReveal).toBe(true);
     });
 });

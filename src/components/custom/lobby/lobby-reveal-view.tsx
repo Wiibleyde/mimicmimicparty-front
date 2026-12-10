@@ -16,6 +16,7 @@ type LobbyRevealViewProps = {
     roomState: RoomState | null;
     scorePlayers: ScorePlayer[];
     favorite: ReturnType<typeof useLobbyFavorite>;
+    isFirstReveal: boolean;
     hostControls: {
         onNext: () => boolean;
         onRevealPlayer: (playerId: string) => void;
@@ -33,6 +34,7 @@ const LobbyRevealView = ({
     roomState,
     scorePlayers,
     favorite,
+    isFirstReveal,
     hostControls,
 }: LobbyRevealViewProps) => {
     const revealedIsSelf = revealedPlayerId === playerId;
@@ -69,6 +71,7 @@ const LobbyRevealView = ({
                           onPick: () => favorite.pick(revealRound.id, revealedPlayerId),
                       }
             }
+            isFirstReveal={isFirstReveal}
             hostControls={hostControls}
         />
     );

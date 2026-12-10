@@ -109,6 +109,7 @@ const LobbyRoundView = ({
                 roomState={roomState}
                 scorePlayers={scorePlayers}
                 favorite={favorite}
+                isFirstReveal={round.isFirstReveal}
                 hostControls={hostControls}
             />
         );

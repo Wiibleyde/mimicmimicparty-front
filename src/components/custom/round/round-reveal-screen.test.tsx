@@ -52,6 +52,7 @@ const defaults = {
     nextStep: null,
     hostControls: null,
     favorite: null,
+    isFirstReveal: true,
 };
 
 describe("RoundRevealScreen autoplay", () => {
@@ -105,6 +106,12 @@ describe("RoundRevealScreen autoplay", () => {
         );
 
         expect(takePlayer.play).toHaveBeenCalledTimes(1);
+    });
+
+    it("ne joue pas automatiquement la prise après le premier reveal", () => {
+        render(<RoundRevealScreen {...defaults} takeUrl="/takes/p2.mp3" isFirstReveal={false} />);
+
+        expect(takePlayer.play).not.toHaveBeenCalled();
     });
 });
 
@@ -266,9 +273,9 @@ describe("RoundRevealScreen favorite", () => {
             />,
         );
 
-        expect(
-            screen.getByRole("button", { name: "Coup de cœur" }).getAttribute("aria-pressed"),
-        ).toBe("true");
+        const button = screen.getByRole("button", { name: "Coup de cœur" });
+        expect(button.getAttribute("aria-pressed")).toBe("true");
+        expect(button).toBeDisabled();
         expect(screen.queryByText(/actuel/)).toBeNull();
     });
 

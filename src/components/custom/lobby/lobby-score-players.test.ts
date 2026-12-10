@@ -108,4 +108,23 @@ describe("toScorePlayers", () => {
 
         expect(result.every((player) => !player.selectable)).toBe(true);
     });
+
+    it("met le focus sur le joueur actuellement révélé", () => {
+        const result = toScorePlayers({
+            roomState: { hostId: "a", players },
+            standings: EMPTY_STANDINGS,
+            round: round({
+                revealOrder: ["a", "b"],
+                revealedPlayerId: "b",
+                scores: { a: 10, b: 20 },
+            }),
+            selfId: "a",
+            showRoundResults: true,
+            revealNavigable: true,
+            fallbackSelf,
+        });
+
+        expect(result.find((player) => player.playerId === "b")?.focused).toBe(true);
+        expect(result.find((player) => player.playerId === "a")?.focused).toBe(false);
+    });
 });

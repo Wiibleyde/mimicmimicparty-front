@@ -38,6 +38,7 @@ export function toScorePlayers({
         score: Math.round(row.total),
         color: playerColorClassName(row.color),
         highlighted: row.isSelf,
+        focused: row.id === round?.revealedPlayerId,
         badge: showRoundResults ? roundResultBadge(row) : undefined,
         playerId: row.id,
         selectable:
