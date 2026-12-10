@@ -1,11 +1,15 @@
 import { Navigate } from "@tanstack/react-router";
 import AuthFormBanner from "@/components/custom/auth/auth-form-banner";
 import EmailPasswordFields from "@/components/custom/auth/email-password-fields";
+import { centeredCardClassName } from "@/components/custom/centered-page";
+import PageTitle from "@/components/custom/page-title";
 import { Button } from "@/components/ui/button";
 import { useAdminLoginForm } from "@/hooks/admin/use-admin-login-form";
 import { useAuth } from "@/hooks/auth/use-auth";
 import { canAccessAdmin } from "@/lib/admin/admin-access";
+import { cn } from "@/lib/utils";
 import AdminLogo from "./admin-logo";
+import AdminRolePicker from "./admin-role-picker";
 
 const AdminLoginPage = () => {
     const { account } = useAuth();
@@ -14,12 +18,10 @@ const AdminLoginPage = () => {
     if (canAccessAdmin(account)) return <Navigate to="/admin" replace />;
 
     return (
-        <main className="flex min-h-screen items-center justify-center bg-background p-5">
-            <div className="flex w-full max-w-90 flex-col gap-5 rounded-base border-2 border-border bg-secondary-background p-7 shadow-shadow">
+        <main className="flex min-h-screen items-center justify-center bg-background px-5 py-8">
+            <div className={cn(centeredCardClassName(), "flex-none md:w-110 md:p-8.5")}>
                 <AdminLogo />
-                <h1 className="font-grotesque text-5xl font-bold leading-[1.1] tracking-[-0.48px]">
-                    Connexion
-                </h1>
+                <PageTitle>Connexion</PageTitle>
                 <p className="text-sm text-muted-foreground">
                     Accès réservé aux administrateurs et modérateurs.
                 </p>
@@ -30,6 +32,7 @@ const AdminLoginPage = () => {
                 >
                     {form.errors.banner && <AuthFormBanner message={form.errors.banner} />}
                     <EmailPasswordFields {...form} />
+                    <AdminRolePicker value={form.role} onChange={form.setRole} />
                     <Button type="submit" size="lg" className="w-full" disabled={form.pending}>
                         Se connecter
                     </Button>

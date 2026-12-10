@@ -21,7 +21,7 @@ Squelette de la console admin, dans ce dépôt (pas de dépôt séparé : l'auth
 
 ## Limites
 
-- Le sélecteur de rôle de la maquette n'est pas implémenté : le rôle vient du compte, pas du choix de l'utilisateur.
+- Le sélecteur de rôle de la maquette (Administrateur / Modérateur, Modérateur par défaut) est un contrôle : un administrateur peut choisir les deux, un modérateur ne peut pas choisir Administrateur. Le rôle effectif reste celui du compte.
 - Le tableau de bord n'a pas encore d'API côté back : valeurs à `-`, graphique et tableau des salles vides.
 - La navigation ne liste que le tableau de bord ; chaque nouvel écran ajoute une entrée dans `src/lib/admin/admin-nav.ts`.
 - Les restrictions par écran (un modérateur ne gère ni sons ni packs) restent à faire avec les écrans concernés.

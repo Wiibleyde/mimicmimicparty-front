@@ -48,4 +48,12 @@ describe("AdminLoginPage", () => {
         );
         expect(logout).toHaveBeenCalled();
     });
+
+    it("refuse un modérateur qui choisit le rôle administrateur", async () => {
+        const { logout } = renderPage("MODERATOR");
+        await userEvent.click(screen.getByRole("button", { name: "Administrateur" }));
+        await submit();
+        expect(await screen.findByRole("alert")).toBeTruthy();
+        expect(logout).toHaveBeenCalled();
+    });
 });

@@ -10,7 +10,14 @@ const ROLE_LABELS: Record<Account["role"], string> = {
     ADMIN: "Administrateur",
 };
 
+export type AdminLoginRole = Exclude<Account["role"], "PLAYER">;
+
+export const ADMIN_LOGIN_ROLES: readonly AdminLoginRole[] = ["ADMIN", "MODERATOR"];
+
 export const canAccessAdmin = (account: Account | null): account is Account =>
     account !== null && account.role !== "PLAYER";
+
+export const canSignInAs = (account: Account, role: AdminLoginRole) =>
+    account.role === "ADMIN" || account.role === role;
 
 export const roleLabel = (role: Account["role"]) => ROLE_LABELS[role];
