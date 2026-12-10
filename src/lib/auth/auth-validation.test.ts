@@ -58,7 +58,7 @@ describe("validateLogin", () => {
         });
     });
 
-    it("does not enforce the password length so existing accounts can sign in", () => {
+    it("leaves the password length rules to the back on login", () => {
         expect(validateLogin("a@b.fr", "x")).toEqual({});
     });
 });

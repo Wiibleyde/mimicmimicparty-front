@@ -1,6 +1,17 @@
 import { AuthError } from "@/lib/api/auth";
 import type { FieldErrors, RegisterField } from "./auth-validation";
 
+const ISO_DATE_PATTERN = /\d{4}-\d{2}-\d{2}T[\d:.]+Z/;
+
+const formatIsoDates = (message: string) =>
+    message.replace(ISO_DATE_PATTERN, (iso) =>
+        new Date(iso).toLocaleDateString("fr-FR", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+        }),
+    );
+
 const UNEXPECTED_MESSAGE = "Une erreur inattendue est survenue.";
 
 export type AuthFailure = {
@@ -18,5 +29,5 @@ export const mapAuthError = (error: unknown): AuthFailure => {
         };
     }
     if (error.code === "PSEUDO_TAKEN") return { banner: "", fields: { pseudo: error.message } };
-    return { banner: error.message, fields: {} };
+    return { banner: formatIsoDates(error.message), fields: {} };
 };
