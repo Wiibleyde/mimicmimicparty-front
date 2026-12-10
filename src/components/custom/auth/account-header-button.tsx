@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/auth/use-auth";
 import { paths } from "@/lib/paths";
+import AccountAvatar from "./account-avatar";
 
 const AccountHeaderButton = () => {
     const { account, loading, logout } = useAuth();
@@ -24,10 +24,10 @@ const AccountHeaderButton = () => {
 
     return (
         <>
-            <Badge variant="neutral">{account.pseudo}</Badge>
             <Button variant="neutral" size="sm" onClick={() => logout()}>
                 Déconnexion
             </Button>
+            <AccountAvatar account={account} />
         </>
     );
 };
