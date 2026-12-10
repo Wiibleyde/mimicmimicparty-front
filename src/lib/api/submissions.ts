@@ -1,5 +1,6 @@
-import { requestAdmin } from "./admin-request";
-import type { SubmissionStatus } from "./admin-submissions";
+import { requestApi } from "./api-request";
+
+export type SubmissionStatus = "PENDING" | "NEEDS_CHANGES" | "ACCEPTED" | "REJECTED";
 
 export type MySubmission = {
     id: string;
@@ -28,7 +29,7 @@ export type SubmissionUpload = {
 };
 
 export const listMySubmissions = (page: number) =>
-    requestAdmin<MySubmissionPage>(`/me/submissions?page=${page}`);
+    requestApi<MySubmissionPage>(`/me/submissions?page=${page}`);
 
 export function submitSound({ file, name, category, source }: SubmissionUpload) {
     const form = new FormData();
@@ -36,5 +37,5 @@ export function submitSound({ file, name, category, source }: SubmissionUpload) 
     form.append("name", name);
     if (category) form.append("category", category);
     if (source) form.append("source", source);
-    return requestAdmin<MySubmission>("/submissions", { method: "POST", body: form });
+    return requestApi<MySubmission>("/submissions", { method: "POST", body: form });
 }
