@@ -39,6 +39,7 @@ export const ROUND = {
     scores: {},
     mode: "classic",
     chain: null,
+    mystery: null,
 };
 
 export type ClientMessage = { type: string; payload?: Record<string, unknown> };

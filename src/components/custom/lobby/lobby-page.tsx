@@ -78,6 +78,7 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                     scorePlayers={scorePlayers}
                     round={round}
                     favorite={lobby.favorite}
+                    guess={lobby.guess}
                     serverNow={connection.serverNow}
                     playerCount={players.length}
                     isHost={isHost}

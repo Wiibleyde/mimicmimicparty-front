@@ -25,10 +25,9 @@ describe("startErrorMessage", () => {
         expect(startErrorMessage("PACK_LOCKED", "")).toContain("payant");
     });
 
-    it("explains the telephone minimum of players", () => {
-        expect(startErrorMessage("NOT_ENOUGH_PLAYERS", "")).toBe(
-            "Il faut au moins 3 joueurs pour le Téléphone arabe.",
-        );
+    it("shows the server's minimum of players, which depends on the mode", () => {
+        const message = "Il faut au moins 3 joueurs pour ce mode de jeu";
+        expect(startErrorMessage("NOT_ENOUGH_PLAYERS", message)).toBe(message);
     });
 
     it("ignores unrelated codes", () => {

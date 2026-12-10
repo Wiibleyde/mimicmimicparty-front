@@ -3,10 +3,13 @@ import RoundLoadingScreen from "@/components/custom/round/round-loading-screen";
 import RoundTakeScreen from "@/components/custom/round/round-take-screen";
 import type { ScorePlayer } from "@/components/custom/scoreboard/score";
 import ChainWaitingScreen from "@/components/custom/telephone/chain-waiting-screen";
+import type { useLobbyGuess } from "@/hooks/lobby/use-lobby-guess";
 import type { useLobbyRound } from "@/hooks/lobby/use-lobby-round";
+import { wheelSubtitle } from "@/lib/lobby/wheel-subtitle";
 import type { TakeAudio } from "@/lib/take/take-recorder";
 import { activeLinkHeadline, chainSteps, selfLinkHint } from "@/lib/telephone/chain-steps";
 import type { PhaseChange, SoundFeatures } from "@/lib/ws/protocol";
+import LobbyMysteryView from "./lobby-mystery-view";
 import LobbyWheelView from "./lobby-wheel-view";
 
 export const ACTIVE_ROUND_PHASES: PhaseChange["phase"][] = [
@@ -14,6 +17,7 @@ export const ACTIVE_ROUND_PHASES: PhaseChange["phase"][] = [
     "loading",
     "listening",
     "imitating",
+    "guessing",
 ];
 
 type LobbyActiveRoundViewProps = {
@@ -25,6 +29,7 @@ type LobbyActiveRoundViewProps = {
     round: ReturnType<typeof useLobbyRound>;
     serverNow: () => number;
     playerCount: number;
+    guess: ReturnType<typeof useLobbyGuess>;
     imitation: {
         onAudio: (audio: TakeAudio) => void;
         onFeatures: (features: SoundFeatures) => Promise<void>;
@@ -40,12 +45,14 @@ const LobbyActiveRoundView = ({
     round,
     serverNow,
     playerCount,
+    guess,
     imitation,
 }: LobbyActiveRoundViewProps) => {
     const { view, playback, preload, roundPreload, roundProgress } = round;
     const roundNumber = (game.round?.index ?? 0) + 1;
     const roundTotal = game.round?.total ?? 1;
     const chain = game.round?.chain ?? null;
+    const mystery = game.round?.mystery ?? null;
 
     if (game.phase === "wheel") {
         return game.round ? (
@@ -53,7 +60,7 @@ const LobbyActiveRoundView = ({
                 key={game.round.id}
                 roomCode={roomCode}
                 round={game.round}
-                chainOrder={chain?.links.map((link) => nameOf(link.playerId)).join(" → ") ?? null}
+                subtitle={wheelSubtitle(game.round, nameOf)}
                 deadline={game.deadline}
                 players={scorePlayers}
                 serverNow={serverNow}
@@ -69,8 +76,24 @@ const LobbyActiveRoundView = ({
                 players={scorePlayers}
                 headline={activeLinkHeadline(chain, game.phase, nameOf)}
                 hint={selfLinkHint(chain, selfId)}
-                secondsLeft={round.chainSecondsLeft}
+                secondsLeft={round.turnSecondsLeft}
                 steps={chainSteps(chain, selfId, nameOf)}
+            />
+        );
+    }
+    if (game.round && mystery && (view.mysteryWaiting || game.phase === "guessing")) {
+        return (
+            <LobbyMysteryView
+                roomCode={roomCode}
+                phase={game.phase}
+                round={game.round}
+                mystery={mystery}
+                selfId={selfId}
+                nameOf={nameOf}
+                scorePlayers={scorePlayers}
+                secondsLeft={round.turnSecondsLeft}
+                playerCount={playerCount}
+                guess={guess}
             />
         );
     }
@@ -117,7 +140,7 @@ const LobbyActiveRoundView = ({
             readyCount={roundProgress?.ready ?? 0}
             playerCount={roundProgress?.total ?? playerCount}
             onRetry={preload.retry}
-            solo={chain !== null}
+            solo={chain !== null || mystery !== null}
         />
     );
 };

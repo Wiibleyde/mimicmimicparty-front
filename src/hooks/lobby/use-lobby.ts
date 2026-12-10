@@ -10,6 +10,7 @@ import { useImitationSubmitter } from "./use-imitation-submitter";
 import { useLobbyActions } from "./use-lobby-actions";
 import { useLobbyFavorite } from "./use-lobby-favorite";
 import { useLobbyGame } from "./use-lobby-game";
+import { useLobbyGuess } from "./use-lobby-guess";
 import { useLobbyMode } from "./use-lobby-mode";
 import { useLobbyPacks } from "./use-lobby-packs";
 import { useLobbyReady } from "./use-lobby-ready";
@@ -34,6 +35,7 @@ export function useLobby(roomCode: string) {
         actions.setRounds(modeDefaultRounds(next)),
     );
     const favorite = useLobbyFavorite(connection.send);
+    const guess = useLobbyGuess(connection.send);
     const imitation = useImitationSubmitter({
         roomCode,
         sessionToken: session?.sessionToken,
@@ -114,6 +116,10 @@ export function useLobby(roomCode: string) {
                     break;
                 }
                 if (favorite.handleRefusal(message.payload.code)) break;
+                if (guess.handleRefusal(message.payload.code)) {
+                    addToast({ title: message.payload.message });
+                    break;
+                }
                 if (imitation.handleRefusal(message.payload.code)) break;
                 actions.onActionRefused(
                     message.payload,
@@ -138,6 +144,7 @@ export function useLobby(roomCode: string) {
         packs,
         mode,
         favorite,
+        guess,
         imitation,
         round,
     };
