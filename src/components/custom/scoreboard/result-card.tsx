@@ -50,7 +50,7 @@ const ResultCard = ({
     return (
         <Card
             className={cn(
-                "@container w-full flex-1 bg-white lg:w-2/3 lg:flex-none lg:shadow-none!",
+                "@container h-full w-full flex-1 bg-white lg:w-2/3 lg:flex-none lg:shadow-none!",
                 className,
             )}
         >

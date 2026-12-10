@@ -1,6 +1,7 @@
 import type { ScorePlayer } from "@/components/custom/scoreboard/score";
 import { Badge } from "@/components/ui/badge";
 import type { RoomState } from "@/lib/lobby/room-state";
+import { nextRevealedIdOf } from "@/lib/lobby/round-view";
 import { type ScoreBoardRow, type Standings, scoreBoard } from "@/lib/lobby/score-board";
 import { playerColorClassName } from "@/lib/player-colors";
 import type { PhaseRound } from "@/lib/ws/protocol";
@@ -33,6 +34,7 @@ export function toScorePlayers({
     fallbackSelf,
 }: ScorePlayersInput): ScorePlayer[] {
     if (!roomState) return [{ ...fallbackSelf, score: 0, highlighted: true }];
+    const nextRevealedId = nextRevealedIdOf(round);
     return scoreBoard(roomState.players, standings, round, selfId).map((row) => ({
         name: row.isSelf ? `${row.nickname} (toi)` : row.nickname,
         score: Math.round(row.total),
@@ -42,6 +44,8 @@ export function toScorePlayers({
         badge: showRoundResults ? roundResultBadge(row) : undefined,
         playerId: row.id,
         selectable:
-            revealNavigable && row.roundScore !== null && row.id !== round?.revealedPlayerId,
+            revealNavigable &&
+            row.id !== round?.revealedPlayerId &&
+            (row.roundScore !== null || row.id === nextRevealedId),
     }));
 }

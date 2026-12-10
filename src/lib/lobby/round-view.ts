@@ -11,6 +11,11 @@ const NON_INTERMISSION_PHASES: PhaseChange["phase"][] = [
 export const imitatingRoundId = (game: PhaseChange | null) =>
     game?.phase === "imitating" ? game.round?.id : undefined;
 
+export function nextRevealedIdOf(round: PhaseRound | null): string | undefined {
+    const revealedIndex = round?.revealOrder.indexOf(round.revealedPlayerId ?? "");
+    return round?.revealOrder[(revealedIndex ?? -1) + 1];
+}
+
 export type RoundView = {
     preloadRound: PhaseRound | null;
     loadingRound: PhaseRound | null;
@@ -31,7 +36,7 @@ export function deriveRoundView(game: PhaseChange | null, selfId: string): Round
     const listeningRound = game?.phase === "listening" && !skippedFromRound ? game.round : null;
     const revealRound = game?.phase === "reveal" ? (game.round ?? null) : null;
     const revealedIndex = revealRound?.revealOrder.indexOf(revealRound.revealedPlayerId ?? "");
-    const nextRevealedId = revealRound?.revealOrder[(revealedIndex ?? -1) + 1];
+    const nextRevealedId = nextRevealedIdOf(revealRound);
     const previousRevealedId =
         revealedIndex !== undefined && revealedIndex > 0
             ? (revealRound?.revealOrder[revealedIndex - 1] ?? null)

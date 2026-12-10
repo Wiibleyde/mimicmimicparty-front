@@ -91,6 +91,24 @@ describe("toScorePlayers", () => {
         expect(result.find((player) => player.playerId === "c")?.selectable).toBe(false);
     });
 
+    it("rend sélectionnable le prochain joueur révélable même sans score visible", () => {
+        const result = toScorePlayers({
+            roomState: { hostId: "a", players },
+            standings: EMPTY_STANDINGS,
+            round: round({
+                revealOrder: ["a", "b", "c"],
+                revealedPlayerId: "b",
+                scores: { a: 10, b: 20 },
+            }),
+            selfId: "a",
+            showRoundResults: true,
+            revealNavigable: true,
+            fallbackSelf,
+        });
+
+        expect(result.find((player) => player.playerId === "c")?.selectable).toBe(true);
+    });
+
     it("ne rend rien sélectionnable quand revealNavigable est faux", () => {
         const result = toScorePlayers({
             roomState: { hostId: "a", players },
