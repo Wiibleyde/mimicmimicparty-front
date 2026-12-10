@@ -3,7 +3,7 @@ import type { AdminSound } from "@/lib/api/admin-sounds";
 import { cn } from "@/lib/utils";
 import AdminSoundStatusBadge from "./admin-sound-status-badge";
 
-const COLUMNS = ["Son", "Alias", "Catégorie", "Statut"];
+const COLUMNS = ["Son", "Alias", "Catégorie", "Pack", "Statut"];
 
 type AdminSoundsTableProps = {
     sounds: readonly AdminSound[];
@@ -55,6 +55,9 @@ const AdminSoundsTable = ({ sounds, selectedId, onSelect }: AdminSoundsTableProp
                         </td>
                         <td className="px-4 py-3">{sound.aliases.join(", ")}</td>
                         <td className="px-4 py-3">{sound.category}</td>
+                        <td className="px-4 py-3">
+                            {sound.packs.map((pack) => pack.name).join(", ")}
+                        </td>
                         <td className="px-4 py-3">
                             <AdminSoundStatusBadge active={sound.active} />
                         </td>

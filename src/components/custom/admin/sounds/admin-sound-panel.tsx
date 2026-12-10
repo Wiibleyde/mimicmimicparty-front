@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { useAdminSounds } from "@/hooks/admin/use-admin-sounds";
+import { useSoundPanelActions } from "@/hooks/admin/use-sound-panel-actions";
 import { soundFormValues, soundPatch } from "@/lib/admin/sound-form";
 import type { AdminSound } from "@/lib/api/admin-sounds";
 import { cn } from "@/lib/utils";
@@ -12,11 +13,13 @@ import AdminSoundPreview from "./admin-sound-preview";
 type AdminSoundPanelProps = {
     sound: AdminSound;
     update: ReturnType<typeof useAdminSounds>["update"];
+    regenerate: ReturnType<typeof useAdminSounds>["regenerate"];
 };
 
-const AdminSoundPanel = ({ sound, update }: AdminSoundPanelProps) => {
+const AdminSoundPanel = ({ sound, update, regenerate }: AdminSoundPanelProps) => {
     const ids = { name: useId(), aliases: useId(), category: useId() };
     const [values, setValues] = useState(() => soundFormValues(sound));
+    const actions = useSoundPanelActions(sound, { update, regenerate });
     const patch = soundPatch(sound, values);
     const dirty = Object.keys(patch).length > 0;
     const field = (key: keyof typeof values) => ({
@@ -27,7 +30,7 @@ const AdminSoundPanel = ({ sound, update }: AdminSoundPanelProps) => {
     });
     const save = (event: FormEvent) => {
         event.preventDefault();
-        update.mutate({ id: sound.id, patch });
+        actions.save(patch);
     };
 
     return (
@@ -50,24 +53,32 @@ const AdminSoundPanel = ({ sound, update }: AdminSoundPanelProps) => {
                 Catégorie
             </Label>
             <Input {...field("category")} />
-            {update.isError && (
+            <p className={adminLabelClassName}>Packs</p>
+            <p className="text-sm">{sound.packs.map((pack) => pack.name).join(", ") || "Aucun"}</p>
+            {actions.errorMessage && (
                 <p role="alert" className="text-sm text-red-600">
-                    {update.error.message}
+                    {actions.errorMessage}
                 </p>
             )}
+            <Button
+                type="button"
+                variant="neutral"
+                disabled={actions.busy}
+                onClick={actions.regenerate}
+            >
+                {actions.regenerating ? "Analyse en cours..." : "Régénérer les features"}
+            </Button>
             <div className="flex gap-2">
                 <Button
                     type="button"
                     variant="neutral"
                     className="flex-1"
-                    disabled={update.isPending}
-                    onClick={() =>
-                        update.mutate({ id: sound.id, patch: { active: !sound.active } })
-                    }
+                    disabled={actions.busy}
+                    onClick={() => actions.save({ active: !sound.active })}
                 >
                     {sound.active ? "Désactiver" : "Activer"}
                 </Button>
-                <Button type="submit" className="flex-1" disabled={!dirty || update.isPending}>
+                <Button type="submit" className="flex-1" disabled={!dirty || actions.busy}>
                     Enregistrer
                 </Button>
             </div>

@@ -10,6 +10,7 @@ const SOUND: AdminSound = {
     durationMs: 3200,
     featuresVersion: 1,
     active: true,
+    packs: [],
     playbackUrl: "/sounds/1/playback.mp3",
 };
 

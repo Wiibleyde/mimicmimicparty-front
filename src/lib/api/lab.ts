@@ -38,9 +38,18 @@ async function adminGet<T>(path: string, adminKey: string): Promise<T> {
     return body as T;
 }
 
+const LAB_PAGE_SIZE = 100;
+
 export async function listLabSounds(adminKey: string): Promise<LabSound[]> {
-    const { sounds } = await adminGet<{ sounds: LabSound[] }>("/admin/sounds", adminKey);
-    return sounds;
+    const sounds: LabSound[] = [];
+    for (let page = 1; ; page++) {
+        const { items, total } = await adminGet<{ items: LabSound[]; total: number }>(
+            `/admin/sounds?page=${page}&pageSize=${LAB_PAGE_SIZE}`,
+            adminKey,
+        );
+        sounds.push(...items);
+        if (items.length === 0 || sounds.length >= total) return sounds;
+    }
 }
 
 export async function fetchReferenceFeatures(

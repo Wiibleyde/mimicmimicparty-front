@@ -11,11 +11,11 @@ test("records a solo take, scores it locally, then exports and re-imports the tr
     page,
 }) => {
     const authorizations: (string | undefined)[] = [];
-    await page.route("**/admin/sounds", (route) => {
+    await page.route("**/admin/sounds?*", (route) => {
         authorizations.push(route.request().headers().authorization);
         return route.fulfill({
             json: {
-                sounds: [
+                items: [
                     {
                         id: SOUND_ID,
                         name: "Glissando",
@@ -24,6 +24,7 @@ test("records a solo take, scores it locally, then exports and re-imports the tr
                         playbackUrl: `/sounds/${SOUND_ID}/playback.mp3`,
                     },
                 ],
+                total: 1,
             },
         });
     });
@@ -76,7 +77,7 @@ test("records a solo take, scores it locally, then exports and re-imports the tr
 });
 
 test("explains that the back refused the key", async ({ page }) => {
-    await page.route("**/admin/sounds", (route) =>
+    await page.route("**/admin/sounds?*", (route) =>
         route.fulfill({
             status: 401,
             json: { error: { code: "UNAUTHORIZED", message: "Clé admin absente ou invalide" } },

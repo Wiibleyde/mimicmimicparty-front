@@ -1,23 +1,31 @@
-import type { AdminSound } from "@/lib/api/admin-sounds";
+import type { SoundQuery } from "@/lib/api/admin-sounds";
 
-export type SoundFilter = "all" | "active" | "inactive";
+export type SoundState = "all" | "active" | "inactive";
 
-export const SOUND_FILTERS: readonly SoundFilter[] = ["all", "active", "inactive"];
+export type SoundFilters = { state: SoundState; category: string; packId: string };
 
-const FILTER_LABELS: Record<SoundFilter, string> = {
+export const NO_FILTERS: SoundFilters = { state: "all", category: "", packId: "" };
+
+export const SOUND_STATES: readonly SoundState[] = ["all", "active", "inactive"];
+
+export const STATE_LABELS: Record<SoundState, string> = {
     all: "Tous",
     active: "Actifs",
     inactive: "Désactivés",
 };
 
-const MATCHERS: Record<SoundFilter, (sound: AdminSound) => boolean> = {
-    all: () => true,
-    active: (sound) => sound.active,
-    inactive: (sound) => !sound.active,
+const ACTIVE_BY_STATE: Record<SoundState, boolean | undefined> = {
+    all: undefined,
+    active: true,
+    inactive: false,
 };
 
-export const filterSounds = (sounds: readonly AdminSound[], filter: SoundFilter) =>
-    sounds.filter(MATCHERS[filter]);
-
-export const filterLabel = (filter: SoundFilter, sounds: readonly AdminSound[]) =>
-    `${FILTER_LABELS[filter]} · ${filterSounds(sounds, filter).length}`;
+export const soundQuery = (
+    { state, category, packId }: SoundFilters,
+    page: number,
+): SoundQuery => ({
+    page,
+    active: ACTIVE_BY_STATE[state],
+    category: category || undefined,
+    packId: packId || undefined,
+});
