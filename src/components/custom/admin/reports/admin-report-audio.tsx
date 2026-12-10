@@ -1,21 +1,20 @@
 import { useReportAudio } from "@/hooks/admin/use-admin-reports";
+import AdminAudioPlayer from "./admin-audio-player";
 
 const AdminReportAudio = ({ audioUrl }: { audioUrl: string }) => {
-    const audio = useReportAudio(audioUrl);
+    const { objectUrl, error } = useReportAudio(audioUrl);
 
-    if (audio.isError) {
+    if (error) {
         return (
             <p role="alert" className="text-sm text-red-600">
-                {audio.error.message}
+                {error.message}
             </p>
         );
     }
-    if (!audio.data)
+    if (!objectUrl) {
         return <p className="text-sm text-muted-foreground">Chargement de l'imitation...</p>;
-    return (
-        // biome-ignore lint/a11y/useMediaCaption: imitation vocale sans transcription
-        <audio controls src={audio.data} aria-label="Imitation signalée" className="w-full" />
-    );
+    }
+    return <AdminAudioPlayer src={objectUrl} label="Imitation signalée" />;
 };
 
 export default AdminReportAudio;

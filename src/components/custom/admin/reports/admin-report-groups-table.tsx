@@ -53,10 +53,12 @@ const AdminReportGroupsTable = ({ groups, selectedKey, onSelect }: AdminReportGr
                                 {group.label}
                             </button>
                         </td>
-                        <td className="px-4 py-3">
-                            {group.targetType === "SOUND" ? "Son" : "Joueur"}
+                        <td className="px-4 py-3">{group.typeLabel}</td>
+                        <td className="px-4 py-3 font-mono">
+                            {group.roomCodes.length > 1
+                                ? `${group.roomCodes.length} salles`
+                                : group.roomCodes[0]}
                         </td>
-                        <td className="px-4 py-3 font-mono">{group.roomCode}</td>
                         <td className="px-4 py-3">
                             <Badge className="bg-main">{group.reports.length}</Badge>
                         </td>

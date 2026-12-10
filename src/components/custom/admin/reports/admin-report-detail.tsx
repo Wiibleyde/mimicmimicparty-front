@@ -1,10 +1,20 @@
 import { adminLabelClassName, adminPanelClassName } from "@/components/custom/admin/admin-styles";
 import { REASON_LABELS, type ReportGroup } from "@/lib/admin/report-groups";
+import { soundPlaybackUrl } from "@/lib/api/admin-reports";
 import { cn } from "@/lib/utils";
+import AdminAudioPlayer from "./admin-audio-player";
 import AdminReportAudio from "./admin-report-audio";
 
 const dateLabel = (iso: string) =>
     new Date(iso).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+
+const AdminReportPlayback = ({ group }: { group: ReportGroup }) => {
+    if (group.soundId) {
+        return <AdminAudioPlayer src={soundPlaybackUrl(group.soundId)} label="Son signalé" />;
+    }
+    if (group.audioUrl) return <AdminReportAudio audioUrl={group.audioUrl} />;
+    return <p className="text-sm text-muted-foreground">Aucune imitation conservée.</p>;
+};
 
 const AdminReportDetail = ({ group }: { group: ReportGroup }) => (
     <section
@@ -12,21 +22,13 @@ const AdminReportDetail = ({ group }: { group: ReportGroup }) => (
         className={cn(adminPanelClassName, "flex flex-col gap-3 p-5")}
     >
         <h2 className="font-grotesque text-xl font-bold">{group.label}</h2>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-            <dt className={adminLabelClassName}>Salle</dt>
-            <dd className="font-mono">{group.roomCode}</dd>
-            {group.roundId && (
-                <>
-                    <dt className={adminLabelClassName}>Manche</dt>
-                    <dd className="truncate font-mono">{group.roundId}</dd>
-                </>
-            )}
-        </dl>
-        {group.audioUrl ? (
-            <AdminReportAudio audioUrl={group.audioUrl} />
-        ) : (
-            <p className="text-sm text-muted-foreground">Aucune imitation conservée.</p>
+        {group.roundId && (
+            <p className="truncate text-sm">
+                <span className={adminLabelClassName}>Manche </span>
+                <span className="font-mono">{group.roundId}</span>
+            </p>
         )}
+        <AdminReportPlayback group={group} />
         <h3 className={adminLabelClassName}>Signalé par</h3>
         <ul className="flex flex-col gap-2">
             {group.reports.map((report) => (
@@ -40,7 +42,10 @@ const AdminReportDetail = ({ group }: { group: ReportGroup }) => (
                             {dateLabel(report.createdAt)}
                         </time>
                     </span>
-                    <span>{REASON_LABELS[report.reason]}</span>
+                    <span>
+                        {REASON_LABELS[report.reason]} · salle{" "}
+                        <span className="font-mono">{report.roomCode}</span>
+                    </span>
                     {report.comment && <span className="italic">{report.comment}</span>}
                 </li>
             ))}

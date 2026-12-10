@@ -4,8 +4,10 @@ export type ReportGroup = {
     key: string;
     targetType: AdminReport["targetType"];
     label: string;
-    roomCode: string;
+    typeLabel: string;
+    roomCodes: string[];
     roundId: string | null;
+    soundId: string | null;
     audioUrl: string | null;
     reports: AdminReport[];
 };
@@ -29,6 +31,11 @@ const groupLabel = (report: AdminReport) =>
         ? `Son ${report.soundId?.slice(0, SOUND_ID_PREVIEW_LENGTH) ?? "inconnu"}`
         : (report.reportedNickname ?? "Joueur inconnu");
 
+const groupTypeLabel = (report: AdminReport) => {
+    if (report.targetType === "SOUND") return "Son";
+    return report.roundId ? "Imitation" : "Joueur";
+};
+
 const byCreatedAt = (a: AdminReport, b: AdminReport) => a.createdAt.localeCompare(b.createdAt);
 
 export function groupReports(reports: readonly AdminReport[]): ReportGroup[] {
@@ -39,12 +46,15 @@ export function groupReports(reports: readonly AdminReport[]): ReportGroup[] {
             key,
             targetType: report.targetType,
             label: groupLabel(report),
-            roomCode: report.roomCode,
+            typeLabel: groupTypeLabel(report),
+            roomCodes: [],
             roundId: report.roundId,
+            soundId: report.soundId,
             audioUrl: null,
             reports: [],
         };
         group.reports.push(report);
+        if (!group.roomCodes.includes(report.roomCode)) group.roomCodes.push(report.roomCode);
         group.audioUrl ??= report.audioUrl;
         groups.set(key, group);
     }

@@ -24,6 +24,11 @@ describe("groupReports", () => {
         expect(groups.map((group) => group.reports.length)).toEqual([2, 1]);
     });
 
+    it("distingue une imitation d'un joueur signalé sans manche", () => {
+        const groups = groupReports([report("1"), report("2", { roundId: null })]);
+        expect(groups.map((group) => group.typeLabel).sort()).toEqual(["Imitation", "Joueur"]);
+    });
+
     it("trie par nombre de signalements puis par ancienneté", () => {
         const groups = groupReports([
             report("1", { reportedUserId: "u1", reportedNickname: "Ancien" }),
@@ -52,6 +57,8 @@ describe("groupReports", () => {
         ]);
         expect(groups).toHaveLength(1);
         expect(groups[0].label).toBe("Son abcdef01");
+        expect(groups[0].typeLabel).toBe("Son");
+        expect(groups[0].roomCodes).toEqual(["ABCD", "WXYZ"]);
     });
 
     it("garde l'imitation conservée du groupe", () => {
