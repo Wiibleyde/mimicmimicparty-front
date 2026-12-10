@@ -14,8 +14,10 @@ export type AdminLoginRole = Exclude<Account["role"], "PLAYER">;
 
 export const ADMIN_LOGIN_ROLES: readonly AdminLoginRole[] = ["ADMIN", "MODERATOR"];
 
+const ADMIN_ROLES: readonly Account["role"][] = ["MODERATOR", "ADMIN"];
+
 export const canAccessAdmin = (account: Account | null): account is Account =>
-    account !== null && account.role !== "PLAYER";
+    account !== null && ADMIN_ROLES.includes(account.role);
 
 export const canSignInAs = (account: Account, role: AdminLoginRole) =>
     account.role === "ADMIN" || account.role === role;

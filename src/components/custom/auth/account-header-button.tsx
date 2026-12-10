@@ -1,25 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import { useToastManager } from "@/components/ui/toast";
 import { useAuth } from "@/hooks/auth/use-auth";
-import { mapAuthError } from "@/lib/auth/auth-errors";
+import { useLogout } from "@/hooks/auth/use-logout";
 import { paths } from "@/lib/paths";
 import AccountAvatar from "./account-avatar";
 
-const LOGOUT_ERROR_TOAST_MS = 4000;
-
 const AccountHeaderButton = () => {
-    const { account, loading, logout } = useAuth();
-    const { add: addToast } = useToastManager();
-
-    const handleLogout = () =>
-        logout().catch((error) =>
-            addToast({
-                title: "Déconnexion impossible",
-                description: mapAuthError(error).banner,
-                timeout: LOGOUT_ERROR_TOAST_MS,
-            }),
-        );
+    const { account, loading } = useAuth();
+    const logout = useLogout();
 
     if (loading) return null;
 
@@ -38,7 +26,7 @@ const AccountHeaderButton = () => {
 
     return (
         <>
-            <Button variant="neutral" size="sm" onClick={handleLogout}>
+            <Button variant="neutral" size="sm" onClick={() => void logout()}>
                 Déconnexion
             </Button>
             <AccountAvatar account={account} />

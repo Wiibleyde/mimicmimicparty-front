@@ -11,6 +11,7 @@ import {
 } from "@/lib/admin/admin-access";
 import { AuthError } from "@/lib/api/auth";
 import { validateLogin } from "@/lib/auth/auth-validation";
+import { paths } from "@/lib/paths";
 
 export const useAdminLoginForm = () => {
     const { login, logout } = useAuth();
@@ -23,10 +24,10 @@ export const useAdminLoginForm = () => {
         submit: async () => {
             const account = await login({ email: email.trim(), password });
             if (canAccessAdmin(account) && canSignInAs(account, role)) return;
-            await logout();
+            await logout().catch(() => {});
             throw new AuthError(ADMIN_FORBIDDEN_CODE, ADMIN_FORBIDDEN_MESSAGE);
         },
-        onSuccess: () => navigate({ to: "/admin" }),
+        onSuccess: () => navigate({ to: paths.admin }),
     });
 
     return { ...form, email, password, role, setEmail, setPassword, setRole };

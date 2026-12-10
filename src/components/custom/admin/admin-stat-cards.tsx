@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { adminLabelClassName, adminPanelClassName } from "./admin-styles";
 
 const NO_VALUE = "-";
 
@@ -14,14 +15,9 @@ const AdminStatCards = () => (
         {STATS.map((stat) => (
             <li
                 key={stat.label}
-                className={cn(
-                    "flex flex-col gap-1 rounded-base border-2 border-border bg-secondary-background p-4 shadow-shadow",
-                    stat.className,
-                )}
+                className={cn(adminPanelClassName, "flex flex-col gap-1 p-4", stat.className)}
             >
-                <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                    {stat.label}
-                </span>
+                <span className={adminLabelClassName}>{stat.label}</span>
                 <span className="font-grotesque text-4xl font-bold">{NO_VALUE}</span>
             </li>
         ))}

@@ -15,16 +15,16 @@ const unused = async () => {
 
 export const FakeAuth = ({
     account = null,
+    login = unused,
     logout = unused,
     children,
 }: {
     account?: Account | null;
+    login?: () => Promise<Account>;
     logout?: () => Promise<void>;
     children: React.ReactNode;
 }) => (
-    <AuthContext.Provider
-        value={{ account, loading: false, login: unused, register: unused, logout }}
-    >
+    <AuthContext.Provider value={{ account, loading: false, login, register: unused, logout }}>
         {children}
     </AuthContext.Provider>
 );

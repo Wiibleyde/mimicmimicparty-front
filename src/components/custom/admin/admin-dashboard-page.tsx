@@ -1,6 +1,8 @@
 import PageTitle from "@/components/custom/page-title";
+import { cn } from "@/lib/utils";
 import AdminLiveRoomsTable from "./admin-live-rooms-table";
 import AdminStatCards from "./admin-stat-cards";
+import { adminPanelClassName } from "./admin-styles";
 
 const AdminDashboardPage = () => (
     <>
@@ -8,7 +10,7 @@ const AdminDashboardPage = () => (
         <AdminStatCards />
         <section
             aria-labelledby="connected-chart"
-            className="flex flex-col gap-4 rounded-base border-2 border-border bg-secondary-background p-5 shadow-shadow"
+            className={cn(adminPanelClassName, "flex flex-col gap-4 p-5")}
         >
             <h2 id="connected-chart" className="font-grotesque text-xl font-bold">
                 Joueurs connectés - 24 h

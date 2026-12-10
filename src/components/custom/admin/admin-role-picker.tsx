@@ -1,5 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { ADMIN_LOGIN_ROLES, type AdminLoginRole, roleLabel } from "@/lib/admin/admin-access";
+import { cn } from "@/lib/utils";
+import { adminLabelClassName } from "./admin-styles";
 
 type AdminRolePickerProps = {
     value: AdminLoginRole;
@@ -8,9 +10,7 @@ type AdminRolePickerProps = {
 
 const AdminRolePicker = ({ value, onChange }: AdminRolePickerProps) => (
     <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 font-mono text-xs font-bold uppercase leading-[1.3] tracking-[0.12em] text-muted-foreground">
-            Rôle
-        </legend>
+        <legend className={cn(adminLabelClassName, "mb-1.5 leading-[1.3]")}>Rôle</legend>
         <div className="flex gap-2">
             {ADMIN_LOGIN_ROLES.map((role) => (
                 <Button

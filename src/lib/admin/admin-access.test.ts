@@ -1,14 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { Account } from "@/lib/api/auth";
+import { FAKE_ACCOUNT } from "@/test/fake-auth";
 import { canAccessAdmin, canSignInAs, roleLabel } from "./admin-access";
 
-const account = (role: Account["role"]): Account => ({
-    id: "1",
-    email: "a@b.c",
-    pseudo: "Alice",
-    avatarUrl: null,
-    role,
-});
+const account = (role: Account["role"]): Account => ({ ...FAKE_ACCOUNT, role });
 
 describe("canAccessAdmin", () => {
     it("refuse l'absence de compte et le rôle joueur", () => {

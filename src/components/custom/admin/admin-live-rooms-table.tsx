@@ -1,3 +1,5 @@
+import { adminLabelClassName, adminPanelClassName } from "./admin-styles";
+
 const COLUMNS = ["Code", "Hôte", "Joueurs", "Mode", "Durée", "Actions"];
 
 const AdminLiveRoomsTable = () => (
@@ -5,7 +7,7 @@ const AdminLiveRoomsTable = () => (
         <h2 id="live-rooms" className="font-grotesque text-2xl font-bold">
             Salles en cours
         </h2>
-        <div className="overflow-x-auto rounded-base border-2 border-border bg-secondary-background shadow-shadow">
+        <div className={`overflow-x-auto ${adminPanelClassName}`}>
             <table className="w-full text-left text-sm">
                 <thead>
                     <tr className="border-b-2 border-border">
@@ -13,7 +15,7 @@ const AdminLiveRoomsTable = () => (
                             <th
                                 key={column}
                                 scope="col"
-                                className="px-4 py-3 font-mono text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground"
+                                className={`px-4 py-3 ${adminLabelClassName}`}
                             >
                                 {column}
                             </th>

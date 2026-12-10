@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { Toaster } from "@/components/ui/toast";
 import { FAKE_ACCOUNT, FakeAuth } from "@/test/fake-auth";
 import AdminShell from "./admin-shell";
 
@@ -13,9 +14,11 @@ vi.mock("@tanstack/react-router", () => ({
 
 const renderShell = (role?: "PLAYER" | "MODERATOR" | "ADMIN") =>
     render(
-        <FakeAuth account={role ? { ...FAKE_ACCOUNT, role } : null}>
-            <AdminShell />
-        </FakeAuth>,
+        <Toaster>
+            <FakeAuth account={role ? { ...FAKE_ACCOUNT, role } : null}>
+                <AdminShell />
+            </FakeAuth>
+        </Toaster>,
     );
 
 describe("AdminShell", () => {
@@ -28,6 +31,7 @@ describe("AdminShell", () => {
         renderShell("PLAYER");
         expect(screen.getByRole("heading", { name: "Accès refusé" })).toBeTruthy();
         expect(screen.queryByText("contenu admin")).toBeNull();
+        expect(screen.getByRole("button", { name: "Changer de compte" })).toBeTruthy();
     });
 
     it.each(["MODERATOR", "ADMIN"] as const)("affiche la console à un compte %s", (role) => {

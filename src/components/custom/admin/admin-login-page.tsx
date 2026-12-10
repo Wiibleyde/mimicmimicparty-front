@@ -7,15 +7,19 @@ import { Button } from "@/components/ui/button";
 import { useAdminLoginForm } from "@/hooks/admin/use-admin-login-form";
 import { useAuth } from "@/hooks/auth/use-auth";
 import { canAccessAdmin } from "@/lib/admin/admin-access";
+import { paths } from "@/lib/paths";
 import { cn } from "@/lib/utils";
 import AdminLogo from "./admin-logo";
 import AdminRolePicker from "./admin-role-picker";
 
 const AdminLoginPage = () => {
-    const { account } = useAuth();
+    const { account, loading } = useAuth();
     const form = useAdminLoginForm();
 
-    if (canAccessAdmin(account)) return <Navigate to="/admin" replace />;
+    if (loading) return null;
+    if (canAccessAdmin(account) && !form.pending) {
+        return <Navigate to={paths.admin} replace />;
+    }
 
     return (
         <main className="flex min-h-screen items-center justify-center bg-background px-5 py-8">

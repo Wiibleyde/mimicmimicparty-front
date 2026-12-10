@@ -1,9 +1,8 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
-import { AuthContext } from "@/hooks/auth/auth-context";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Account } from "@/lib/api/auth";
-import { FAKE_ACCOUNT } from "@/test/fake-auth";
+import { FAKE_ACCOUNT, FakeAuth } from "@/test/fake-auth";
 import AdminLoginPage from "./admin-login-page";
 
 const navigate = vi.fn();
@@ -13,15 +12,15 @@ vi.mock("@tanstack/react-router", () => ({
     Navigate: ({ to }: { to: string }) => <p>redirection vers {to}</p>,
 }));
 
+beforeEach(() => navigate.mockClear());
+
 const renderPage = (role: Account["role"]) => {
     const logout = vi.fn(async () => {});
     const login = vi.fn(async () => ({ ...FAKE_ACCOUNT, role }));
     render(
-        <AuthContext.Provider
-            value={{ account: null, loading: false, login, register: vi.fn(), logout }}
-        >
+        <FakeAuth login={login} logout={logout}>
             <AdminLoginPage />
-        </AuthContext.Provider>,
+        </FakeAuth>,
     );
     return { login, logout };
 };
@@ -42,11 +41,9 @@ describe("AdminLoginPage", () => {
     it("déconnecte et refuse un compte joueur", async () => {
         const { logout } = renderPage("PLAYER");
         await submit();
-        expect(await screen.findByRole("alert")).toHaveProperty(
-            "textContent",
-            expect.stringContaining("n'a pas accès"),
-        );
+        expect(await screen.findByRole("alert")).toHaveTextContent("n'a pas accès");
         expect(logout).toHaveBeenCalled();
+        expect(navigate).not.toHaveBeenCalled();
     });
 
     it("refuse un modérateur qui choisit le rôle administrateur", async () => {
@@ -55,5 +52,27 @@ describe("AdminLoginPage", () => {
         await submit();
         expect(await screen.findByRole("alert")).toBeTruthy();
         expect(logout).toHaveBeenCalled();
+        expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it("garde le message d'accès refusé si la déconnexion échoue", async () => {
+        const logout = vi.fn().mockRejectedValue(new Error("réseau"));
+        const login = vi.fn(async () => ({ ...FAKE_ACCOUNT, role: "PLAYER" as const }));
+        render(
+            <FakeAuth login={login} logout={logout}>
+                <AdminLoginPage />
+            </FakeAuth>,
+        );
+        await submit();
+        expect(await screen.findByRole("alert")).toHaveTextContent("n'a pas accès");
+    });
+
+    it("redirige un modérateur déjà connecté", () => {
+        render(
+            <FakeAuth account={{ ...FAKE_ACCOUNT, role: "MODERATOR" }}>
+                <AdminLoginPage />
+            </FakeAuth>,
+        );
+        expect(screen.getByText("redirection vers /admin")).toBeTruthy();
     });
 });

@@ -1,14 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import AccountAvatar from "@/components/custom/auth/account-avatar";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/hooks/auth/use-auth";
+import { useLogout } from "@/hooks/auth/use-logout";
 import { roleLabel } from "@/lib/admin/admin-access";
 import { ADMIN_NAV_ITEMS } from "@/lib/admin/admin-nav";
 import type { Account } from "@/lib/api/auth";
 import AdminLogo from "./admin-logo";
 
 const AdminSidebar = ({ account }: { account: Account }) => {
-    const { logout } = useAuth();
+    const logout = useLogout();
 
     return (
         <aside className="flex w-full shrink-0 flex-col gap-6 border-b-2 border-border bg-secondary-background p-5 md:min-h-screen md:w-60 md:border-r-2 md:border-b-0">

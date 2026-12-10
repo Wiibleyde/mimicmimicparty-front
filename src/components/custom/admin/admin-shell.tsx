@@ -1,6 +1,7 @@
 import { Navigate, Outlet } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/auth/use-auth";
 import { canAccessAdmin } from "@/lib/admin/admin-access";
+import { paths } from "@/lib/paths";
 import AdminAccessDenied from "./admin-access-denied";
 import AdminSidebar from "./admin-sidebar";
 
@@ -8,7 +9,7 @@ const AdminShell = () => {
     const { account, loading } = useAuth();
 
     if (loading) return null;
-    if (!account) return <Navigate to="/admin/login" replace />;
+    if (!account) return <Navigate to={paths.adminLogin} replace />;
     if (!canAccessAdmin(account)) return <AdminAccessDenied />;
 
     return (
