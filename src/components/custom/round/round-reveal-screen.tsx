@@ -36,7 +36,7 @@ type RoundRevealScreenProps = {
     takeUrl: string | null;
     nextStep: { label: string; secondsLeft: number } | null;
     hostControls: {
-        onNext: () => void;
+        onNext: () => boolean;
         onRevealPlayer: (playerId: string) => void;
         previousPlayerId: string | null;
     } | null;
@@ -114,8 +114,7 @@ const RoundRevealScreen = ({
                         size="sm"
                         disabled={advancing}
                         onClick={() => {
-                            setAdvancing(true);
-                            hostControls.onNext();
+                            if (hostControls.onNext()) setAdvancing(true);
                         }}
                     >
                         Suivant

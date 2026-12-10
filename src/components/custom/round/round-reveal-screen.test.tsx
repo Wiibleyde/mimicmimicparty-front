@@ -135,7 +135,7 @@ describe("RoundRevealScreen host controls", () => {
     });
 
     it("désactive le bouton Suivant après un clic pour éviter de sauter une étape", () => {
-        const onNext = vi.fn();
+        const onNext = vi.fn(() => true);
         render(
             <RoundRevealScreen
                 {...defaults}
@@ -151,6 +151,25 @@ describe("RoundRevealScreen host controls", () => {
         fireEvent.click(button);
         expect(onNext).toHaveBeenCalledTimes(1);
         expect(button).toBeDisabled();
+    });
+
+    it("Suivant reste cliquable si l'envoi échoue", () => {
+        const onNext = vi.fn(() => false);
+        render(
+            <RoundRevealScreen
+                {...defaults}
+                hostControls={{
+                    onNext,
+                    onRevealPlayer: vi.fn(),
+                    previousPlayerId: null,
+                }}
+            />,
+        );
+        const button = screen.getByRole("button", { name: "Suivant" });
+        fireEvent.click(button);
+        fireEvent.click(button);
+        expect(onNext).toHaveBeenCalledTimes(2);
+        expect(button).not.toBeDisabled();
     });
 
     it("le bouton Précédent envoie reveal_player pour le joueur précédent", () => {

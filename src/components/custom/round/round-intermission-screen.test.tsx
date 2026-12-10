@@ -50,7 +50,7 @@ describe("RoundIntermissionScreen", () => {
     });
 
     it("désactive le bouton Suivant après un clic pour éviter de sauter une étape", () => {
-        const onNext = vi.fn();
+        const onNext = vi.fn(() => true);
         render(
             <RoundIntermissionScreen {...defaults} secondsLeft={null} hostControls={{ onNext }} />,
         );
@@ -59,5 +59,17 @@ describe("RoundIntermissionScreen", () => {
         fireEvent.click(button);
         expect(onNext).toHaveBeenCalledTimes(1);
         expect(button).toBeDisabled();
+    });
+
+    it("Suivant reste cliquable si l'envoi échoue", () => {
+        const onNext = vi.fn(() => false);
+        render(
+            <RoundIntermissionScreen {...defaults} secondsLeft={null} hostControls={{ onNext }} />,
+        );
+        const button = screen.getByRole("button", { name: "Suivant" });
+        fireEvent.click(button);
+        fireEvent.click(button);
+        expect(onNext).toHaveBeenCalledTimes(2);
+        expect(button).not.toBeDisabled();
     });
 });

@@ -36,7 +36,7 @@ const Score = ({ chatEnabled, chatDescription, players, onSelectPlayer }: ScoreP
                             <button
                                 key={player.name}
                                 type="button"
-                                aria-label={player.name}
+                                aria-label={`Réécouter la prise de ${player.name}`}
                                 onClick={() => onSelectPlayer(playerId)}
                             >
                                 <Player

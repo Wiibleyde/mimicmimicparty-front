@@ -11,7 +11,7 @@ type RoundIntermissionScreenProps = {
     players: ScorePlayer[];
     secondsLeft: number | null;
     message?: string;
-    hostControls?: { onNext: () => void } | null;
+    hostControls?: { onNext: () => boolean } | null;
     highlight?: string | null;
 };
 
@@ -19,7 +19,7 @@ const WAITING_FOR_HOST = "En attente de l'hôte pour continuer.";
 
 const waitingMessage = (
     secondsLeft: number | null,
-    hostControls: { onNext: () => void } | null | undefined,
+    hostControls: { onNext: () => boolean } | null | undefined,
 ) => {
     if (secondsLeft !== null) return "Prochaine étape dans un instant…";
     return hostControls ? null : WAITING_FOR_HOST;
@@ -63,8 +63,7 @@ const RoundIntermissionScreen = ({
                         <Button
                             disabled={advancing}
                             onClick={() => {
-                                setAdvancing(true);
-                                hostControls.onNext();
+                                if (hostControls.onNext()) setAdvancing(true);
                             }}
                         >
                             Suivant

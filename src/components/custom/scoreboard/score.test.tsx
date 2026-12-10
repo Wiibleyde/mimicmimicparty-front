@@ -33,4 +33,17 @@ describe("Score", () => {
         );
         expect(screen.getByText("Alice").closest("button")).not.toBeInTheDocument();
     });
+
+    it("nomme l'action dans le libellé accessible du joueur cliquable", () => {
+        render(
+            <Score
+                chatEnabled={false}
+                onSelectPlayer={vi.fn()}
+                players={[{ name: "Alice", score: 10, playerId: "a", selectable: true }]}
+            />,
+        );
+        expect(
+            screen.getByRole("button", { name: "Réécouter la prise de Alice" }),
+        ).toBeInTheDocument();
+    });
 });

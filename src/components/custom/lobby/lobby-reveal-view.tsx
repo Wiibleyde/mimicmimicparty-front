@@ -17,7 +17,7 @@ type LobbyRevealViewProps = {
     scorePlayers: ScorePlayer[];
     favorite: ReturnType<typeof useLobbyFavorite>;
     hostControls: {
-        onNext: () => void;
+        onNext: () => boolean;
         onRevealPlayer: (playerId: string) => void;
         previousPlayerId: string | null;
     } | null;
