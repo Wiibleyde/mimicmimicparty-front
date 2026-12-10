@@ -17,6 +17,7 @@ type FinalRankingScreenProps = {
     replaying: boolean;
     error: string | null;
     onPlayAgain: () => void;
+    favoriteSummary?: string | null;
 };
 
 const FinalRankingScreen = ({
@@ -25,6 +26,7 @@ const FinalRankingScreen = ({
     replaying,
     error,
     onPlayAgain,
+    favoriteSummary,
 }: FinalRankingScreenProps) => {
     const podium = players.slice(0, PODIUM_ORDERS.length);
     const others = players.slice(PODIUM_ORDERS.length);
@@ -54,6 +56,11 @@ const FinalRankingScreen = ({
                     <h1 className="text-center break-words font-grotesque text-4xl font-extrabold leading-[1.1] tracking-[-0.02em] text-foreground lg:text-6xl">
                         {winnerTitle(players)}
                     </h1>
+                    {favoriteSummary && (
+                        <p className="text-center text-lg font-bold text-muted-foreground">
+                            {favoriteSummary}
+                        </p>
+                    )}
                     {podium.length > 0 && <FinalRankingPodium players={podium} />}
                     {others.length > 0 && <FinalRankingOthers players={others} />}
                 </CardContent>

@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { useAudioPeaks } from "@/hooks/audio/use-audio-peaks";
 import { useAudioPlayer } from "@/hooks/audio/use-audio-player";
 import type { TakeScore } from "@/lib/ws/protocol";
+import FavoriteButton, { type RevealFavorite } from "./favorite-button";
 
 const MAX_SCORE = 100;
 const PEAK_COUNT = 34;
@@ -29,6 +30,7 @@ type RoundRevealScreenProps = {
     soundUrl: string | null;
     takeUrl: string | null;
     nextStep: { label: string; secondsLeft: number } | null;
+    favorite: RevealFavorite | null;
 };
 
 const RoundRevealScreen = ({
@@ -41,6 +43,7 @@ const RoundRevealScreen = ({
     soundUrl,
     takeUrl,
     nextStep,
+    favorite,
 }: RoundRevealScreenProps) => {
     const originalPlayer = useAudioPlayer(soundUrl);
     const takePlayer = useAudioPlayer(takeUrl);
@@ -98,6 +101,7 @@ const RoundRevealScreen = ({
                           }
                         : null
                 }
+                action={favorite && <FavoriteButton {...favorite} />}
             />
         </PageLayout>
     );

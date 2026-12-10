@@ -15,6 +15,8 @@ En phase `reveal`, `/lobby/$roomCode` affiche `RoundRevealScreen` (`src/componen
 
 `results` garde l'écran d'intermission (`RoundIntermissionScreen`), avec le panneau des scores à jour.
 
+Le bouton « Coup de cœur » sous les boutons d'écoute est décrit dans [coup-de-coeur.md](coup-de-coeur.md).
+
 ## Panneau des scores (SCRUM-124)
 
 `scoreBoard` (`src/lib/lobby/score-board.ts`) calcule, pour chaque joueur de `players_updated` :

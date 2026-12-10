@@ -1,17 +1,18 @@
 import RoundIntermissionScreen from "@/components/custom/round/round-intermission-screen";
 import RoundListeningScreen from "@/components/custom/round/round-listening-screen";
 import RoundLoadingScreen from "@/components/custom/round/round-loading-screen";
-import RoundRevealScreen from "@/components/custom/round/round-reveal-screen";
 import RoundTakeScreen from "@/components/custom/round/round-take-screen";
 import FinalRankingScreen from "@/components/custom/scoreboard/final-ranking-screen";
 import type { ScorePlayer } from "@/components/custom/scoreboard/score";
+import type { useLobbyFavorite } from "@/hooks/lobby/use-lobby-favorite";
 import type { useLobbyRound } from "@/hooks/lobby/use-lobby-round";
-import { apiUrl } from "@/lib/api/url";
+import { gameFavoriteSummary, roundFavoriteSummary } from "@/lib/lobby/favorites";
 import { toFinalRanking } from "@/lib/lobby/final-ranking";
 import { nicknameOf, type RoomState } from "@/lib/lobby/room-state";
 import type { Standings } from "@/lib/lobby/score-board";
 import type { TakeAudio } from "@/lib/take/take-recorder";
 import type { PhaseChange, SoundFeatures } from "@/lib/ws/protocol";
+import LobbyRevealView from "./lobby-reveal-view";
 
 type LobbyRoundViewProps = {
     roomCode: string;
@@ -21,6 +22,7 @@ type LobbyRoundViewProps = {
     standings: Standings;
     scorePlayers: ScorePlayer[];
     round: ReturnType<typeof useLobbyRound>;
+    favorite: ReturnType<typeof useLobbyFavorite>;
     serverNow: () => number;
     playerCount: number;
     isHost: boolean;
@@ -39,6 +41,7 @@ const LobbyRoundView = ({
     standings,
     scorePlayers,
     round,
+    favorite,
     serverNow,
     playerCount,
     isHost,
@@ -49,6 +52,7 @@ const LobbyRoundView = ({
     const roundNumber = (game.round?.index ?? 0) + 1;
     const roundTotal = game.round?.total ?? 1;
     const { revealRound } = view;
+    const nameOf = (id: string) => nicknameOf(roomState, id);
 
     if (view.skippedFromRound) {
         return (
@@ -117,31 +121,23 @@ const LobbyRoundView = ({
                 replaying={replay.replaying}
                 error={replay.error}
                 onPlayAgain={replay.onPlayAgain}
+                favoriteSummary={gameFavoriteSummary(favorite.results, nameOf)}
             />
         );
     }
     if (revealRound?.revealedPlayerId && revealRound.revealedScore) {
         return (
-            <RoundRevealScreen
+            <LobbyRevealView
                 key={`${revealRound.id}:${revealRound.revealedPlayerId}`}
-                roundNumber={revealRound.index + 1}
-                roundTotal={revealRound.total}
-                players={scorePlayers}
-                revealedNickname={nicknameOf(roomState, revealRound.revealedPlayerId)}
-                revealedIsSelf={revealRound.revealedPlayerId === playerId}
-                score={revealRound.revealedScore}
-                soundUrl={revealRound.soundUrl ? apiUrl(revealRound.soundUrl) : null}
-                takeUrl={revealRound.takeUrl ? apiUrl(revealRound.takeUrl) : null}
-                nextStep={
-                    intermissionSecondsLeft === null
-                        ? null
-                        : {
-                              label: view.nextRevealedId
-                                  ? nicknameOf(roomState, view.nextRevealedId)
-                                  : "Résultats",
-                              secondsLeft: intermissionSecondsLeft,
-                          }
-                }
+                revealRound={revealRound}
+                revealedPlayerId={revealRound.revealedPlayerId}
+                revealedScore={revealRound.revealedScore}
+                nextRevealedId={view.nextRevealedId}
+                secondsLeft={intermissionSecondsLeft}
+                playerId={playerId}
+                roomState={roomState}
+                scorePlayers={scorePlayers}
+                favorite={favorite}
             />
         );
     }
@@ -152,6 +148,7 @@ const LobbyRoundView = ({
             roundTotal={roundTotal}
             players={scorePlayers}
             secondsLeft={intermissionSecondsLeft}
+            highlight={roundFavoriteSummary(game, favorite.results, nameOf)}
         />
     );
 };
