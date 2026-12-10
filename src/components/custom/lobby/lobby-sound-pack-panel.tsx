@@ -14,7 +14,7 @@ type LobbySoundPackPanelProps = {
 
 const PACKS_FAILED_MESSAGE =
     "Impossible de charger les packs. La partie utilisera tout le catalogue.";
-const PACKS_EMPTY_MESSAGE = "Aucun pack publié. La partie utilisera tout le catalogue.";
+const NO_PLAYABLE_PACK_MESSAGE = "Aucun pack jouable. La partie utilisera tout le catalogue.";
 
 const LobbySoundPackPanel = ({
     packs,
@@ -36,8 +36,8 @@ const LobbySoundPackPanel = ({
         </div>
         {loading && <p className="text-sm text-muted-foreground">Chargement des packs…</p>}
         {failed && <p className="text-sm text-muted-foreground">{PACKS_FAILED_MESSAGE}</p>}
-        {!loading && !failed && packs.length === 0 && (
-            <p className="text-sm text-muted-foreground">{PACKS_EMPTY_MESSAGE}</p>
+        {!loading && !failed && !packs.some(isPackPlayable) && (
+            <p className="text-sm text-muted-foreground">{NO_PLAYABLE_PACK_MESSAGE}</p>
         )}
         <div className="grid gap-2.5 sm:grid-cols-2">
             {packs.map((pack) => {

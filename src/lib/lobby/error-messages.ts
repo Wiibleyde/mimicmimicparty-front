@@ -3,6 +3,12 @@ import type { ErrorCode } from "@/lib/ws/protocol";
 export const CONNECTION_CLOSED_MESSAGE =
     "La connexion au serveur est coupée. Réessaie une fois reconnecté.";
 
+const CHOSEN_PACKS_MARKER = "packs choisis";
+const NOT_ENOUGH_SOUNDS_ADVICE = {
+    packs: "Réduis le nombre de manches ou ajoute des packs.",
+    catalogue: "Réduis le nombre de manches.",
+};
+
 const START_ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
     NOT_HOST: "Seul l'hôte peut lancer la partie.",
     GAME_ALREADY_STARTED: "La partie est déjà lancée.",
@@ -22,7 +28,7 @@ const SUBMISSION_ERROR_CODES: ErrorCode[] = ["ROUND_NOT_FOUND", "INVALID_PHASE",
 
 export function startErrorMessage(code: ErrorCode, message: string): string | undefined {
     if (code === "NOT_ENOUGH_SOUNDS")
-        return `${message.replace(/\.$/, "")}. Réduis le nombre de manches ou ajoute des packs.`;
+        return `${message.replace(/\.$/, "")}. ${NOT_ENOUGH_SOUNDS_ADVICE[message.includes(CHOSEN_PACKS_MARKER) ? "packs" : "catalogue"]}`;
     return START_ERROR_MESSAGES[code];
 }
 

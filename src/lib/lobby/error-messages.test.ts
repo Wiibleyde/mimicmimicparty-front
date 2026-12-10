@@ -9,9 +9,14 @@ describe("startErrorMessage", () => {
         );
     });
 
-    it("reuses the server message when there are not enough sounds", () => {
-        expect(startErrorMessage("NOT_ENOUGH_SOUNDS", "Pas assez de sons.")).toBe(
-            "Pas assez de sons. Réduis le nombre de manches ou ajoute des packs.",
+    it("advises adding packs only when the host chose packs", () => {
+        expect(
+            startErrorMessage("NOT_ENOUGH_SOUNDS", "Pas assez de sons dans les packs choisis."),
+        ).toBe(
+            "Pas assez de sons dans les packs choisis. Réduis le nombre de manches ou ajoute des packs.",
+        );
+        expect(startErrorMessage("NOT_ENOUGH_SOUNDS", "Pas assez de sons dans le catalogue.")).toBe(
+            "Pas assez de sons dans le catalogue. Réduis le nombre de manches.",
         );
     });
 

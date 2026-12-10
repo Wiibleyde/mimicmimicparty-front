@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { fetchPublicPacks } from "@/lib/api/packs";
-import { defaultPackSelection, togglePack } from "@/lib/lobby/pack-selection";
+import { defaultPackSelection, isPackPlayable, togglePack } from "@/lib/lobby/pack-selection";
 
 export function useLobbyPacks() {
     const query = useQuery({
@@ -20,6 +20,6 @@ export function useLobbyPacks() {
         failed: query.isError,
         selectedIds,
         toggle: (packId: string) => setChosen(togglePack(selectedIds, packId)),
-        packIds: query.isSuccess && packs.length > 0 ? selectedIds : undefined,
+        packIds: query.isSuccess && packs.some(isPackPlayable) ? selectedIds : undefined,
     };
 }

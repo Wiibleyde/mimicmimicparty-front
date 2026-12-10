@@ -50,6 +50,12 @@ describe("LobbySoundPackPanel", () => {
         expect(screen.getByText("Payant")).toBeInTheDocument();
     });
 
+    it("falls back to the catalogue when no pack is playable", () => {
+        renderPanel({ packs: [PACKS[1]], selectedIds: [] });
+
+        expect(screen.getByText(/Aucun pack jouable/)).toBeInTheDocument();
+    });
+
     it("tells the host the whole catalogue is used when packs fail to load", () => {
         renderPanel({ packs: [], failed: true });
 
