@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import RoundWheelScreen from "@/components/custom/round/round-wheel-screen";
 import type { ScorePlayer } from "@/components/custom/scoreboard/score";
 import { useWheelSpin } from "@/hooks/wheel/use-wheel-spin";
@@ -13,7 +14,9 @@ type LobbyWheelViewProps = {
 };
 
 const LobbyWheelView = ({ roomCode, round, deadline, players, serverNow }: LobbyWheelViewProps) => {
-    const spin = useWheelSpin({
+    const rotorRef = useRef<SVGGElement>(null);
+    const landed = useWheelSpin({
+        rotorRef,
         startAt: round.startAt,
         deadline,
         index: wheelRuleIndex(round.rule),
@@ -26,8 +29,8 @@ const LobbyWheelView = ({ roomCode, round, deadline, players, serverNow }: Lobby
             roundNumber={round.index + 1}
             roundTotal={round.total}
             players={players}
-            angle={spin.angle}
-            rule={spin.landed ? wheelRule(round.rule) : null}
+            rotorRef={rotorRef}
+            rule={landed ? wheelRule(round.rule) : null}
         />
     );
 };

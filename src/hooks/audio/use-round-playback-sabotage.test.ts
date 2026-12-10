@@ -7,6 +7,7 @@ import {
     round,
 } from "@/test/fake-round-playback";
 import { useRoundPlayback } from "./use-round-playback";
+import { useSoundPreload } from "./use-sound-preload";
 
 vi.mock("@/lib/sentry", () => ({
     errorReporter: { warn: vi.fn(), capture: vi.fn() },
@@ -45,5 +46,30 @@ describe("useRoundPlayback sabotages", () => {
 
         expect(audioContext.createBuffer).not.toHaveBeenCalled();
         expect(audioContext.source.buffer).toBe(loaded);
+    });
+
+    it("plays the copy prepared while preloading during the wheel", async () => {
+        const preloading = deferredLoader();
+        const preloadContext = fakeAudioContext();
+        const preloadAudioContext = () => preloadContext;
+        const loaded = fakeAudioBuffer(4, new Float32Array([0.5, -0.25]));
+        renderHook(() =>
+            useSoundPreload(
+                { ...round, rule: "echo" },
+                { loader: preloading.loader, audioContext: preloadAudioContext },
+            ),
+        );
+        await act(async () => preloading.resolve(loaded));
+        expect(preloadContext.createBuffer).toHaveBeenCalledTimes(1);
+
+        const { loader, resolve } = deferredLoader();
+        const audioContext = fakeAudioContext();
+        renderHook(() =>
+            useRoundPlayback({ ...round, rule: "echo" }, () => 9_000, { loader, audioContext }),
+        );
+        await act(async () => resolve(loaded));
+
+        expect(audioContext.createBuffer).not.toHaveBeenCalled();
+        expect(audioContext.source.buffer).not.toBe(loaded);
     });
 });

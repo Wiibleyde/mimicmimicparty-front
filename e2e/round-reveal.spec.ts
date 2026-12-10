@@ -24,6 +24,7 @@ const round = (id: string, index: number, overrides: Record<string, unknown> = {
     revealedPlayerId: null,
     takeUrl: null,
     revealedScore: null,
+    revealedTotal: null,
     scores: {},
     ...overrides,
 });
@@ -70,6 +71,7 @@ async function openRevealAsHost(page: Page, received: unknown[] = []) {
                 revealedPlayerId: "p2",
                 takeUrl: TAKE_URL,
                 revealedScore: { total: 82, pitch: 88, rhythm: 67 },
+                revealedTotal: 82,
                 scores: { p2: 82 },
             }),
         );
@@ -122,6 +124,7 @@ test("the own reveal without audio shows the score only", async ({ page }) => {
             revealOrder: ["p2", "p1"],
             revealedPlayerId: "p1",
             revealedScore: { total: 40, pitch: null, rhythm: 40 },
+            revealedTotal: 40,
             scores: { p2: 82, p1: 40 },
         }),
     );

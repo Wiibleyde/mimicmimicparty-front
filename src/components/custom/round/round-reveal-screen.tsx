@@ -6,7 +6,7 @@ import Score, { type ScorePlayer } from "@/components/custom/scoreboard/score";
 import { Badge } from "@/components/ui/badge";
 import { useAudioPeaks } from "@/hooks/audio/use-audio-peaks";
 import { useAudioPlayer } from "@/hooks/audio/use-audio-player";
-import { ruleBoost } from "@/lib/wheel/rule-score";
+import { wheelRule } from "@/lib/wheel/wheel-rules";
 import type { TakeScore, WheelRuleId } from "@/lib/ws/protocol";
 import FavoriteButton, { type RevealFavorite } from "./favorite-button";
 
@@ -29,6 +29,7 @@ type RoundRevealScreenProps = {
     revealedIsSelf: boolean;
     score: TakeScore;
     rule: WheelRuleId;
+    boostedTotal: number | null;
     soundUrl: string | null;
     takeUrl: string | null;
     nextStep: { label: string; secondsLeft: number } | null;
@@ -43,6 +44,7 @@ const RoundRevealScreen = ({
     revealedIsSelf,
     score,
     rule,
+    boostedTotal,
     soundUrl,
     takeUrl,
     nextStep,
@@ -57,8 +59,11 @@ const RoundRevealScreen = ({
 
     const originalPeaks = useAudioPeaks(soundUrl, PEAK_COUNT);
     const takePeaks = useAudioPeaks(takeUrl, PEAK_COUNT);
-    const boost = ruleBoost(rule, score);
-    const total = Math.round(boost?.baseTotal ?? score.total);
+    const total = Math.round(score.total);
+    const boost =
+        boostedTotal !== null && boostedTotal !== score.total
+            ? `${wheelRule(rule).label} : ${Math.round(boostedTotal)} pts`
+            : null;
     const criteria = [
         { label: "Mélodie", value: score.pitch, color: "bg-main" },
         { label: "Rythme", value: score.rhythm, color: "bg-chart-3" },
@@ -91,7 +96,7 @@ const RoundRevealScreen = ({
                 score={total}
                 maxScore={MAX_SCORE}
                 verdict={VERDICTS.find(({ minScore }) => total >= minScore)?.label ?? ""}
-                boost={boost && `${boost.label} : ${Math.round(score.total)} pts`}
+                boost={boost}
                 criteria={criteria}
                 original={{ peaks: originalPeaks, player: originalPlayer }}
                 take={

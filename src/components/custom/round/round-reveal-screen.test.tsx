@@ -32,6 +32,7 @@ const defaults = {
     revealedIsSelf: false,
     score: { total: 82, pitch: 88, rhythm: 67 },
     rule: "echo" as const,
+    boostedTotal: null,
     soundUrl: SOUND_URL,
     nextStep: null,
     favorite: null,
@@ -126,7 +127,8 @@ describe("RoundRevealScreen favorite", () => {
                 {...defaults}
                 takeUrl={null}
                 rule="double"
-                score={{ total: 164, pitch: 88, rhythm: 67 }}
+                score={{ total: 82, pitch: 88, rhythm: 67 }}
+                boostedTotal={164}
             />,
         );
 

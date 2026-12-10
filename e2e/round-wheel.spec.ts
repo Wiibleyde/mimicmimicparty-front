@@ -9,6 +9,7 @@ import {
 } from "./support/lobby-socket.ts";
 
 const WHEEL_MS = 6_000;
+const DECODE_MARGIN_MS = 500;
 
 test("the wheel lands on the drawn rule, preloads the sound and waits for loading to be ready", async ({
     page,
@@ -27,14 +28,14 @@ test("the wheel lands on the drawn rule, preloads the sound and waits for loadin
         });
     });
 
-    const soundRequested = page.waitForRequest(`**${SOUND_URL}`);
+    const soundServed = page.waitForResponse(`**${SOUND_URL}`);
     await page.getByRole("button", { name: "Lancer la partie" }).click();
 
     await expect(page.getByRole("img", { name: "Roue des bonus et sabotages" })).toBeVisible();
     await expect(page.getByText("Le son résonne : à toi de retrouver l'original.")).toBeVisible();
-    await soundRequested;
-    await page.waitForTimeout(500);
-    expect(readyMessages(received)).toHaveLength(0);
+    await soundServed;
+    await page.waitForTimeout(DECODE_MARGIN_MS);
+    const loadingSentAt = received.length;
 
     const [socket] = sockets;
     if (!socket) throw new Error("no socket");
@@ -48,6 +49,7 @@ test("the wheel lands on the drawn rule, preloads the sound and waits for loadin
     });
 
     await expect
-        .poll(() => readyMessages(received))
+        .poll(() => readyMessages(received.slice(loadingSentAt)))
         .toEqual([{ type: "ready", payload: { roundId: "r1" } }]);
+    expect(readyMessages(received.slice(0, loadingSentAt))).toEqual([]);
 });

@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, Ref } from "react";
 import { cn } from "@/lib/utils";
 import {
     labelFontSize,
@@ -18,8 +18,8 @@ const FULL_TURN = 360;
 
 type WheelProps = {
     labels: string[];
-    /** Rotation en degrés, dans le sens horaire. */
-    angle?: number;
+    /** Groupe qui tourne : la rotation est posée directement sur son `style.transform`. */
+    rotorRef?: Ref<SVGGElement>;
     colors?: string[];
     size?: number;
     className?: string;
@@ -28,7 +28,7 @@ type WheelProps = {
 
 export default function Wheel({
     labels,
-    angle = 0,
+    rotorRef,
     colors = DEFAULT_COLORS,
     size = 220,
     className,
@@ -48,10 +48,8 @@ export default function Wheel({
             aria-label="Roue des bonus et sabotages"
         >
             <g
-                style={{
-                    transformOrigin: `${WHEEL_CENTER_X}px ${WHEEL_CENTER_Y}px`,
-                    transform: `rotate(${angle}deg)`,
-                }}
+                ref={rotorRef}
+                style={{ transformOrigin: `${WHEEL_CENTER_X}px ${WHEEL_CENTER_Y}px` }}
             >
                 {Array.from({ length: count }, (_, i) => (
                     <path

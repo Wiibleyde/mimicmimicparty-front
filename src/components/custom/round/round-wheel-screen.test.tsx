@@ -12,7 +12,7 @@ const defaults = {
     roundNumber: 1,
     roundTotal: 3,
     players: [{ name: "Toi", score: 0 }],
-    angle: 0,
+    rotorRef: null,
 };
 
 describe("RoundWheelScreen", () => {

@@ -35,6 +35,7 @@ export const ROUND = {
     revealedPlayerId: null,
     takeUrl: null,
     revealedScore: null,
+    revealedTotal: null,
     scores: {},
 };
 

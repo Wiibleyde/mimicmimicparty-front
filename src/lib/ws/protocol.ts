@@ -77,6 +77,8 @@ export type PhaseRound = {
      */
     takeUrl: string | null;
     revealedScore: TakeScore | null;
+    /** `revealedScore.total` avec la règle de la roue (x2, +50) : le total qui compte au classement. */
+    revealedTotal: number | null;
     scores: Record<string, number>;
 };
 

@@ -41,6 +41,7 @@ const LobbyRevealView = ({
             revealedIsSelf={revealedIsSelf}
             score={revealedScore}
             rule={revealRound.rule}
+            boostedTotal={revealRound.revealedTotal}
             soundUrl={revealRound.soundUrl ? apiUrl(revealRound.soundUrl) : null}
             takeUrl={revealRound.takeUrl ? apiUrl(revealRound.takeUrl) : null}
             nextStep={

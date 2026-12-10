@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import type { ScorePlayer } from "@/components/custom/scoreboard/score";
 import Wheel from "@/components/custom/wheel/wheel";
 import { Badge } from "@/components/ui/badge";
@@ -18,7 +19,7 @@ type RoundWheelScreenProps = {
     roundNumber: number;
     roundTotal: number;
     players: ScorePlayer[];
-    angle: number;
+    rotorRef: Ref<SVGGElement>;
     rule: WheelRule | null;
 };
 
@@ -27,7 +28,7 @@ const RoundWheelScreen = ({
     roundNumber,
     roundTotal,
     players,
-    angle,
+    rotorRef,
     rule,
 }: RoundWheelScreenProps) => (
     <RoundLayout
@@ -44,7 +45,7 @@ const RoundWheelScreen = ({
                 <Wheel
                     labels={WHEEL_LABELS}
                     colors={WHEEL_COLORS}
-                    angle={angle}
+                    rotorRef={rotorRef}
                     className="h-auto w-60 shrink-0 lg:w-80"
                 />
                 <div

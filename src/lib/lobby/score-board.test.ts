@@ -45,6 +45,7 @@ const round = (id: string, overrides: Partial<PhaseRound> = {}): PhaseRound => (
     revealedPlayerId: null,
     takeUrl: null,
     revealedScore: null,
+    revealedTotal: null,
     scores: {},
     ...overrides,
 });

@@ -108,17 +108,30 @@ export function sabotageSamples(
     return SABOTAGES[rule]?.(samples, sampleRate) ?? samples;
 }
 
-/** Copie sabotée de `buffer` : le buffer d'origine reste dans le cache du chargeur, intact. */
+const sabotaged = new WeakMap<AudioBuffer, Map<WheelRuleId, AudioBuffer>>();
+
+/**
+ * Copie sabotée de `buffer`, calculée une fois par son et par règle : le buffer d'origine reste
+ * dans le cache du chargeur, intact. Le préchargement l'appelle pendant la roue, pour que la
+ * lecture de l'écoute ne fasse pas le calcul juste avant de démarrer.
+ */
 export function sabotageBuffer(
     context: Pick<BaseAudioContext, "createBuffer">,
     buffer: AudioBuffer,
     rule: WheelRuleId,
 ): AudioBuffer {
     if (!SABOTAGES[rule]) return buffer;
+    const byRule = sabotaged.get(buffer) ?? new Map<WheelRuleId, AudioBuffer>();
+    sabotaged.set(buffer, byRule);
+    const cached = byRule.get(rule);
+    if (cached) return cached;
     const out = context.createBuffer(buffer.numberOfChannels, buffer.length, buffer.sampleRate);
     for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
         const samples = sabotageSamples(rule, buffer.getChannelData(channel), buffer.sampleRate);
         out.getChannelData(channel).set(samples);
     }
+    byRule.set(rule, out);
     return out;
 }
+
+export const hasSabotage = (rule: WheelRuleId) => SABOTAGES[rule] !== undefined;
