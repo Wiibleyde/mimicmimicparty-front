@@ -1,4 +1,5 @@
 import { adminLabelClassName, adminPanelClassName } from "@/components/custom/admin/admin-styles";
+import PackCover from "@/components/custom/pack-cover";
 import { Badge } from "@/components/ui/badge";
 import {
     activeSoundCount,
@@ -23,12 +24,7 @@ const AdminPackShopPreview = ({ draft, catalogue, catalogueReady }: AdminPackSho
         <section aria-label="Aperçu boutique" className="flex flex-col gap-2">
             <p className={adminLabelClassName}>Aperçu boutique</p>
             <div className={cn(adminPanelClassName, "flex items-center gap-4 p-4")}>
-                <div
-                    aria-hidden="true"
-                    className="flex size-16 shrink-0 items-center justify-center rounded-base border-2 border-border bg-chart-2 font-grotesque text-2xl font-bold"
-                >
-                    {draft.name.trim().charAt(0).toUpperCase() || "?"}
-                </div>
+                <PackCover name={draft.name} className="size-16" />
                 <div className="flex min-w-0 flex-col gap-1">
                     <p className="truncate font-grotesque text-lg font-bold">
                         {draft.name.trim() || NAME_PLACEHOLDER}

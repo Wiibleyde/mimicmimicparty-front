@@ -11,10 +11,13 @@ export type SoundFeatures = {
     onsets: number[];
 };
 
+export type RoomSettings = { packIds: string[] };
+
 export type ClientMessage =
     | { type: "ping"; payload: { ts: number } }
     | { type: "rejoin"; payload: { code: string; sessionToken: string } }
     | { type: "start_game"; payload?: { rounds?: number } }
+    | { type: "update_settings"; payload: RoomSettings }
     | { type: "next" }
     | { type: "reveal_player"; payload: { playerId: string } }
     | { type: "favorite"; payload: { roundId: string; playerId: string } }
@@ -114,6 +117,7 @@ export type ServerMessage =
           type: "players_updated";
           payload: { hostId: string; players: RoomPlayer[] };
       }
+    | { type: "settings_updated"; payload: RoomSettings }
     | { type: "player_disconnected"; payload: { playerId: string } }
     | { type: "player_reconnected"; payload: { playerId: string } }
     | { type: "game_started" }
@@ -167,6 +171,8 @@ export type ErrorCode =
     | "GAME_ALREADY_STARTED"
     | "PLAYERS_NOT_READY"
     | "NOT_ENOUGH_SOUNDS"
+    | "PACK_UNAVAILABLE"
+    | "PACK_LOCKED"
     | "ROUND_NOT_FOUND"
     | "INVALID_PHASE"
     | "INVALID_REVEAL_TARGET"
@@ -178,6 +184,7 @@ export type ErrorCode =
 const SERVER_MESSAGE_TYPES = new Set<string>([
     "welcome",
     "players_updated",
+    "settings_updated",
     "player_disconnected",
     "player_reconnected",
     "game_started",
