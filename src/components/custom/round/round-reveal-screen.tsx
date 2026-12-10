@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import LeaveButton from "@/components/custom/leave-button";
 import PageLayout from "@/components/custom/page-layout";
 import ResultCard from "@/components/custom/scoreboard/result-card";
@@ -58,6 +58,7 @@ const RoundRevealScreen = ({
     hostControls,
     favorite,
 }: RoundRevealScreenProps) => {
+    const [advancing, setAdvancing] = useState(false);
     const originalPlayer = useAudioPlayer(soundUrl);
     const takePlayer = useAudioPlayer(takeUrl);
 
@@ -108,7 +109,15 @@ const RoundRevealScreen = ({
                     </Button>
                 ),
                 hostControls && (
-                    <Button key="next-button" size="sm" onClick={hostControls.onNext}>
+                    <Button
+                        key="next-button"
+                        size="sm"
+                        disabled={advancing}
+                        onClick={() => {
+                            setAdvancing(true);
+                            hostControls.onNext();
+                        }}
+                    >
                         Suivant
                     </Button>
                 ),

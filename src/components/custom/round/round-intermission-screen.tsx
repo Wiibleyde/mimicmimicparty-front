@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { ScorePlayer } from "@/components/custom/scoreboard/score";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -34,6 +35,8 @@ const RoundIntermissionScreen = ({
     hostControls = null,
     highlight,
 }: RoundIntermissionScreenProps) => {
+    const [advancing, setAdvancing] = useState(false);
+
     return (
         <RoundLayout
             roomCode={roomCode}
@@ -56,7 +59,17 @@ const RoundIntermissionScreen = ({
                     {highlight && (
                         <p className="text-center text-lg font-bold text-foreground">{highlight}</p>
                     )}
-                    {hostControls && <Button onClick={hostControls.onNext}>Suivant</Button>}
+                    {hostControls && (
+                        <Button
+                            disabled={advancing}
+                            onClick={() => {
+                                setAdvancing(true);
+                                hostControls.onNext();
+                            }}
+                        >
+                            Suivant
+                        </Button>
+                    )}
                 </CardContent>
             </Card>
         </RoundLayout>

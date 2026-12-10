@@ -48,4 +48,16 @@ describe("RoundIntermissionScreen", () => {
         render(<RoundIntermissionScreen {...defaults} secondsLeft={5} hostControls={null} />);
         expect(screen.queryByRole("button", { name: "Suivant" })).not.toBeInTheDocument();
     });
+
+    it("désactive le bouton Suivant après un clic pour éviter de sauter une étape", () => {
+        const onNext = vi.fn();
+        render(
+            <RoundIntermissionScreen {...defaults} secondsLeft={null} hostControls={{ onNext }} />,
+        );
+        const button = screen.getByRole("button", { name: "Suivant" });
+        fireEvent.click(button);
+        fireEvent.click(button);
+        expect(onNext).toHaveBeenCalledTimes(1);
+        expect(button).toBeDisabled();
+    });
 });

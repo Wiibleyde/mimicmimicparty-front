@@ -119,6 +119,25 @@ describe("RoundRevealScreen host controls", () => {
         expect(screen.queryByRole("button", { name: "Suivant" })).not.toBeInTheDocument();
     });
 
+    it("désactive le bouton Suivant après un clic pour éviter de sauter une étape", () => {
+        const onNext = vi.fn();
+        render(
+            <RoundRevealScreen
+                {...defaults}
+                hostControls={{
+                    onNext,
+                    onRevealPlayer: vi.fn(),
+                    previousPlayerId: null,
+                }}
+            />,
+        );
+        const button = screen.getByRole("button", { name: "Suivant" });
+        fireEvent.click(button);
+        fireEvent.click(button);
+        expect(onNext).toHaveBeenCalledTimes(1);
+        expect(button).toBeDisabled();
+    });
+
     it("le bouton Précédent envoie reveal_player pour le joueur précédent", () => {
         const onRevealPlayer = vi.fn();
         render(
