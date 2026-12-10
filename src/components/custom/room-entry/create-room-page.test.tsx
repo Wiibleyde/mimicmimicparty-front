@@ -32,9 +32,9 @@ describe("CreateRoomPage", () => {
         renderPage();
 
         expect(screen.getByRole("heading", { name: "Créer une salle" })).toBeInTheDocument();
-        expect(screen.getByLabelText("Ton pseudo")).toHaveAttribute("maxlength", "16");
+        expect(screen.getByLabelText("Ton pseudo")).toHaveAttribute("maxlength", "20");
         expect(
-            screen.getByText("Visible par les autres joueurs. 16 caractères max."),
+            screen.getByText("Visible par les autres joueurs. 20 caractères max."),
         ).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Créer la salle" })).toBeDisabled();
     });

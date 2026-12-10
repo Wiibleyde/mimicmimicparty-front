@@ -19,6 +19,11 @@ const admission: RoomAdmission = {
     sessionToken: "session-1",
 };
 
+const admissionWithPlayer = (nickname: string): RoomAdmission => ({
+    ...admission,
+    players: [{ id: "p2", nickname, color: "chart-2" }],
+});
+
 describe("useEnterLobby", () => {
     beforeEach(() => {
         sessionStorage.clear();
@@ -42,5 +47,13 @@ describe("useEnterLobby", () => {
             to: "/lobby/$roomCode",
             params: { roomCode: "12345" },
         });
+    });
+
+    it("keeps the pseudo the back admitted, which wins over the typed one", () => {
+        const { result } = renderHook(() => useEnterLobby());
+
+        result.current(admissionWithPlayer("Alice"), { pseudo: "Bob", color: "chart-2" });
+
+        expect(getLobbySession("12345")?.pseudo).toBe("Alice");
     });
 });

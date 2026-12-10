@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { useRegisterForm } from "@/hooks/auth/use-register-form";
-import { PSEUDO_MAX_LENGTH } from "@/lib/auth/auth-validation";
+import { PSEUDO_MAX_LENGTH } from "@/lib/room-entry/limits";
 import AuthAlternative from "./auth-alternative";
 import AuthField from "./auth-field";
 import AuthFormBanner from "./auth-form-banner";

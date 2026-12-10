@@ -1,5 +1,6 @@
+import { PSEUDO_MAX_LENGTH } from "@/lib/room-entry/limits";
+
 const PSEUDO_MIN_LENGTH = 3;
-export const PSEUDO_MAX_LENGTH = 20;
 const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 128;
 const EMAIL_MAX_LENGTH = 254;

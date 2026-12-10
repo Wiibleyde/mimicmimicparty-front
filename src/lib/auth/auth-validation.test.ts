@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-    PASSWORD_MAX_LENGTH,
-    PSEUDO_MAX_LENGTH,
-    validateLogin,
-    validateRegistration,
-} from "./auth-validation";
+import { PSEUDO_MAX_LENGTH } from "@/lib/room-entry/limits";
+import { PASSWORD_MAX_LENGTH, validateLogin, validateRegistration } from "./auth-validation";
 
 describe("validateRegistration", () => {
     it("accepts a valid registration", () => {
