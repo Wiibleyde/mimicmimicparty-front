@@ -7,27 +7,9 @@ const TAKE_URL = `/rooms/${ROOM_CODE}/rounds/r2/takes/p2.mp3`;
 const AUDIO_FILE = readFileSync(new URL("../public/audio/original.mp3", import.meta.url));
 
 const PLAYERS = [
-    {
-        id: "p1",
-        nickname: "Alice",
-        color: "chart-1",
-        lobbyReady: false,
-        connected: true,
-    },
-    {
-        id: "p2",
-        nickname: "Bob",
-        color: "chart-2",
-        lobbyReady: true,
-        connected: true,
-    },
-    {
-        id: "p3",
-        nickname: "Chloé",
-        color: "chart-4",
-        lobbyReady: true,
-        connected: true,
-    },
+    { id: "p1", nickname: "Alice", color: "chart-1", lobbyReady: false, connected: true },
+    { id: "p2", nickname: "Bob", color: "chart-2", lobbyReady: true, connected: true },
+    { id: "p3", nickname: "Chloé", color: "chart-4", lobbyReady: true, connected: true },
 ];
 
 const round = (id: string, index: number, overrides: Record<string, unknown> = {}) => ({
@@ -68,10 +50,7 @@ async function openRevealAsHost(page: Page) {
     await page.routeWebSocket(/\/ws\?(token=|rejoin)/, (ws) => {
         socket = ws;
         send(ws, { type: "welcome", payload: { clientId: "p1" } });
-        send(ws, {
-            type: "players_updated",
-            payload: { hostId: "p1", players: PLAYERS },
-        });
+        send(ws, { type: "players_updated", payload: { hostId: "p1", players: PLAYERS } });
         phase(ws, "results", round("r1", 0, { scores: { p1: 100, p2: 50 } }));
         send(ws, {
             type: "leaderboard",
@@ -159,10 +138,7 @@ test("the round results do not count the round twice", async ({ page }) => {
     phase(
         ws,
         "results",
-        round("r2", 1, {
-            revealOrder: ["p2", "p1"],
-            scores: { p1: 40, p2: 82, p3: 0 },
-        }),
+        round("r2", 1, { revealOrder: ["p2", "p1"], scores: { p1: 40, p2: 82, p3: 0 } }),
     );
     send(ws, {
         type: "leaderboard",
