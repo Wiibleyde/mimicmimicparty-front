@@ -29,10 +29,16 @@ const soundsPage = (items: AdminSound[], page = 1, total = items.length) => ({
     categories: ["animaux"],
 });
 
-const mockApi = (patches: unknown[] = [], requests: string[] = []) =>
+const mockApi = (
+    patches: unknown[] = [],
+    requests: string[] = [],
+    override: (url: string, method?: string) => Promise<Response> | undefined = () => undefined,
+) =>
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
         const url = String(input);
         requests.push(`${init?.method ?? "GET"} ${url}`);
+        const overridden = override(url, init?.method);
+        if (overridden) return overridden;
         if (init?.method === "PATCH") {
             patches.push(JSON.parse(String(init.body)));
             return Response.json(SOUNDS[0]);
@@ -44,7 +50,7 @@ const mockApi = (patches: unknown[] = [], requests: string[] = []) =>
         if (url.includes("/admin/packs")) return Response.json(PACKS);
         if (url.includes("active=false")) return Response.json(soundsPage([SOUNDS[1]]));
         if (url.includes("page=2")) return Response.json(soundsPage([SOUNDS[1]], 2, 21));
-        return Response.json(soundsPage(SOUNDS, 1, url.includes("page=1") ? 21 : 2));
+        return Response.json(soundsPage(SOUNDS, 1, 21));
     });
 
 const renderPage = () =>
@@ -127,5 +133,34 @@ describe("AdminSoundsPage", () => {
         expect(screen.getByRole("heading", { name: "Ajouter un son" })).toBeTruthy();
         const submit = screen.getByRole("button", { name: "Ajouter le son" });
         expect((submit as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    it("revient à la dernière page quand la page demandée est vide", async () => {
+        const requests: string[] = [];
+        mockApi([], requests, (url) =>
+            url.includes("page=2")
+                ? Promise.resolve(Response.json({ ...soundsPage([], 2, 20), page: 2 }))
+                : undefined,
+        );
+        renderPage();
+        await screen.findByText("Chèvre");
+        await userEvent.click(screen.getByRole("button", { name: "Suivant" }));
+        expect(await screen.findByText("Page 1 / 2")).toBeTruthy();
+        expect(requests.filter((request) => request.includes("page=1")).length).toBeGreaterThan(1);
+    });
+
+    it("ne montre pas la régénération d'un son sur un autre son", async () => {
+        mockApi([], [], (url, method) =>
+            method === "POST" && url.includes("/sounds/1/")
+                ? new Promise<Response>(() => undefined)
+                : undefined,
+        );
+        renderPage();
+        await userEvent.click(await screen.findByRole("button", { name: "Chèvre" }));
+        await userEvent.click(screen.getByRole("button", { name: "Régénérer les features" }));
+        expect(await screen.findByRole("button", { name: "Analyse en cours..." })).toBeTruthy();
+        await userEvent.click(screen.getByRole("button", { name: "Klaxon" }));
+        const regenerate = await screen.findByRole("button", { name: "Régénérer les features" });
+        expect((regenerate as HTMLButtonElement).disabled).toBe(false);
     });
 });

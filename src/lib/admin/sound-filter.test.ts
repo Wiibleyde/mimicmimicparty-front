@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NO_FILTERS, pageCount, soundQuery } from "./sound-filter";
+import { NO_FILTERS, soundQuery } from "./sound-filter";
 
 describe("soundQuery", () => {
     it("n'envoie aucun filtre par défaut", () => {
@@ -19,12 +19,5 @@ describe("soundQuery", () => {
             packId: "p1",
         });
         expect(soundQuery({ ...NO_FILTERS, state: "active" }, 1).active).toBe(true);
-    });
-});
-
-describe("pageCount", () => {
-    it("arrondit au supérieur et vaut au moins 1", () => {
-        expect(pageCount({ total: 41, pageSize: 20 })).toBe(3);
-        expect(pageCount({ total: 0, pageSize: 20 })).toBe(1);
     });
 });

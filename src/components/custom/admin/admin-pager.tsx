@@ -1,20 +1,19 @@
 import { Button } from "@/components/ui/button";
-import { pageCount } from "@/lib/admin/sound-filter";
+import { pageCount } from "@/lib/admin/pagination";
 
 type AdminPagerProps = {
     page: number;
     pageSize: number;
     total: number;
+    totalLabel: string;
     onChange: (page: number) => void;
 };
 
-const AdminPager = ({ page, pageSize, total, onChange }: AdminPagerProps) => {
+const AdminPager = ({ page, pageSize, total, totalLabel, onChange }: AdminPagerProps) => {
     const last = pageCount({ total, pageSize });
     return (
         <nav aria-label="Pagination" className="flex items-center justify-between gap-3">
-            <p className="text-sm text-muted-foreground">
-                {total} {total > 1 ? "sons" : "son"}
-            </p>
+            <p className="text-sm text-muted-foreground">{totalLabel}</p>
             <div className="flex items-center gap-2">
                 <Button
                     size="xs"

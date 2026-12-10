@@ -44,6 +44,7 @@ export function useAdminSounds(query: SoundQuery) {
     return {
         page: soundsQuery.data,
         pending: soundsQuery.isPending,
+        refreshing: soundsQuery.isPlaceholderData,
         error: soundsQuery.error,
         upload,
         update,
