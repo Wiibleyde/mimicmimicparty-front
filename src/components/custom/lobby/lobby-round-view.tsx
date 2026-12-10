@@ -50,15 +50,11 @@ const LobbyRoundView = ({
     const roundNumber = (game.round?.index ?? 0) + 1;
     const roundTotal = game.round?.total ?? 1;
     const { revealRound } = view;
-    const revealedIndex =
-        revealRound?.revealOrder.indexOf(revealRound.revealedPlayerId ?? "") ?? -1;
-    const previousPlayerId =
-        revealedIndex > 0 ? (revealRound?.revealOrder[revealedIndex - 1] ?? null) : null;
     const hostControls = isHost
         ? {
               onNext: round.onNext,
               onRevealPlayer: round.onRevealPlayer,
-              previousPlayerId,
+              previousPlayerId: view.previousRevealedId,
           }
         : null;
     const nameOf = (id: string) => nicknameOf(roomState, id);

@@ -17,6 +17,7 @@ export type RoundView = {
     listeningRound: PhaseRound | null;
     revealRound: PhaseRound | null;
     nextRevealedId: string | undefined;
+    previousRevealedId: string | null;
     skippedFromRound: boolean;
     isIntermissionPhase: boolean;
     imitatingDeadline: number | null;
@@ -29,16 +30,19 @@ export function deriveRoundView(game: PhaseChange | null, selfId: string): Round
         (game.round?.skippedIds.includes(selfId) ?? false);
     const listeningRound = game?.phase === "listening" && !skippedFromRound ? game.round : null;
     const revealRound = game?.phase === "reveal" ? (game.round ?? null) : null;
-    const nextRevealedId =
-        revealRound?.revealOrder[
-            revealRound.revealOrder.indexOf(revealRound.revealedPlayerId ?? "") + 1
-        ];
+    const revealedIndex = revealRound?.revealOrder.indexOf(revealRound.revealedPlayerId ?? "");
+    const nextRevealedId = revealRound?.revealOrder[(revealedIndex ?? -1) + 1];
+    const previousRevealedId =
+        revealedIndex !== undefined && revealedIndex > 0
+            ? (revealRound?.revealOrder[revealedIndex - 1] ?? null)
+            : null;
     return {
         preloadRound: game?.phase === "wheel" ? game.round : loadingRound,
         loadingRound,
         listeningRound,
         revealRound,
         nextRevealedId,
+        previousRevealedId,
         skippedFromRound,
         isIntermissionPhase: game !== null && !NON_INTERMISSION_PHASES.includes(game.phase),
         imitatingDeadline: game?.phase === "imitating" ? (game.deadline ?? null) : null,
