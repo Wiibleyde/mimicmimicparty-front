@@ -50,10 +50,9 @@ test("a page reload reconnects with rejoin instead of the consumed token", async
 
     expect(connections).toHaveLength(2);
     expect(connections[1]?.url).toContain("?rejoin");
-    expect(connections[1]?.messages[0]).toEqual({
-        type: "rejoin",
-        payload: { code: ROOM_CODE, sessionToken: "session-1" },
-    });
+    await expect
+        .poll(() => connections[1]?.messages[0])
+        .toEqual({ type: "rejoin", payload: { code: ROOM_CODE, sessionToken: "session-1" } });
 });
 
 test("an expired session clears the local session and sends the player home with a message", async ({
