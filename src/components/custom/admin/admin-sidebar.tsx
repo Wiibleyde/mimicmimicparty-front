@@ -25,13 +25,22 @@ const AdminSidebar = ({ account }: { account: Account }) => {
                     </Link>
                 ))}
             </nav>
-            <div className="flex items-center gap-3">
-                <AccountAvatar account={account} />
-                <div className="flex min-w-0 flex-1 flex-col text-sm">
-                    <span className="truncate font-bold">{account.pseudo}</span>
-                    <span className="text-muted-foreground">{roleLabel(account.role)}</span>
+            <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-3">
+                    <AccountAvatar account={account} />
+                    <div className="flex min-w-0 flex-1 flex-col text-sm">
+                        <span className="truncate font-bold">{account.pseudo}</span>
+                        <span className="truncate text-muted-foreground">
+                            {roleLabel(account.role)}
+                        </span>
+                    </div>
                 </div>
-                <Button variant="neutral" size="sm" onClick={() => void logout()}>
+                <Button
+                    variant="neutral"
+                    size="sm"
+                    className="w-full"
+                    onClick={() => void logout()}
+                >
                     Quitter
                 </Button>
             </div>
