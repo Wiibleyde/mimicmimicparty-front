@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { RoomError } from "@/lib/api/rooms";
-import { mapJoinError } from "./join-errors";
+import { LOCKED_PSEUDO_TAKEN_BANNER, mapJoinError } from "./join-errors";
 
 describe("mapJoinError", () => {
     it("flags the code and says the link is invalid for an unknown invitation", () => {
@@ -30,6 +30,32 @@ describe("mapJoinError", () => {
         expect(mapJoinError(new RoomError("NICKNAME_TAKEN", "Pseudo pris"), false)).toEqual({
             kind: "pseudo",
             message: "Pseudo pris",
+        });
+    });
+
+    it("shows a banner instead of a field error when the locked account pseudo is taken", () => {
+        expect(mapJoinError(new RoomError("NICKNAME_TAKEN", "Pseudo pris"), false, true)).toEqual({
+            kind: "banner",
+            banner: LOCKED_PSEUDO_TAKEN_BANNER,
+            codeInvalid: false,
+        });
+    });
+
+    it("reports a pseudo reserved by an account on the pseudo field", () => {
+        expect(mapJoinError(new RoomError("NICKNAME_RESERVED", "Pseudo réservé"), false)).toEqual({
+            kind: "pseudo",
+            message: "Pseudo réservé",
+        });
+    });
+
+    it("tells an account already in the room with a dedicated banner", () => {
+        expect(mapJoinError(new RoomError("ALREADY_IN_ROOM", "Déjà là"), true)).toEqual({
+            kind: "banner",
+            banner: {
+                title: "Déjà dans la salle",
+                description: "Ton compte est déjà dans cette salle.",
+            },
+            codeInvalid: false,
         });
     });
 

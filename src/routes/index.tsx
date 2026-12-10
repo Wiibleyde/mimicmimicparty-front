@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
+import AccountHeaderButton from "@/components/custom/auth/account-header-button";
 import HowToPlayDialogContent from "@/components/custom/home/how-to-play-dialog";
 import SoundToImitateCard from "@/components/custom/home/sound-to-imitate-card";
 import PageLayout from "@/components/custom/page-layout";
@@ -30,6 +31,7 @@ function HomePage() {
                     </DialogTrigger>
                     <HowToPlayDialogContent />
                 </Dialog>,
+                <AccountHeaderButton key="account" />,
             ]}
         >
             <SoundToImitateCard

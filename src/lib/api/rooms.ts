@@ -36,7 +36,7 @@ export class RoomError extends Error {
 async function requestRoomApi<T>(path: string, init?: RequestInit): Promise<T> {
     let response: Response;
     try {
-        response = await fetch(apiUrl(path), init);
+        response = await fetch(apiUrl(path), { credentials: "include", ...init });
     } catch {
         throw new RoomError("NETWORK_ERROR", "Impossible de joindre le serveur.");
     }
