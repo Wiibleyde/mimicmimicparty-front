@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { useAdminPackLibrary } from "@/hooks/admin/use-admin-pack-library";
+import { PACK_NAME_MAX_LENGTH, packNameValid } from "@/lib/admin/pack-form";
 import type { AdminPack } from "@/lib/api/admin-packs";
 
 type AdminPackCreateFormProps = {
@@ -38,10 +39,11 @@ const AdminPackCreateForm = ({ create, onCreated }: AdminPackCreateFormProps) =>
                     id={nameId}
                     value={name}
                     placeholder="Nom du pack"
+                    maxLength={PACK_NAME_MAX_LENGTH}
                     onChange={(event) => setName(event.target.value)}
                 />
             </div>
-            <Button type="submit" disabled={name.trim() === "" || create.isPending}>
+            <Button type="submit" disabled={!packNameValid(name) || create.isPending}>
                 Créer
             </Button>
             {create.error && (

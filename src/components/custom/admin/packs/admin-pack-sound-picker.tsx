@@ -3,6 +3,7 @@ import { adminLabelClassName } from "@/components/custom/admin/admin-styles";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PACK_SOUNDS_MAX } from "@/lib/admin/pack-form";
 import { searchSounds } from "@/lib/admin/pack-sounds";
 import type { AdminSound } from "@/lib/api/admin-sounds";
 
@@ -10,14 +11,21 @@ const MAX_RESULTS = 8;
 
 type AdminPackSoundPickerProps = {
     catalogue: readonly AdminSound[];
+    catalogueReady: boolean;
     excludedIds: readonly string[];
     onAdd: (soundId: string) => void;
 };
 
-const AdminPackSoundPicker = ({ catalogue, excludedIds, onAdd }: AdminPackSoundPickerProps) => {
+const AdminPackSoundPicker = ({
+    catalogue,
+    catalogueReady,
+    excludedIds,
+    onAdd,
+}: AdminPackSoundPickerProps) => {
     const searchId = useId();
     const [query, setQuery] = useState("");
     const results = searchSounds(catalogue, query, excludedIds);
+    const full = excludedIds.length >= PACK_SOUNDS_MAX;
 
     return (
         <section aria-label="Ajouter des sons" className="flex flex-col gap-2">
@@ -41,6 +49,7 @@ const AdminPackSoundPicker = ({ catalogue, excludedIds, onAdd }: AdminPackSoundP
                         <Button
                             size="xs"
                             aria-label={`Ajouter ${sound.name}`}
+                            disabled={full}
                             onClick={() => onAdd(sound.id)}
                         >
                             Ajouter
@@ -48,8 +57,14 @@ const AdminPackSoundPicker = ({ catalogue, excludedIds, onAdd }: AdminPackSoundP
                     </li>
                 ))}
             </ul>
-            {results.length === 0 && (
+            {!catalogueReady && <p className="text-sm text-muted-foreground">Chargement...</p>}
+            {catalogueReady && results.length === 0 && (
                 <p className="text-sm text-muted-foreground">Aucun son trouvé.</p>
+            )}
+            {full && (
+                <p className="text-sm text-muted-foreground">
+                    Limite de {PACK_SOUNDS_MAX} sons atteinte.
+                </p>
             )}
             {results.length > MAX_RESULTS && (
                 <p className="text-sm text-muted-foreground">

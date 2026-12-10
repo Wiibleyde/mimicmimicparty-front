@@ -40,6 +40,7 @@ const AdminPacksPage = () => {
                                 key={selected.id}
                                 pack={selected}
                                 catalogue={library.catalogue}
+                                catalogueReady={!library.cataloguePending}
                                 save={library.save}
                             />
                         </div>

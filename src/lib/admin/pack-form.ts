@@ -1,4 +1,5 @@
 import type { AdminPack, PackAccess, PackPatch } from "@/lib/api/admin-packs";
+import type { AdminSound } from "@/lib/api/admin-sounds";
 
 export type PackDraft = {
     name: string;
@@ -13,6 +14,19 @@ export const PACK_ACCESS_LABELS: Record<PackAccess, string> = {
 };
 
 export const PACK_ACCESS_OPTIONS: readonly PackAccess[] = ["FREE", "SHOP"];
+
+export const PACK_NAME_MAX_LENGTH = 60;
+
+export const PACK_SOUNDS_MAX = 200;
+
+export const packNameValid = (name: string) => name.trim().length > 0;
+
+export const activeSoundCount = (draft: PackDraft, catalogue: readonly AdminSound[]) =>
+    draft.soundIds.filter((id) => catalogue.some((sound) => sound.id === id && sound.active))
+        .length;
+
+export const visibleInShop = (draft: PackDraft, catalogue: readonly AdminSound[]) =>
+    draft.published && activeSoundCount(draft, catalogue) > 0;
 
 export const packDraft = ({ name, accessType, published, soundIds }: AdminPack): PackDraft => ({
     name,

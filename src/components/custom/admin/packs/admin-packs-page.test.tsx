@@ -31,12 +31,24 @@ const SOUNDS = [sound("1", "Chèvre"), sound("2", "Klaxon"), sound("3", "Sirène
 
 type Call = { method: string; url: string; body: unknown };
 
-const mockApi = (calls: Call[]) =>
+const failure = (code: string, status: number) =>
+    Response.json({ error: { code, message: code } }, { status });
+
+const mockApi = (
+    calls: Call[],
+    override: (method: string, url: string) => Response | Promise<Response> | undefined = () =>
+        undefined,
+    pack: AdminPack = PACK,
+) =>
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
         const url = String(input);
         const method = init?.method ?? "GET";
         calls.push({ method, url, body: init?.body ? JSON.parse(String(init.body)) : null });
-        if (method === "PUT" || method === "PATCH") return Response.json(PACK);
+        const overridden = override(method, url);
+        if (overridden) return overridden;
+        if (method === "PUT" || method === "PATCH" || method === "POST") {
+            return Response.json(pack, { status: method === "POST" ? 201 : 200 });
+        }
         if (url.includes("/admin/sounds")) {
             return Response.json({
                 items: SOUNDS,
@@ -46,7 +58,7 @@ const mockApi = (calls: Call[]) =>
                 categories: [],
             });
         }
-        return Response.json({ packs: [PACK] });
+        return Response.json({ packs: [pack] });
     });
 
 const renderPage = () =>
@@ -114,5 +126,96 @@ describe("AdminPacksPage", () => {
                 accessType: "FREE",
             }),
         );
+    });
+
+    it("dépublie avant de vider un pack publié", async () => {
+        const calls: Call[] = [];
+        mockApi(calls, () => undefined, { ...PACK, published: true });
+        renderPage();
+        await openEditor();
+        await userEvent.click(await screen.findByRole("button", { name: "Retirer Chèvre" }));
+        await userEvent.click(screen.getByRole("button", { name: "Retirer Klaxon" }));
+        await userEvent.click(screen.getByRole("button", { name: /dépublier/ }));
+        await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+        await waitFor(() => expect(calls.some((call) => call.method === "PUT")).toBe(true));
+        const writes = calls.filter((call) => call.method === "PATCH" || call.method === "PUT");
+        expect(writes.map((call) => call.method)).toEqual(["PATCH", "PUT"]);
+    });
+
+    it("envoie les sons avant de publier", async () => {
+        const calls: Call[] = [];
+        mockApi(calls);
+        renderPage();
+        await openEditor();
+        await userEvent.click(await screen.findByRole("button", { name: "Ajouter Sirène" }));
+        await userEvent.click(screen.getByRole("button", { name: /publier/ }));
+        await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+        await waitFor(() => expect(calls.some((call) => call.method === "PATCH")).toBe(true));
+        const writes = calls.filter((call) => call.method === "PATCH" || call.method === "PUT");
+        expect(writes.map((call) => call.method)).toEqual(["PUT", "PATCH"]);
+    });
+
+    it("affiche l'erreur du back quand un pack publié serait vide", async () => {
+        mockApi([], (method) => (method === "PUT" ? failure("PACK_EMPTY", 422) : undefined));
+        renderPage();
+        await openEditor();
+        await userEvent.click(await screen.findByRole("button", { name: "Retirer Chèvre" }));
+        await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+        expect((await screen.findByRole("alert")).textContent).toBe("PACK_EMPTY");
+    });
+
+    it("affiche l'erreur d'un nom déjà pris après un enregistrement partiel", async () => {
+        const calls: Call[] = [];
+        mockApi(calls, (method) =>
+            method === "PATCH" ? failure("PACK_NAME_TAKEN", 409) : undefined,
+        );
+        renderPage();
+        await openEditor();
+        await userEvent.click(await screen.findByRole("button", { name: "Ajouter Sirène" }));
+        await userEvent.clear(screen.getByLabelText("Nom"));
+        await userEvent.type(screen.getByLabelText("Nom"), "Cuisine");
+        await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+        expect((await screen.findByRole("alert")).textContent).toBe("PACK_NAME_TAKEN");
+        expect(calls.some((call) => call.method === "PUT")).toBe(true);
+        expect(screen.getByRole("button", { name: "Enregistrer" })).toHaveProperty(
+            "disabled",
+            false,
+        );
+    });
+
+    it("affiche l'erreur du nom déjà pris à la création", async () => {
+        mockApi([], (method) => (method === "POST" ? failure("PACK_NAME_TAKEN", 409) : undefined));
+        renderPage();
+        await userEvent.type(await screen.findByLabelText("Nouveau pack"), "Bureau");
+        await userEvent.click(screen.getByRole("button", { name: "Créer" }));
+        expect((await screen.findByRole("alert")).textContent).toBe("PACK_NAME_TAKEN");
+    });
+
+    it("refuse un nom d'espaces et limite sa longueur", async () => {
+        mockApi([]);
+        renderPage();
+        const input = await screen.findByLabelText("Nouveau pack");
+        expect(input.getAttribute("maxlength")).toBe("60");
+        await userEvent.type(input, "   ");
+        expect(screen.getByRole("button", { name: "Créer" })).toHaveProperty("disabled", true);
+    });
+
+    it("n'annonce pas de son inconnu pendant le chargement du catalogue", async () => {
+        mockApi([], (_method, url) =>
+            url.includes("/admin/sounds") ? new Promise<Response>(() => undefined) : undefined,
+        );
+        renderPage();
+        await openEditor();
+        expect(screen.queryByText("Son inconnu")).toBeNull();
+        expect(screen.queryByText("Aucun son trouvé.")).toBeNull();
+        expect(screen.queryByText("Non visible en boutique")).toBeNull();
+    });
+
+    it("signale un pack non publié comme non visible en boutique", async () => {
+        mockApi([]);
+        renderPage();
+        await openEditor();
+        expect(await screen.findByText("Non visible en boutique")).toBeTruthy();
+        expect(screen.getByText("2 sons actifs")).toBeTruthy();
     });
 });

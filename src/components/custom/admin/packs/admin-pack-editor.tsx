@@ -7,8 +7,10 @@ import type { useAdminPackLibrary } from "@/hooks/admin/use-admin-pack-library";
 import {
     PACK_ACCESS_LABELS,
     PACK_ACCESS_OPTIONS,
+    PACK_NAME_MAX_LENGTH,
     packDirty,
     packDraft,
+    packNameValid,
 } from "@/lib/admin/pack-form";
 import { addSound, moveSound, removeSound } from "@/lib/admin/pack-sounds";
 import type { AdminPack } from "@/lib/api/admin-packs";
@@ -21,10 +23,11 @@ import AdminPackSoundPicker from "./admin-pack-sound-picker";
 type AdminPackEditorProps = {
     pack: AdminPack;
     catalogue: readonly AdminSound[];
+    catalogueReady: boolean;
     save: ReturnType<typeof useAdminPackLibrary>["save"];
 };
 
-const AdminPackEditor = ({ pack, catalogue, save }: AdminPackEditorProps) => {
+const AdminPackEditor = ({ pack, catalogue, catalogueReady, save }: AdminPackEditorProps) => {
     const nameId = useId();
     const [draft, setDraft] = useState(() => packDraft(pack));
     const dirty = packDirty(pack, draft);
@@ -41,7 +44,11 @@ const AdminPackEditor = ({ pack, catalogue, save }: AdminPackEditorProps) => {
             aria-label={`Modifier le pack ${pack.name}`}
             className={cn(adminPanelClassName, "flex flex-col gap-4 p-5")}
         >
-            <AdminPackShopPreview draft={draft} />
+            <AdminPackShopPreview
+                draft={draft}
+                catalogue={catalogue}
+                catalogueReady={catalogueReady}
+            />
             <div className="flex flex-col gap-2">
                 <Label htmlFor={nameId} className={adminLabelClassName}>
                     Nom
@@ -50,6 +57,7 @@ const AdminPackEditor = ({ pack, catalogue, save }: AdminPackEditorProps) => {
                     id={nameId}
                     value={draft.name}
                     required
+                    maxLength={PACK_NAME_MAX_LENGTH}
                     onChange={(event) => setDraft({ ...draft, name: event.target.value })}
                 />
             </div>
@@ -81,6 +89,7 @@ const AdminPackEditor = ({ pack, catalogue, save }: AdminPackEditorProps) => {
             <AdminPackSoundList
                 soundIds={draft.soundIds}
                 catalogue={catalogue}
+                catalogueReady={catalogueReady}
                 onMove={(index, offset) =>
                     setDraft({ ...draft, soundIds: moveSound(draft.soundIds, index, offset) })
                 }
@@ -90,6 +99,7 @@ const AdminPackEditor = ({ pack, catalogue, save }: AdminPackEditorProps) => {
             />
             <AdminPackSoundPicker
                 catalogue={catalogue}
+                catalogueReady={catalogueReady}
                 excludedIds={draft.soundIds}
                 onAdd={(soundId) =>
                     setDraft({ ...draft, soundIds: addSound(draft.soundIds, soundId) })
@@ -100,7 +110,7 @@ const AdminPackEditor = ({ pack, catalogue, save }: AdminPackEditorProps) => {
                     {saveError.message}
                 </p>
             )}
-            <Button type="submit" disabled={!dirty || save.isPending}>
+            <Button type="submit" disabled={!dirty || !packNameValid(draft.name) || save.isPending}>
                 {save.isPending ? "Enregistrement..." : "Enregistrer"}
             </Button>
         </form>

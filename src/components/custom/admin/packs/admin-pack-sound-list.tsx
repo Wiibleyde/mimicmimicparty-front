@@ -5,11 +5,18 @@ import type { AdminSound } from "@/lib/api/admin-sounds";
 type AdminPackSoundListProps = {
     soundIds: readonly string[];
     catalogue: readonly AdminSound[];
+    catalogueReady: boolean;
     onMove: (index: number, offset: -1 | 1) => void;
     onRemove: (soundId: string) => void;
 };
 
-const AdminPackSoundList = ({ soundIds, catalogue, onMove, onRemove }: AdminPackSoundListProps) => (
+const AdminPackSoundList = ({
+    soundIds,
+    catalogue,
+    catalogueReady,
+    onMove,
+    onRemove,
+}: AdminPackSoundListProps) => (
     <section aria-label="Sons du pack" className="flex flex-col gap-2">
         <p className={adminLabelClassName}>Sons du pack ({soundIds.length})</p>
         {soundIds.length === 0 ? (
@@ -18,7 +25,7 @@ const AdminPackSoundList = ({ soundIds, catalogue, onMove, onRemove }: AdminPack
             <ol className="flex flex-col gap-1">
                 {soundIds.map((soundId, index) => {
                     const sound = catalogue.find((candidate) => candidate.id === soundId);
-                    const name = sound?.name ?? "Son inconnu";
+                    const name = sound?.name ?? (catalogueReady ? "Son inconnu" : "Chargement...");
                     return (
                         <li
                             key={soundId}

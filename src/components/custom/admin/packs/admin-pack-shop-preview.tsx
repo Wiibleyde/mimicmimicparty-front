@@ -1,12 +1,24 @@
 import { adminLabelClassName, adminPanelClassName } from "@/components/custom/admin/admin-styles";
 import { Badge } from "@/components/ui/badge";
-import { PACK_ACCESS_LABELS, type PackDraft } from "@/lib/admin/pack-form";
+import {
+    activeSoundCount,
+    PACK_ACCESS_LABELS,
+    type PackDraft,
+    visibleInShop,
+} from "@/lib/admin/pack-form";
+import type { AdminSound } from "@/lib/api/admin-sounds";
 import { cn } from "@/lib/utils";
 
 const NAME_PLACEHOLDER = "Nom du pack";
 
-const AdminPackShopPreview = ({ draft }: { draft: PackDraft }) => {
-    const count = draft.soundIds.length;
+type AdminPackShopPreviewProps = {
+    draft: PackDraft;
+    catalogue: readonly AdminSound[];
+    catalogueReady: boolean;
+};
+
+const AdminPackShopPreview = ({ draft, catalogue, catalogueReady }: AdminPackShopPreviewProps) => {
+    const count = activeSoundCount(draft, catalogue);
     return (
         <section aria-label="Aperçu boutique" className="flex flex-col gap-2">
             <p className={adminLabelClassName}>Aperçu boutique</p>
@@ -22,11 +34,16 @@ const AdminPackShopPreview = ({ draft }: { draft: PackDraft }) => {
                         {draft.name.trim() || NAME_PLACEHOLDER}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                        {count} {count > 1 ? "sons" : "son"}
+                        {catalogueReady
+                            ? `${count} ${count > 1 ? "sons actifs" : "son actif"}`
+                            : "Chargement des sons..."}
                     </p>
                     <Badge className={draft.accessType === "SHOP" ? "bg-chart-4" : "bg-main"}>
                         {PACK_ACCESS_LABELS[draft.accessType]}
                     </Badge>
+                    {catalogueReady && !visibleInShop(draft, catalogue) && (
+                        <p className="text-sm font-bold">Non visible en boutique</p>
+                    )}
                 </div>
             </div>
         </section>

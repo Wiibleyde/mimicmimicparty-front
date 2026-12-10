@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ADMIN_PACKS_KEY, ADMIN_SOUNDS_KEY } from "@/hooks/admin/use-admin-sounds";
 import { type PackDraft, packPatch, soundsChanged } from "@/lib/admin/pack-form";
 import {
     type AdminPack,
@@ -9,29 +10,30 @@ import {
 } from "@/lib/api/admin-packs";
 import { listAllAdminSounds } from "@/lib/api/admin-sounds";
 
-const PACKS_KEY = "admin-pack-details";
 const CATALOGUE_KEY = "admin-sound-catalogue";
 
 type PackSave = { pack: AdminPack; draft: PackDraft };
 
 async function savePack({ pack, draft }: PackSave) {
-    let saved = pack;
-    if (soundsChanged(pack, draft)) saved = await setAdminPackSounds(pack.id, draft.soundIds);
     const patch = packPatch(pack, draft);
-    if (Object.keys(patch).length > 0) saved = await updateAdminPack(pack.id, patch);
+    const hasPatch = Object.keys(patch).length > 0;
+    const unpublishFirst = patch.published === false;
+    let saved = pack;
+    if (hasPatch && unpublishFirst) saved = await updateAdminPack(pack.id, patch);
+    if (soundsChanged(pack, draft)) saved = await setAdminPackSounds(pack.id, draft.soundIds);
+    if (hasPatch && !unpublishFirst) saved = await updateAdminPack(pack.id, patch);
     return saved;
 }
 
 export function useAdminPackLibrary() {
     const queryClient = useQueryClient();
     const refresh = () => {
-        void queryClient.invalidateQueries({ queryKey: ["admin-packs"] });
-        void queryClient.invalidateQueries({ queryKey: ["admin-sounds"] });
-        return queryClient.invalidateQueries({ queryKey: [PACKS_KEY] });
+        void queryClient.invalidateQueries({ queryKey: [ADMIN_SOUNDS_KEY] });
+        return queryClient.invalidateQueries({ queryKey: [ADMIN_PACKS_KEY] });
     };
 
     const packsQuery = useQuery({
-        queryKey: [PACKS_KEY],
+        queryKey: [ADMIN_PACKS_KEY],
         queryFn: listAdminPackDetails,
         retry: false,
     });
@@ -48,6 +50,7 @@ export function useAdminPackLibrary() {
         packsPending: packsQuery.isPending,
         packsError: packsQuery.error,
         catalogue: catalogueQuery.data ?? [],
+        cataloguePending: catalogueQuery.isPending,
         catalogueError: catalogueQuery.error,
         create,
         save,
