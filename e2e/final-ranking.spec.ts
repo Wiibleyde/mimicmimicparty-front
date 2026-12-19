@@ -49,6 +49,10 @@ function finishGame(ws: WebSocketRoute) {
         type: "favorites",
         payload: { roundId: "r3", votes: { p1: 1 }, totals: { p1: 2, p2: 1 } },
     });
+    send(ws, {
+        type: "titles",
+        payload: { titles: [{ id: "latest", playerIds: ["p1"] }] },
+    });
 }
 
 function backToLobby(ws: WebSocketRoute) {
@@ -120,6 +124,7 @@ test("the host sees the final ranking and plays again", async ({ page }) => {
     const podium = page.getByRole("list", { name: "Podium" });
     await expect(podium.getByText("Alice (toi)")).toBeVisible();
     await expect(podium.getByText("300 pts")).toBeVisible();
+    await expect(podium.getByText("Le plus en retard")).toBeVisible();
     await expect(page.getByText("Coup de cœur du public : Alice (2 votes)")).toBeVisible();
 
     await page.getByRole("button", { name: "Rejouer" }).click();

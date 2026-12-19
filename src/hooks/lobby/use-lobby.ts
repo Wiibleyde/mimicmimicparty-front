@@ -87,6 +87,9 @@ export function useLobby(roomCode: string) {
             case "leaderboard":
                 game.applyLeaderboard(message.payload.entries);
                 break;
+            case "titles":
+                game.setTitles(message.payload.titles);
+                break;
             case "favorites":
                 favorite.applyResults(message.payload);
                 break;

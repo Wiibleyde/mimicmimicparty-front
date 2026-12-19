@@ -125,8 +125,10 @@ export type LeaderboardEntry = {
     rank: number;
 };
 
-type GameTitle = {
-    id: "funniest";
+export type GameTitleId = "funniest" | "most_accurate" | "steadiest" | "latest" | "earliest";
+
+export type GameTitle = {
+    id: GameTitleId;
     playerIds: string[];
 };
 

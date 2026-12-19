@@ -11,7 +11,7 @@ import { nicknameOf, type RoomState } from "@/lib/lobby/room-state";
 import type { Standings } from "@/lib/lobby/score-board";
 import type { TakeAudio } from "@/lib/take/take-recorder";
 import { chainSteps } from "@/lib/telephone/chain-steps";
-import type { PhaseChange, SoundFeatures } from "@/lib/ws/protocol";
+import type { GameTitle, PhaseChange, SoundFeatures } from "@/lib/ws/protocol";
 import LobbyActiveRoundView, { ACTIVE_ROUND_PHASES } from "./lobby-active-round-view";
 import LobbyRevealView from "./lobby-reveal-view";
 
@@ -21,6 +21,7 @@ type LobbyRoundViewProps = {
     playerId: string | undefined;
     roomState: RoomState | null;
     standings: Standings;
+    titles: GameTitle[];
     scorePlayers: ScorePlayer[];
     round: ReturnType<typeof useLobbyRound>;
     favorite: ReturnType<typeof useLobbyFavorite>;
@@ -40,6 +41,7 @@ const LobbyRoundView = ({
     playerId,
     roomState,
     standings,
+    titles,
     scorePlayers,
     round,
     favorite,
@@ -85,7 +87,12 @@ const LobbyRoundView = ({
     if (game.phase === "finished") {
         return (
             <FinalRankingScreen
-                players={toFinalRanking(standings.entries, roomState?.players ?? [], playerId)}
+                players={toFinalRanking(
+                    standings.entries,
+                    roomState?.players ?? [],
+                    playerId,
+                    titles,
+                )}
                 isHost={isHost}
                 replaying={replay.replaying}
                 error={replay.error}
