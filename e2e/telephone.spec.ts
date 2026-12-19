@@ -40,7 +40,10 @@ async function openChainLobby(page: Page) {
     await expect(page.getByText("Lancer la partie")).toBeVisible();
     const [ws] = lobby.sockets;
     if (!ws) throw new Error("WebSocket not opened");
-    send(ws, { type: "settings_updated", payload: { packIds: [], mode: "telephone" } });
+    send(ws, {
+        type: "settings_updated",
+        payload: { packIds: [], mode: "telephone", voiceChatMode: "between_rounds" },
+    });
     return { ...lobby, ws };
 }
 
@@ -55,7 +58,10 @@ test("the host picks the Téléphone arabe and cannot start it with two players"
 
     const [ws] = sockets;
     if (!ws) throw new Error("WebSocket not opened");
-    send(ws, { type: "settings_updated", payload: { packIds: [], mode: "telephone" } });
+    send(ws, {
+        type: "settings_updated",
+        payload: { packIds: [], mode: "telephone", voiceChatMode: "between_rounds" },
+    });
     await expect(page.getByRole("button", { name: "Lancer la partie" })).toBeDisabled();
     await expect(page.getByText(/il faut au moins 3 joueurs/)).toBeVisible();
 });

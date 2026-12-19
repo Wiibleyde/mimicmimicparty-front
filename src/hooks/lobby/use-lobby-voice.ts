@@ -1,12 +1,22 @@
 import { useState } from "react";
-import type { VoiceState } from "@/lib/ws/protocol";
+import type { ClientMessage, RoomSettings, VoiceChatMode, VoiceState } from "@/lib/ws/protocol";
 
-export function useLobbyVoice() {
+export function useLobbyVoice(send: (message: ClientMessage) => boolean) {
     /** `null` tant que le serveur n'a pas annoncé de chat vocal. */
-    const [open, setOpen] = useState<boolean | null>(null);
+    const [announcedOpen, setAnnouncedOpen] = useState<boolean | null>(null);
+    const [chatMode, setChatMode] = useState<VoiceChatMode>("between_rounds");
 
     return {
-        open,
-        applyState: (state: VoiceState) => setOpen(state.open),
+        configured: announcedOpen !== null,
+        /** `null` s'il n'y a pas de chat vocal dans la salle : non configuré, ou désactivé par l'hôte. */
+        open: chatMode === "off" ? null : announcedOpen,
+        chatMode,
+        selectChatMode: (voiceChatMode: VoiceChatMode) => {
+            if (send({ type: "update_settings", payload: { voiceChatMode } })) {
+                setChatMode(voiceChatMode);
+            }
+        },
+        applySettings: (settings: RoomSettings) => setChatMode(settings.voiceChatMode),
+        applyState: (state: VoiceState) => setAnnouncedOpen(state.open),
     };
 }

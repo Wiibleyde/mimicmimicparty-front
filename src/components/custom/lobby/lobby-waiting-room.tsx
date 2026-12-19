@@ -5,6 +5,7 @@ import StreamPanel from "@/components/custom/public-vote/stream-panel";
 import { Badge } from "@/components/ui/badge";
 import type { useLobbyMode } from "@/hooks/lobby/use-lobby-mode";
 import type { useLobbyPacks } from "@/hooks/lobby/use-lobby-packs";
+import type { useLobbyVoice } from "@/hooks/lobby/use-lobby-voice";
 import { modeStartBlocker } from "@/lib/lobby/game-modes";
 import type { LobbyPlayer } from "@/lib/lobby/waiting-room";
 import { paths } from "@/lib/paths";
@@ -17,6 +18,7 @@ import LobbyReadyPanel from "./lobby-ready-panel";
 import LobbyRecordingNotice from "./lobby-recording-notice";
 import LobbySoundPackPanel from "./lobby-sound-pack-panel";
 import LobbySoundPackSummary from "./lobby-sound-pack-summary";
+import VoiceModeSelector from "./voice-mode-selector";
 
 type LobbyWaitingRoomProps = {
     roomCode: string;
@@ -29,6 +31,7 @@ type LobbyWaitingRoomProps = {
     advance: "auto" | "manual";
     onAdvanceChange: (advance: "auto" | "manual") => void;
     mode: ReturnType<typeof useLobbyMode>;
+    voice: ReturnType<typeof useLobbyVoice>;
     packs: ReturnType<typeof useLobbyPacks>;
     starting: boolean;
     startError: string | null;
@@ -52,6 +55,7 @@ const LobbyWaitingRoom = ({
     advance,
     onAdvanceChange,
     mode,
+    voice,
     packs,
     starting,
     startError,
@@ -90,6 +94,13 @@ const LobbyWaitingRoom = ({
                             onAdvanceChange={onAdvanceChange}
                             disabled={starting}
                         />
+                        {voice.configured && (
+                            <VoiceModeSelector
+                                value={voice.chatMode}
+                                onChange={voice.selectChatMode}
+                                disabled={starting}
+                            />
+                        )}
                         <LobbySoundPackPanel
                             packs={packs.packs}
                             selectedIds={packs.selectedIds}

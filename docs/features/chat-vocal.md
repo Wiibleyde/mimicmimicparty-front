@@ -38,3 +38,9 @@ Les autres joueurs sont aussi coupés à la lecture pendant les phases fermées,
 - Le bouton "Joueurs du chat vocal" liste les autres joueurs, chacun avec "Ne plus entendre" et un volume. Ces réglages ne concernent que l'appareil, et durent jusqu'à la sortie de la salle. iOS ignore le volume d'un élément audio : le curseur n'y a pas d'effet sauf à zéro, qui coupe bien le joueur.
 - Les joueurs qui parlent (`ActiveSpeakersChanged` de LiveKit) apparaissent à côté du micro, et leur avatar est entouré dans le lobby. L'animation est retirée si le système demande moins d'animations.
 - L'hôte, un modérateur ou un administrateur présent dans la salle peut "Couper pour tous" (`PUT /voice/players/{id}/mute`). `players_updated` porte `voiceMuted` : le joueur coupé voit "Micro bloqué".
+
+## Phases et réglage de l'hôte (SCRUM-239)
+
+Le back décide si la parole est ouverte et l'annonce par `voice_state` avant chaque phase ; le front ne recalcule pas la règle. Phase fermée : la copie du micro est arrêtée, les autres sont coupés à la lecture et le bouton affiche "Micro en pause". À la réouverture, tout reprend sans action du joueur, avec les mêmes volumes.
+
+L'hôte choisit "Désactivé", "Entre les manches" (défaut) ou "Toujours" dans le lobby (`voice-mode-selector.tsx`, `update_settings { voiceChatMode }`). Le choix est visible seulement si le vocal est configuré. "Désactivé" déconnecte tout le monde et retire le dock. "Toujours" ouvre aussi la roue et le vote du public, jamais l'écoute, l'imitation ni le reveal.

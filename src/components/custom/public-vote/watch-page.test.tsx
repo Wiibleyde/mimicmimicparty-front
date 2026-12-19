@@ -59,7 +59,7 @@ describe("WatchPage", () => {
         act(() => {
             socket.receive({
                 type: "settings_updated",
-                payload: { mode: "public_vote", packIds: [] },
+                payload: { mode: "public_vote", packIds: [], voiceChatMode: "between_rounds" },
             });
             socket.receive({ type: "spectators_updated", payload: { count: 2 } });
         });

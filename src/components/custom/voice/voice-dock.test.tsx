@@ -141,14 +141,17 @@ describe("VoiceDock", () => {
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
 
-    it("tells that voice is paused during a round", async () => {
+    it("shows the microphone paused while the phase is closed, then open again", async () => {
+        getUserMedia.mockResolvedValue(createFakeStream().stream);
         const { rerender } = render(<Dock />);
         await join();
-        expect(screen.queryByRole("status")).not.toBeInTheDocument();
+        await userEvent.click(screen.getByRole("button", { name: "Micro coupé" }));
 
         rerender(<Dock open={false} />);
+        expect(screen.getByRole("button", { name: "Micro en pause" })).toBeEnabled();
 
-        expect(screen.getByRole("status")).toHaveTextContent("Vocal en pause");
+        rerender(<Dock />);
+        expect(screen.getByRole("button", { name: "Micro ouvert" })).toBeInTheDocument();
     });
 
     it("offers a button when the browser blocks the sound", async () => {

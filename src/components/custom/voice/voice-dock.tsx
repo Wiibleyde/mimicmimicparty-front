@@ -30,8 +30,10 @@ const VoiceDock = ({
     const [playersShown, setPlayersShown] = useState(false);
     const { account } = useAuth();
     const mutedForRoom = players.some(({ id, voiceMuted }) => id === selfId && voiceMuted);
-    const pausedNotice = open ? null : "Vocal en pause, il reprend tout seul après la manche.";
-    const notice = mutedForRoom ? "L'hôte ou un modérateur t'a coupé." : pausedNotice;
+    const micLive = voice.micOn && open && !mutedForRoom;
+    let micLabel = "Micro coupé";
+    if (voice.micOn) micLabel = open ? "Micro ouvert" : "Micro en pause";
+    if (mutedForRoom) micLabel = "Micro bloqué";
 
     return (
         <section
@@ -58,30 +60,24 @@ const VoiceDock = ({
                             canModerate={isHost || canAccessAdmin(account)}
                         />
                     )}
-                    {notice && (
+                    {mutedForRoom && (
                         <p
                             role="status"
                             className="rounded-base border-2 border-border bg-secondary-background px-3 py-1.5 text-sm text-foreground"
                         >
-                            {notice}
+                            L'hôte ou un modérateur t'a coupé.
                         </p>
                     )}
                     <div className="flex flex-wrap items-center gap-2">
                         <Button
                             type="button"
                             size="sm"
-                            variant={voice.micOn ? "default" : "neutral"}
-                            aria-pressed={voice.micOn}
+                            variant={micLive ? "default" : "neutral"}
                             disabled={mutedForRoom}
                             onClick={voice.toggleMic}
                         >
-                            {voice.micOn && !mutedForRoom ? (
-                                <Mic aria-hidden />
-                            ) : (
-                                <MicOff aria-hidden />
-                            )}
-                            {mutedForRoom && "Micro bloqué"}
-                            {!mutedForRoom && (voice.micOn ? "Micro ouvert" : "Micro coupé")}
+                            {micLive ? <Mic aria-hidden /> : <MicOff aria-hidden />}
+                            {micLabel}
                         </Button>
                         <Button
                             type="button"

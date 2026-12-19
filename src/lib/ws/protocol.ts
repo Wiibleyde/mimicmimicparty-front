@@ -13,7 +13,10 @@ export type SoundFeatures = {
 
 export type GameModeId = "classic" | "telephone" | "public_vote" | "mystery";
 
-export type RoomSettings = { packIds: string[]; mode: GameModeId };
+/** `off` : pas de chat vocal. `always` ajoute la roue et le vote du public aux pauses entre les manches. */
+export type VoiceChatMode = "off" | "between_rounds" | "always";
+
+export type RoomSettings = { packIds: string[]; mode: GameModeId; voiceChatMode: VoiceChatMode };
 
 export type VoiceState = { open: boolean };
 

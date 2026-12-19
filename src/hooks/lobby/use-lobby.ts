@@ -40,7 +40,7 @@ export function useLobby(roomCode: string) {
     const mode = useLobbyMode(connection.send, (next) =>
         actions.setRounds(modeDefaultRounds(next)),
     );
-    const voice = useLobbyVoice();
+    const voice = useLobbyVoice(connection.send);
     const favorite = useLobbyFavorite(connection.send);
     const guess = useLobbyGuess(connection.send);
     const replay = useLobbyReplay(roomCode, connection);
@@ -79,6 +79,7 @@ export function useLobby(roomCode: string) {
             case "settings_updated":
                 packs.applySettings(message.payload);
                 mode.applySettings(message.payload);
+                voice.applySettings(message.payload);
                 break;
             case "voice_state":
                 voice.applyState(message.payload);

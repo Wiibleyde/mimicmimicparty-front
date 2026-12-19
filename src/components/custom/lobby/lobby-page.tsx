@@ -125,6 +125,7 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                     startError={actions.startError}
                     packs={packs}
                     mode={mode}
+                    voice={lobby.voice}
                     onStart={actions.startGame}
                     otherPlayersCount={roomState ? roomState.players.length - 1 : 0}
                     notReadyNames={
@@ -137,15 +138,19 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                 />
             )}
             {voiceOpen !== null && session && (
-                <VoiceDock
-                    voice={voice}
-                    open={voiceOpen}
-                    roomCode={roomCode}
-                    sessionToken={session.sessionToken}
-                    selfId={selfId}
-                    isHost={isHost}
-                    players={roomState?.players ?? []}
-                />
+                <>
+                    {/* Sur mobile, laisse défiler le bas de l'écran au-dessus du dock. */}
+                    <div aria-hidden className="h-16 shrink-0 lg:hidden" />
+                    <VoiceDock
+                        voice={voice}
+                        open={voiceOpen}
+                        roomCode={roomCode}
+                        sessionToken={session.sessionToken}
+                        selfId={selfId}
+                        isHost={isHost}
+                        players={roomState?.players ?? []}
+                    />
+                </>
             )}
         </VoiceOpenContext>
     );
