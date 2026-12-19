@@ -21,6 +21,7 @@ const player = (
     avatarUrl: null,
     lobbyReady: false,
     connected: true,
+    voiceMuted: false,
 });
 
 const entry = (playerId: string, total: number, rank: number): LeaderboardEntry => ({

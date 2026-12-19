@@ -29,6 +29,7 @@ const roomState: RoomState = {
         avatarUrl: null,
         lobbyReady: true,
         connected: true,
+        voiceMuted: false,
     })),
 };
 const takes = [replayTake("p2"), replayTake("p1", 1), replayTake("gone", 2)];

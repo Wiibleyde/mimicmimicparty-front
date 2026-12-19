@@ -11,6 +11,7 @@ const players: RoomPlayer[] = [
         avatarUrl: null,
         lobbyReady: false,
         connected: true,
+        voiceMuted: false,
     },
     {
         id: "b",
@@ -20,6 +21,7 @@ const players: RoomPlayer[] = [
         avatarUrl: null,
         lobbyReady: false,
         connected: true,
+        voiceMuted: false,
     },
     {
         id: "c",
@@ -29,6 +31,7 @@ const players: RoomPlayer[] = [
         avatarUrl: null,
         lobbyReady: false,
         connected: true,
+        voiceMuted: false,
     },
 ];
 

@@ -12,6 +12,7 @@ const PLAYERS = [
         color: "chart-1",
         lobbyReady: false,
         connected: true,
+        voiceMuted: false,
     },
     {
         id: "p2",
@@ -19,6 +20,7 @@ const PLAYERS = [
         color: "chart-2",
         lobbyReady: true,
         connected: true,
+        voiceMuted: false,
     },
 ];
 

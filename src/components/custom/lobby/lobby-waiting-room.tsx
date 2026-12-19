@@ -22,6 +22,7 @@ type LobbyWaitingRoomProps = {
     roomCode: string;
     spectatorCount: number;
     players: LobbyPlayer[];
+    speakingIds: string[];
     isHost: boolean;
     rounds: number;
     onRoundsChange: (rounds: number) => void;
@@ -44,6 +45,7 @@ const LobbyWaitingRoom = ({
     roomCode,
     spectatorCount,
     players,
+    speakingIds,
     isHost,
     rounds,
     onRoundsChange,
@@ -74,7 +76,7 @@ const LobbyWaitingRoom = ({
             ]}
             className="flex w-full flex-1 flex-col gap-5 px-5 lg:flex-row lg:items-start lg:gap-7 lg:px-12"
         >
-            <LobbyPlayersPanel players={players} />
+            <LobbyPlayersPanel players={players} speakingIds={speakingIds} />
 
             <div className="flex w-full min-w-0 flex-col gap-5 lg:flex-1">
                 {isHost ? (

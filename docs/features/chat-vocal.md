@@ -31,3 +31,10 @@ Le vocal publie une copie (`track.clone()`) de la piste brute de `useMicrophone`
 La piste est brute, donc sans annulation d'écho (voir [capture-micro.md](capture-micro.md)) : sans casque, les autres peuvent s'entendre en retour.
 
 Les autres joueurs sont aussi coupés à la lecture pendant les phases fermées, au cas où le serveur tarderait à retirer un droit.
+
+## Pendant la partie (SCRUM-238)
+
+- Le bouton micro ouvre ou coupe son propre micro. L'état est gardé d'une manche à l'autre : un micro ouvert se tait pendant une phase fermée et reprend tout seul.
+- Le bouton "Joueurs du chat vocal" liste les autres joueurs, chacun avec "Ne plus entendre" et un volume. Ces réglages ne concernent que l'appareil, et durent jusqu'à la sortie de la salle. iOS ignore le volume d'un élément audio : le curseur n'y a pas d'effet sauf à zéro, qui coupe bien le joueur.
+- Les joueurs qui parlent (`ActiveSpeakersChanged` de LiveKit) apparaissent à côté du micro, et leur avatar est entouré dans le lobby. L'animation est retirée si le système demande moins d'animations.
+- L'hôte, un modérateur ou un administrateur présent dans la salle peut "Couper pour tous" (`PUT /voice/players/{id}/mute`). `players_updated` porte `voiceMuted` : le joueur coupé voit "Micro bloqué".

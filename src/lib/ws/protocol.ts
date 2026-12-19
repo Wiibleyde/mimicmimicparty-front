@@ -65,6 +65,8 @@ export type RoomPlayer = {
     avatarUrl: string | null;
     lobbyReady: boolean;
     connected: boolean;
+    /** Coupé du chat vocal par l'hôte ou un modérateur. */
+    voiceMuted: boolean;
 };
 
 export type Phase =

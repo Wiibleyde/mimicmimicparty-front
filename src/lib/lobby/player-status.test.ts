@@ -10,6 +10,7 @@ const player = (overrides: Partial<RoomPlayer>): RoomPlayer => ({
     avatarUrl: null,
     lobbyReady: false,
     connected: true,
+    voiceMuted: false,
     ...overrides,
 });
 

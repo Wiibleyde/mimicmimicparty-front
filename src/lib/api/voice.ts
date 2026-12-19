@@ -10,3 +10,14 @@ export const fetchVoiceToken = (code: string, sessionToken: string) =>
         "/voice/token",
         sessionRequest("POST", sessionToken, { code }),
     );
+
+export const setPlayerVoiceMuted = (
+    code: string,
+    sessionToken: string,
+    playerId: string,
+    muted: boolean,
+) =>
+    requestApi<null>(
+        `/voice/players/${playerId}/mute`,
+        sessionRequest("PUT", sessionToken, { code, muted }),
+    );

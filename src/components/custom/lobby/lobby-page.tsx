@@ -115,6 +115,7 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                     roomCode={roomCode}
                     spectatorCount={lobby.spectatorCount}
                     players={players}
+                    speakingIds={voice.speakingIds}
                     isHost={isHost}
                     rounds={actions.rounds}
                     onRoundsChange={actions.setRounds}
@@ -135,7 +136,17 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                     onKeepTakesChange={lobby.replay.changeKeepTakes}
                 />
             )}
-            {voiceOpen !== null && <VoiceDock voice={voice} open={voiceOpen} />}
+            {voiceOpen !== null && session && (
+                <VoiceDock
+                    voice={voice}
+                    open={voiceOpen}
+                    roomCode={roomCode}
+                    sessionToken={session.sessionToken}
+                    selfId={selfId}
+                    isHost={isHost}
+                    players={roomState?.players ?? []}
+                />
+            )}
         </VoiceOpenContext>
     );
 };

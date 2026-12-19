@@ -1,7 +1,10 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useVoiceChat } from "@/hooks/voice/use-voice-chat";
+import type { Account } from "@/lib/api/auth";
+import type { RoomPlayer } from "@/lib/ws/protocol";
+import { FAKE_ACCOUNT, FakeAuth } from "@/test/fake-auth";
 import { Room } from "@/test/fake-livekit";
 import { createFakeStream, deferred, installMicrophoneEnvironment } from "@/test/fake-microphone";
 import VoiceDock from "./voice-dock";
@@ -10,16 +13,51 @@ vi.mock("livekit-client", () => import("@/test/fake-livekit"));
 
 const { getUserMedia } = installMicrophoneEnvironment();
 
-type DockProps = { open?: boolean; available?: boolean };
+const player = (id: string, nickname: string, voiceMuted = false): RoomPlayer => ({
+    id,
+    nickname,
+    color: "chart-1",
+    userId: null,
+    avatarUrl: null,
+    lobbyReady: true,
+    connected: true,
+    voiceMuted,
+});
 
-const Dock = ({ open = true, available = true }: DockProps) => {
+type DockProps = {
+    open?: boolean;
+    available?: boolean;
+    isHost?: boolean;
+    account?: Account | null;
+    players?: RoomPlayer[];
+};
+
+const Dock = ({
+    open = true,
+    available = true,
+    isHost = false,
+    account = null,
+    players = [player("p1", "Alice"), player("p2", "Bob")],
+}: DockProps) => {
     const voice = useVoiceChat({
         roomCode: "12345",
         sessionToken: "session-1",
         available,
         open,
     });
-    return <VoiceDock voice={voice} open={open} />;
+    return (
+        <FakeAuth account={account}>
+            <VoiceDock
+                voice={voice}
+                open={open}
+                roomCode="12345"
+                sessionToken="session-1"
+                selfId="p1"
+                isHost={isHost}
+                players={players}
+            />
+        </FakeAuth>
+    );
 };
 
 const fetchMock = vi.fn();
@@ -151,5 +189,69 @@ describe("VoiceDock", () => {
         connection.resolve();
 
         await waitFor(() => expect(Room.last.disconnect).toHaveBeenCalled());
+    });
+});
+
+describe("players of the voice chat", () => {
+    const openPlayers = () =>
+        userEvent.click(screen.getByRole("button", { name: "Joueurs du chat vocal" }));
+
+    it("mutes one player for me only, then changes their volume", async () => {
+        render(<Dock />);
+        await join();
+        const bob = Room.last.addSpeaker("p2");
+        await openPlayers();
+        expect(bob.element.muted).toBe(false);
+
+        await userEvent.click(screen.getByRole("button", { name: "Ne plus entendre Bob" }));
+        expect(bob.element.muted).toBe(true);
+
+        fireEvent.change(screen.getByRole("slider", { name: "Volume de Bob" }), {
+            target: { value: "0.4" },
+        });
+        expect(bob.element.muted).toBe(false);
+        expect(bob.setVolume).toHaveBeenLastCalledWith(0.4);
+        expect(fetchMock).toHaveBeenCalledOnce();
+    });
+
+    it("shows who is speaking", async () => {
+        render(<Dock />);
+        await join();
+        act(() => Room.last.emit("activeSpeakersChanged", [{ identity: "p2" }]));
+
+        expect(screen.getByRole("img", { name: "Bob parle" })).toBeInTheDocument();
+    });
+
+    it("lets the host cut a player for the whole room", async () => {
+        render(<Dock isHost />);
+        await join();
+        await openPlayers();
+        fetchMock.mockImplementation(async () => new Response(null, { status: 204 }));
+
+        await userEvent.click(screen.getByRole("button", { name: "Couper pour tous Bob" }));
+
+        const [url, init] = fetchMock.mock.lastCall as [string, RequestInit];
+        expect(url).toContain("/voice/players/p2/mute");
+        expect(init.method).toBe("PUT");
+        expect(init.body).toBe(JSON.stringify({ code: "12345", muted: true }));
+    });
+
+    it("offers it to a moderator but not to another player", async () => {
+        const { rerender } = render(<Dock account={FAKE_ACCOUNT} />);
+        await join();
+        await openPlayers();
+        expect(screen.queryByRole("button", { name: /pour tous/ })).not.toBeInTheDocument();
+
+        rerender(<Dock account={{ ...FAKE_ACCOUNT, role: "MODERATOR" }} />);
+        expect(screen.getByRole("button", { name: /pour tous/ })).toBeInTheDocument();
+    });
+
+    it("tells a cut player that the microphone is blocked", async () => {
+        const { rerender } = render(<Dock />);
+        await join();
+        rerender(<Dock players={[player("p1", "Alice", true)]} />);
+
+        expect(screen.getByRole("button", { name: "Micro bloqué" })).toBeDisabled();
+        expect(screen.getByRole("status")).toHaveTextContent("t'a coupé");
     });
 });
