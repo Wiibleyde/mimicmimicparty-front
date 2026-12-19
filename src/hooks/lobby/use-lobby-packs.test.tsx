@@ -42,6 +42,38 @@ describe("useLobbyPacks", () => {
         ]);
     });
 
+    it("marks the shop packs the host's account obtained as playable", async () => {
+        const shop = {
+            id: "s",
+            name: "Boutique",
+            accessType: "SHOP",
+            soundCount: 2,
+            coverUrl: null,
+        };
+        vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+            const url = String(input);
+            if (url.endsWith("/me/shop/packs")) return Response.json({ packs: [{ id: "s" }] });
+            if (url === "http://localhost:3000/packs")
+                return Response.json({ packs: [shop, { ...shop, id: "t" }] });
+            return Response.json({ packs: [] });
+        });
+        const freshWrapper = ({ children }: { children: ReactNode }) => (
+            <QueryClientProvider client={new QueryClient()}>
+                <FakeAuth account={FAKE_ACCOUNT}>{children}</FakeAuth>
+            </QueryClientProvider>
+        );
+        const { result } = renderHook(() => useLobbyPacks(() => true, FAKE_ACCOUNT.id), {
+            wrapper: freshWrapper,
+        });
+
+        await waitFor(() => expect(result.current.loading).toBe(false));
+
+        expect(result.current.packs.map(({ id, owned }) => [id, owned])).toEqual([
+            ["s", true],
+            ["t", false],
+        ]);
+    });
+
     it("hides personal packs, even cached, from a host who entered the room as a guest", async () => {
         signedInClient.setQueryData(["player-packs", "mine"], [personalPack()]);
         const fetchSpy = vi
@@ -70,7 +102,7 @@ describe("useLobbyPacks", () => {
 
         act(() => result.current.refresh());
 
-        await waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(3));
+        await waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(4));
     });
 
     it("does not ask for personal packs without an account", async () => {

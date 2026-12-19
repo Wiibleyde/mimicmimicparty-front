@@ -4,12 +4,13 @@ import type { PersonalPack, SharedPack } from "@/lib/api/personal-packs";
 export type LobbyPack = Omit<PublicPack, "previewUrl"> & {
     previewUrl: string | null;
     ownerLabel?: string;
+    owned?: boolean;
 };
 
 export const MAX_GAME_PACKS = 20;
 
 export const isPackPlayable = (pack: LobbyPack) =>
-    pack.accessType === "FREE" && pack.soundCount > 0;
+    (pack.accessType === "FREE" || pack.owned === true) && pack.soundCount > 0;
 
 export function togglePack(selected: readonly string[], packId: string): string[] {
     if (selected.includes(packId)) return selected.filter((id) => id !== packId);

@@ -5,6 +5,7 @@ import PageTitle from "@/components/custom/page-title";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/auth/use-auth";
 import { paths } from "@/lib/paths";
+import OwnedShopPacksSection from "./owned-shop-packs-section";
 import PersonalPacksSection from "./personal-packs-section";
 import PersonalSoundsSection from "./personal-sounds-section";
 import SharedPacksSection from "./shared-packs-section";
@@ -30,6 +31,7 @@ const PacksPage = () => {
                 <>
                     <PersonalPacksSection />
                     <SharedPacksSection />
+                    <OwnedShopPacksSection />
                     <PersonalSoundsSection />
                 </>
             )}

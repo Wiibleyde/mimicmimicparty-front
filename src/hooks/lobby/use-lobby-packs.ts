@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/auth/use-auth";
 import { PLAYER_PACKS_KEY } from "@/hooks/packs/use-pack-mutation";
 import { usePersonalPacks } from "@/hooks/packs/use-personal-packs";
 import { useSharedPacks } from "@/hooks/packs/use-shared-packs";
+import { useOwnedShopPacks } from "@/hooks/packs/use-shop-packs";
 import { fetchPublicPacks } from "@/lib/api/packs";
 import {
     type LobbyPack,
@@ -30,6 +31,7 @@ export function useLobbyPacks(
     const accountInRoom = account !== null && account.id === roomUserId;
     const personal = usePersonalPacks(accountInRoom);
     const shared = useSharedPacks(accountInRoom);
+    const ownedShop = useOwnedShopPacks(accountInRoom);
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
     const toggle = (packId: string) => {
@@ -38,7 +40,10 @@ export function useLobbyPacks(
     };
 
     const packs: LobbyPack[] = [
-        ...(query.data ?? []),
+        ...(query.data ?? []).map((pack) => ({
+            ...pack,
+            owned: accountInRoom && ownedShop.data?.some(({ id }) => id === pack.id),
+        })),
         ...(accountInRoom ? (personal.data ?? []) : []).map(ownLobbyPack),
         ...(accountInRoom ? (shared.data ?? []) : []).map(sharedLobbyPack),
     ];
@@ -51,9 +56,14 @@ export function useLobbyPacks(
 
     return {
         packs,
-        loading: query.isPending || accountLoading || personal.isLoading || shared.isLoading,
+        loading:
+            query.isPending ||
+            accountLoading ||
+            personal.isLoading ||
+            shared.isLoading ||
+            ownedShop.isLoading,
         failed: query.isError,
-        personalFailed: accountInRoom && (personal.isError || shared.isError),
+        personalFailed: accountInRoom && (personal.isError || shared.isError || ownedShop.isError),
         selectedIds,
         toggle,
         refresh,

@@ -3,7 +3,7 @@ import PreviewButton from "@/components/custom/preview-button";
 type PackSoundRowProps = {
     name: string;
     playbackUrl: string | null;
-    children: React.ReactNode;
+    children?: React.ReactNode;
 };
 
 const PackSoundRow = ({ name, playbackUrl, children }: PackSoundRowProps) => (

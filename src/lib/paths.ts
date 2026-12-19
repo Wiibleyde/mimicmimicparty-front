@@ -8,6 +8,7 @@ export const paths = {
     login: "/login",
     friends: "/friends",
     packs: "/packs",
+    shop: "/shop",
     register: "/register",
     admin: "/admin",
     adminLogin: "/admin/login",

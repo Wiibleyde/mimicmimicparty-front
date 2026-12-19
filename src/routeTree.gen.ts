@@ -21,6 +21,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as PacksRouteImport } from './routes/packs'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResultRouteImport } from './routes/result'
+import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SpectateRouteImport } from './routes/spectate'
 import { Route as SubmissionsRouteImport } from './routes/submissions'
 import { Route as TakeRouteImport } from './routes/take'
@@ -92,6 +93,11 @@ const RegisterRoute = RegisterRouteImport.update({
 const ResultRoute = ResultRouteImport.update({
   id: '/result',
   path: '/result',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopRoute = ShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SpectateRoute = SpectateRouteImport.update({
@@ -172,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/packs': typeof PacksRoute
   '/register': typeof RegisterRoute
   '/result': typeof ResultRoute
+  '/shop': typeof ShopRoute
   '/spectate': typeof SpectateRoute
   '/submissions': typeof SubmissionsRoute
   '/take': typeof TakeRoute
@@ -198,6 +205,7 @@ export interface FileRoutesByTo {
   '/packs': typeof PacksRoute
   '/register': typeof RegisterRoute
   '/result': typeof ResultRoute
+  '/shop': typeof ShopRoute
   '/spectate': typeof SpectateRoute
   '/submissions': typeof SubmissionsRoute
   '/take': typeof TakeRoute
@@ -226,6 +234,7 @@ export interface FileRoutesById {
   '/packs': typeof PacksRoute
   '/register': typeof RegisterRoute
   '/result': typeof ResultRoute
+  '/shop': typeof ShopRoute
   '/spectate': typeof SpectateRoute
   '/submissions': typeof SubmissionsRoute
   '/take': typeof TakeRoute
@@ -254,6 +263,7 @@ export interface FileRouteTypes {
     | '/packs'
     | '/register'
     | '/result'
+    | '/shop'
     | '/spectate'
     | '/submissions'
     | '/take'
@@ -280,6 +290,7 @@ export interface FileRouteTypes {
     | '/packs'
     | '/register'
     | '/result'
+    | '/shop'
     | '/spectate'
     | '/submissions'
     | '/take'
@@ -307,6 +318,7 @@ export interface FileRouteTypes {
     | '/packs'
     | '/register'
     | '/result'
+    | '/shop'
     | '/spectate'
     | '/submissions'
     | '/take'
@@ -335,6 +347,7 @@ export interface RootRouteChildren {
   PacksRoute: typeof PacksRoute
   RegisterRoute: typeof RegisterRoute
   ResultRoute: typeof ResultRoute
+  ShopRoute: typeof ShopRoute
   SpectateRoute: typeof SpectateRoute
   SubmissionsRoute: typeof SubmissionsRoute
   TakeRoute: typeof TakeRoute
@@ -429,6 +442,13 @@ declare module '@tanstack/react-router' {
       path: '/result'
       fullPath: '/result'
       preLoaderRoute: typeof ResultRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop': {
+      id: '/shop'
+      path: '/shop'
+      fullPath: '/shop'
+      preLoaderRoute: typeof ShopRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/spectate': {
@@ -556,6 +576,7 @@ const rootRouteChildren: RootRouteChildren = {
   PacksRoute: PacksRoute,
   RegisterRoute: RegisterRoute,
   ResultRoute: ResultRoute,
+  ShopRoute: ShopRoute,
   SpectateRoute: SpectateRoute,
   SubmissionsRoute: SubmissionsRoute,
   TakeRoute: TakeRoute,

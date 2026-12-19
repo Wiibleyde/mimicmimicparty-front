@@ -41,7 +41,7 @@ describe("startErrorMessage", () => {
 
     it("explains refused packs", () => {
         expect(startErrorMessage("PACK_UNAVAILABLE", "", false)).toContain("plus disponible");
-        expect(startErrorMessage("PACK_LOCKED", "", false)).toContain("payant");
+        expect(startErrorMessage("PACK_LOCKED", "", false)).toContain("boutique");
     });
 
     it("shows the server's minimum of players, which depends on the mode", () => {

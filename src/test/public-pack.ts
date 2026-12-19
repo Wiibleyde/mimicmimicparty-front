@@ -1,6 +1,6 @@
-import type { PublicPack } from "@/lib/api/packs";
+import type { LobbyPack } from "@/lib/lobby/pack-selection";
 
-export const publicPack = (id: string, overrides: Partial<PublicPack> = {}): PublicPack => ({
+export const publicPack = (id: string, overrides: Partial<LobbyPack> = {}): LobbyPack => ({
     id,
     name: id,
     accessType: "FREE",
