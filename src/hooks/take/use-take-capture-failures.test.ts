@@ -55,6 +55,17 @@ describe("useTakeCapture failures", () => {
         expect(capture).toHaveBeenCalledWith(error);
     });
 
+    // `vi.fn` intercepte les rejets de ses promesses : un rejet non géré ne se voit que sur `catch`.
+    it("handles the failure as soon as the take starts", () => {
+        const session = Promise.reject(new Error("worklet"));
+        const onCatch = vi.spyOn(session, "catch");
+        startMicCapture.mockReturnValue(session);
+
+        renderCapture("recording");
+
+        expect(onCatch).toHaveBeenCalled();
+    });
+
     it("only warns when AudioWorklet is not supported", async () => {
         loadMicCaptureWorklet.mockRejectedValue(
             new UnsupportedError("AudioWorklet is not supported"),
