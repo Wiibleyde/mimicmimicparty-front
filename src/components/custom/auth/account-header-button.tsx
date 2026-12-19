@@ -12,21 +12,31 @@ const AccountHeaderButton = () => {
 
     if (loading) return null;
 
+    const shopButton = pathname !== paths.shop && (
+        <Button variant="neutral" size="sm" nativeButton={false} render={<Link to={paths.shop} />}>
+            Boutique
+        </Button>
+    );
+
     if (!account) {
         return (
-            <Button
-                variant="neutral"
-                size="sm"
-                nativeButton={false}
-                render={<Link to={paths.login} />}
-            >
-                Se connecter
-            </Button>
+            <>
+                {shopButton}
+                <Button
+                    variant="neutral"
+                    size="sm"
+                    nativeButton={false}
+                    render={<Link to={paths.login} />}
+                >
+                    Se connecter
+                </Button>
+            </>
         );
     }
 
     return (
         <>
+            {shopButton}
             <Button
                 variant="neutral"
                 size="sm"

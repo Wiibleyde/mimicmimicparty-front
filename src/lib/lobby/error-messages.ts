@@ -18,7 +18,7 @@ const START_ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
     GAME_ALREADY_STARTED: "La partie est déjà lancée.",
     PLAYERS_NOT_READY: "Tous les joueurs ne sont pas encore prêts.",
     PACK_UNAVAILABLE: "Un des packs choisis n'est plus disponible. Choisis-en d'autres.",
-    PACK_LOCKED: "Un des packs choisis est payant et n'est pas encore jouable.",
+    PACK_LOCKED: "Un des packs choisis vient de la boutique : obtiens-le d'abord avec ton compte.",
     INTERNAL_ERROR: "Le serveur n'a pas pu lancer la partie. Réessaie dans un instant.",
 };
 

@@ -1,10 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { PublicPack } from "@/lib/api/packs";
+import type { LobbyPack } from "@/lib/lobby/pack-selection";
 import { publicPack } from "@/test/public-pack";
 import LobbySoundPackPanel from "./lobby-sound-pack-panel";
 
-const PACKS: PublicPack[] = [
+const PACKS: LobbyPack[] = [
     publicPack("a", { name: "Animaux", soundCount: 12, coverUrl: "/pack-covers/a.webp" }),
     publicPack("b", { name: "Premium", accessType: "SHOP", soundCount: 5 }),
 ];
@@ -72,7 +72,21 @@ describe("LobbySoundPackPanel", () => {
         renderPanel();
 
         expect(screen.getByRole("button", { name: "Premium" })).toBeDisabled();
-        expect(screen.getByText("Payant")).toBeInTheDocument();
+        expect(screen.getByText("Verrouillé")).toBeInTheDocument();
+        expect(
+            screen.getByRole("link", { name: "Obtenir Premium dans la boutique (nouvel onglet)" }),
+        ).toHaveAttribute("href", "/shop");
+    });
+
+    it("lets the host pick a shop pack their account obtained", () => {
+        const onToggle = renderPanel({
+            packs: [publicPack("b", { name: "Premium", accessType: "SHOP", owned: true })],
+        });
+
+        fireEvent.click(screen.getByRole("button", { name: "Premium" }));
+
+        expect(onToggle).toHaveBeenCalledWith("b");
+        expect(screen.queryByRole("link")).toBeNull();
     });
 
     it("lets the host drop a pack emptied after being chosen", () => {

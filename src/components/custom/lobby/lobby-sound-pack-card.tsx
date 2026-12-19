@@ -3,6 +3,7 @@ import PreviewButton from "@/components/custom/preview-button";
 import { Badge } from "@/components/ui/badge";
 import { isPackPlayable, type LobbyPack } from "@/lib/lobby/pack-selection";
 import { soundCountLabel } from "@/lib/packs/sound-count";
+import { paths } from "@/lib/paths";
 import { cn } from "@/lib/utils";
 
 type LobbySoundPackCardProps = {
@@ -42,7 +43,9 @@ const LobbySoundPackCard = ({ pack, selected, disabled, onToggle }: LobbySoundPa
                             {pack.name}
                         </span>
                         {pack.accessType === "SHOP" && (
-                            <Badge className="bg-background text-muted-foreground">Payant</Badge>
+                            <Badge className="bg-background text-muted-foreground">
+                                {pack.owned ? "Boutique" : "Verrouillé"}
+                            </Badge>
                         )}
                     </span>
                     <span className="font-mono text-xs uppercase tracking-[1.44px] text-muted-foreground">
@@ -51,6 +54,17 @@ const LobbySoundPackCard = ({ pack, selected, disabled, onToggle }: LobbySoundPa
                     </span>
                 </span>
             </button>
+            {pack.accessType === "SHOP" && !pack.owned && (
+                <a
+                    href={paths.shop}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`Obtenir ${label} dans la boutique (nouvel onglet)`}
+                    className="rounded-base border-2 border-border bg-background px-2 py-1 text-xs font-bold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+                >
+                    Boutique
+                </a>
+            )}
             <PreviewButton name={label} previewUrl={pack.previewUrl} />
         </div>
     );
