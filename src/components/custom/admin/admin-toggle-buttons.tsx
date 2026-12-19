@@ -16,6 +16,7 @@ const AdminToggleButtons = <T extends string>({
     values.map((option) => (
         <Button
             key={option}
+            type="button"
             size="xs"
             variant={option === value ? "default" : "neutral"}
             aria-pressed={option === value}

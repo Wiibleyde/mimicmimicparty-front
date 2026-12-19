@@ -5,7 +5,10 @@ type FormErrorBannerProps = {
 
 const FormErrorBanner = ({ title, description }: FormErrorBannerProps) => {
     return (
-        <div className="flex w-full items-start gap-3 rounded-base border-2 border-border bg-main px-[14px] py-3">
+        <div
+            role="alert"
+            className="flex w-full items-start gap-3 rounded-base border-2 border-border bg-main px-[14px] py-3"
+        >
             <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-foreground">
                 <span className="font-bold text-secondary-background text-base">!</span>
             </div>

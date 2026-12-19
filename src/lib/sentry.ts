@@ -3,12 +3,14 @@ import * as Sentry from "@sentry/react";
 import type { AnyRouter } from "@tanstack/react-router";
 
 const TRACES_SAMPLE_RATE = 0.1;
-const URL_FIELDS = ["url", "http.url", "from", "to"];
+const URL_FIELDS = ["url", "url.full", "http.url", "from", "to"];
+const QUERY_FIELDS = ["url.query"];
 
 export const stripQuery = (url: string) => url.split("?")[0];
 
 function stripQueryFields(data: Record<string, unknown> | undefined) {
     if (!data) return;
+    for (const field of QUERY_FIELDS) delete data[field];
     for (const field of URL_FIELDS) {
         const value = data[field];
         if (typeof value === "string") data[field] = stripQuery(value);
@@ -42,6 +44,7 @@ export function initSentry(router: AnyRouter) {
         release: import.meta.env.VITE_SENTRY_RELEASE,
         integrations: [Sentry.tanstackRouterBrowserTracingIntegration(router)],
         tracesSampleRate: TRACES_SAMPLE_RATE,
+        dataCollection: { urlQueryParams: false, userInfo: false },
         beforeSend: scrubEvent,
         beforeSendTransaction: scrubEvent,
         beforeBreadcrumb: scrubBreadcrumb,

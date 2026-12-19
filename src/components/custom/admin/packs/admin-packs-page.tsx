@@ -1,4 +1,5 @@
 import { useState } from "react";
+import AdminErrorText from "@/components/custom/admin/admin-error-text";
 import PageTitle from "@/components/custom/page-title";
 import { useAdminPackLibrary } from "@/hooks/admin/use-admin-pack-library";
 import AdminPackCreateForm from "./admin-pack-create-form";
@@ -18,11 +19,7 @@ const AdminPacksPage = () => {
                 create={library.create}
                 onCreated={(pack) => setSelectedId(pack.id)}
             />
-            {error && (
-                <p role="alert" className="text-sm text-red-600">
-                    {error.message}
-                </p>
-            )}
+            {error && <AdminErrorText message={error.message} />}
             {library.packsPending ? (
                 <p className="text-muted-foreground">Chargement...</p>
             ) : (

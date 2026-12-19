@@ -1,4 +1,4 @@
-import { apiUrl } from "./url";
+import { ApiError, jsonRequest, requestApi } from "./api-request";
 
 type AccountRole = "PLAYER" | "MODERATOR" | "ADMIN";
 
@@ -19,59 +19,28 @@ export type Registration = Credentials & {
     pseudo: string;
 };
 
-export class AuthError extends Error {
-    code: string;
-
-    constructor(code: string, message: string) {
-        super(message);
-        this.name = "AuthError";
-        this.code = code;
-    }
-}
+export class AuthError extends ApiError {}
 
 const UNAUTHENTICATED_STATUS = 401;
 
-async function requestAuthApi(path: string, init?: RequestInit): Promise<Response> {
-    try {
-        return await fetch(apiUrl(path), { credentials: "include", ...init });
-    } catch {
-        throw new AuthError("NETWORK_ERROR", "Impossible de joindre le serveur.");
-    }
-}
+const requestAuthApi = <T>(path: string, init?: RequestInit) =>
+    requestApi<T>(path, init, AuthError);
 
-async function throwIfFailed(response: Response): Promise<void> {
-    if (response.ok) return;
-    const body = await response.json().catch(() => null);
-    throw new AuthError(
-        body?.error?.code ?? `HTTP_${response.status}`,
-        body?.error?.message ?? response.statusText,
-    );
-}
+export const registerAccount = (registration: Registration) =>
+    requestAuthApi<Account>("/auth/register", jsonRequest("POST", registration));
 
-async function readAccount(response: Response): Promise<Account> {
-    await throwIfFailed(response);
-    return response.json();
-}
-
-const postJson = (path: string, payload: Credentials | Registration) =>
-    requestAuthApi(path, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-    });
-
-export const registerAccount = async (registration: Registration) =>
-    readAccount(await postJson("/auth/register", registration));
-
-export const loginAccount = async (credentials: Credentials) =>
-    readAccount(await postJson("/auth/login", credentials));
+export const loginAccount = (credentials: Credentials) =>
+    requestAuthApi<Account>("/auth/login", jsonRequest("POST", credentials));
 
 export async function logoutAccount(): Promise<void> {
-    await throwIfFailed(await requestAuthApi("/auth/logout", { method: "POST" }));
+    await requestAuthApi<void>("/auth/logout", { method: "POST" });
 }
 
 export async function fetchCurrentAccount(): Promise<Account | null> {
-    const response = await requestAuthApi("/auth/me");
-    if (response.status === UNAUTHENTICATED_STATUS) return null;
-    return readAccount(response);
+    try {
+        return await requestAuthApi<Account>("/auth/me");
+    } catch (error) {
+        if (error instanceof AuthError && error.status === UNAUTHENTICATED_STATUS) return null;
+        throw error;
+    }
 }
