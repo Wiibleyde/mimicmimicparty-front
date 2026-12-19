@@ -56,6 +56,7 @@ const LobbyRoundView = ({
     const hostControls = isHost
         ? {
               onNext: round.onNext,
+              advancing: round.advancing,
               onRevealPlayer: round.onRevealPlayer,
               previousPlayerId: view.previousRevealedId,
           }

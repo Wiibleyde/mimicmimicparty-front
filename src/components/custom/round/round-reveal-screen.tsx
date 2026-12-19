@@ -1,5 +1,5 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ChevronLeft } from "lucide-react";
+import { useEffect } from "react";
 import LeaveButton from "@/components/custom/leave-button";
 import PageLayout from "@/components/custom/page-layout";
 import ResultCard from "@/components/custom/scoreboard/result-card";
@@ -11,10 +11,11 @@ import { useAudioPlayer } from "@/hooks/audio/use-audio-player";
 import { wheelRule } from "@/lib/wheel/wheel-rules";
 import type { TakeScore, WheelRuleId } from "@/lib/ws/protocol";
 import FavoriteButton, { type RevealFavorite } from "./favorite-button";
+import NextStepButton from "./next-step-button";
+import WaitingForHostBadge from "./waiting-for-host-badge";
 
 const MAX_SCORE = 100;
 const PEAK_COUNT = 34;
-const WAITING_FOR_HOST = "En attente de l'hôte pour continuer.";
 
 const VERDICTS = [
     { minScore: 85, label: "Imitation bluffante" },
@@ -38,7 +39,8 @@ type RoundRevealScreenProps = {
     nextStep: { label: string; secondsLeft: number } | null;
     isFirstReveal: boolean;
     hostControls: {
-        onNext: () => boolean;
+        onNext: () => void;
+        advancing: boolean;
         onRevealPlayer: (playerId: string) => void;
         previousPlayerId: string | null;
     } | null;
@@ -61,7 +63,6 @@ const RoundRevealScreen = ({
     hostControls,
     favorite,
 }: RoundRevealScreenProps) => {
-    const [advancing, setAdvancing] = useState(false);
     const originalPlayer = useAudioPlayer(soundUrl);
     const takePlayer = useAudioPlayer(takeUrl);
 
@@ -94,11 +95,7 @@ const RoundRevealScreen = ({
                         {nextStep.label} dans {nextStep.secondsLeft} s
                     </Badge>
                 ),
-                !nextStep && !hostControls && (
-                    <Badge key="waiting" variant="neutral">
-                        {WAITING_FOR_HOST}
-                    </Badge>
-                ),
+                !nextStep && !hostControls && <WaitingForHostBadge key="waiting" />,
                 <LeaveButton key="leave" />,
             ]}
             className="w-full flex flex-1 flex-col-reverse gap-4 lg:flex-row lg:gap-7"
@@ -125,18 +122,10 @@ const RoundRevealScreen = ({
                     </Button>
                 )}
                 {hostControls && (
-                    <Button
-                        type="button"
-                        size="sm"
-                        aria-label="Suivant"
-                        disabled={advancing}
-                        className="-right-4 md:-right-5 -translate-y-1/2 absolute top-1/2 z-10 rounded-full"
-                        onClick={() => {
-                            if (hostControls.onNext()) setAdvancing(true);
-                        }}
-                    >
-                        <ChevronRight />
-                    </Button>
+                    <NextStepButton
+                        advancing={hostControls.advancing}
+                        onNext={hostControls.onNext}
+                    />
                 )}
                 <ResultCard
                     className="lg:w-full"

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { preloadReferencePitch } from "@/hooks/audio/use-reference-pitch";
 import { useRoundPlayback } from "@/hooks/audio/use-round-playback";
 import { useSoundPreload } from "@/hooks/audio/use-sound-preload";
@@ -51,6 +51,8 @@ export function useLobbyRound({ game, readyProgress, selfId, connection }: Lobby
             ? Math.ceil(playback.duration)
             : null;
 
+    const [advancedFrom, setAdvancedFrom] = useState<PhaseChange | null>(null);
+
     const revealedPlayerId = view.revealRound?.revealedPlayerId ?? null;
     const discoveredRef = useRef({
         roundId: gameRoundId,
@@ -90,7 +92,11 @@ export function useLobbyRound({ game, readyProgress, selfId, connection }: Lobby
         intermissionSecondsLeft,
         chainSecondsLeft,
         imitatingMaxSeconds: imitatingMaxSeconds(roundSoundSeconds, recordableSeconds),
-        onNext: () => send({ type: "next" }),
+        // Chaque phase_changed crée un nouvel objet game, même à étape identique après une reconnexion.
+        advancing: game !== null && advancedFrom === game,
+        onNext: () => {
+            if (send({ type: "next" })) setAdvancedFrom(game);
+        },
         onRevealPlayer: (playerId: string) =>
             send({ type: "reveal_player", payload: { playerId } }),
     };

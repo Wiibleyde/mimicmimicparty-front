@@ -24,7 +24,11 @@ describe("RoundIntermissionScreen", () => {
     it("montre le bouton Suivant à l'hôte en mode manuel, pas de message d'attente", () => {
         const onNext = vi.fn();
         render(
-            <RoundIntermissionScreen {...defaults} secondsLeft={null} hostControls={{ onNext }} />,
+            <RoundIntermissionScreen
+                {...defaults}
+                secondsLeft={null}
+                hostControls={{ onNext, advancing: false }}
+            />,
         );
         expect(screen.queryByText(/En attente de l'hôte/)).not.toBeInTheDocument();
         fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
@@ -38,7 +42,13 @@ describe("RoundIntermissionScreen", () => {
 
     it("montre aussi le bouton Suivant à l'hôte en mode auto, pendant le compte à rebours", () => {
         const onNext = vi.fn();
-        render(<RoundIntermissionScreen {...defaults} secondsLeft={5} hostControls={{ onNext }} />);
+        render(
+            <RoundIntermissionScreen
+                {...defaults}
+                secondsLeft={5}
+                hostControls={{ onNext, advancing: false }}
+            />,
+        );
         expect(screen.getByText("5")).toBeInTheDocument();
         fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
         expect(onNext).toHaveBeenCalled();
@@ -49,27 +59,14 @@ describe("RoundIntermissionScreen", () => {
         expect(screen.queryByRole("button", { name: "Suivant" })).not.toBeInTheDocument();
     });
 
-    it("désactive le bouton Suivant après un clic pour éviter de sauter une étape", () => {
-        const onNext = vi.fn(() => true);
+    it("désactive le bouton Suivant tant que l'étape suivante n'est pas arrivée", () => {
         render(
-            <RoundIntermissionScreen {...defaults} secondsLeft={null} hostControls={{ onNext }} />,
+            <RoundIntermissionScreen
+                {...defaults}
+                secondsLeft={null}
+                hostControls={{ onNext: vi.fn(), advancing: true }}
+            />,
         );
-        const button = screen.getByRole("button", { name: "Suivant" });
-        fireEvent.click(button);
-        fireEvent.click(button);
-        expect(onNext).toHaveBeenCalledTimes(1);
-        expect(button).toBeDisabled();
-    });
-
-    it("Suivant reste cliquable si l'envoi échoue", () => {
-        const onNext = vi.fn(() => false);
-        render(
-            <RoundIntermissionScreen {...defaults} secondsLeft={null} hostControls={{ onNext }} />,
-        );
-        const button = screen.getByRole("button", { name: "Suivant" });
-        fireEvent.click(button);
-        fireEvent.click(button);
-        expect(onNext).toHaveBeenCalledTimes(2);
-        expect(button).not.toBeDisabled();
+        expect(screen.getByRole("button", { name: "Suivant" })).toBeDisabled();
     });
 });

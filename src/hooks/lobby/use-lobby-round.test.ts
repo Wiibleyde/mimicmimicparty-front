@@ -54,6 +54,34 @@ describe("useLobbyRound controls", () => {
         expect(send).toHaveBeenCalledWith({ type: "next" });
     });
 
+    it("bloque Suivant jusqu'au prochain phase_changed, même à étape identique", () => {
+        const connection = { ...baseConnection, send: vi.fn(() => true) };
+        const { result, rerender } = renderHook(
+            ({ game }) => useLobbyRound({ game, readyProgress: null, selfId: "a", connection }),
+            { initialProps: { game: revealGame() } },
+        );
+        const sameGame = revealGame();
+        rerender({ game: sameGame });
+        expect(result.current.advancing).toBe(false);
+
+        act(() => result.current.onNext());
+        rerender({ game: sameGame });
+        expect(result.current.advancing).toBe(true);
+
+        rerender({ game: revealGame() });
+        expect(result.current.advancing).toBe(false);
+    });
+
+    it("laisse Suivant actif si l'envoi échoue", () => {
+        const connection = { ...baseConnection, send: vi.fn(() => false) };
+        const game = revealGame();
+        const { result } = renderHook(() =>
+            useLobbyRound({ game, readyProgress: null, selfId: "a", connection }),
+        );
+        act(() => result.current.onNext());
+        expect(result.current.advancing).toBe(false);
+    });
+
     it("onRevealPlayer envoie reveal_player avec le bon joueur", () => {
         const send = vi.fn(() => true);
         const { result } = renderHook(() =>

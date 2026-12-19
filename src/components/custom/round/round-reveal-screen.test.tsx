@@ -127,6 +127,7 @@ describe("RoundRevealScreen host controls", () => {
                 {...defaults}
                 hostControls={{
                     onNext,
+                    advancing: false,
                     onRevealPlayer: vi.fn(),
                     previousPlayerId: null,
                 }}
@@ -141,42 +142,19 @@ describe("RoundRevealScreen host controls", () => {
         expect(screen.queryByRole("button", { name: "Suivant" })).not.toBeInTheDocument();
     });
 
-    it("désactive le bouton Suivant après un clic pour éviter de sauter une étape", () => {
-        const onNext = vi.fn(() => true);
+    it("désactive le bouton Suivant tant que l'étape suivante n'est pas arrivée", () => {
         render(
             <RoundRevealScreen
                 {...defaults}
                 hostControls={{
-                    onNext,
+                    onNext: vi.fn(),
+                    advancing: true,
                     onRevealPlayer: vi.fn(),
                     previousPlayerId: null,
                 }}
             />,
         );
-        const button = screen.getByRole("button", { name: "Suivant" });
-        fireEvent.click(button);
-        fireEvent.click(button);
-        expect(onNext).toHaveBeenCalledTimes(1);
-        expect(button).toBeDisabled();
-    });
-
-    it("Suivant reste cliquable si l'envoi échoue", () => {
-        const onNext = vi.fn(() => false);
-        render(
-            <RoundRevealScreen
-                {...defaults}
-                hostControls={{
-                    onNext,
-                    onRevealPlayer: vi.fn(),
-                    previousPlayerId: null,
-                }}
-            />,
-        );
-        const button = screen.getByRole("button", { name: "Suivant" });
-        fireEvent.click(button);
-        fireEvent.click(button);
-        expect(onNext).toHaveBeenCalledTimes(2);
-        expect(button).not.toBeDisabled();
+        expect(screen.getByRole("button", { name: "Suivant" })).toBeDisabled();
     });
 
     it("le bouton Précédent envoie reveal_player pour le joueur précédent", () => {
@@ -186,6 +164,7 @@ describe("RoundRevealScreen host controls", () => {
                 {...defaults}
                 hostControls={{
                     onNext: vi.fn(),
+                    advancing: false,
                     onRevealPlayer,
                     previousPlayerId: "alice",
                 }}
@@ -201,6 +180,7 @@ describe("RoundRevealScreen host controls", () => {
                 {...defaults}
                 hostControls={{
                     onNext: vi.fn(),
+                    advancing: false,
                     onRevealPlayer: vi.fn(),
                     previousPlayerId: null,
                 }}
@@ -221,6 +201,7 @@ describe("RoundRevealScreen host controls", () => {
                 nextStep={null}
                 hostControls={{
                     onNext: vi.fn(),
+                    advancing: false,
                     onRevealPlayer: vi.fn(),
                     previousPlayerId: null,
                 }}

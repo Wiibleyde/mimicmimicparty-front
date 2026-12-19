@@ -16,6 +16,8 @@ En phase `reveal`, `/lobby/$roomCode` affiche `RoundRevealScreen` (`src/componen
 
 `results` garde l'écran d'intermission (`RoundIntermissionScreen`), avec le panneau des scores à jour. Le bouton « Suivant » y apparaît aussi pour l'hôte, dans les deux modes (en mode `auto`, il laisse l'hôte écourter le compte à rebours) ; en mode `manual`, les autres joueurs voient « En attente de l'hôte pour continuer » à la place du compte à rebours. La fin de partie (phase `finished`) n'affiche jamais cet écran : elle passe directement par `FinalRankingScreen`.
 
+Après un clic, « Suivant » reste désactivé jusqu'au prochain `phase_changed` (`advancing` de `useLobbyRound`), y compris celui renvoyé à la reconnexion pour la même étape : un `next` perdu avec la connexion peut donc être renvoyé. En Téléphone arabe, `ChainRevealScreen` a le même bouton « Suivant » et le même message d'attente, sans le retour sur une prise déjà révélée.
+
 Le bouton « Coup de cœur » sous les boutons d'écoute est décrit dans [coup-de-coeur.md](coup-de-coeur.md).
 
 ## Panneau des scores (SCRUM-124)

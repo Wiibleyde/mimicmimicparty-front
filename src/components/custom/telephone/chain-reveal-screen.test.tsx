@@ -7,7 +7,21 @@ import { chainLink } from "@/test/chain-links";
 import ChainRevealScreen from "./chain-reveal-screen";
 
 vi.mock("@/components/custom/page-layout", () => ({
-    default: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
+    default: ({
+        headerButtons,
+        children,
+    }: {
+        headerButtons?: React.ReactNode[];
+        children: React.ReactNode;
+    }) => (
+        <main>
+            {headerButtons}
+            {children}
+        </main>
+    ),
+}));
+vi.mock("@/components/custom/leave-button", () => ({
+    default: () => <button type="button">Quitter</button>,
 }));
 vi.mock("@/hooks/audio/use-audio-player", () => ({ useAudioPlayer: vi.fn() }));
 
@@ -37,6 +51,7 @@ const defaults = {
     revealOrder: ["a", "b"],
     steps,
     nextStep: null,
+    hostControls: null,
     favorite: null,
 };
 
@@ -101,5 +116,28 @@ describe("ChainRevealScreen", () => {
         await userEvent.click(screen.getByRole("button", { name: "Réécouter la prise de Alice" }));
 
         expect(playerFor(TAKE_A).play).toHaveBeenCalledTimes(1);
+    });
+
+    it("lets the host move on in manual mode", async () => {
+        const onNext = vi.fn();
+        render(
+            <ChainRevealScreen
+                {...defaults}
+                autoplayUrls={[TAKE_B]}
+                hostControls={{ onNext, advancing: false }}
+            />,
+        );
+
+        await userEvent.click(screen.getByRole("button", { name: "Suivant" }));
+
+        expect(onNext).toHaveBeenCalledTimes(1);
+        expect(screen.queryByText(/En attente de l'hôte/)).not.toBeInTheDocument();
+    });
+
+    it("tells the guests to wait for the host in manual mode", () => {
+        render(<ChainRevealScreen {...defaults} autoplayUrls={[TAKE_B]} />);
+
+        expect(screen.getByText(/En attente de l'hôte/)).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Suivant" })).not.toBeInTheDocument();
     });
 });

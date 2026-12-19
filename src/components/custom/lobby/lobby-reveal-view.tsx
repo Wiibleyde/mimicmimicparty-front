@@ -22,7 +22,8 @@ type LobbyRevealViewProps = {
     favorite: ReturnType<typeof useLobbyFavorite>;
     isFirstReveal: boolean;
     hostControls: {
-        onNext: () => boolean;
+        onNext: () => void;
+        advancing: boolean;
         onRevealPlayer: (playerId: string) => void;
         previousPlayerId: string | null;
     } | null;
@@ -84,6 +85,7 @@ const LobbyRevealView = ({
                     takeUrl: step.takeUrl && apiUrl(step.takeUrl),
                 }))}
                 autoplayUrls={audio.autoplayUrls.map(apiUrl)}
+                hostControls={hostControls}
             />
         );
     }

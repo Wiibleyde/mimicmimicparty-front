@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { ScorePlayer } from "@/components/custom/scoreboard/score";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -11,7 +10,7 @@ type RoundIntermissionScreenProps = {
     players: ScorePlayer[];
     secondsLeft: number | null;
     message?: string;
-    hostControls?: { onNext: () => boolean } | null;
+    hostControls?: { onNext: () => void; advancing: boolean } | null;
     highlight?: string | null;
     children?: React.ReactNode;
 };
@@ -20,7 +19,7 @@ const WAITING_FOR_HOST = "En attente de l'hôte pour continuer.";
 
 const waitingMessage = (
     secondsLeft: number | null,
-    hostControls: { onNext: () => boolean } | null | undefined,
+    hostControls: RoundIntermissionScreenProps["hostControls"],
 ) => {
     if (secondsLeft !== null) return "Prochaine étape dans un instant…";
     return hostControls ? null : WAITING_FOR_HOST;
@@ -37,8 +36,6 @@ const RoundIntermissionScreen = ({
     highlight,
     children,
 }: RoundIntermissionScreenProps) => {
-    const [advancing, setAdvancing] = useState(false);
-
     return (
         <RoundLayout
             roomCode={roomCode}
@@ -62,12 +59,7 @@ const RoundIntermissionScreen = ({
                         <p className="text-center text-lg font-bold text-foreground">{highlight}</p>
                     )}
                     {hostControls && (
-                        <Button
-                            disabled={advancing}
-                            onClick={() => {
-                                if (hostControls.onNext()) setAdvancing(true);
-                            }}
-                        >
+                        <Button disabled={hostControls.advancing} onClick={hostControls.onNext}>
                             Suivant
                         </Button>
                     )}
