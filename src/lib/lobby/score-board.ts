@@ -9,6 +9,7 @@ export type ScoreBoardRow = {
     id: string;
     nickname: string;
     color: RoomPlayer["color"];
+    avatarUrl: string | null;
     isSelf: boolean;
     total: number;
     roundScore: number | null;
@@ -32,6 +33,7 @@ export function scoreBoard(
             id: player.id,
             nickname: player.nickname,
             color: player.color,
+            avatarUrl: player.avatarUrl,
             isSelf: player.id === selfId,
             total: standingsIncludeRound ? cumulative : cumulative + (roundScore ?? 0),
             roundScore,

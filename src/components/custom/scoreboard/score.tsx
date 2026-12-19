@@ -6,6 +6,7 @@ export interface ScorePlayer {
     name: string;
     score: number;
     color?: string;
+    avatarUrl?: string | null;
     badge?: React.ReactNode;
     highlighted?: boolean;
     focused?: boolean;
@@ -44,6 +45,7 @@ const Score = ({ chatEnabled, chatDescription, players, onSelectPlayer }: ScoreP
                                     name={player.name}
                                     score={player.score}
                                     color={player.color ?? "bg-main"}
+                                    avatarUrl={player.avatarUrl}
                                     badge={player.badge}
                                     highlighted={player.highlighted}
                                     focused={player.focused}
@@ -57,6 +59,7 @@ const Score = ({ chatEnabled, chatDescription, players, onSelectPlayer }: ScoreP
                             name={player.name}
                             score={player.score}
                             color={player.color ?? "bg-main"}
+                            avatarUrl={player.avatarUrl}
                             badge={player.badge}
                             highlighted={player.highlighted}
                             focused={player.focused}

@@ -17,6 +17,7 @@ import { Route as JoinRouteImport } from './routes/join'
 import { Route as LabRouteImport } from './routes/lab'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PacksRouteImport } from './routes/packs'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SubmissionsRouteImport } from './routes/submissions'
@@ -69,6 +70,11 @@ const LoginRoute = LoginRouteImport.update({
 const PacksRoute = PacksRouteImport.update({
   id: '/packs',
   path: '/packs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegisterRoute = RegisterRouteImport.update({
@@ -150,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/lab': typeof LabRoute
   '/login': typeof LoginRoute
   '/packs': typeof PacksRoute
+  '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
   '/shop': typeof ShopRoute
   '/submissions': typeof SubmissionsRoute
@@ -173,6 +180,7 @@ export interface FileRoutesByTo {
   '/lab': typeof LabRoute
   '/login': typeof LoginRoute
   '/packs': typeof PacksRoute
+  '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
   '/shop': typeof ShopRoute
   '/submissions': typeof SubmissionsRoute
@@ -198,6 +206,7 @@ export interface FileRoutesById {
   '/lab': typeof LabRoute
   '/login': typeof LoginRoute
   '/packs': typeof PacksRoute
+  '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
   '/shop': typeof ShopRoute
   '/submissions': typeof SubmissionsRoute
@@ -223,6 +232,7 @@ export interface FileRouteTypes {
     | '/lab'
     | '/login'
     | '/packs'
+    | '/profile'
     | '/register'
     | '/shop'
     | '/submissions'
@@ -246,6 +256,7 @@ export interface FileRouteTypes {
     | '/lab'
     | '/login'
     | '/packs'
+    | '/profile'
     | '/register'
     | '/shop'
     | '/submissions'
@@ -270,6 +281,7 @@ export interface FileRouteTypes {
     | '/lab'
     | '/login'
     | '/packs'
+    | '/profile'
     | '/register'
     | '/shop'
     | '/submissions'
@@ -295,6 +307,7 @@ export interface RootRouteChildren {
   LabRoute: typeof LabRoute
   LoginRoute: typeof LoginRoute
   PacksRoute: typeof PacksRoute
+  ProfileRoute: typeof ProfileRoute
   RegisterRoute: typeof RegisterRoute
   ShopRoute: typeof ShopRoute
   SubmissionsRoute: typeof SubmissionsRoute
@@ -362,6 +375,13 @@ declare module '@tanstack/react-router' {
       path: '/packs'
       fullPath: '/packs'
       preLoaderRoute: typeof PacksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/register': {
@@ -492,6 +512,7 @@ const rootRouteChildren: RootRouteChildren = {
   LabRoute: LabRoute,
   LoginRoute: LoginRoute,
   PacksRoute: PacksRoute,
+  ProfileRoute: ProfileRoute,
   RegisterRoute: RegisterRoute,
   ShopRoute: ShopRoute,
   SubmissionsRoute: SubmissionsRoute,

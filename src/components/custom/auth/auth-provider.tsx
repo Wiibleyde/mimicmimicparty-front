@@ -1,9 +1,9 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { ACCOUNT_QUERY_KEY } from "@/hooks/auth/account-query-key";
 import { AuthContext, type AuthContextValue } from "@/hooks/auth/auth-context";
 import { fetchCurrentAccount, loginAccount, logoutAccount, registerAccount } from "@/lib/api/auth";
 
-const ACCOUNT_QUERY_KEY = ["auth", "account"];
 const ACCOUNT_STALE_MS = 30_000;
 
 const AuthProvider = ({ children }: { children: React.ReactNode }) => {

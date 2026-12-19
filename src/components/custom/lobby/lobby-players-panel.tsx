@@ -26,7 +26,11 @@ const LobbyPlayersPanel = ({ players }: LobbyPlayersPanelProps) => {
                         key={player.id}
                         className="flex w-full shrink-0 items-center gap-3 rounded-base border-2 border-border bg-secondary-background px-3 py-2.5"
                     >
-                        <PlayerAvatar nickname={player.nickname} color={player.color} />
+                        <PlayerAvatar
+                            nickname={player.nickname}
+                            color={player.color}
+                            avatarUrl={player.avatarUrl}
+                        />
                         <div className="flex min-w-0 flex-1 flex-col">
                             <p className="truncate font-bold text-base text-foreground">
                                 {player.nickname}

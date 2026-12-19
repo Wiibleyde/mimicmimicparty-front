@@ -39,6 +39,7 @@ export function toScorePlayers({
         name: row.isSelf ? `${row.nickname} (toi)` : row.nickname,
         score: Math.round(row.total),
         color: playerColorClassName(row.color),
+        avatarUrl: row.avatarUrl,
         highlighted: row.isSelf,
         focused: row.id === round?.revealedPlayerId,
         badge: showRoundResults ? roundResultBadge(row) : undefined,

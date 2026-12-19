@@ -65,6 +65,16 @@ const AccountHeaderButton = () => {
                     Proposer un son
                 </Button>
             )}
+            {pathname !== paths.profile && (
+                <Button
+                    variant="neutral"
+                    size="sm"
+                    nativeButton={false}
+                    render={<Link to={paths.profile} />}
+                >
+                    Profil
+                </Button>
+            )}
             <Button variant="neutral" size="sm" onClick={() => void logout()}>
                 Déconnexion
             </Button>
