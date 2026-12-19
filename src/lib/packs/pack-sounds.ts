@@ -1,4 +1,4 @@
-import type { AdminSound } from "@/lib/api/admin-sounds";
+type SearchableSound = { id: string; name: string; aliases?: readonly string[] };
 
 export function moveSound(ids: readonly string[], index: number, offset: -1 | 1): string[] {
     const target = index + offset;
@@ -20,15 +20,15 @@ const normalize = (text: string) =>
         .replace(/\p{Diacritic}/gu, "")
         .toLowerCase();
 
-export function searchSounds(
-    sounds: readonly AdminSound[],
+export function searchSounds<Sound extends SearchableSound>(
+    sounds: readonly Sound[],
     query: string,
     excludedIds: readonly string[],
-): AdminSound[] {
+): Sound[] {
     const needle = normalize(query.trim());
     return sounds.filter(
         (sound) =>
             !excludedIds.includes(sound.id) &&
-            [sound.name, ...sound.aliases].some((text) => normalize(text).includes(needle)),
+            [sound.name, ...(sound.aliases ?? [])].some((text) => normalize(text).includes(needle)),
     );
 }

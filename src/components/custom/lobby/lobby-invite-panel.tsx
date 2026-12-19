@@ -1,6 +1,6 @@
 import { useId } from "react";
+import CopyButton from "@/components/custom/copy-button";
 import { Input } from "@/components/ui/input";
-import CopyButton from "./copy-button";
 
 type LobbyInvitePanelProps = {
     roomCode: string;
