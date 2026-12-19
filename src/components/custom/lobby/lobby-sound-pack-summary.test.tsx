@@ -13,6 +13,14 @@ describe("LobbySoundPackSummary", () => {
         expect(screen.queryByText("Animaux")).not.toBeInTheDocument();
     });
 
+    it("tells a guest about a personal pack of the host", () => {
+        render(<LobbySoundPackSummary packs={PACKS} selectedIds={["b", "private"]} />);
+
+        expect(screen.getByText("Voix")).toBeInTheDocument();
+        expect(screen.getByText("1 pack de l'hôte")).toBeInTheDocument();
+        expect(screen.queryByText("Tout le catalogue")).not.toBeInTheDocument();
+    });
+
     it("shows the whole catalogue without a selection", () => {
         render(<LobbySoundPackSummary packs={PACKS} selectedIds={[]} />);
 

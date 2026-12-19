@@ -1,19 +1,27 @@
-import type { PublicPack } from "@/lib/api/packs";
-import { isPackPlayable, packsLabel } from "@/lib/lobby/pack-selection";
+import { Button } from "@/components/ui/button";
+import {
+    isPackPlayable,
+    type LobbyPack,
+    packsLabel,
+    unknownPackIds,
+} from "@/lib/lobby/pack-selection";
 import LobbySoundPackCard from "./lobby-sound-pack-card";
 
 type LobbySoundPackPanelProps = {
-    packs: PublicPack[];
+    packs: LobbyPack[];
     selectedIds: string[];
     loading: boolean;
     failed: boolean;
+    personalFailed?: boolean;
     onToggle: (packId: string) => void;
     disabled?: boolean;
 };
 
-const PACKS_FAILED_MESSAGE =
-    "Impossible de charger les packs. La partie utilisera tout le catalogue.";
-const NO_PLAYABLE_PACK_MESSAGE = "Aucun pack jouable. La partie utilisera tout le catalogue.";
+const PACKS_FAILED_MESSAGE = "Impossible de charger les packs.";
+const PERSONAL_PACKS_FAILED_MESSAGE = "Impossible de charger tes packs et ceux de tes amis.";
+const NO_PLAYABLE_PACK_MESSAGE = "Aucun pack jouable.";
+const UNKNOWN_PACK_MESSAGE = "Un pack choisi n'est pas accessible avec ton compte.";
+const UNLOADED_PACK_MESSAGE = "Un pack choisi n'a pas pu être chargé.";
 const CATALOGUE_HINT = "Aucun pack coché : la partie utilisera tout le catalogue.";
 
 const LobbySoundPackPanel = ({
@@ -21,6 +29,7 @@ const LobbySoundPackPanel = ({
     selectedIds,
     loading,
     failed,
+    personalFailed,
     onToggle,
     disabled,
 }: LobbySoundPackPanelProps) => (
@@ -36,6 +45,9 @@ const LobbySoundPackPanel = ({
         </div>
         {loading && <p className="text-sm text-muted-foreground">Chargement des packs…</p>}
         {failed && <p className="text-sm text-muted-foreground">{PACKS_FAILED_MESSAGE}</p>}
+        {personalFailed && (
+            <p className="text-sm text-muted-foreground">{PERSONAL_PACKS_FAILED_MESSAGE}</p>
+        )}
         {!loading && !failed && !packs.some(isPackPlayable) && (
             <p className="text-sm text-muted-foreground">{NO_PLAYABLE_PACK_MESSAGE}</p>
         )}
@@ -50,7 +62,22 @@ const LobbySoundPackPanel = ({
                 />
             ))}
         </div>
-        {selectedIds.length === 0 && packs.some(isPackPlayable) && (
+        {!loading &&
+            unknownPackIds(packs, selectedIds).map((packId) => (
+                <div key={packId} className="flex items-center justify-between gap-3 text-sm">
+                    <p>{failed || personalFailed ? UNLOADED_PACK_MESSAGE : UNKNOWN_PACK_MESSAGE}</p>
+                    <Button
+                        size="xs"
+                        variant="neutral"
+                        aria-label="Retirer ce pack de la sélection"
+                        disabled={disabled}
+                        onClick={() => onToggle(packId)}
+                    >
+                        Retirer
+                    </Button>
+                </div>
+            ))}
+        {!loading && selectedIds.length === 0 && (
             <p className="text-sm text-muted-foreground">{CATALOGUE_HINT}</p>
         )}
     </div>

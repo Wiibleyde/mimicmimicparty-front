@@ -136,6 +136,8 @@ jobs:
             VITE_WS_URL=wss://example.test/ws
             VITE_API_URL=https://api.example.test
             APP_VERSION=ci
+          # Sinon `apk upgrade` sort du cache et les correctifs Alpine n'arrivent jamais
+          no-cache-filters: runtime
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Démarrer l'image et vérifier nginx
@@ -287,4 +289,6 @@ jobs:
           # Secret BuildKit et non build-arg : le jeton ne reste pas dans les métadonnées de l'image.
           secrets: |
             sentry_auth_token=${{ secrets.SENTRY_AUTH_TOKEN }}
+          # Sinon `apk upgrade` sort du cache et les correctifs Alpine n'arrivent jamais
+          no-cache-filters: runtime
           cache-from: type=gha

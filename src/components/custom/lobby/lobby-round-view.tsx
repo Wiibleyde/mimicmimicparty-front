@@ -1,3 +1,4 @@
+import MysteryAnswer from "@/components/custom/mystery/mystery-answer";
 import ReplayPanel from "@/components/custom/replay/replay-panel";
 import RoundIntermissionScreen from "@/components/custom/round/round-intermission-screen";
 import FinalRankingScreen from "@/components/custom/scoreboard/final-ranking-screen";
@@ -5,6 +6,7 @@ import type { ScorePlayer } from "@/components/custom/scoreboard/score";
 import ChainLinkList from "@/components/custom/telephone/chain-link-list";
 import DriftCurveChart from "@/components/custom/telephone/drift-curve-chart";
 import type { useLobbyFavorite } from "@/hooks/lobby/use-lobby-favorite";
+import type { useLobbyGuess } from "@/hooks/lobby/use-lobby-guess";
 import type { useLobbyReplay } from "@/hooks/lobby/use-lobby-replay";
 import type { useLobbyRound } from "@/hooks/lobby/use-lobby-round";
 import { gameFavoriteSummary, roundFavoriteSummary } from "@/lib/lobby/favorites";
@@ -27,6 +29,7 @@ type LobbyRoundViewProps = {
     scorePlayers: ScorePlayer[];
     round: ReturnType<typeof useLobbyRound>;
     favorite: ReturnType<typeof useLobbyFavorite>;
+    guess: ReturnType<typeof useLobbyGuess>;
     bestTakes: ReturnType<typeof useLobbyReplay>;
     serverNow: () => number;
     playerCount: number;
@@ -48,6 +51,7 @@ const LobbyRoundView = ({
     scorePlayers,
     round,
     favorite,
+    guess,
     bestTakes,
     serverNow,
     playerCount,
@@ -59,6 +63,14 @@ const LobbyRoundView = ({
     const roundNumber = (game.round?.index ?? 0) + 1;
     const roundTotal = game.round?.total ?? 1;
     const { revealRound } = view;
+    const hostControls = isHost
+        ? {
+              onNext: round.onNext,
+              advancing: round.advancing,
+              onRevealPlayer: round.onRevealPlayer,
+              previousPlayerId: view.previousRevealedId,
+          }
+        : null;
     const nameOf = (id: string) => nicknameOf(roomState, id);
 
     if (view.skippedFromRound) {
@@ -84,6 +96,8 @@ const LobbyRoundView = ({
                 round={round}
                 serverNow={serverNow}
                 playerCount={playerCount}
+                presentIds={(roomState?.players ?? []).map(({ id }) => id)}
+                guess={guess}
                 imitation={imitation}
             />
         );
@@ -128,6 +142,8 @@ const LobbyRoundView = ({
                 roomState={roomState}
                 scorePlayers={scorePlayers}
                 favorite={favorite}
+                isFirstReveal={round.isFirstReveal}
+                hostControls={hostControls}
             />
         );
     }
@@ -138,6 +154,7 @@ const LobbyRoundView = ({
             roundTotal={roundTotal}
             players={scorePlayers}
             secondsLeft={intermissionSecondsLeft}
+            hostControls={hostControls}
             highlight={roundFavoriteSummary(game, favorite.results, nameOf)}
         >
             {game.round?.chain && (
@@ -149,6 +166,7 @@ const LobbyRoundView = ({
                     <ChainLinkList steps={chainSteps(game.round.chain, playerId, nameOf)} />
                 </div>
             )}
+            {game.round?.mystery && <MysteryAnswer mystery={game.round.mystery} nameOf={nameOf} />}
         </RoundIntermissionScreen>
     );
 };

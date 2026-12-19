@@ -20,6 +20,7 @@ const round = (overrides: Partial<PhaseRound> = {}): PhaseRound => ({
     scores: {},
     mode: "classic",
     chain: null,
+    mystery: null,
     ...overrides,
 });
 
@@ -74,6 +75,22 @@ describe("deriveRoundView", () => {
             "me",
         );
         expect(view.nextRevealedId).toBeUndefined();
+    });
+
+    it("finds the player revealed before the current one", () => {
+        const view = deriveRoundView(
+            phase("reveal", { revealOrder: ["a", "b", "c"], revealedPlayerId: "b" }),
+            "me",
+        );
+        expect(view.previousRevealedId).toBe("a");
+    });
+
+    it("has no previous revealed player before the first one", () => {
+        const view = deriveRoundView(
+            phase("reveal", { revealOrder: ["a", "b"], revealedPlayerId: "a" }),
+            "me",
+        );
+        expect(view.previousRevealedId).toBeNull();
     });
 
     it("flags the phases between rounds as intermission", () => {

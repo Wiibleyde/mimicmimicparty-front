@@ -26,9 +26,10 @@ par défaut.
   `hote-parti.md`).
 - **Mode de jeu** (SCRUM-151, `lobby-game-mode-panel.tsx`, `use-lobby-mode.ts`) : les modes du
   protocole (`GameModeId`), décrits dans `src/lib/lobby/game-modes.ts` (libellé, description,
-  nombre de joueurs). "Classique" et "Téléphone arabe" (voir [telephone-arabe.md](telephone-arabe.md))
-  sont jouables ; "Son mystère" et "Vote du public" (`playable: false`, alignés sur `gameModes` du
-  back) sont désactivés avec un badge "Bientôt". Le choix part au back par
+  nombre de joueurs). "Classique", "Téléphone arabe" (voir [telephone-arabe.md](telephone-arabe.md))
+  et "Son mystère" (voir [son-mystere.md](https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/features/son-mystere.md)
+  du dépôt parent) sont jouables ; "Vote du public" (`playable: false`, aligné sur `gameModes` du
+  back) est désactivé avec un badge "Bientôt". Le choix part au back par
   `update_settings { mode }`, qui le diffuse à toute la salle (`settings_updated`, voir `rooms.md`
   du back) : un invité le voit aussitôt dans `lobby-game-mode-summary.tsx`, et le mode survit à un
   rechargement de la page. Choisir un mode remet le nombre de manches à celui du mode
@@ -42,7 +43,8 @@ par défaut.
   clic envoie `update_settings` avec toute la sélection ; la source de vérité est le
   `settings_updated` diffusé à toute la salle (aussi à la connexion et à la reconnexion). Les
   invités voient les packs choisis dans `lobby-sound-pack-summary.tsx`. Sans pack coché, le back
-  tire dans tout le catalogue : le panneau l'indique et "Lancer la partie" reste actif.
+  tire dans tout le catalogue : le panneau l'indique et "Lancer la partie" reste actif. Un compte connecté y trouve aussi ses packs
+  et ceux partagés avec lui, voir [packs-personnels.md](packs-personnels.md).
 - **Inviter des amis** : code de la salle (réel, depuis l'URL, centré dans le panneau) et lien d'invitation construit en
   `${origin}/join?code={roomCode}` — compatible avec le pré-remplissage déjà géré par `/join`.
   Copie via `copy-button.tsx`.
@@ -50,7 +52,13 @@ par défaut.
   à 10, 3 par défaut (`src/lib/lobby/rounds.ts`). Le choix vit dans l'état du hook `src/hooks/lobby/use-lobby-actions.ts` et n'est
   pas persisté ; le sélecteur est désactivé dès que "Lancer la partie" est cliqué. La durée n'est
   plus affichée sur les modes : elle dépend du nombre de manches.
-- **"Lancer la partie"** : envoie `start_game` avec `payload.rounds` (le nombre choisi) sur le
+- **Enchaînement** : sélecteur à deux options (`advance-selector.tsx`) sous le nombre de
+  manches, "Automatique" (défaut, comportement historique : `reveal`/`results` avancent seuls
+  après un délai) ou "Manuel" (seuls `next` et `reveal_player` de l'hôte font avancer ces deux
+  phases, voir [resultat-prise.md](resultat-prise.md)). Même état local non persisté que
+  `rounds`, désactivé dans les mêmes conditions.
+- **"Lancer la partie"** : envoie `start_game` avec `payload.rounds` et `payload.advance` (les
+  valeurs choisies) sur le
   WebSocket, puis tous les joueurs passent sur l'écran de chargement de la manche. Un refus du
   serveur s'affiche dans un bandeau au-dessus du bouton, voir
   [`chargement-manche.md`](https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/features/chargement-manche.md#refus-du-lancement) du dépôt parent. Désactivé tant qu'il n'y a aucun autre joueur dans la salle (minimum 2 joueurs pour lancer), ou tant qu'un

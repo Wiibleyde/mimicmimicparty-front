@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { preloadReferencePitch } from "@/hooks/audio/use-reference-pitch";
 import { useRoundPlayback } from "@/hooks/audio/use-round-playback";
 import { useSoundPreload } from "@/hooks/audio/use-sound-preload";
@@ -37,8 +37,10 @@ export function useLobbyRound({ game, readyProgress, selfId, connection }: Lobby
         view.isIntermissionPhase || view.skippedFromRound ? (game?.deadline ?? null) : null,
         serverNow,
     );
-    const chainSecondsLeft = useCountdown(
-        view.chainWaiting ? (game?.deadline ?? null) : null,
+    const turnSecondsLeft = useCountdown(
+        view.chainWaiting || view.mysteryWaiting || game?.phase === "guessing"
+            ? (game?.deadline ?? null)
+            : null,
         serverNow,
     );
     const recordableSeconds = useDeadlineDuration(
@@ -50,6 +52,22 @@ export function useLobbyRound({ game, readyProgress, selfId, connection }: Lobby
         playback.roundId === gameRoundId && playback.duration > 0
             ? Math.ceil(playback.duration)
             : null;
+
+    const [advancedFrom, setAdvancedFrom] = useState<PhaseChange | null>(null);
+
+    const revealedPlayerId = view.revealRound?.revealedPlayerId ?? null;
+    const discoveredRef = useRef({
+        roundId: gameRoundId,
+        ids: new Set<string>(),
+    });
+    if (discoveredRef.current.roundId !== gameRoundId) {
+        discoveredRef.current = { roundId: gameRoundId, ids: new Set() };
+    }
+    const isFirstReveal =
+        revealedPlayerId !== null && !discoveredRef.current.ids.has(revealedPlayerId);
+    useEffect(() => {
+        if (revealedPlayerId) discoveredRef.current.ids.add(revealedPlayerId);
+    }, [revealedPlayerId]);
 
     useEffect(() => {
         if (preload.status !== "loaded" || !preload.roundId || connectionStatus !== "open") return;
@@ -72,8 +90,16 @@ export function useLobbyRound({ game, readyProgress, selfId, connection }: Lobby
         preload,
         roundPreload,
         roundProgress,
+        isFirstReveal,
         intermissionSecondsLeft,
-        chainSecondsLeft,
+        turnSecondsLeft,
         imitatingMaxSeconds: imitatingMaxSeconds(roundSoundSeconds, recordableSeconds),
+        // Chaque phase_changed crée un nouvel objet game, même à étape identique après une reconnexion.
+        advancing: game !== null && advancedFrom === game,
+        onNext: () => {
+            if (send({ type: "next" })) setAdvancedFrom(game);
+        },
+        onRevealPlayer: (playerId: string) =>
+            send({ type: "reveal_player", payload: { playerId } }),
     };
 }

@@ -20,6 +20,13 @@ type LobbyRevealViewProps = {
     roomState: RoomState | null;
     scorePlayers: ScorePlayer[];
     favorite: ReturnType<typeof useLobbyFavorite>;
+    isFirstReveal: boolean;
+    hostControls: {
+        onNext: () => void;
+        advancing: boolean;
+        onRevealPlayer: (playerId: string) => void;
+        previousPlayerId: string | null;
+    } | null;
 };
 
 const LobbyRevealView = ({
@@ -33,6 +40,8 @@ const LobbyRevealView = ({
     roomState,
     scorePlayers,
     favorite,
+    isFirstReveal,
+    hostControls,
 }: LobbyRevealViewProps) => {
     const revealedIsSelf = revealedPlayerId === playerId;
     const favoriteId = favoriteOfRound(favorite.choice, revealRound.id);
@@ -49,7 +58,10 @@ const LobbyRevealView = ({
         nextStep:
             secondsLeft === null
                 ? null
-                : { label: nextRevealedId ? nameOf(nextRevealedId) : "Résultats", secondsLeft },
+                : {
+                      label: nextRevealedId ? nameOf(nextRevealedId) : "Résultats",
+                      secondsLeft,
+                  },
         favorite: revealedIsSelf
             ? null
             : {
@@ -73,6 +85,7 @@ const LobbyRevealView = ({
                     takeUrl: step.takeUrl && apiUrl(step.takeUrl),
                 }))}
                 autoplayUrls={audio.autoplayUrls.map(apiUrl)}
+                hostControls={hostControls}
             />
         );
     }
@@ -82,6 +95,8 @@ const LobbyRevealView = ({
             {...shared}
             soundUrl={revealRound.soundUrl ? apiUrl(revealRound.soundUrl) : null}
             takeUrl={revealRound.takeUrl ? apiUrl(revealRound.takeUrl) : null}
+            isFirstReveal={isFirstReveal}
+            hostControls={hostControls}
         />
     );
 };

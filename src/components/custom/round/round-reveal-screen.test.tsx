@@ -4,8 +4,22 @@ import type { AudioPlayer } from "@/hooks/audio/use-audio-player";
 import { useAudioPlayer } from "@/hooks/audio/use-audio-player";
 import RoundRevealScreen from "./round-reveal-screen";
 
+vi.mock("@/components/custom/leave-button", () => ({
+    default: () => <button type="button">Quitter</button>,
+}));
 vi.mock("@/components/custom/page-layout", () => ({
-    default: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
+    default: ({
+        headerButtons,
+        children,
+    }: {
+        headerButtons?: React.ReactNode[];
+        children: React.ReactNode;
+    }) => (
+        <main>
+            {headerButtons}
+            {children}
+        </main>
+    ),
 }));
 vi.mock("@/hooks/audio/use-audio-peaks", () => ({ useAudioPeaks: () => [] }));
 vi.mock("@/hooks/audio/use-audio-player", () => ({ useAudioPlayer: vi.fn() }));
@@ -34,8 +48,11 @@ const defaults = {
     rule: "echo" as const,
     boostedTotal: null,
     soundUrl: SOUND_URL,
+    takeUrl: null,
     nextStep: null,
+    hostControls: null,
     favorite: null,
+    isFirstReveal: true,
 };
 
 describe("RoundRevealScreen autoplay", () => {
@@ -75,6 +92,134 @@ describe("RoundRevealScreen autoplay", () => {
 
         expect(takePlayer.play).toHaveBeenCalledTimes(1);
     });
+
+    it("ne relance pas la prise si le parent se re-rend sans changer de joueur révélé", () => {
+        const { rerender } = render(<RoundRevealScreen {...defaults} takeUrl="/takes/p2.mp3" />);
+        expect(takePlayer.play).toHaveBeenCalledTimes(1);
+
+        rerender(
+            <RoundRevealScreen
+                {...defaults}
+                takeUrl="/takes/p2.mp3"
+                players={[{ name: "Toi", score: 42 }]}
+            />,
+        );
+
+        expect(takePlayer.play).toHaveBeenCalledTimes(1);
+    });
+
+    it("ne joue pas automatiquement la prise après le premier reveal", () => {
+        render(<RoundRevealScreen {...defaults} takeUrl="/takes/p2.mp3" isFirstReveal={false} />);
+
+        expect(takePlayer.play).not.toHaveBeenCalled();
+    });
+});
+
+describe("RoundRevealScreen host controls", () => {
+    beforeEach(() => {
+        vi.mocked(useAudioPlayer).mockImplementation(() => fakePlayer());
+    });
+
+    it("affiche le bouton Suivant pour l'hôte, qui envoie next", () => {
+        const onNext = vi.fn();
+        render(
+            <RoundRevealScreen
+                {...defaults}
+                hostControls={{
+                    onNext,
+                    advancing: false,
+                    onRevealPlayer: vi.fn(),
+                    previousPlayerId: null,
+                }}
+            />,
+        );
+        fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
+        expect(onNext).toHaveBeenCalled();
+    });
+
+    it("n'affiche pas de bouton Suivant pour un invité", () => {
+        render(<RoundRevealScreen {...defaults} hostControls={null} />);
+        expect(screen.queryByRole("button", { name: "Suivant" })).not.toBeInTheDocument();
+    });
+
+    it("désactive le bouton Suivant tant que l'étape suivante n'est pas arrivée", () => {
+        render(
+            <RoundRevealScreen
+                {...defaults}
+                hostControls={{
+                    onNext: vi.fn(),
+                    advancing: true,
+                    onRevealPlayer: vi.fn(),
+                    previousPlayerId: null,
+                }}
+            />,
+        );
+        expect(screen.getByRole("button", { name: "Suivant" })).toBeDisabled();
+    });
+
+    it("le bouton Précédent envoie reveal_player pour le joueur précédent", () => {
+        const onRevealPlayer = vi.fn();
+        render(
+            <RoundRevealScreen
+                {...defaults}
+                hostControls={{
+                    onNext: vi.fn(),
+                    advancing: false,
+                    onRevealPlayer,
+                    previousPlayerId: "alice",
+                }}
+            />,
+        );
+        fireEvent.click(screen.getByRole("button", { name: "Précédent" }));
+        expect(onRevealPlayer).toHaveBeenCalledWith("alice");
+    });
+
+    it("pas de bouton Précédent pour le premier joueur révélé", () => {
+        render(
+            <RoundRevealScreen
+                {...defaults}
+                hostControls={{
+                    onNext: vi.fn(),
+                    advancing: false,
+                    onRevealPlayer: vi.fn(),
+                    previousPlayerId: null,
+                }}
+            />,
+        );
+        expect(screen.queryByRole("button", { name: "Précédent" })).not.toBeInTheDocument();
+    });
+
+    it("montre 'En attente de l'hôte' à un invité en mode manuel", () => {
+        render(<RoundRevealScreen {...defaults} nextStep={null} hostControls={null} />);
+        expect(screen.getByText(/En attente de l'hôte/)).toBeInTheDocument();
+    });
+
+    it("ne montre pas de message d'attente à l'hôte en mode manuel", () => {
+        render(
+            <RoundRevealScreen
+                {...defaults}
+                nextStep={null}
+                hostControls={{
+                    onNext: vi.fn(),
+                    advancing: false,
+                    onRevealPlayer: vi.fn(),
+                    previousPlayerId: null,
+                }}
+            />,
+        );
+        expect(screen.queryByText(/En attente de l'hôte/)).not.toBeInTheDocument();
+    });
+
+    it("ne montre pas de message d'attente en mode auto", () => {
+        render(
+            <RoundRevealScreen
+                {...defaults}
+                nextStep={{ label: "Prochaine prise", secondsLeft: 3 }}
+                hostControls={null}
+            />,
+        );
+        expect(screen.queryByText(/En attente de l'hôte/)).not.toBeInTheDocument();
+    });
 });
 
 describe("RoundRevealScreen favorite", () => {
@@ -109,9 +254,9 @@ describe("RoundRevealScreen favorite", () => {
             />,
         );
 
-        expect(
-            screen.getByRole("button", { name: "Coup de cœur" }).getAttribute("aria-pressed"),
-        ).toBe("true");
+        const button = screen.getByRole("button", { name: "Coup de cœur" });
+        expect(button.getAttribute("aria-pressed")).toBe("true");
+        expect(button).toBeDisabled();
         expect(screen.queryByText(/actuel/)).toBeNull();
     });
 
