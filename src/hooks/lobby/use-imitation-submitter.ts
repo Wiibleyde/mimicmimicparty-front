@@ -12,22 +12,25 @@ import type { LobbyConnection } from "./lobby-connection";
 type ImitationSubmitterOptions = {
     roomCode: string;
     sessionToken: string | undefined;
+    selfId: string;
     gameRef: RefObject<PhaseChange | null>;
 } & Pick<LobbyConnection, "send" | "serverNow">;
 
 export function useImitationSubmitter({
     roomCode,
     sessionToken,
+    selfId,
     gameRef,
     send,
     serverNow,
 }: ImitationSubmitterOptions) {
     const submittedRoundRef = useRef<string | null>(null);
+    const pendingRef = useRef<{ roundId: string; features: SoundFeatures } | null>(null);
     const takeUploadRef = useRef<PendingTakeUpload | null>(null);
 
     const uploadTakeAudio = useCallback(
         (audio: TakeAudio) => {
-            const roundId = imitatingRoundId(gameRef.current);
+            const roundId = imitatingRoundId(gameRef.current, selfId);
             if (!roundId || !sessionToken) return;
             const upload = uploadTake({ code: roomCode, roundId, sessionToken, audio }).catch(
                 (error: unknown) => {
@@ -39,12 +42,22 @@ export function useImitationSubmitter({
             );
             takeUploadRef.current = trackTakeUpload(roundId, upload);
         },
-        [gameRef, roomCode, sessionToken],
+        [gameRef, roomCode, sessionToken, selfId],
     );
+
+    // `send` réussit aussi sur une connexion morte pas encore détectée : les features restent donc
+    // gardées après l'envoi. Le back ignore une seconde soumission du même joueur.
+    const sendPending = useCallback(() => {
+        const pending = pendingRef.current;
+        if (!pending || imitatingRoundId(gameRef.current, selfId) !== pending.roundId) return true;
+        if (!send(imitationSubmittedMessage(pending.roundId, pending.features))) return false;
+        submittedRoundRef.current = pending.roundId;
+        return true;
+    }, [gameRef, selfId, send]);
 
     const submitImitation = useCallback(
         async (features: SoundFeatures) => {
-            const roundId = imitatingRoundId(gameRef.current);
+            const roundId = imitatingRoundId(gameRef.current, selfId);
             if (!roundId) return;
             await waitForTakeUpload(
                 takeUploadRef.current,
@@ -52,21 +65,21 @@ export function useImitationSubmitter({
                 gameRef.current?.deadline ?? null,
                 serverNow,
             );
-            if (imitatingRoundId(gameRef.current) !== roundId) {
+            if (imitatingRoundId(gameRef.current, selfId) !== roundId) {
                 errorReporter.warn("Imitation not sent: phase over", { roundId });
                 return;
             }
-            if (!send(imitationSubmittedMessage(roundId, features))) {
+            pendingRef.current = { roundId, features };
+            if (!sendPending()) {
                 errorReporter.warn("Imitation not sent: connection closed", { roundId });
-                return;
             }
-            submittedRoundRef.current = roundId;
         },
-        [gameRef, send, serverNow],
+        [gameRef, selfId, sendPending, serverNow],
     );
 
     const reset = useCallback(() => {
         submittedRoundRef.current = null;
+        pendingRef.current = null;
         takeUploadRef.current = null;
     }, []);
 
@@ -78,5 +91,5 @@ export function useImitationSubmitter({
         return true;
     }, []);
 
-    return { uploadTakeAudio, submitImitation, reset, handleRefusal };
+    return { uploadTakeAudio, submitImitation, resendImitation: sendPending, reset, handleRefusal };
 }

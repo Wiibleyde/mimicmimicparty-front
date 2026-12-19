@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { answerLastPing, latestSocket, useFakeWebSocket } from "@/test/fake-web-socket";
 import { useWebSocket } from "./use-web-socket";
 
@@ -9,6 +9,7 @@ vi.mock("@/lib/sentry", () => ({
 
 describe("useWebSocket clock synchronisation", () => {
     useFakeWebSocket();
+    afterEach(() => sessionStorage.clear());
 
     it("measures latency as the ping round-trip time", () => {
         const { result } = renderHook(() => useWebSocket("ws://test/ws"));
@@ -130,5 +131,16 @@ describe("useWebSocket clock synchronisation", () => {
         act(() => answerLastPing(socket, 50, 400));
 
         expect(result.current.clockOffsetMs).toBe(-100);
+    });
+
+    it("starts from the last measured offset after a page reload", () => {
+        const first = renderHook(() => useWebSocket("ws://test/ws"));
+        act(() => latestSocket().open());
+        act(() => answerLastPing(latestSocket(), 20, 20_000));
+        first.unmount();
+
+        const { result } = renderHook(() => useWebSocket("ws://test/ws"));
+
+        expect(result.current.serverNow()).toBe(Date.now() - 20_000);
     });
 });

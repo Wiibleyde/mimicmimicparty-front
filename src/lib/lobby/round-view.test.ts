@@ -108,9 +108,15 @@ describe("deriveRoundView", () => {
 
 describe("imitatingRoundId", () => {
     it("returns the round id during imitation only", () => {
-        expect(imitatingRoundId(phase("imitating"))).toBe("r1");
-        expect(imitatingRoundId(phase("listening"))).toBeUndefined();
-        expect(imitatingRoundId(null)).toBeUndefined();
+        expect(imitatingRoundId(phase("imitating"), "me")).toBe("r1");
+        expect(imitatingRoundId(phase("listening"), "me")).toBeUndefined();
+        expect(imitatingRoundId(null, "me")).toBeUndefined();
+    });
+
+    it("returns the round id only during the player's own turn of a chain", () => {
+        const chain = { activePlayerId: "me", sourceUrl: null, links: [] };
+        expect(imitatingRoundId(phase("imitating", { chain }), "me")).toBe("r1");
+        expect(imitatingRoundId(phase("imitating", { chain }), "bob")).toBeUndefined();
     });
 });
 

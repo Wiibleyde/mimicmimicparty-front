@@ -57,6 +57,8 @@ export function useTakeCapture(
         const session = startMicCapture(stream, (samples, sampleRate) =>
             onChunkRef.current?.(samples, sampleRate),
         );
+        // L'échec est remonté à la fin de la prise : sans ce `catch`, il le serait aussi tout de suite.
+        session.catch(() => undefined);
         const recorder = startRecorder(stream);
         return () => {
             const pcm = session.then((started) => started.stop()).catch(reportFailure);
