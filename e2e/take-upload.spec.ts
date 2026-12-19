@@ -47,6 +47,7 @@ async function openImitating(
                             color: "chart-1",
                             lobbyReady: true,
                             connected: true,
+                            voiceMuted: false,
                         },
                     ],
                 },

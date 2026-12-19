@@ -1,4 +1,7 @@
+import VoiceDock from "@/components/custom/voice/voice-dock";
 import { useLobby } from "@/hooks/lobby/use-lobby";
+import { useVoiceChat } from "@/hooks/voice/use-voice-chat";
+import { VoiceOpenContext } from "@/hooks/voice/voice-open-context";
 import { blockingPlayerNames } from "@/lib/lobby/player-status";
 import { waitingRoomPlayers } from "@/lib/lobby/waiting-room";
 import { playerColorClassName } from "@/lib/player-colors";
@@ -21,6 +24,13 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
     const lobby = useLobby(roomCode);
     const { session, selfId, connection, ready, room, game, actions, packs, mode, round } = lobby;
     const { roomState } = room;
+    const voiceOpen = lobby.voice.open;
+    const voice = useVoiceChat({
+        roomCode,
+        sessionToken: session?.sessionToken,
+        available: voiceOpen !== null,
+        open: voiceOpen === true,
+    });
     const nickname = session?.pseudo ?? DEFAULT_NICKNAME;
     const color = session?.color ?? DEFAULT_COLOR;
 
@@ -49,7 +59,7 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
     });
 
     return (
-        <>
+        <VoiceOpenContext value={voiceOpen}>
             {session?.token && session.sessionToken && (
                 <LobbyRealtimeSync
                     roomCode={roomCode}
@@ -114,6 +124,7 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                     roomCode={roomCode}
                     spectatorCount={lobby.spectatorCount}
                     players={players}
+                    speakingIds={voice.speakingIds}
                     isHost={isHost}
                     rounds={actions.rounds}
                     onRoundsChange={actions.setRounds}
@@ -123,6 +134,7 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                     startError={actions.startError}
                     packs={packs}
                     mode={mode}
+                    voice={lobby.voice}
                     onStart={actions.startGame}
                     otherPlayersCount={roomState ? roomState.players.length - 1 : 0}
                     notReadyNames={
@@ -134,7 +146,22 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                     onKeepTakesChange={lobby.replay.changeKeepTakes}
                 />
             )}
-        </>
+            {voiceOpen !== null && session && (
+                <>
+                    {/* Sur mobile, laisse défiler le bas de l'écran au-dessus du dock. */}
+                    <div aria-hidden className="h-16 shrink-0 lg:hidden" />
+                    <VoiceDock
+                        voice={voice}
+                        open={voiceOpen}
+                        roomCode={roomCode}
+                        sessionToken={session.sessionToken}
+                        selfId={selfId}
+                        isHost={isHost}
+                        players={roomState?.players ?? []}
+                    />
+                </>
+            )}
+        </VoiceOpenContext>
     );
 };
 

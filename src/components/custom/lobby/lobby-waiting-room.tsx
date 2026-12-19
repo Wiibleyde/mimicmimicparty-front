@@ -5,6 +5,7 @@ import StreamPanel from "@/components/custom/public-vote/stream-panel";
 import { Badge } from "@/components/ui/badge";
 import type { useLobbyMode } from "@/hooks/lobby/use-lobby-mode";
 import type { useLobbyPacks } from "@/hooks/lobby/use-lobby-packs";
+import type { useLobbyVoice } from "@/hooks/lobby/use-lobby-voice";
 import { modeStartBlocker } from "@/lib/lobby/game-modes";
 import type { LobbyPlayer } from "@/lib/lobby/waiting-room";
 import { paths } from "@/lib/paths";
@@ -17,17 +18,20 @@ import LobbyReadyPanel from "./lobby-ready-panel";
 import LobbyRecordingNotice from "./lobby-recording-notice";
 import LobbySoundPackPanel from "./lobby-sound-pack-panel";
 import LobbySoundPackSummary from "./lobby-sound-pack-summary";
+import VoiceModeSelector from "./voice-mode-selector";
 
 type LobbyWaitingRoomProps = {
     roomCode: string;
     spectatorCount: number;
     players: LobbyPlayer[];
+    speakingIds: string[];
     isHost: boolean;
     rounds: number;
     onRoundsChange: (rounds: number) => void;
     advance: "auto" | "manual";
     onAdvanceChange: (advance: "auto" | "manual") => void;
     mode: ReturnType<typeof useLobbyMode>;
+    voice: ReturnType<typeof useLobbyVoice>;
     packs: ReturnType<typeof useLobbyPacks>;
     starting: boolean;
     startError: string | null;
@@ -44,12 +48,14 @@ const LobbyWaitingRoom = ({
     roomCode,
     spectatorCount,
     players,
+    speakingIds,
     isHost,
     rounds,
     onRoundsChange,
     advance,
     onAdvanceChange,
     mode,
+    voice,
     packs,
     starting,
     startError,
@@ -74,7 +80,7 @@ const LobbyWaitingRoom = ({
             ]}
             className="flex w-full flex-1 flex-col gap-5 px-5 lg:flex-row lg:items-start lg:gap-7 lg:px-12"
         >
-            <LobbyPlayersPanel players={players} />
+            <LobbyPlayersPanel players={players} speakingIds={speakingIds} />
 
             <div className="flex w-full min-w-0 flex-col gap-5 lg:flex-1">
                 {isHost ? (
@@ -88,6 +94,13 @@ const LobbyWaitingRoom = ({
                             onAdvanceChange={onAdvanceChange}
                             disabled={starting}
                         />
+                        {voice.configured && (
+                            <VoiceModeSelector
+                                value={voice.chatMode}
+                                onChange={voice.selectChatMode}
+                                disabled={starting}
+                            />
+                        )}
                         <LobbySoundPackPanel
                             packs={packs.packs}
                             selectedIds={packs.selectedIds}

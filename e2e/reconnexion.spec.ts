@@ -4,7 +4,14 @@ const ROOM_CODE = "12345";
 const SESSION_KEY = `lobby-session:${ROOM_CODE}`;
 
 const PLAYERS = [
-    { id: "p1", nickname: "Alice", color: "chart-1", lobbyReady: false, connected: true },
+    {
+        id: "p1",
+        nickname: "Alice",
+        color: "chart-1",
+        lobbyReady: false,
+        connected: true,
+        voiceMuted: false,
+    },
 ];
 
 type ClientMessage = { type: string; payload?: Record<string, unknown> };

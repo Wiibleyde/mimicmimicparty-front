@@ -17,6 +17,7 @@ import { useLobbyReady } from "./use-lobby-ready";
 import { useLobbyReplay } from "./use-lobby-replay";
 import { useLobbyRoom } from "./use-lobby-room";
 import { useLobbyRound } from "./use-lobby-round";
+import { useLobbyVoice } from "./use-lobby-voice";
 
 export function useLobby(roomCode: string) {
     const [session] = useState(() => getLobbySession(roomCode));
@@ -40,6 +41,7 @@ export function useLobby(roomCode: string) {
     const mode = useLobbyMode(connection.send, (next) =>
         actions.setRounds(modeDefaultRounds(next)),
     );
+    const voice = useLobbyVoice(connection.send);
     const favorite = useLobbyFavorite(connection.send);
     const guess = useLobbyGuess(connection.send);
     const replay = useLobbyReplay(roomCode, connection);
@@ -79,6 +81,10 @@ export function useLobby(roomCode: string) {
             case "settings_updated":
                 packs.applySettings(message.payload);
                 mode.applySettings(message.payload);
+                voice.applySettings(message.payload);
+                break;
+            case "voice_state":
+                voice.applyState(message.payload);
                 break;
             case "spectators_updated":
                 setSpectatorCount(message.payload.count);
@@ -177,6 +183,7 @@ export function useLobby(roomCode: string) {
         actions,
         packs,
         mode,
+        voice,
         favorite,
         guess,
         replay,

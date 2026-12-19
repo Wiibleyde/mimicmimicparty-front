@@ -13,7 +13,12 @@ export type SoundFeatures = {
 
 export type GameModeId = "classic" | "telephone" | "public_vote" | "mystery";
 
-export type RoomSettings = { packIds: string[]; mode: GameModeId };
+/** `off` : pas de chat vocal. `always` ajoute la roue et le vote du public aux pauses entre les manches. */
+export type VoiceChatMode = "off" | "between_rounds" | "always";
+
+export type RoomSettings = { packIds: string[]; mode: GameModeId; voiceChatMode: VoiceChatMode };
+
+export type VoiceState = { open: boolean };
 
 export type ClientMessage =
     | { type: "ping"; payload: { ts: number } }
@@ -62,6 +67,8 @@ export type RoomPlayer = {
     avatarUrl: string | null;
     lobbyReady: boolean;
     connected: boolean;
+    /** Coupé du chat vocal par l'hôte ou un modérateur. */
+    voiceMuted: boolean;
 };
 
 export type Phase =
@@ -243,6 +250,8 @@ export type ServerMessage =
           payload: { hostId: string; players: RoomPlayer[] };
       }
     | { type: "settings_updated"; payload: RoomSettings }
+    /** Reçu seulement si le chat vocal est configuré. `open` : les joueurs peuvent parler dans cette phase. */
+    | { type: "voice_state"; payload: VoiceState }
     | { type: "spectators_updated"; payload: { count: number } }
     | { type: "player_disconnected"; payload: { playerId: string } }
     | { type: "player_reconnected"; payload: { playerId: string } }
@@ -321,6 +330,7 @@ const SERVER_MESSAGE_TYPES = new Set<string>([
     "welcome",
     "players_updated",
     "settings_updated",
+    "voice_state",
     "spectators_updated",
     "player_disconnected",
     "player_reconnected",

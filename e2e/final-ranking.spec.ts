@@ -3,8 +3,22 @@ import { expect, type Page, test, type WebSocketRoute } from "@playwright/test";
 const ROOM_CODE = "12345";
 
 const PLAYERS = [
-    { id: "p1", nickname: "Alice", color: "chart-1", lobbyReady: false, connected: true },
-    { id: "p2", nickname: "Bob", color: "chart-2", lobbyReady: true, connected: true },
+    {
+        id: "p1",
+        nickname: "Alice",
+        color: "chart-1",
+        lobbyReady: false,
+        connected: true,
+        voiceMuted: false,
+    },
+    {
+        id: "p2",
+        nickname: "Bob",
+        color: "chart-2",
+        lobbyReady: true,
+        connected: true,
+        voiceMuted: false,
+    },
 ];
 
 const FINISHED_ROUND = {

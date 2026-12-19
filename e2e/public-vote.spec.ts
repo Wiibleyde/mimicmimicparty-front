@@ -52,7 +52,10 @@ async function routeAudience(page: Page) {
                     ],
                 },
             });
-            send(ws, { type: "settings_updated", payload: { packIds: [], mode: "public_vote" } });
+            send(ws, {
+                type: "settings_updated",
+                payload: { packIds: [], mode: "public_vote", voiceChatMode: "between_rounds" },
+            });
             sendVote(ws, "voting");
         });
     });

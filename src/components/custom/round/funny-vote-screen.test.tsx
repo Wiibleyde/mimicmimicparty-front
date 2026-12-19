@@ -15,6 +15,7 @@ const candidate = (id: string): RoomPlayer => ({
     avatarUrl: null,
     lobbyReady: false,
     connected: true,
+    voiceMuted: false,
 });
 
 const defaults = {

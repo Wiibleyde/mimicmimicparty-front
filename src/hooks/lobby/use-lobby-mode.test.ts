@@ -50,14 +50,26 @@ describe("useLobbyMode", () => {
     it("follows the mode broadcast by the server", () => {
         const { result } = renderHook(() => useLobbyMode(() => true));
 
-        act(() => result.current.applySettings({ packIds: [], mode: "telephone" }));
+        act(() =>
+            result.current.applySettings({
+                packIds: [],
+                mode: "telephone",
+                voiceChatMode: "between_rounds",
+            }),
+        );
 
         expect(result.current.mode).toBe("telephone");
     });
 
     it("goes back to the room's mode when the server refuses the choice", () => {
         const { result } = renderHook(() => useLobbyMode(() => true));
-        act(() => result.current.applySettings({ packIds: [], mode: "telephone" }));
+        act(() =>
+            result.current.applySettings({
+                packIds: [],
+                mode: "telephone",
+                voiceChatMode: "between_rounds",
+            }),
+        );
         act(() => result.current.select("mystery"));
 
         let handled = false;

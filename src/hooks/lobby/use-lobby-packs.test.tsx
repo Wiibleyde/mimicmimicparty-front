@@ -162,7 +162,13 @@ describe("useLobbyPacks", () => {
     it("follows the selection broadcast by the server", () => {
         const { result } = renderHook(() => useLobbyPacks(() => true, null, true), { wrapper });
 
-        act(() => result.current.applySettings({ packIds: ["b", "c"], mode: "classic" }));
+        act(() =>
+            result.current.applySettings({
+                packIds: ["b", "c"],
+                mode: "classic",
+                voiceChatMode: "between_rounds",
+            }),
+        );
 
         expect(result.current.selectedIds).toEqual(["b", "c"]);
     });
