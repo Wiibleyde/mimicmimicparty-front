@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import type { PhaseChange, ServerMessage } from "@/lib/ws/protocol";
+import type { PhaseChange, ServerMessage, SoundFeatures } from "@/lib/ws/protocol";
 import { useLobby } from "./use-lobby";
 
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn() }));
@@ -94,4 +94,35 @@ it("starts the funniest vote without the favorite of the last round", () => {
 
     act(() => result.current.favorite.pick("r1", "bob"));
     expect(send).toHaveBeenCalledTimes(2);
+});
+
+it("sends the imitation again when the round is still open after a cut", async () => {
+    const { result } = renderHook(() => useLobby("12345"), { wrapper });
+    const imitating = {
+        type: "phase_changed",
+        payload: {
+            phase: "imitating",
+            round: { id: "r1", chain: null, mystery: null },
+            deadline: null,
+        },
+    } as ServerMessage;
+    act(() => result.current.handleServerMessage(imitating));
+    const features: SoundFeatures = {
+        version: 1,
+        sampleRate: 16_000,
+        durationMs: 1000,
+        hopMs: 20,
+        pitch: [60],
+        onsets: [],
+    };
+    await act(() => result.current.imitation.submitImitation(features));
+
+    const send = vi.fn(() => true);
+    act(() => result.current.setConnection((current) => ({ ...current, send })));
+    act(() => result.current.handleServerMessage(imitating));
+
+    expect(send).toHaveBeenCalledWith({
+        type: "imitation_submitted",
+        payload: { roundId: "r1", features },
+    });
 });

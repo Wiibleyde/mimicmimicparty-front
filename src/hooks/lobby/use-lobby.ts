@@ -45,6 +45,7 @@ export function useLobby(roomCode: string) {
     const imitation = useImitationSubmitter({
         roomCode,
         sessionToken: session?.sessionToken,
+        selfId,
         gameRef: game.gameRef,
         send: connection.send,
         serverNow: connection.serverNow,
@@ -91,6 +92,7 @@ export function useLobby(roomCode: string) {
                 if (phase === "wheel" || phase === "loading" || phase === "lobby") {
                     imitation.reset();
                 }
+                if (phase === "imitating") imitation.resendImitation();
                 // Ce vote partage `favorite` et le `roundId` du dernier coup de cœur. Reçu à
                 // l'ouverture et à la reconnexion : repartir sans choix pour que tout clic soit envoyé.
                 if (phase === "funny_vote") favorite.reset();
