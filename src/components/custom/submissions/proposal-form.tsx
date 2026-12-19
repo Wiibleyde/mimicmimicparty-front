@@ -33,7 +33,7 @@ const ProposalForm = () => {
                 maxLength={SUBMISSION_CATEGORY_MAX_LENGTH}
             />
             <TextField
-                label="Lien ou origine (facultatif)"
+                label="Lien d'origine YouTube ou SoundCloud, ou origine (facultatif)"
                 value={form.source}
                 onChange={form.setSource}
                 maxLength={PROPOSAL_SOURCE_MAX_LENGTH}
