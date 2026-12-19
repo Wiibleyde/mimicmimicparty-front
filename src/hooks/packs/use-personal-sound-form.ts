@@ -1,10 +1,10 @@
 import { type FormEvent, useState } from "react";
 import { useSoundFileField } from "@/hooks/audio/use-sound-file-field";
 import { canSubmitSound, nameFromFile } from "@/lib/audio/sound-file";
-import { useUploadPersonalSound } from "./use-personal-sounds";
+import { type AddToPack, useUploadPersonalSound } from "./use-personal-sounds";
 
-export function usePersonalSoundForm(onUploaded: (soundId: string) => void) {
-    const upload = useUploadPersonalSound();
+export function usePersonalSoundForm(addToPack: AddToPack) {
+    const upload = useUploadPersonalSound(addToPack);
     const [name, setName] = useState("");
     const { file, error, choose, reset } = useSoundFileField((chosen) => {
         upload.reset();
@@ -17,10 +17,9 @@ export function usePersonalSoundForm(onUploaded: (soundId: string) => void) {
         upload.mutate(
             { file, name: name.trim() },
             {
-                onSuccess: (sound) => {
+                onSuccess: () => {
                     reset();
                     setName("");
-                    onUploaded(sound.id);
                 },
             },
         );

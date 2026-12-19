@@ -86,9 +86,17 @@ describe("LobbySoundPackPanel", () => {
     it("lets the host drop a pack their account cannot reach", () => {
         const onToggle = renderPanel({ selectedIds: ["a", "gone"] });
 
-        fireEvent.click(screen.getByRole("button", { name: "Retirer le pack inaccessible" }));
+        fireEvent.click(screen.getByRole("button", { name: "Retirer ce pack de la sélection" }));
 
         expect(onToggle).toHaveBeenCalledWith("gone");
+    });
+
+    it("does not blame the account when the packs could not be loaded", () => {
+        renderPanel({ packs: [], selectedIds: ["mine"], failed: true, personalFailed: true });
+
+        expect(screen.getByText(/n'a pas pu être chargé/)).toBeInTheDocument();
+        expect(screen.queryByText(/pas accessible avec ton compte/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/tout le catalogue/)).not.toBeInTheDocument();
     });
 
     it("falls back to the catalogue when no pack is playable", () => {
@@ -98,7 +106,7 @@ describe("LobbySoundPackPanel", () => {
     });
 
     it("tells the host the whole catalogue is used when packs fail to load", () => {
-        renderPanel({ packs: [], failed: true });
+        renderPanel({ packs: [], selectedIds: [], failed: true });
 
         expect(screen.getByText(/tout le catalogue/)).toBeInTheDocument();
     });

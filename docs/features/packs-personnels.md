@@ -9,8 +9,8 @@ Contrat côté back : `docs/features/packs-personnels.md` du repo back.
 - Création avec un nom (60 caractères maximum), puis « Modifier » déplie l'éditeur du pack : nom, partage, sons. Suppression après confirmation.
 - Ajout d'un son depuis une recherche commune dans ses sons et la bibliothèque (`GET /me/sounds` et toutes les pages de `GET /sounds`), ou par envoi d'un fichier (`POST /me/sounds`). Le back calcule les features de scoring et contrôle la durée à l'envoi.
 - `PUT /me/packs/{id}/sounds` remplace toute la liste. Chaque ajout ou retrait relit donc le pack juste avant, et les modifications d'un même pack passent l'une après l'autre (`scope` de la mutation), pour ne pas écraser un ajout récent.
-- Si l'envoi réussit mais pas l'ajout au pack, le son reste dans « Mes sons » et peut être ajouté par la recherche.
-- Un son du pack absent des deux listes (désactivé) s'affiche « Son indisponible » et reste retirable. 50 sons maximum par pack.
+- L'ajout au pack suit l'envoi même si l'éditeur est fermé entre-temps. Si l'envoi réussit mais pas l'ajout au pack, le son reste dans « Mes sons » et peut être ajouté par la recherche.
+- Un son de la bibliothèque désactivé n'est plus dans `GET /sounds` : il s'affiche « Son indisponible » et reste retirable. Un son personnel désactivé par la modération garde son nom, car `GET /me/sounds` ne renvoie pas son état : seul le compteur du pack le signale. Si une des deux listes ne charge pas, un son introuvable s'affiche « Son non chargé ». 50 sons maximum par pack.
 
 ## Partage
 
@@ -20,14 +20,14 @@ Contrat côté back : `docs/features/packs-personnels.md` du repo back.
 
 ## Mes sons
 
-Écoute et suppression des sons envoyés. Supprimer un son le retire de tous ses packs.
+Écoute et suppression des sons envoyés. Supprimer un son le retire de tous ses packs. Le back refuse de supprimer un son signalé (`SOUND_REPORTED`), son message s'affiche.
 
 ## Dans le lobby
 
-`use-lobby-packs.ts` ajoute aux packs officiels ceux du compte (« Ton pack ») et ceux partagés avec lui (« Pack de ... »). Le back vérifie l'accès de l'hôte au lancement.
+`use-lobby-packs.ts` ajoute aux packs officiels ceux du compte (« Ton pack ») et ceux partagés avec lui (« Pack de ... »). Le back vérifie l'accès de l'hôte au lancement, avec le compte enregistré à son entrée en salle : ces packs ne sont donc proposés que si ce compte (`RoomPlayer.userId`) est celui de la session. Un invité qui se connecte après coup doit recréer ou rejoindre la salle.
 
 - Un invité sans accès à un pack choisi voit « 1 pack de l'hôte », pas son nom.
-- Après un changement d'hôte ou une révocation, un pack sélectionné peut être inaccessible : le panneau l'indique et permet de le retirer, sinon le lancement échouerait avec `PACK_UNAVAILABLE`.
+- Après un changement d'hôte ou une révocation, un pack sélectionné peut être inaccessible : le panneau l'indique et permet de le retirer, sinon le lancement échouerait avec `PACK_UNAVAILABLE`. Ce refus recharge aussi les listes de packs.
 
 ## Limites
 

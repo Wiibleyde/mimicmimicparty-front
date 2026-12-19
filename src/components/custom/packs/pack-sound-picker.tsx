@@ -47,7 +47,10 @@ const PackSoundPicker = ({ catalogue, excludedIds, disabled, onAdd }: PackSoundP
             </ul>
             <p role="status" className="text-sm text-muted-foreground">
                 {catalogue.pending && "Chargement..."}
-                {!catalogue.pending && results.length === 0 && "Aucun son trouvé."}
+                {!catalogue.pending &&
+                    !catalogue.error &&
+                    results.length === 0 &&
+                    "Aucun son trouvé."}
                 {hiddenCount > 0 && `${hiddenCount} autre(s) résultat(s) : affine la recherche.`}
             </p>
         </section>

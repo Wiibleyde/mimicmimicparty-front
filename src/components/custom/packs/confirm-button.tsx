@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 
 type ConfirmButtonProps = {
@@ -9,38 +9,39 @@ type ConfirmButtonProps = {
 };
 
 const ConfirmButton = ({ label, target, disabled, onConfirm }: ConfirmButtonProps) => {
+    const mainButtonRef = useRef<HTMLButtonElement>(null);
     const [confirming, setConfirming] = useState(false);
 
-    if (!confirming) {
-        return (
-            <Button
-                size="xs"
-                variant="neutral"
-                aria-label={`${label} ${target}`}
-                disabled={disabled}
-                onClick={() => setConfirming(true)}
-            >
-                {label}
-            </Button>
-        );
-    }
+    const advance = () => {
+        setConfirming(!confirming);
+        if (confirming) onConfirm();
+    };
+    const cancel = () => {
+        setConfirming(false);
+        mainButtonRef.current?.focus();
+    };
+
     return (
         <>
             <Button
+                ref={mainButtonRef}
                 size="xs"
-                autoFocus
-                aria-label={`Confirmer : ${label.toLowerCase()} ${target}`}
+                variant={confirming ? "default" : "neutral"}
+                aria-label={
+                    confirming
+                        ? `Confirmer : ${label.toLowerCase()} ${target}`
+                        : `${label} ${target}`
+                }
                 disabled={disabled}
-                onClick={() => {
-                    setConfirming(false);
-                    onConfirm();
-                }}
+                onClick={advance}
             >
-                Confirmer
+                {confirming ? "Confirmer" : label}
             </Button>
-            <Button size="xs" variant="neutral" onClick={() => setConfirming(false)}>
-                Annuler
-            </Button>
+            {confirming && (
+                <Button size="xs" variant="neutral" onClick={cancel}>
+                    Annuler
+                </Button>
+            )}
         </>
     );
 };

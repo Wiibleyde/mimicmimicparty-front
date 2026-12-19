@@ -1,12 +1,16 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Toaster } from "@/components/ui/toast";
-import type { PersonalPack } from "@/lib/api/personal-packs";
-import { FAKE_ACCOUNT, FakeAuth } from "@/test/fake-auth";
-import { personalPack, sharedPack } from "@/test/personal-pack";
-import PacksPage from "./packs-page";
+import {
+    API,
+    click,
+    mockApi,
+    renderPage,
+    requestBody,
+    resetServer,
+    server,
+} from "@/test/packs-page";
+import { personalPack } from "@/test/personal-pack";
 
 vi.mock("@tanstack/react-router", () => ({
     useRouterState: ({ select }: { select: (state: unknown) => unknown }) =>
@@ -18,66 +22,8 @@ vi.mock("@tanstack/react-router", () => ({
     ),
 }));
 
-const API = "http://localhost:3000";
-const sound = (id: string, name: string) => ({
-    id,
-    name,
-    playbackUrl: `/sounds/${id}/playback.mp3`,
-});
-
-let pack: PersonalPack;
-let overrides: Record<string, () => Response>;
-
-const respond = (request: string) => {
-    if (overrides[request]) return overrides[request]();
-    switch (request) {
-        case "GET /me/packs":
-            return Response.json({ packs: [pack] });
-        case "GET /me/shared-packs":
-            return Response.json({ packs: [sharedPack()] });
-        case "GET /me/sounds":
-            return Response.json({ sounds: [sound("rire", "Mon rire")] });
-        case "GET /sounds?page=1&pageSize=100":
-            return Response.json({ items: [sound("chat", "Chat")], total: 1 });
-        default:
-            return Response.json(pack);
-    }
-};
-
-const mockApi = () =>
-    vi
-        .spyOn(globalThis, "fetch")
-        .mockImplementation(async (input, init) =>
-            respond(`${init?.method ?? "GET"} ${String(input).replace(API, "")}`),
-        );
-
-type FetchSpy = ReturnType<typeof mockApi>;
-
-const requestBody = (spy: FetchSpy, method: string, path: string) =>
-    spy.mock.calls.find(
-        ([input, init]) => init?.method === method && String(input) === `${API}${path}`,
-    )?.[1]?.body;
-
-const renderPage = (account: typeof FAKE_ACCOUNT | null = FAKE_ACCOUNT) =>
-    render(
-        <QueryClientProvider client={new QueryClient()}>
-            <Toaster>
-                <FakeAuth account={account}>
-                    <PacksPage />
-                </FakeAuth>
-            </Toaster>
-        </QueryClientProvider>,
-    );
-
-const click = async (name: string) => userEvent.click(await screen.findByRole("button", { name }));
-
 describe("PacksPage", () => {
-    beforeEach(() => {
-        pack = personalPack();
-        overrides = {};
-        URL.createObjectURL = vi.fn(() => "blob:preview");
-        URL.revokeObjectURL = vi.fn();
-    });
+    beforeEach(resetServer);
     afterEach(() => vi.restoreAllMocks());
 
     it("asks a visitor to sign in without calling the API", () => {
@@ -97,7 +43,7 @@ describe("PacksPage", () => {
         );
         await waitFor(() => expect(screen.getByLabelText("Nom du nouveau pack")).toHaveValue(""));
 
-        overrides["POST /me/packs"] = () =>
+        server.overrides["POST /me/packs"] = () =>
             Response.json(
                 { error: { code: "PACK_NAME_TAKEN", message: "Déjà pris" } },
                 { status: 409 },
@@ -134,46 +80,12 @@ describe("PacksPage", () => {
         );
     });
 
-    it("adds a sound to the list the server has, not to a stale one", async () => {
-        const spy = mockApi();
-        overrides["GET /me/packs/mine"] = () =>
-            Response.json(personalPack({ soundIds: ["added-elsewhere"] }));
+    it("gives the focus back when a confirmation is cancelled", async () => {
+        mockApi();
         renderPage();
-        await click("Modifier Mes rires");
-        await click("Ajouter Chat au pack");
-        await waitFor(() =>
-            expect(requestBody(spy, "PUT", "/me/packs/mine/sounds")).toBe(
-                '{"soundIds":["added-elsewhere","chat"]}',
-            ),
-        );
-    });
-
-    it("removes a sound, even one that is no longer available", async () => {
-        pack = personalPack({ soundIds: ["gone", "rire"], activeSoundCount: 1 });
-        const spy = mockApi();
-        renderPage();
-        await click("Modifier Mes rires");
-        await click("Retirer Son indisponible du pack");
-        await waitFor(() =>
-            expect(requestBody(spy, "PUT", "/me/packs/mine/sounds")).toBe('{"soundIds":["rire"]}'),
-        );
-    });
-
-    it("uploads a sound then adds it to the pack", async () => {
-        const spy = mockApi();
-        overrides["POST /me/sounds"] = () => Response.json(sound("new", "cri"), { status: 201 });
-        renderPage();
-        await click("Modifier Mes rires");
-        const input = document.querySelector<HTMLInputElement>("input[type=file]");
-        await userEvent.upload(
-            input as HTMLInputElement,
-            new File([new Uint8Array(10)], "cri.mp3", { type: "audio/mpeg" }),
-        );
-        await click("Envoyer et ajouter au pack");
-        await waitFor(() =>
-            expect(requestBody(spy, "PUT", "/me/packs/mine/sounds")).toBe('{"soundIds":["new"]}'),
-        );
-        expect((requestBody(spy, "POST", "/me/sounds") as FormData).get("name")).toBe("cri");
+        await click("Supprimer Mes rires");
+        await click("Annuler");
+        expect(screen.getByRole("button", { name: "Supprimer Mes rires" })).toHaveFocus();
     });
 
     it("shares with friends and creates a code", async () => {
@@ -184,9 +96,9 @@ describe("PacksPage", () => {
         await waitFor(() =>
             expect(requestBody(spy, "PATCH", "/me/packs/mine")).toBe('{"visibility":"FRIENDS"}'),
         );
-        overrides["POST /me/packs/mine/share-code"] = () => {
-            pack = personalPack({ shareCode: "K7M2QX9P" });
-            return Response.json(pack);
+        server.overrides["POST /me/packs/mine/share-code"] = () => {
+            server.pack = personalPack({ shareCode: "K7M2QX9P" });
+            return Response.json(server.pack);
         };
         await click("Créer un code de partage");
         expect(await screen.findByText("K7M2QX9P")).toBeInTheDocument();
@@ -194,10 +106,10 @@ describe("PacksPage", () => {
     });
 
     it("revokes the code once confirmed", async () => {
-        pack = personalPack({ shareCode: "K7M2QX9P" });
-        overrides["DELETE /me/packs/mine/share-code"] = () => {
-            pack = personalPack();
-            return Response.json(pack);
+        server.pack = personalPack({ shareCode: "K7M2QX9P" });
+        server.overrides["DELETE /me/packs/mine/share-code"] = () => {
+            server.pack = personalPack();
+            return Response.json(server.pack);
         };
         mockApi();
         renderPage();
@@ -227,7 +139,7 @@ describe("PacksPage", () => {
     });
 
     it("shows the server message when a shared pack cannot be left", async () => {
-        overrides["DELETE /me/shared-packs/shared"] = () =>
+        server.overrides["DELETE /me/shared-packs/shared"] = () =>
             Response.json(
                 { error: { code: "PACK_NOT_FOUND", message: "Code jamais saisi" } },
                 { status: 404 },

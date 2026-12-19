@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import type { PersonalPackActions } from "@/hooks/packs/use-personal-packs";
-import { useSoundCatalogue } from "@/hooks/packs/use-personal-sounds";
+import { type SoundCatalogue, useSoundCatalogue } from "@/hooks/packs/use-personal-sounds";
 import type { PersonalPack } from "@/lib/api/personal-packs";
 import { addSound, removeSound } from "@/lib/packs/pack-sounds";
 import { PERSONAL_PACK_SOUNDS_MAX } from "@/lib/packs/sound-count";
@@ -13,10 +13,13 @@ type PackSoundsPanelProps = {
     changeSounds: PersonalPackActions["changeSounds"];
 };
 
+const missingSoundName = ({ pending, error }: SoundCatalogue) => {
+    if (pending) return "Chargement...";
+    return error ? "Son non chargé" : "Son indisponible";
+};
+
 const PackSoundsPanel = ({ pack, changeSounds }: PackSoundsPanelProps) => {
     const catalogue = useSoundCatalogue();
-    const missingName = catalogue.pending ? "Chargement..." : "Son indisponible";
-    const add = (soundId: string) => changeSounds.mutate((ids) => addSound(ids, soundId));
 
     return (
         <>
@@ -28,7 +31,7 @@ const PackSoundsPanel = ({ pack, changeSounds }: PackSoundsPanelProps) => {
                 <ul className="flex flex-col gap-1.5">
                     {pack.soundIds.map((soundId) => {
                         const sound = catalogue.sounds.find(({ id }) => id === soundId);
-                        const name = sound?.name ?? missingName;
+                        const name = sound?.name ?? missingSoundName(catalogue);
                         return (
                             <PackSoundRow
                                 key={soundId}
@@ -61,9 +64,13 @@ const PackSoundsPanel = ({ pack, changeSounds }: PackSoundsPanelProps) => {
                         catalogue={catalogue}
                         excludedIds={pack.soundIds}
                         disabled={changeSounds.isPending}
-                        onAdd={add}
+                        onAdd={(soundId) => changeSounds.mutate((ids) => addSound(ids, soundId))}
                     />
-                    <PersonalSoundForm onUploaded={add} />
+                    <PersonalSoundForm
+                        addToPack={(soundId) =>
+                            changeSounds.mutateAsync((ids) => addSound(ids, soundId))
+                        }
+                    />
                 </>
             )}
         </>

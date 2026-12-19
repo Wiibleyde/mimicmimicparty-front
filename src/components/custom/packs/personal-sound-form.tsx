@@ -5,10 +5,11 @@ import TextField from "@/components/custom/text-field";
 import { Button } from "@/components/ui/button";
 import { useObjectUrl } from "@/hooks/audio/use-object-url";
 import { usePersonalSoundForm } from "@/hooks/packs/use-personal-sound-form";
+import type { AddToPack } from "@/hooks/packs/use-personal-sounds";
 import { SUBMISSION_NAME_MAX_LENGTH } from "@/lib/submissions/submission-limits";
 
-const PersonalSoundForm = ({ onUploaded }: { onUploaded: (soundId: string) => void }) => {
-    const form = usePersonalSoundForm(onUploaded);
+const PersonalSoundForm = ({ addToPack }: { addToPack: AddToPack }) => {
+    const form = usePersonalSoundForm(addToPack);
     const previewUrl = useObjectUrl(form.file);
 
     return (

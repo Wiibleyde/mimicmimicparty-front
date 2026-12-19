@@ -3,6 +3,7 @@ import {
     deletePersonalSound,
     listLibrarySounds,
     listPersonalSounds,
+    type PersonalSoundUpload,
     uploadPersonalSound,
 } from "@/lib/api/personal-sounds";
 import { PLAYER_PACKS_KEY, usePackMutation } from "./use-pack-mutation";
@@ -19,8 +20,14 @@ export const usePersonalSounds = () =>
 
 export const useDeletePersonalSound = () => usePackMutation(deletePersonalSound);
 
-export const useUploadPersonalSound = () =>
-    usePackMutation(uploadPersonalSound, { toastOnError: false });
+export type AddToPack = (soundId: string) => Promise<unknown>;
+
+export const useUploadPersonalSound = (addToPack: AddToPack) =>
+    usePackMutation(async (upload: PersonalSoundUpload) => {
+        const sound = await uploadPersonalSound(upload);
+        // L'ajout affiche déjà sa propre erreur ; l'envoi a réussi, le relancer créerait un doublon.
+        await addToPack(sound.id).catch(() => {});
+    });
 
 export function useSoundCatalogue() {
     const personal = usePersonalSounds();
