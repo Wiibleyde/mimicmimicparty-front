@@ -16,7 +16,9 @@ describe("LobbyHostControls", () => {
         );
 
         expect(screen.getByRole("button", { name: "Lancer la partie" })).toBeDisabled();
-        expect(screen.getByText(/au moins 3 joueurs pour le Téléphone arabe/)).toBeInTheDocument();
+        expect(
+            screen.getByText(/au moins 3 joueurs pour le mode Téléphone arabe/),
+        ).toBeInTheDocument();
     });
 
     it("starts the telephone from 3 players", () => {

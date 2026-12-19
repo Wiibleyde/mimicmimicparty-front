@@ -7,12 +7,12 @@ export type GameModeInfo = {
     description: string;
     meta: string;
     playable: boolean;
+    minPlayers: number | null;
+    /** Le mode fixe lui-même le nombre de manches (une par joueur) : le sélecteur est masqué. */
+    fixedRounds: boolean;
 };
 
 export const DEFAULT_GAME_MODE: GameModeId = "classic";
-
-const TELEPHONE_MIN_PLAYERS = 3;
-const TELEPHONE_TOO_FEW_PLAYERS_HINT = `Impossible de lancer : il faut au moins ${TELEPHONE_MIN_PLAYERS} joueurs pour le Téléphone arabe.`;
 
 /** `playable` suit `gameModes` du back : un mode non jouable y est refusé (`MODE_UNAVAILABLE`). */
 const GAME_MODE_DETAILS: Record<GameModeId, Omit<GameModeInfo, "id">> = {
@@ -21,25 +21,33 @@ const GAME_MODE_DETAILS: Record<GameModeId, Omit<GameModeInfo, "id">> = {
         description: "Une roue avant chaque manche : des points, un multiplicateur ou un sabotage.",
         meta: "2 à 8 joueurs",
         playable: true,
+        minPlayers: null,
+        fixedRounds: false,
     },
     telephone: {
         label: "Téléphone arabe",
         description:
             "Chacun imite l'imitation du joueur précédent, puis on compare la chaîne au son original.",
-        meta: `${TELEPHONE_MIN_PLAYERS} à 8 joueurs`,
+        meta: "3 à 8 joueurs",
         playable: true,
+        minPlayers: 3,
+        fixedRounds: false,
     },
     mystery: {
         label: "Son mystère",
         description: "Un joueur imite un son secret, les autres devinent lequel c'était.",
-        meta: "2 à 8 joueurs",
-        playable: false,
+        meta: "3 à 8 joueurs, une manche par joueur",
+        playable: true,
+        minPlayers: 3,
+        fixedRounds: true,
     },
     public_vote: {
         label: "Vote du public",
         description: "Le public d'un stream vote pour la meilleure imitation.",
         meta: "Pour les streams",
         playable: false,
+        minPlayers: null,
+        fixedRounds: false,
     },
 };
 
@@ -55,7 +63,9 @@ export const GAME_MODES: GameModeInfo[] = (Object.keys(GAME_MODE_DETAILS) as Gam
     gameModeInfo,
 );
 
-export const modeStartBlocker = (mode: GameModeId, playerCount: number): string | null =>
-    mode === "telephone" && playerCount < TELEPHONE_MIN_PLAYERS
-        ? TELEPHONE_TOO_FEW_PLAYERS_HINT
+export function modeStartBlocker(mode: GameModeId, playerCount: number): string | null {
+    const { label, minPlayers } = GAME_MODE_DETAILS[mode];
+    return minPlayers !== null && playerCount < minPlayers
+        ? `Impossible de lancer : il faut au moins ${minPlayers} joueurs pour le mode ${label}.`
         : null;
+}

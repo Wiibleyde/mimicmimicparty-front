@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 import { useToastManager } from "@/components/ui/toast";
-import { modeDefaultRounds } from "@/lib/lobby/game-modes";
+import { gameModeInfo, modeDefaultRounds } from "@/lib/lobby/game-modes";
 import { clearLobbySession, getLobbySession, markTokenConsumed } from "@/lib/lobby/session";
 import type { ServerMessage } from "@/lib/ws/protocol";
 import { INITIAL_LOBBY_CONNECTION } from "./lobby-connection";
@@ -10,6 +10,7 @@ import { useImitationSubmitter } from "./use-imitation-submitter";
 import { useLobbyActions } from "./use-lobby-actions";
 import { useLobbyFavorite } from "./use-lobby-favorite";
 import { useLobbyGame } from "./use-lobby-game";
+import { useLobbyGuess } from "./use-lobby-guess";
 import { useLobbyMode } from "./use-lobby-mode";
 import { useLobbyPacks } from "./use-lobby-packs";
 import { useLobbyReady } from "./use-lobby-ready";
@@ -37,6 +38,7 @@ export function useLobby(roomCode: string) {
         actions.setRounds(modeDefaultRounds(next)),
     );
     const favorite = useLobbyFavorite(connection.send);
+    const guess = useLobbyGuess(connection.send);
     const imitation = useImitationSubmitter({
         roomCode,
         sessionToken: session?.sessionToken,
@@ -98,6 +100,8 @@ export function useLobby(roomCode: string) {
                 break;
             case "welcome":
                 markTokenConsumed(roomCode);
+                // Une réponse envoyée juste avant la coupure a pu se perdre : `ownChoice` fait foi.
+                guess.reset();
                 // Le back n'envoie pas phase_changed à la reconnexion en lobby : un play_again
                 // reçu pendant la coupure ne serait jamais vu.
                 if (game.gameRef.current?.phase === "finished") {
@@ -118,10 +122,15 @@ export function useLobby(roomCode: string) {
                 }
                 if (message.payload.code === "PACK_UNAVAILABLE") packs.refresh();
                 if (favorite.handleRefusal(message.payload.code)) break;
+                if (guess.handleRefusal(message.payload.code)) {
+                    addToast({ title: message.payload.message });
+                    break;
+                }
                 if (imitation.handleRefusal(message.payload.code)) break;
                 actions.onActionRefused(
                     message.payload,
                     game.gameRef.current?.phase === "finished",
+                    gameModeInfo(mode.mode).fixedRounds,
                 );
                 break;
             }
@@ -142,6 +151,7 @@ export function useLobby(roomCode: string) {
         packs,
         mode,
         favorite,
+        guess,
         imitation,
         round,
     };
