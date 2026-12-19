@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { EMPTY_STANDINGS, type Standings } from "@/lib/lobby/score-board";
-import type { LeaderboardEntry, PhaseChange, ReadyProgress } from "@/lib/ws/protocol";
+import { withVoteCounts } from "@/lib/public-vote/vote-results";
+import type { LeaderboardEntry, PhaseChange, ReadyProgress, VoteUpdate } from "@/lib/ws/protocol";
 
 export function useLobbyGame() {
     const [game, setGame] = useState<PhaseChange | null>(null);
@@ -14,6 +15,11 @@ export function useLobbyGame() {
         setGame(next);
         return previousPhase;
     }, []);
+
+    const applyVoteUpdate = useCallback(
+        (update: VoteUpdate) => setGame((current) => withVoteCounts(current, update)),
+        [],
+    );
 
     const clearGame = useCallback(() => {
         gameRef.current = null;
@@ -35,6 +41,7 @@ export function useLobbyGame() {
         readyProgress,
         setReadyProgress,
         applyPhaseChange,
+        applyVoteUpdate,
         clearGame,
         applyLeaderboard,
         resetStandings,

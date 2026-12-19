@@ -39,10 +39,15 @@ export type ClientMessage =
       }
     | { type: "echo"; payload: { text: string } };
 
+export type Ballot = { roundId: string; targetPlayerId: string };
+
+export type VoteUpdate = { roundId: string; counts: Record<string, number> };
+
 /** Messages acceptés sur `/ws/watch` : le public ne peut envoyer aucune commande de joueur. */
 export type AudienceClientMessage =
     | { type: "ping"; payload: { ts: number } }
-    | { type: "rejoin"; payload: { code: string; sessionToken: string } };
+    | { type: "rejoin"; payload: { code: string; sessionToken: string } }
+    | { type: "vote"; payload: Ballot };
 
 export type RoomPlayer = {
     id: string;
@@ -192,6 +197,8 @@ export type ServerMessage =
     | { type: "player_reconnected"; payload: { playerId: string } }
     | { type: "game_started" }
     | { type: "phase_changed"; payload: PhaseChange }
+    | { type: "vote_update"; payload: VoteUpdate }
+    | { type: "vote_recorded"; payload: Ballot }
     | { type: "ready_progress"; payload: ReadyProgress }
     | { type: "round_started"; payload: { roundId: string; startAt: number } }
     | { type: "round_results"; payload: RoundResults }
@@ -251,6 +258,7 @@ export type ErrorCode =
     | "INVALID_PHASE"
     | "INVALID_REVEAL_TARGET"
     | "INVALID_FAVORITE"
+    | "INVALID_VOTE"
     | "PLAYER_SKIPPED"
     | "INVALID_SESSION"
     | "INTERNAL_ERROR";
@@ -264,6 +272,8 @@ const SERVER_MESSAGE_TYPES = new Set<string>([
     "player_reconnected",
     "game_started",
     "phase_changed",
+    "vote_update",
+    "vote_recorded",
     "ready_progress",
     "round_started",
     "round_results",

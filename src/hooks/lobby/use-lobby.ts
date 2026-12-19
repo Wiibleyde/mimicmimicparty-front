@@ -91,6 +91,9 @@ export function useLobby(roomCode: string) {
                 }
                 break;
             }
+            case "vote_update":
+                game.applyVoteUpdate(message.payload);
+                break;
             case "leaderboard":
                 game.applyLeaderboard(message.payload.entries);
                 break;

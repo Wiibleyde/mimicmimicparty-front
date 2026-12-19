@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { useToastManager } from "@/components/ui/toast";
 import { useLobbyGame } from "@/hooks/lobby/use-lobby-game";
 import { useWebSocket } from "@/hooks/realtime/use-web-socket";
 import { DEFAULT_GAME_MODE } from "@/lib/lobby/game-modes";
 import type { RoomState } from "@/lib/lobby/room-state";
-import type { AudienceClientMessage, ServerMessage } from "@/lib/ws/protocol";
+import type { AudienceClientMessage, Ballot, ServerMessage } from "@/lib/ws/protocol";
 import { AUDIENCE_WS_URL } from "@/lib/ws/url";
 
 /** Suit une salle sans y jouer. `onRefused` : jeton refusé ou salle fermée, la connexion est inutile. */
@@ -11,7 +12,8 @@ export function useAudience(handshake: AudienceClientMessage, onRefused: () => v
     const [roomState, setRoomState] = useState<RoomState | null>(null);
     const [mode, setMode] = useState(DEFAULT_GAME_MODE);
     const [spectatorCount, setSpectatorCount] = useState(0);
-    const { game, standings, applyPhaseChange, applyLeaderboard } = useLobbyGame();
+    const [ballot, setBallot] = useState<Ballot | null>(null);
+    const { game, standings, applyPhaseChange, applyVoteUpdate, applyLeaderboard } = useLobbyGame();
 
     const handleMessage = (message: ServerMessage) => {
         switch (message.type) {
@@ -30,12 +32,20 @@ export function useAudience(handshake: AudienceClientMessage, onRefused: () => v
             case "leaderboard":
                 applyLeaderboard(message.payload.entries);
                 break;
+            case "vote_update":
+                applyVoteUpdate(message.payload);
+                break;
+            case "vote_recorded":
+                setBallot(message.payload);
+                break;
             case "error":
                 if (message.payload.code === "INVALID_SESSION") onRefused();
+                else addToast({ title: message.payload.message });
                 break;
         }
     };
 
+    const { add: addToast } = useToastManager();
     const connection = useWebSocket(AUDIENCE_WS_URL, {
         onMessage: handleMessage,
         startWithReconnect: true,
@@ -49,5 +59,6 @@ export function useAudience(handshake: AudienceClientMessage, onRefused: () => v
         spectatorCount,
         game,
         standings,
+        votedId: ballot && ballot.roundId === game?.round?.id ? ballot.targetPlayerId : null,
     };
 }

@@ -1,6 +1,6 @@
 import { nicknameOf, type RoomState } from "@/lib/lobby/room-state";
 import { DEFAULT_PLAYER_COLOR, type PlayerColorId } from "@/lib/player-colors";
-import type { PhaseVote } from "@/lib/ws/protocol";
+import type { PhaseChange, PhaseVote, VoteUpdate } from "@/lib/ws/protocol";
 
 export type VoteRow = {
     playerId: string;
@@ -38,4 +38,12 @@ export function voteHeadline(vote: PhaseVote, roomState: RoomState | null): stri
     if (winners.length === 0) return "Aucun vote du public pour cette manche";
     if (winners.length === 1) return `${winners[0]} remporte le vote du public`;
     return `Égalité du public entre ${winners.slice(0, -1).join(", ")} et ${winners.at(-1)}`;
+}
+
+export function withVoteCounts(
+    game: PhaseChange | null,
+    { roundId, counts }: VoteUpdate,
+): PhaseChange | null {
+    if (game?.round?.id !== roundId || game.round.vote?.status !== "open") return game;
+    return { ...game, round: { ...game.round, vote: { ...game.round.vote, counts } } };
 }

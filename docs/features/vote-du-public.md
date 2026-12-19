@@ -21,3 +21,10 @@ Après le dernier reveal, `LobbyVoteView` remplace l'écran d'intermission en `v
 - vote clôturé : « Manche suivante » (`next`), sans attendre la fin des résultats.
 
 Les raccourcis clavier, facultatifs dans le ticket, ne sont pas faits.
+
+## Voter et suivre les résultats (SCRUM-139)
+
+- `WatchVote` affiche les imitations avec lecteur audio, barre de résultats et, tant que le vote est ouvert, un bouton de vote par imitation.
+- Le vote n'est montré comme enregistré qu'à la réception de `vote_recorded`, renvoyé aussi à la reconnexion. Il se change jusqu'à la clôture.
+- `vote_update` ne remplace que les décomptes du vote ouvert (`withVoteCounts`) : un message en retard ne touche pas le résultat final, reçu avec `phase_changed`. Les joueurs et l'hôte le reçoivent aussi.
+- Un refus du back (`INVALID_PHASE`, `INVALID_VOTE`) s'affiche dans un toast.

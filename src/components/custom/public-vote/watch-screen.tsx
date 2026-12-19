@@ -12,6 +12,7 @@ import { scoreBoard } from "@/lib/lobby/score-board";
 import { audienceHeadline } from "@/lib/public-vote/audience-headline";
 import { spectatorCountLabel } from "@/lib/public-vote/spectator-count";
 import type { WatchSession } from "@/lib/public-vote/watch-session";
+import WatchVote from "./watch-vote";
 
 type WatchScreenProps = {
     roomCode: string;
@@ -20,10 +21,11 @@ type WatchScreenProps = {
 };
 
 const WatchScreen = ({ roomCode, session, onRefused }: WatchScreenProps) => {
-    const { connection, roomState, watchable, spectatorCount, game, standings } = useAudience(
-        { type: "rejoin", payload: { code: roomCode, sessionToken: session.sessionToken } },
-        onRefused,
-    );
+    const { connection, roomState, watchable, spectatorCount, game, standings, votedId } =
+        useAudience(
+            { type: "rejoin", payload: { code: roomCode, sessionToken: session.sessionToken } },
+            onRefused,
+        );
     const secondsLeft = useCountdown(game?.deadline ?? null, connection.serverNow);
     const round = game?.round ?? null;
     const phase = game?.phase ?? "lobby";
@@ -77,6 +79,15 @@ const WatchScreen = ({ roomCode, session, onRefused }: WatchScreenProps) => {
                         />
                     )}
                 </div>
+            )}
+            {round?.vote && (phase === "voting" || phase === "results") && (
+                <WatchVote
+                    round={round}
+                    vote={round.vote}
+                    roomState={roomState}
+                    votedId={votedId}
+                    send={connection.send}
+                />
             )}
             <ul aria-label="Joueurs" className="flex flex-col gap-2">
                 {rows.map((row) => (
