@@ -22,6 +22,7 @@ export const createFakeStream = (settings: MediaTrackSettings = RAW_SETTINGS) =>
     const stream = {
         getTracks: () => [track],
         getAudioTracks: () => [track],
+        getVideoTracks: () => [track],
     } as unknown as MediaStream;
     return { stream, track };
 };

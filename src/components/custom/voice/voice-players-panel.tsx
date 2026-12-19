@@ -4,6 +4,7 @@ import PlayerAvatar from "@/components/custom/player-avatar";
 import { Button } from "@/components/ui/button";
 import { setPlayerVoiceMuted } from "@/lib/api/voice";
 import type { RoomPlayer } from "@/lib/ws/protocol";
+import CameraActions from "./camera-actions";
 
 type VoicePlayersPanelProps = {
     roomCode: string;
@@ -11,6 +12,8 @@ type VoicePlayersPanelProps = {
     players: RoomPlayer[];
     volumes: Record<string, number>;
     onVolumeChange: (playerId: string, volume: number) => void;
+    hiddenCameraIds: string[];
+    onCameraHiddenChange: (playerId: string, hidden: boolean) => void;
     /** Hôte ou modérateur : peut couper un joueur pour toute la salle. */
     canModerate: boolean;
 };
@@ -21,6 +24,8 @@ const VoicePlayersPanel = ({
     players,
     volumes,
     onVolumeChange,
+    hiddenCameraIds,
+    onCameraHiddenChange,
     canModerate,
 }: VoicePlayersPanelProps) => {
     const [error, setError] = useState<string | null>(null);
@@ -89,6 +94,16 @@ const VoicePlayersPanel = ({
                                 className="min-w-0 flex-1 accent-main"
                             />
                         </div>
+                        <p className="text-xs">
+                            {player.cameraOn ? "Caméra allumée" : "Caméra éteinte"}
+                        </p>
+                        <CameraActions
+                            roomCode={roomCode}
+                            sessionToken={sessionToken}
+                            player={player}
+                            hidden={hiddenCameraIds.includes(player.id)}
+                            onHiddenChange={onCameraHiddenChange}
+                        />
                     </div>
                 );
             })}

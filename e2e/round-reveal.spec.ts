@@ -14,6 +14,7 @@ const PLAYERS = [
         lobbyReady: false,
         connected: true,
         voiceMuted: false,
+        cameraOn: false,
     },
     {
         id: "p2",
@@ -22,6 +23,7 @@ const PLAYERS = [
         lobbyReady: true,
         connected: true,
         voiceMuted: false,
+        cameraOn: false,
     },
     {
         id: "p3",
@@ -30,6 +32,7 @@ const PLAYERS = [
         lobbyReady: true,
         connected: true,
         voiceMuted: false,
+        cameraOn: false,
     },
 ];
 

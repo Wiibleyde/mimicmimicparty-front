@@ -13,6 +13,7 @@ export type AdminReport = {
     soundId: string | null;
     roomCode: string;
     roundId: string | null;
+    camera: boolean;
     reason: ReportReason;
     comment: string | null;
     createdAt: string;

@@ -24,7 +24,7 @@ export const REASON_LABELS: Record<ReportReason, string> = {
 const groupKey = (report: AdminReport) =>
     report.targetType === "SOUND"
         ? `sound|${report.soundId}`
-        : `player|${report.reportedUserId ?? `${report.roomCode}:${report.reportedNickname}`}|${report.roundId ?? ""}`;
+        : `player|${report.reportedUserId ?? `${report.roomCode}:${report.reportedNickname}`}|${report.camera ? "camera" : (report.roundId ?? "")}`;
 
 const groupLabel = (report: AdminReport) =>
     report.targetType === "SOUND"
@@ -33,6 +33,7 @@ const groupLabel = (report: AdminReport) =>
 
 const groupTypeLabel = (report: AdminReport) => {
     if (report.targetType === "SOUND") return "Son";
+    if (report.camera) return "Caméra";
     return report.roundId ? "Imitation" : "Joueur";
 };
 

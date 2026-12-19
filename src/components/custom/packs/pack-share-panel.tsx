@@ -1,8 +1,8 @@
+import ConfirmButton from "@/components/custom/confirm-button";
 import CopyButton from "@/components/custom/copy-button";
 import { Button } from "@/components/ui/button";
 import type { PersonalPackActions } from "@/hooks/packs/use-personal-packs";
 import type { PersonalPack } from "@/lib/api/personal-packs";
-import ConfirmButton from "./confirm-button";
 
 type PackSharePanelProps = {
     pack: PersonalPack;

@@ -14,24 +14,29 @@ describe("useLobbyVoice", () => {
         const { result } = setup();
         expect(result.current).toMatchObject({ configured: false, open: null });
 
-        act(() => result.current.applyState({ open: false }));
+        act(() => result.current.applyState({ open: false, cameraPlayerId: null }));
         expect(result.current).toMatchObject({ configured: true, open: false });
     });
 
     it("follows the phases announced by the server", () => {
         const { result } = setup();
-        act(() => result.current.applyState({ open: true }));
-        expect(result.current.open).toBe(true);
-        act(() => result.current.applyState({ open: false }));
+        act(() => result.current.applyState({ open: true, cameraPlayerId: "p2" }));
+        expect(result.current).toMatchObject({ open: true, cameraPlayerId: "p2" });
+        act(() => result.current.applyState({ open: false, cameraPlayerId: null }));
         expect(result.current.open).toBe(false);
     });
 
     it("removes the voice chat when the host turns it off, and keeps the setting reachable", () => {
         const { result } = setup();
-        act(() => result.current.applyState({ open: true }));
+        act(() => result.current.applyState({ open: true, cameraPlayerId: "p2" }));
         act(() => result.current.applySettings({ ...settings, voiceChatMode: "off" }));
 
-        expect(result.current).toMatchObject({ configured: true, open: null, chatMode: "off" });
+        expect(result.current).toMatchObject({
+            configured: true,
+            open: null,
+            chatMode: "off",
+            cameraPlayerId: null,
+        });
     });
 
     it("sends the choice of the host", () => {

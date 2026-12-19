@@ -11,6 +11,7 @@ const report = (id: string, overrides: Partial<AdminReport> = {}): AdminReport =
     soundId: null,
     roomCode: "ABCD",
     roundId: "r1",
+    camera: false,
     reason: "OFFENSIVE_AUDIO",
     comment: null,
     createdAt: `2026-12-10T10:00:0${id}.000Z`,
@@ -22,6 +23,14 @@ describe("groupReports", () => {
     it("regroupe les signalements d'une même imitation", () => {
         const groups = groupReports([report("1"), report("2"), report("3", { roundId: "r2" })]);
         expect(groups.map((group) => group.reports.length)).toEqual([2, 1]);
+    });
+
+    it("sépare la caméra d'un joueur de ses autres signalements", () => {
+        const groups = groupReports([
+            report("1", { roundId: null }),
+            report("2", { roundId: null, camera: true }),
+        ]);
+        expect(groups.map((group) => group.typeLabel)).toEqual(["Joueur", "Caméra"]);
     });
 
     it("distingue une imitation d'un joueur signalé sans manche", () => {

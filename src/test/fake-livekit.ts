@@ -2,6 +2,9 @@ import { vi } from "vitest";
 
 type Handler = (...args: unknown[]) => void;
 
+export const CAMERA_RIGHT = 1;
+const MICROPHONE_RIGHT = 2;
+
 /** Remplace `Room` de livekit-client : `vi.mock("livekit-client", () => import("@/test/fake-livekit"))`. */
 export class Room {
     static last: Room;
@@ -11,12 +14,14 @@ export class Room {
     readonly handlers = new Map<string, Handler>();
     readonly remoteParticipants = new Map<string, ReturnType<typeof fakeParticipant>>();
     readonly localParticipant = {
-        permissions: { canPublish: false },
-        publishTrack: vi.fn(async (_track: MediaStreamTrack) => {}),
+        identity: "p1",
+        connectionQuality: "excellent",
+        permissions: { canPublish: false, canPublishSources: [] as number[] },
+        publishTrack: vi.fn(async (_track: MediaStreamTrack, _options?: unknown) => {}),
         unpublishTrack: vi.fn(async (_track: MediaStreamTrack) => {}),
     };
     canPlaybackAudio = true;
-    readonly connect = vi.fn(async (_url: string, _token: string) => {
+    readonly connect = vi.fn(async (_url: string, _token: string, _options?: unknown) => {
         await Room.pendingConnect;
         if (Room.connectError) throw Room.connectError;
     });
@@ -36,10 +41,38 @@ export class Room {
         this.handlers.get(event)?.(...args);
     }
 
-    /** Droit de parler donné ou retiré par le serveur. */
-    allow(canPublish: boolean) {
-        this.localParticipant.permissions = { canPublish };
+    /** Droit de parler (ou de montrer sa caméra) donné ou retiré par le serveur. */
+    allow(canPublish: boolean, canPublishSources = [MICROPHONE_RIGHT]) {
+        this.localParticipant.permissions = {
+            canPublish,
+            canPublishSources: canPublish ? canPublishSources : [],
+        };
         this.emit("participantPermissionsChanged");
+    }
+
+    changeQuality(quality: string) {
+        this.localParticipant.connectionQuality = quality;
+        this.emit("connectionQualityChanged");
+    }
+
+    /** Un autre joueur envoie sa caméra : reçue seulement une fois l'abonnement demandé. */
+    publishCamera(identity: string) {
+        const participant = fakeParticipant(identity);
+        const track = { kind: "video", attach: vi.fn(), detach: vi.fn() };
+        const publication = {
+            kind: "video",
+            source: "camera",
+            isDesired: false,
+            setSubscribed: vi.fn((subscribed: boolean) => {
+                publication.isDesired = subscribed;
+                if (subscribed) this.emit("trackSubscribed", track, publication, participant);
+                else this.emit("trackUnsubscribed", track);
+            }),
+        };
+        participant.trackPublications.set("camera", publication);
+        this.remoteParticipants.set(identity, participant);
+        this.emit("trackPublished");
+        return { track, publication };
     }
 
     /** Un autre joueur ouvre son micro. */
@@ -64,6 +97,7 @@ const fakeParticipant = (identity: string) => {
         identity,
         element,
         track,
+        trackPublications: new Map<string, unknown>(),
         audioTrackPublications: new Map([["t1", { track }]]),
         setVolume: vi.fn(),
     };
@@ -77,6 +111,25 @@ export const RoomEvent = {
     ActiveSpeakersChanged: "activeSpeakersChanged",
     AudioPlaybackStatusChanged: "audioPlaybackChanged",
     Disconnected: "disconnected",
+    TrackPublished: "trackPublished",
+    ParticipantConnected: "participantConnected",
+    Reconnected: "reconnected",
+    ConnectionQualityChanged: "connectionQualityChanged",
 };
 
-export const Track = { Kind: { Audio: "audio" }, Source: { Microphone: "microphone" } };
+export const ConnectionQuality = { Poor: "poor", Lost: "lost" };
+
+export class VideoPreset {
+    readonly height: number;
+    readonly maxFramerate: number;
+
+    constructor(_width: number, height: number, _maxBitrate: number, maxFramerate: number) {
+        this.height = height;
+        this.maxFramerate = maxFramerate;
+    }
+}
+
+export const Track = {
+    Kind: { Audio: "audio", Video: "video" },
+    Source: { Microphone: "microphone", Camera: "camera" },
+};

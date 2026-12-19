@@ -18,7 +18,8 @@ export type VoiceChatMode = "off" | "between_rounds" | "always";
 
 export type RoomSettings = { packIds: string[]; mode: GameModeId; voiceChatMode: VoiceChatMode };
 
-export type VoiceState = { open: boolean };
+/** `cameraPlayerId` : seul joueur dont la caméra peut être montrée en ce moment. */
+export type VoiceState = { open: boolean; cameraPlayerId: string | null };
 
 export type ClientMessage =
     | { type: "ping"; payload: { ts: number } }
@@ -35,6 +36,7 @@ export type ClientMessage =
     | { type: "close_vote" }
     | { type: "favorite"; payload: { roundId: string; playerId: string } }
     | { type: "lobby_ready"; payload: { ready: boolean } }
+    | { type: "set_camera"; payload: { on: boolean } }
     | { type: "play_again" }
     | { type: "keep_takes"; payload: { keep: boolean } }
     | { type: "replay_control"; payload: ReplayControl }
@@ -69,6 +71,8 @@ export type RoomPlayer = {
     connected: boolean;
     /** Coupé du chat vocal par l'hôte ou un modérateur. */
     voiceMuted: boolean;
+    /** Caméra allumée par le joueur, montrée seulement à son tour. */
+    cameraOn: boolean;
 };
 
 export type Phase =
