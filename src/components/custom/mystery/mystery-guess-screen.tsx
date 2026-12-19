@@ -15,7 +15,7 @@ type MysteryGuessScreenProps = {
     mystery: PhaseMystery;
     imitatorName: string;
     isImitator: boolean;
-    guesserCount: number;
+    progress: { answered: number; total: number };
     selectedChoice: number | null;
     onGuess: (choice: number) => void;
 };
@@ -24,7 +24,7 @@ const MysteryGuessScreen = ({
     mystery,
     imitatorName,
     isImitator,
-    guesserCount,
+    progress,
     selectedChoice,
     onGuess,
     ...layout
@@ -63,7 +63,7 @@ const MysteryGuessScreen = ({
                 </div>
             )}
             <p className="font-mono text-sm font-bold text-muted-foreground">
-                {mystery.guessedIds.length} / {guesserCount} ont répondu
+                {progress.answered} / {progress.total} ont répondu
             </p>
         </MysteryLayout>
     );

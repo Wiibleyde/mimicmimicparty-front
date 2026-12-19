@@ -82,6 +82,7 @@ const LobbyRoundView = ({
                 round={round}
                 serverNow={serverNow}
                 playerCount={playerCount}
+                presentIds={(roomState?.players ?? []).map(({ id }) => id)}
                 guess={guess}
                 imitation={imitation}
             />

@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 import { useToastManager } from "@/components/ui/toast";
-import { modeDefaultRounds } from "@/lib/lobby/game-modes";
+import { gameModeInfo, modeDefaultRounds } from "@/lib/lobby/game-modes";
 import { clearLobbySession, getLobbySession, markTokenConsumed } from "@/lib/lobby/session";
 import type { ServerMessage } from "@/lib/ws/protocol";
 import { INITIAL_LOBBY_CONNECTION } from "./lobby-connection";
@@ -97,6 +97,8 @@ export function useLobby(roomCode: string) {
                 break;
             case "welcome":
                 markTokenConsumed(roomCode);
+                // Une réponse envoyée juste avant la coupure a pu se perdre : `ownChoice` fait foi.
+                guess.reset();
                 // Le back n'envoie pas phase_changed à la reconnexion en lobby : un play_again
                 // reçu pendant la coupure ne serait jamais vu.
                 if (game.gameRef.current?.phase === "finished") {
@@ -124,6 +126,7 @@ export function useLobby(roomCode: string) {
                 actions.onActionRefused(
                     message.payload,
                     game.gameRef.current?.phase === "finished",
+                    gameModeInfo(mode.mode).fixedRounds,
                 );
                 break;
             }

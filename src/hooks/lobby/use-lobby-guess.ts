@@ -19,5 +19,7 @@ export function useLobbyGuess(send: (message: ClientMessage) => boolean) {
     const pendingChoice = (roundId: string | undefined) =>
         pending && pending.roundId === roundId ? pending.choice : null;
 
-    return { guess, handleRefusal, pendingChoice };
+    const reset = () => setPending(null);
+
+    return { guess, handleRefusal, pendingChoice, reset };
 }

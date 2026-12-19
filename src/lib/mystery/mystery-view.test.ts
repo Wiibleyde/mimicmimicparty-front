@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PhaseMystery } from "@/lib/ws/protocol";
-import { answerName, answerRows, isImitator, waitingHeadline } from "./mystery-view";
+import { answerName, answerRows, guessProgress, isImitator, waitingHeadline } from "./mystery-view";
 
 const mystery = (overrides: Partial<PhaseMystery> = {}): PhaseMystery => ({
     imitatorId: "imi",
@@ -37,6 +37,13 @@ describe("mystery view", () => {
             { playerId: "carol", name: "CAROL", detail: "Tracteur", found: false, points: 0 },
             { playerId: "dan", name: "DAN", detail: "Pas de réponse", found: false, points: 0 },
         ]);
+    });
+
+    it("counts only the guessers still in the room", () => {
+        const guessing = mystery({ guessedIds: ["gone", "bob"] });
+
+        expect(guessProgress(guessing, ["imi", "bob", "carol"])).toEqual({ answered: 1, total: 2 });
+        expect(guessProgress(guessing, ["bob", "carol"])).toEqual({ answered: 1, total: 2 });
     });
 
     it("has no answer before the results", () => {

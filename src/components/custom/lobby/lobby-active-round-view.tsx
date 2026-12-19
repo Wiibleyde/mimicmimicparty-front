@@ -29,6 +29,7 @@ type LobbyActiveRoundViewProps = {
     round: ReturnType<typeof useLobbyRound>;
     serverNow: () => number;
     playerCount: number;
+    presentIds: string[];
     guess: ReturnType<typeof useLobbyGuess>;
     imitation: {
         onAudio: (audio: TakeAudio) => void;
@@ -45,6 +46,7 @@ const LobbyActiveRoundView = ({
     round,
     serverNow,
     playerCount,
+    presentIds,
     guess,
     imitation,
 }: LobbyActiveRoundViewProps) => {
@@ -92,7 +94,7 @@ const LobbyActiveRoundView = ({
                 nameOf={nameOf}
                 scorePlayers={scorePlayers}
                 secondsLeft={round.turnSecondsLeft}
-                playerCount={playerCount}
+                presentIds={presentIds}
                 guess={guess}
             />
         );

@@ -51,7 +51,11 @@ export function useLobbyActions({ status, send }: Pick<LobbyConnection, "status"
     }, []);
 
     const onActionRefused = useCallback(
-        (error: { code: ErrorCode; message: string }, gameFinished: boolean) => {
+        (
+            error: { code: ErrorCode; message: string },
+            gameFinished: boolean,
+            fixedRounds: boolean,
+        ) => {
             if (gameFinished) {
                 const description = replayErrorMessage(error.code);
                 if (description) {
@@ -60,7 +64,7 @@ export function useLobbyActions({ status, send }: Pick<LobbyConnection, "status"
                 }
                 return;
             }
-            const description = startErrorMessage(error.code, error.message);
+            const description = startErrorMessage(error.code, error.message, fixedRounds);
             setStarting(false);
             if (description) setStartError(description);
         },

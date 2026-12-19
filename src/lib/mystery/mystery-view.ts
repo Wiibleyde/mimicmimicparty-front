@@ -9,6 +9,15 @@ const IMITATOR_ACTIVITY: Partial<Record<Phase, string>> = {
 export const isImitator = (mystery: PhaseMystery, selfId: string | undefined) =>
     mystery.imitatorId === selfId;
 
+/** `guessedIds` garde les devineurs partis après leur réponse : seuls les présents comptent. */
+export function guessProgress(mystery: PhaseMystery, presentIds: string[]) {
+    const guesserIds = presentIds.filter((id) => id !== mystery.imitatorId);
+    return {
+        answered: guesserIds.filter((id) => mystery.guessedIds.includes(id)).length,
+        total: guesserIds.length,
+    };
+}
+
 export const waitingHeadline = (
     mystery: PhaseMystery,
     phase: Phase,
