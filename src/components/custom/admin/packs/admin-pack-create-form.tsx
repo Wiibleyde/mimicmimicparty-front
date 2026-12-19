@@ -1,4 +1,5 @@
 import { type FormEvent, useId, useState } from "react";
+import AdminErrorText from "@/components/custom/admin/admin-error-text";
 import { adminLabelClassName } from "@/components/custom/admin/admin-styles";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,11 +47,7 @@ const AdminPackCreateForm = ({ create, onCreated }: AdminPackCreateFormProps) =>
             <Button type="submit" disabled={!packNameValid(name) || create.isPending}>
                 Créer
             </Button>
-            {create.error && (
-                <p role="alert" className="w-full text-sm text-red-600">
-                    {create.error.message}
-                </p>
-            )}
+            {create.error && <AdminErrorText message={create.error.message} className="w-full" />}
         </form>
     );
 };

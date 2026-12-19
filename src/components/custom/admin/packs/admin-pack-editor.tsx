@@ -1,5 +1,7 @@
 import { type FormEvent, useId, useState } from "react";
+import AdminErrorText from "@/components/custom/admin/admin-error-text";
 import { adminLabelClassName, adminPanelClassName } from "@/components/custom/admin/admin-styles";
+import AdminToggleButtons from "@/components/custom/admin/admin-toggle-buttons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -64,18 +66,12 @@ const AdminPackEditor = ({ pack, catalogue, catalogueReady, save }: AdminPackEdi
             <fieldset className="flex flex-col gap-2">
                 <legend className={adminLabelClassName}>Accès</legend>
                 <div className="flex gap-2">
-                    {PACK_ACCESS_OPTIONS.map((accessType) => (
-                        <Button
-                            key={accessType}
-                            type="button"
-                            size="xs"
-                            variant={accessType === draft.accessType ? "default" : "neutral"}
-                            aria-pressed={accessType === draft.accessType}
-                            onClick={() => setDraft({ ...draft, accessType })}
-                        >
-                            {PACK_ACCESS_LABELS[accessType]}
-                        </Button>
-                    ))}
+                    <AdminToggleButtons
+                        values={PACK_ACCESS_OPTIONS}
+                        labels={PACK_ACCESS_LABELS}
+                        value={draft.accessType}
+                        onChange={(accessType) => setDraft({ ...draft, accessType })}
+                    />
                 </div>
             </fieldset>
             <Button
@@ -105,11 +101,7 @@ const AdminPackEditor = ({ pack, catalogue, catalogueReady, save }: AdminPackEdi
                     setDraft({ ...draft, soundIds: addSound(draft.soundIds, soundId) })
                 }
             />
-            {saveError && (
-                <p role="alert" className="text-sm text-red-600">
-                    {saveError.message}
-                </p>
-            )}
+            {saveError && <AdminErrorText message={saveError.message} />}
             <Button type="submit" disabled={!dirty || !packNameValid(draft.name) || save.isPending}>
                 {save.isPending ? "Enregistrement..." : "Enregistrer"}
             </Button>
