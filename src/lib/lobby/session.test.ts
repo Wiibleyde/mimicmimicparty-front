@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
 import { getStoredReady, setStoredReady } from "./ready-storage";
 import {
