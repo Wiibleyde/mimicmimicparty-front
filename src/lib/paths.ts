@@ -3,6 +3,7 @@ export const paths = {
     submissions: "/submissions",
     createRoom: "/create",
     joinRoom: "/join",
+    watchRoom: "/watch",
     login: "/login",
     friends: "/friends",
     packs: "/packs",

@@ -1,6 +1,11 @@
 import { errorReporter } from "@/lib/sentry";
 import { createClockSync } from "@/lib/ws/clock-sync";
-import { type ClientMessage, parseServerMessage, type ServerMessage } from "@/lib/ws/protocol";
+import {
+    type AudienceClientMessage,
+    type ClientMessage,
+    parseServerMessage,
+    type ServerMessage,
+} from "@/lib/ws/protocol";
 import { createRetryCountdown, reconnectDelayMs } from "@/lib/ws/reconnect-backoff";
 import {
     CLOCK_SYNC_SAMPLE_COUNT,
@@ -13,9 +18,11 @@ const REPLACED_CLOSE_CODE = 1000;
 
 export type SocketConnectionStatus = "connecting" | "open" | "reconnecting" | "replaced";
 
+type OutgoingMessage = ClientMessage | AudienceClientMessage;
+
 export type SocketReconnect = {
     url: string;
-    handshake: ClientMessage;
+    handshake: OutgoingMessage;
 };
 
 export type SocketConnectionConfig = {
@@ -40,7 +47,7 @@ export type SocketConnectionCallbacks = {
 
 export type SocketConnection = {
     /** Retourne `false` si la connexion n'est pas ouverte. */
-    send: (message: ClientMessage) => boolean;
+    send: (message: OutgoingMessage) => boolean;
     retryNow: () => void;
     dispose: () => void;
 };

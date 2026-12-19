@@ -98,6 +98,7 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
             ) : (
                 <LobbyWaitingRoom
                     roomCode={roomCode}
+                    spectatorCount={lobby.spectatorCount}
                     players={players}
                     isHost={isHost}
                     rounds={actions.rounds}

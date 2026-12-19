@@ -36,6 +36,11 @@ export type ClientMessage =
       }
     | { type: "echo"; payload: { text: string } };
 
+/** Messages acceptés sur `/ws/watch` : le public ne peut envoyer aucune commande de joueur. */
+export type AudienceClientMessage =
+    | { type: "ping"; payload: { ts: number } }
+    | { type: "rejoin"; payload: { code: string; sessionToken: string } };
+
 export type RoomPlayer = {
     id: string;
     nickname: string;
@@ -167,6 +172,7 @@ export type ServerMessage =
           payload: { hostId: string; players: RoomPlayer[] };
       }
     | { type: "settings_updated"; payload: RoomSettings }
+    | { type: "spectators_updated"; payload: { count: number } }
     | { type: "player_disconnected"; payload: { playerId: string } }
     | { type: "player_reconnected"; payload: { playerId: string } }
     | { type: "game_started" }
@@ -238,6 +244,7 @@ const SERVER_MESSAGE_TYPES = new Set<string>([
     "welcome",
     "players_updated",
     "settings_updated",
+    "spectators_updated",
     "player_disconnected",
     "player_reconnected",
     "game_started",

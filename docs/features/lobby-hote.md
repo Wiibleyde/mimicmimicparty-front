@@ -26,9 +26,9 @@ par défaut.
   `hote-parti.md`).
 - **Mode de jeu** (SCRUM-151, `lobby-game-mode-panel.tsx`, `use-lobby-mode.ts`) : les modes du
   protocole (`GameModeId`), décrits dans `src/lib/lobby/game-modes.ts` (libellé, description,
-  nombre de joueurs). "Classique" et "Téléphone arabe" (voir [telephone-arabe.md](telephone-arabe.md))
-  sont jouables ; "Son mystère" et "Vote du public" (`playable: false`, alignés sur `gameModes` du
-  back) sont désactivés avec un badge "Bientôt". Le choix part au back par
+  nombre de joueurs). "Classique", "Téléphone arabe" (voir [telephone-arabe.md](telephone-arabe.md))
+  et "Vote du public" (voir [vote-du-public.md](vote-du-public.md)) sont jouables ; "Son mystère" (`playable: false`, aligné sur `gameModes` du
+  back) est désactivé avec un badge "Bientôt". Le choix part au back par
   `update_settings { mode }`, qui le diffuse à toute la salle (`settings_updated`, voir `rooms.md`
   du back) : un invité le voit aussitôt dans `lobby-game-mode-summary.tsx`, et le mode survit à un
   rechargement de la page. Choisir un mode remet le nombre de manches à celui du mode

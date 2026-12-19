@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ClientMessage, ServerMessage } from "@/lib/ws/protocol";
+import type { ServerMessage } from "@/lib/ws/protocol";
 import {
     openSocketConnection,
     type SocketConnection,
@@ -34,7 +34,7 @@ export type UseWebSocketResult = {
     /** Temps restant avant la prochaine tentative de reconnexion, `null` hors statut `reconnecting`. */
     retryInMs: number | null;
     /** Envoie un message. Retourne `false` si la connexion n'est pas ouverte. */
-    send: (message: ClientMessage) => boolean;
+    send: SocketConnection["send"];
     retryNow: () => void;
 };
 
@@ -104,8 +104,8 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
         reconnectMaxDelayMs,
     ]);
 
-    const send = useCallback(
-        (message: ClientMessage) => connectionRef.current?.send(message) ?? false,
+    const send = useCallback<SocketConnection["send"]>(
+        (message) => connectionRef.current?.send(message) ?? false,
         [],
     );
 

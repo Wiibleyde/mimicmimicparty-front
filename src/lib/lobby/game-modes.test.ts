@@ -3,7 +3,7 @@ import { GAME_MODES, gameModeInfo, modeDefaultRounds, modeStartBlocker } from ".
 import { DEFAULT_ROUNDS } from "./rounds";
 
 describe("GAME_MODES", () => {
-    it("lists every mode of the protocol once, with the classic and telephone ones playable", () => {
+    it("lists every mode of the protocol once, with all but the mystery sound playable", () => {
         expect(GAME_MODES.map(({ id }) => id)).toEqual([
             "classic",
             "telephone",
@@ -13,6 +13,7 @@ describe("GAME_MODES", () => {
         expect(GAME_MODES.filter(({ playable }) => playable).map(({ id }) => id)).toEqual([
             "classic",
             "telephone",
+            "public_vote",
         ]);
     });
 
@@ -32,6 +33,11 @@ describe("modeStartBlocker", () => {
     it("blocks the telephone below 3 players", () => {
         expect(modeStartBlocker("telephone", 2)).toMatch(/au moins 3 joueurs/);
         expect(modeStartBlocker("telephone", 3)).toBeNull();
+    });
+
+    it("blocks the public vote for a player alone", () => {
+        expect(modeStartBlocker("public_vote", 1)).toMatch(/au moins 2 joueurs/);
+        expect(modeStartBlocker("public_vote", 2)).toBeNull();
     });
 
     it("leaves the classic minimum to the usual start checks", () => {

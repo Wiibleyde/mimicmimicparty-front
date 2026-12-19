@@ -26,6 +26,8 @@ import { Route as SubmissionsRouteImport } from './routes/submissions'
 import { Route as TakeRouteImport } from './routes/take'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as LobbyRoomCodeRouteImport } from './routes/lobby.$roomCode'
+import { Route as WatchIndexRouteImport } from './routes/watch.index'
+import { Route as WatchRoomCodeRouteImport } from './routes/watch.$roomCode'
 import { Route as AdminAdminIndexRouteImport } from './routes/_admin.admin.index'
 import { Route as AdminAdminPacksRouteImport } from './routes/_admin.admin.packs'
 import { Route as AdminAdminReportsRouteImport } from './routes/_admin.admin.reports'
@@ -116,6 +118,16 @@ const LobbyRoomCodeRoute = LobbyRoomCodeRouteImport.update({
   path: '/lobby/$roomCode',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WatchIndexRoute = WatchIndexRouteImport.update({
+  id: '/watch/',
+  path: '/watch/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WatchRoomCodeRoute = WatchRoomCodeRouteImport.update({
+  id: '/watch/$roomCode',
+  path: '/watch/$roomCode',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminAdminIndexRoute = AdminAdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
@@ -159,6 +171,8 @@ export interface FileRoutesByFullPath {
   '/take': typeof TakeRoute
   '/admin/login': typeof AdminLoginRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
+  '/watch/$roomCode': typeof WatchRoomCodeRoute
+  '/watch/': typeof WatchIndexRoute
   '/admin/packs': typeof AdminAdminPacksRoute
   '/admin/reports': typeof AdminAdminReportsRoute
   '/admin/sounds': typeof AdminAdminSoundsRoute
@@ -182,6 +196,8 @@ export interface FileRoutesByTo {
   '/take': typeof TakeRoute
   '/admin/login': typeof AdminLoginRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
+  '/watch/$roomCode': typeof WatchRoomCodeRoute
+  '/watch': typeof WatchIndexRoute
   '/admin/packs': typeof AdminAdminPacksRoute
   '/admin/reports': typeof AdminAdminReportsRoute
   '/admin/sounds': typeof AdminAdminSoundsRoute
@@ -207,6 +223,8 @@ export interface FileRoutesById {
   '/take': typeof TakeRoute
   '/admin/login': typeof AdminLoginRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
+  '/watch/$roomCode': typeof WatchRoomCodeRoute
+  '/watch/': typeof WatchIndexRoute
   '/_admin/admin/packs': typeof AdminAdminPacksRoute
   '/_admin/admin/reports': typeof AdminAdminReportsRoute
   '/_admin/admin/sounds': typeof AdminAdminSoundsRoute
@@ -232,6 +250,8 @@ export interface FileRouteTypes {
     | '/take'
     | '/admin/login'
     | '/lobby/$roomCode'
+    | '/watch/$roomCode'
+    | '/watch/'
     | '/admin/packs'
     | '/admin/reports'
     | '/admin/sounds'
@@ -255,6 +275,8 @@ export interface FileRouteTypes {
     | '/take'
     | '/admin/login'
     | '/lobby/$roomCode'
+    | '/watch/$roomCode'
+    | '/watch'
     | '/admin/packs'
     | '/admin/reports'
     | '/admin/sounds'
@@ -279,6 +301,8 @@ export interface FileRouteTypes {
     | '/take'
     | '/admin/login'
     | '/lobby/$roomCode'
+    | '/watch/$roomCode'
+    | '/watch/'
     | '/_admin/admin/packs'
     | '/_admin/admin/reports'
     | '/_admin/admin/sounds'
@@ -304,6 +328,8 @@ export interface RootRouteChildren {
   TakeRoute: typeof TakeRoute
   AdminLoginRoute: typeof AdminLoginRoute
   LobbyRoomCodeRoute: typeof LobbyRoomCodeRoute
+  WatchRoomCodeRoute: typeof WatchRoomCodeRoute
+  WatchIndexRoute: typeof WatchIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -427,6 +453,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LobbyRoomCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/watch/': {
+      id: '/watch/'
+      path: '/watch'
+      fullPath: '/watch/'
+      preLoaderRoute: typeof WatchIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/watch/$roomCode': {
+      id: '/watch/$roomCode'
+      path: '/watch/$roomCode'
+      fullPath: '/watch/$roomCode'
+      preLoaderRoute: typeof WatchRoomCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_admin/admin/': {
       id: '/_admin/admin/'
       path: '/admin'
@@ -501,6 +541,8 @@ const rootRouteChildren: RootRouteChildren = {
   TakeRoute: TakeRoute,
   AdminLoginRoute: AdminLoginRoute,
   LobbyRoomCodeRoute: LobbyRoomCodeRoute,
+  WatchRoomCodeRoute: WatchRoomCodeRoute,
+  WatchIndexRoute: WatchIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
