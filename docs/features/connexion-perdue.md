@@ -27,6 +27,8 @@ Le `token` WebSocket est à usage unique : il ne sert qu'à la première connexi
 
 Dès que `welcome` arrive, la session stockée est marquée `tokenConsumed`. Après un rechargement de la page, `useWebSocket` démarre alors directement sur `/ws?rejoin` (option `startWithReconnect`) au lieu de réutiliser le `token` consommé : pas de bandeau « Connexion perdue » ni d'échec compté. Une session stockée sans `sessionToken` (ouverte avant ce déploiement) est ignorée par `getLobbySession`.
 
+Si la salle est revenue au lobby pendant la coupure (« Rejouer »), le back renvoie `phase_changed` en `lobby` : le lobby vide alors la partie terminée (classement, titres, état prêt, coup de cœur, replay), comme pour tout passage d'une autre phase à `lobby`. `welcome` seul ne vide rien pendant une manche, pour ne pas démonter l'écran d'une prise en cours.
+
 Si le back ferme la connexion avec le code `1000` (le joueur s'est reconnecté depuis un autre onglet), `useWebSocket` passe en statut `replaced` et ne reconnecte pas, pour que deux onglets ne se remplacent pas en boucle.
 
 Si le back répond `INVALID_SESSION` (délai de grâce de 30 s dépassé, salle fermée), la session locale et l'état prêt de la salle sont effacés, un toast « La partie n'est plus disponible » s'affiche et le joueur est renvoyé sur l'accueil.

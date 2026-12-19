@@ -95,7 +95,7 @@ export function useLobby(roomCode: string) {
                 // l'ouverture et à la reconnexion : repartir sans choix pour que tout clic soit envoyé.
                 if (phase === "funny_vote") favorite.reset();
                 actions.onPhaseChanged();
-                if (previousPhase === "finished" && message.payload.phase === "lobby") {
+                if (previousPhase && previousPhase !== "lobby" && phase === "lobby") {
                     resetForNextGame();
                 }
                 break;
@@ -125,7 +125,7 @@ export function useLobby(roomCode: string) {
                 markTokenConsumed(roomCode);
                 // Une réponse envoyée juste avant la coupure a pu se perdre : `ownChoice` fait foi.
                 guess.reset();
-                // Le back n'envoie pas phase_changed à la reconnexion en lobby : un play_again
+                // Un back antérieur n'envoie pas phase_changed à la reconnexion en lobby : un play_again
                 // reçu pendant la coupure ne serait jamais vu.
                 if (game.gameRef.current?.phase === "finished") {
                     game.clearGame();
