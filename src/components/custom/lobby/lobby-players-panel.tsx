@@ -30,6 +30,7 @@ const LobbyPlayersPanel = ({ players, speakingIds }: LobbyPlayersPanelProps) => 
                         <PlayerAvatar
                             nickname={player.nickname}
                             color={player.color}
+                            avatarUrl={player.avatarUrl}
                             speaking={speakingIds.includes(player.id)}
                         />
                         <div className="flex min-w-0 flex-1 flex-col">

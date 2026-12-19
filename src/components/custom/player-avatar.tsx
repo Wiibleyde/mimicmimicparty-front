@@ -1,3 +1,5 @@
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { apiUrl } from "@/lib/api/url";
 import { type PlayerColorId, playerColorClassName } from "@/lib/player-colors";
 import { cn } from "@/lib/utils";
 
@@ -9,22 +11,33 @@ const SIZE_CLASSNAMES = {
 type PlayerAvatarProps = {
     nickname: string;
     color: PlayerColorId;
+    avatarUrl?: string | null;
     size?: keyof typeof SIZE_CLASSNAMES;
     /** Le joueur parle dans le chat vocal. */
     speaking?: boolean;
 };
 
-const PlayerAvatar = ({ nickname, color, size = "md", speaking = false }: PlayerAvatarProps) => (
-    <div
+const PlayerAvatar = ({
+    nickname,
+    color,
+    avatarUrl,
+    size = "md",
+    speaking = false,
+}: PlayerAvatarProps) => (
+    <Avatar
         className={cn(
-            "flex shrink-0 items-center justify-center rounded-full border-2 border-border font-bold text-base text-foreground",
+            "border-2 border-border outline-0",
             SIZE_CLASSNAMES[size],
-            playerColorClassName(color),
             speaking && "outline-3 outline-offset-2 outline-chart-4 motion-safe:animate-pulse",
         )}
     >
-        {nickname.charAt(0).toUpperCase()}
-    </div>
+        {avatarUrl && <AvatarImage src={apiUrl(avatarUrl)} alt="" />}
+        <AvatarFallback
+            className={cn("font-bold text-base text-foreground", playerColorClassName(color))}
+        >
+            {nickname.charAt(0).toUpperCase()}
+        </AvatarFallback>
+    </Avatar>
 );
 
 export default PlayerAvatar;
