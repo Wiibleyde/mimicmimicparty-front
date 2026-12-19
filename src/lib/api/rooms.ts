@@ -1,5 +1,5 @@
 import type { PlayerColorId } from "@/lib/player-colors";
-import { apiUrl } from "./url";
+import { ApiError, jsonRequest, requestApi } from "./api-request";
 
 type Player = {
     id: string;
@@ -23,39 +23,13 @@ export type RoomPreview = {
     players: { nickname: string; color: PlayerColorId }[];
 };
 
-export class RoomError extends Error {
-    code: string;
+export class RoomError extends ApiError {}
 
-    constructor(code: string, message: string) {
-        super(message);
-        this.name = "RoomError";
-        this.code = code;
-    }
-}
-
-async function requestRoomApi<T>(path: string, init?: RequestInit): Promise<T> {
-    let response: Response;
-    try {
-        response = await fetch(apiUrl(path), { credentials: "include", ...init });
-    } catch {
-        throw new RoomError("NETWORK_ERROR", "Impossible de joindre le serveur.");
-    }
-
-    const body = await response.json();
-
-    if (!response.ok) {
-        throw new RoomError(body.error.code, body.error.message);
-    }
-
-    return body as T;
-}
+const requestRoomApi = <T>(path: string, init?: RequestInit) =>
+    requestApi<T>(path, init, RoomError);
 
 const postRoomAdmission = (path: string, nickname: string, color: PlayerColorId) =>
-    requestRoomApi<RoomAdmission>(path, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nickname, color }),
-    });
+    requestRoomApi<RoomAdmission>(path, jsonRequest("POST", { nickname, color }));
 
 export function fetchRoomPreview(code: string): Promise<RoomPreview> {
     return requestRoomApi<RoomPreview>(`/rooms/${code}`);
