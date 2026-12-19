@@ -13,7 +13,10 @@ export type AudioPlayer = {
     stop: () => void;
 };
 
-export function useAudioPlayer(src: string | null): AudioPlayer {
+export function useAudioPlayer(
+    src: string | null,
+    preload: "metadata" | "none" = "metadata",
+): AudioPlayer {
     const audioRef = useRef<HTMLAudioElement | null>(null);
     const [status, setStatus] = useState<AudioStatus>("idle");
     const [currentTime, setCurrentTime] = useState(0);
@@ -30,7 +33,7 @@ export function useAudioPlayer(src: string | null): AudioPlayer {
         }
 
         const audio = new Audio(src);
-        audio.preload = "metadata";
+        audio.preload = preload;
         audioRef.current = audio;
 
         let frame = 0;
@@ -82,10 +85,10 @@ export function useAudioPlayer(src: string | null): AudioPlayer {
             audio.load();
             audioRef.current = null;
         };
-    }, [src]);
+    }, [src, preload]);
 
     const play = useCallback(() => {
-        audioRef.current?.play().catch(() => setStatus("error"));
+        audioRef.current?.play().catch(() => {});
     }, []);
 
     const pause = useCallback(() => {

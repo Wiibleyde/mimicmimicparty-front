@@ -1,5 +1,5 @@
 import type { TakeAudio } from "@/lib/take/take-recorder";
-import { apiUrl } from "./url";
+import { ApiError, requestApi } from "./api-request";
 
 export type TakeUpload = {
     code: string;
@@ -8,41 +8,33 @@ export type TakeUpload = {
     audio: TakeAudio;
 };
 
-export class TakeUploadError extends Error {
-    code: string;
-
-    constructor(code: string, message: string) {
-        super(message);
-        this.name = "TakeUploadError";
-        this.code = code;
-    }
-}
+export class TakeUploadError extends ApiError {}
 
 const SERVER_BUSY_RETRIES = 2;
 const SERVER_BUSY_RETRY_MS = 300;
 
-const postTake = async ({ code, roundId, sessionToken, audio }: TakeUpload) => {
-    try {
-        return await fetch(apiUrl(`/rooms/${code}/rounds/${roundId}/take`), {
+const postTake = ({ code, roundId, sessionToken, audio }: TakeUpload) =>
+    requestApi<{ url?: unknown }>(
+        `/rooms/${code}/rounds/${roundId}/take`,
+        {
             method: "POST",
+            credentials: "same-origin",
             headers: { Authorization: `Bearer ${sessionToken}`, "Content-Type": audio.mimeType },
             body: audio.blob,
-        });
-    } catch {
-        throw new TakeUploadError("NETWORK_ERROR", "Impossible de joindre le serveur.");
-    }
-};
+        },
+        TakeUploadError,
+    );
 
 export async function uploadTake(upload: TakeUpload): Promise<string> {
     for (let attempt = 0; ; attempt++) {
-        const response = await postTake(upload);
-        const body = await response.json().catch(() => null);
-        if (response.ok && typeof body?.url === "string") return body.url;
-        const code: string = body?.error?.code ?? `HTTP_${response.status}`;
-        if (code === "SERVER_BUSY" && attempt < SERVER_BUSY_RETRIES) {
+        try {
+            const body = await postTake(upload);
+            if (typeof body?.url === "string") return body.url;
+            throw new TakeUploadError("INVALID_RESPONSE", "Réponse du serveur illisible.");
+        } catch (error) {
+            const busy = error instanceof TakeUploadError && error.code === "SERVER_BUSY";
+            if (!busy || attempt >= SERVER_BUSY_RETRIES) throw error;
             await new Promise((resolve) => setTimeout(resolve, SERVER_BUSY_RETRY_MS));
-            continue;
         }
-        throw new TakeUploadError(code, body?.error?.message ?? response.statusText);
     }
 }

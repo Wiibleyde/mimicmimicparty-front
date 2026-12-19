@@ -1,4 +1,5 @@
 import type { ScorePlayer } from "@/components/custom/scoreboard/score";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import RoundLayout from "./round-layout";
 
@@ -9,6 +10,19 @@ type RoundIntermissionScreenProps = {
     players: ScorePlayer[];
     secondsLeft: number | null;
     message?: string;
+    hostControls?: { onNext: () => void; advancing: boolean } | null;
+    highlight?: string | null;
+    children?: React.ReactNode;
+};
+
+const WAITING_FOR_HOST = "En attente de l'hôte pour continuer.";
+
+const waitingMessage = (
+    secondsLeft: number | null,
+    hostControls: RoundIntermissionScreenProps["hostControls"],
+) => {
+    if (secondsLeft !== null) return "Prochaine étape dans un instant…";
+    return hostControls ? null : WAITING_FOR_HOST;
 };
 
 const RoundIntermissionScreen = ({
@@ -18,6 +32,9 @@ const RoundIntermissionScreen = ({
     players,
     secondsLeft,
     message,
+    hostControls = null,
+    highlight,
+    children,
 }: RoundIntermissionScreenProps) => {
     return (
         <RoundLayout
@@ -30,15 +47,23 @@ const RoundIntermissionScreen = ({
                     <p className="text-muted-foreground font-mono uppercase text-xs lg:text-lg font-bold text-center">
                         Manche {roundNumber} / {roundTotal}
                     </p>
-                    <p className="font-grotesque text-[80px] leading-none font-extrabold tracking-[-0.02em] text-foreground">
-                        {secondsLeft ?? "🏁"}
-                    </p>
+                    {secondsLeft !== null && (
+                        <p className="font-grotesque text-[80px] leading-none font-extrabold tracking-[-0.02em] text-foreground">
+                            {secondsLeft}
+                        </p>
+                    )}
                     <p className="text-center text-base font-bold text-muted-foreground">
-                        {message ??
-                            (secondsLeft === null
-                                ? "Partie terminée. En attente de l'hôte pour continuer."
-                                : "Prochaine étape dans un instant…")}
+                        {message ?? waitingMessage(secondsLeft, hostControls)}
                     </p>
+                    {highlight && (
+                        <p className="text-center text-lg font-bold text-foreground">{highlight}</p>
+                    )}
+                    {hostControls && (
+                        <Button disabled={hostControls.advancing} onClick={hostControls.onNext}>
+                            Suivant
+                        </Button>
+                    )}
+                    {children}
                 </CardContent>
             </Card>
         </RoundLayout>

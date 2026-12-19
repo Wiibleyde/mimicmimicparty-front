@@ -1,6 +1,7 @@
 import PlayerAvatar from "@/components/custom/player-avatar";
 import { displayName, type FinalRankingPlayer, formatPoints } from "@/lib/lobby/final-ranking";
 import { cn } from "@/lib/utils";
+import TitleBadge from "./title-badge";
 
 export const PODIUM_ORDERS = ["order-2", "order-1", "order-3"] as const;
 
@@ -12,9 +13,13 @@ const RANK_STEPS = [
 
 type FinalRankingPodiumProps = {
     players: FinalRankingPlayer[];
+    revealOrder: string[];
 };
 
-export default function FinalRankingPodium({ players }: Readonly<FinalRankingPodiumProps>) {
+export default function FinalRankingPodium({
+    players,
+    revealOrder,
+}: Readonly<FinalRankingPodiumProps>) {
     return (
         <ol aria-label="Podium" className="mt-auto flex items-end justify-center gap-2.5 lg:gap-4">
             {players.map((player, index) => (
@@ -33,10 +38,20 @@ export default function FinalRankingPodium({ players }: Readonly<FinalRankingPod
                             draggable={false}
                         />
                     )}
-                    <PlayerAvatar nickname={player.nickname} color={player.color} />
+                    <PlayerAvatar
+                        nickname={player.nickname}
+                        color={player.color}
+                        avatarUrl={player.avatarUrl}
+                    />
                     <p className="max-w-full truncate text-sm font-bold text-foreground lg:text-xl">
                         {displayName(player)}
                     </p>
+                    {player.title && (
+                        <TitleBadge
+                            title={player.title}
+                            revealIndex={revealOrder.indexOf(player.id)}
+                        />
+                    )}
                     <p className="font-mono text-xs font-bold text-foreground lg:text-base">
                         {formatPoints(player.total)}
                     </p>

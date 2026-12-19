@@ -6,6 +6,8 @@ const player = (overrides: Partial<RoomPlayer>): RoomPlayer => ({
     id: "p",
     nickname: "Bob",
     color: "chart-1",
+    userId: null,
+    avatarUrl: null,
     lobbyReady: false,
     connected: true,
     ...overrides,

@@ -1,7 +1,8 @@
-import Wheel from "@/components/custom/home/wheel";
+import Wheel from "@/components/custom/wheel/wheel";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { SABOTAGE_RULES } from "@/lib/wheel/wheel-rules";
 
 const WAVEFORM_HEIGHTS = [
     6, 51, 14, 16, 12, 31, 38, 37, 45, 18, 16, 8, 38, 11, 55, 22, 33, 12, 15, 31, 30, 52, 19, 36, 6,
@@ -11,13 +12,7 @@ const DESKTOP_ONLY_BARS_FROM_INDEX = 26;
 
 const WHEEL_LABELS = Array.from({ length: 8 }, () => "");
 
-const EFFECTS = [
-    { label: "Saturé", color: "bg-chart-1", desktopOnly: false },
-    { label: "Écho", color: "bg-chart-2", desktopOnly: false },
-    { label: "Pitch", color: "bg-chart-3", desktopOnly: false },
-    { label: "Découpé", color: "bg-chart-4", desktopOnly: true },
-    { label: "Pet", color: "bg-chart-5", desktopOnly: false },
-];
+const DESKTOP_ONLY_EFFECT = "chopped";
 
 type SoundToImitateCardProps = {
     soundName: string;
@@ -56,13 +51,13 @@ export default function SoundToImitateCard({
             </div>
             <Wheel labels={WHEEL_LABELS} className="h-auto w-38 shrink-0 lg:w-53" />
             <div className="flex w-full flex-wrap justify-center gap-1.5 lg:gap-2">
-                {EFFECTS.map(({ label, color, desktopOnly }) => (
+                {SABOTAGE_RULES.map(({ id, label, badgeClass }) => (
                     <Badge
-                        key={label}
+                        key={id}
                         className={cn(
-                            color,
+                            badgeClass,
                             "text-sm leading-[1.45] text-main-foreground",
-                            desktopOnly && "max-lg:hidden",
+                            id === DESKTOP_ONLY_EFFECT && "max-lg:hidden",
                         )}
                     >
                         {label}

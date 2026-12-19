@@ -52,6 +52,30 @@ describe("FinalRankingScreen", () => {
         expect(rest.getByText("Max")).toBeInTheDocument();
     });
 
+    it("shows each title next to its player, revealed one after the other", () => {
+        render(
+            <FinalRankingScreen
+                {...defaults}
+                players={[
+                    player("Léa", 1, 2860, { title: "most_accurate" }),
+                    player("Tom", 2, 2310),
+                    player("Inès", 3, 1980),
+                    player("Max", 4, 900, { title: "latest" }),
+                ]}
+            />,
+        );
+
+        const podium = within(screen.getByRole("list", { name: "Podium" }));
+        const rest = within(screen.getByRole("list", { name: "Suite du classement" }));
+        const first = rest.getByText("Le plus en retard");
+        const last = podium.getByText("Le plus juste");
+        expect(Number.parseInt(first.style.animationDelay, 10)).toBeLessThan(
+            Number.parseInt(last.style.animationDelay, 10),
+        );
+        expect(last).toHaveClass("motion-reduce:animate-none");
+        expect(screen.getByRole("button", { name: "Copier le récap" })).toBeInTheDocument();
+    });
+
     it("names every winner on a tie", () => {
         render(
             <FinalRankingScreen

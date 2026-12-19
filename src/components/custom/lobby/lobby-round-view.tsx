@@ -1,17 +1,26 @@
+import MysteryAnswer from "@/components/custom/mystery/mystery-answer";
+import ReplayPanel from "@/components/custom/replay/replay-panel";
+import FunnyVoteScreen from "@/components/custom/round/funny-vote-screen";
 import RoundIntermissionScreen from "@/components/custom/round/round-intermission-screen";
-import RoundListeningScreen from "@/components/custom/round/round-listening-screen";
-import RoundLoadingScreen from "@/components/custom/round/round-loading-screen";
-import RoundRevealScreen from "@/components/custom/round/round-reveal-screen";
-import RoundTakeScreen from "@/components/custom/round/round-take-screen";
 import FinalRankingScreen from "@/components/custom/scoreboard/final-ranking-screen";
 import type { ScorePlayer } from "@/components/custom/scoreboard/score";
+import ChainLinkList from "@/components/custom/telephone/chain-link-list";
+import DriftCurveChart from "@/components/custom/telephone/drift-curve-chart";
+import type { LobbyConnection } from "@/hooks/lobby/lobby-connection";
+import type { useLobbyFavorite } from "@/hooks/lobby/use-lobby-favorite";
+import type { useLobbyGuess } from "@/hooks/lobby/use-lobby-guess";
+import type { useLobbyReplay } from "@/hooks/lobby/use-lobby-replay";
 import type { useLobbyRound } from "@/hooks/lobby/use-lobby-round";
-import { apiUrl } from "@/lib/api/url";
+import { favoriteOfRound, gameFavoriteSummary, roundFavoriteSummary } from "@/lib/lobby/favorites";
 import { toFinalRanking } from "@/lib/lobby/final-ranking";
 import { nicknameOf, type RoomState } from "@/lib/lobby/room-state";
 import type { Standings } from "@/lib/lobby/score-board";
 import type { TakeAudio } from "@/lib/take/take-recorder";
-import type { PhaseChange, SoundFeatures } from "@/lib/ws/protocol";
+import { chainSteps } from "@/lib/telephone/chain-steps";
+import type { GameTitle, PhaseChange, SoundFeatures } from "@/lib/ws/protocol";
+import LobbyActiveRoundView, { ACTIVE_ROUND_PHASES } from "./lobby-active-round-view";
+import LobbyRevealView from "./lobby-reveal-view";
+import LobbyVoteView, { VOTE_PHASES } from "./lobby-vote-view";
 
 type LobbyRoundViewProps = {
     roomCode: string;
@@ -19,11 +28,17 @@ type LobbyRoundViewProps = {
     playerId: string | undefined;
     roomState: RoomState | null;
     standings: Standings;
+    titles: GameTitle[];
     scorePlayers: ScorePlayer[];
     round: ReturnType<typeof useLobbyRound>;
+    favorite: ReturnType<typeof useLobbyFavorite>;
+    guess: ReturnType<typeof useLobbyGuess>;
+    bestTakes: ReturnType<typeof useLobbyReplay>;
     serverNow: () => number;
     playerCount: number;
     isHost: boolean;
+    send: LobbyConnection["send"];
+    spectatorCount: number;
     replay: { replaying: boolean; error: string | null; onPlayAgain: () => void };
     imitation: {
         onAudio: (audio: TakeAudio) => void;
@@ -37,18 +52,33 @@ const LobbyRoundView = ({
     playerId,
     roomState,
     standings,
+    titles,
     scorePlayers,
     round,
+    favorite,
+    guess,
+    bestTakes,
     serverNow,
     playerCount,
     isHost,
+    send,
+    spectatorCount,
     replay,
     imitation,
 }: LobbyRoundViewProps) => {
-    const { view, playback, preload, roundPreload, roundProgress, intermissionSecondsLeft } = round;
+    const { view, intermissionSecondsLeft } = round;
     const roundNumber = (game.round?.index ?? 0) + 1;
     const roundTotal = game.round?.total ?? 1;
     const { revealRound } = view;
+    const hostControls = isHost
+        ? {
+              onNext: round.onNext,
+              advancing: round.advancing,
+              onRevealPlayer: round.onRevealPlayer,
+              previousPlayerId: view.previousRevealedId,
+          }
+        : null;
+    const nameOf = (id: string) => nicknameOf(roomState, id);
 
     if (view.skippedFromRound) {
         return (
@@ -62,86 +92,96 @@ const LobbyRoundView = ({
             />
         );
     }
-    if (game.phase === "listening") {
+    if (ACTIVE_ROUND_PHASES.includes(game.phase)) {
         return (
-            <RoundListeningScreen
+            <LobbyActiveRoundView
                 roomCode={roomCode}
-                roundNumber={roundNumber}
-                roundTotal={roundTotal}
-                players={scorePlayers}
-                status={playback.status}
-                waveform={playback.peaks}
-                currentTime={playback.currentTime}
-                duration={playback.duration}
-            />
-        );
-    }
-    if (game.phase === "imitating") {
-        return (
-            <RoundTakeScreen
-                roomCode={roomCode}
-                roundNumber={roundNumber}
-                roundTotal={roundTotal}
-                maxSeconds={round.imitatingMaxSeconds}
-                deadline={view.imitatingDeadline}
+                game={game}
+                selfId={playerId}
+                nameOf={nameOf}
+                scorePlayers={scorePlayers}
+                round={round}
                 serverNow={serverNow}
-                players={scorePlayers}
-                sound={
-                    game.round?.soundId && game.round.soundUrl
-                        ? { id: game.round.soundId, url: game.round.soundUrl }
-                        : null
-                }
-                showReferencePitch
-                onImitation={{ onAudio: imitation.onAudio, onFeatures: imitation.onFeatures }}
+                playerCount={playerCount}
+                presentIds={(roomState?.players ?? []).map(({ id }) => id)}
+                guess={guess}
+                imitation={imitation}
             />
         );
     }
-    if (game.phase === "loading") {
+    if (game.round?.vote?.candidates.length && VOTE_PHASES.includes(game.phase)) {
         return (
-            <RoundLoadingScreen
-                roundNumber={roundNumber}
-                roundTotal={roundTotal}
-                status={roundPreload.status}
-                slow={roundPreload.slow}
-                readyCount={roundProgress?.ready ?? 0}
-                playerCount={roundProgress?.total ?? playerCount}
-                onRetry={preload.retry}
+            <LobbyVoteView
+                roomCode={roomCode}
+                round={game.round}
+                vote={game.round.vote}
+                roomState={roomState}
+                players={scorePlayers}
+                secondsLeft={intermissionSecondsLeft}
+                spectatorCount={spectatorCount}
+                isHost={isHost}
+                send={send}
+                onNext={round.onNext}
+                advancing={round.advancing}
+            />
+        );
+    }
+    if (game.phase === "funny_vote" && game.round) {
+        const roundId = game.round.id;
+        return (
+            <FunnyVoteScreen
+                roomCode={roomCode}
+                players={scorePlayers}
+                candidates={(roomState?.players ?? []).filter(({ id }) => id !== playerId)}
+                choiceId={favoriteOfRound(favorite.choice, roundId)}
+                secondsLeft={intermissionSecondsLeft}
+                onPick={(id) => favorite.pick(roundId, id)}
+                hostControls={hostControls}
             />
         );
     }
     if (game.phase === "finished") {
         return (
             <FinalRankingScreen
-                players={toFinalRanking(standings.entries, roomState?.players ?? [], playerId)}
+                players={toFinalRanking(
+                    standings.entries,
+                    roomState?.players ?? [],
+                    playerId,
+                    titles,
+                )}
                 isHost={isHost}
                 replaying={replay.replaying}
                 error={replay.error}
                 onPlayAgain={replay.onPlayAgain}
+                favoriteSummary={gameFavoriteSummary(favorite.results, nameOf)}
+                bestTakes={
+                    <ReplayPanel
+                        replay={bestTakes}
+                        roomState={roomState}
+                        selfId={playerId}
+                        isHost={isHost}
+                        serverNow={serverNow}
+                    />
+                }
             />
         );
     }
     if (revealRound?.revealedPlayerId && revealRound.revealedScore) {
         return (
-            <RoundRevealScreen
+            <LobbyRevealView
                 key={`${revealRound.id}:${revealRound.revealedPlayerId}`}
-                roundNumber={revealRound.index + 1}
-                roundTotal={revealRound.total}
-                players={scorePlayers}
-                revealedNickname={nicknameOf(roomState, revealRound.revealedPlayerId)}
-                revealedIsSelf={revealRound.revealedPlayerId === playerId}
-                score={revealRound.revealedScore}
-                soundUrl={revealRound.soundUrl ? apiUrl(revealRound.soundUrl) : null}
-                takeUrl={revealRound.takeUrl ? apiUrl(revealRound.takeUrl) : null}
-                nextStep={
-                    intermissionSecondsLeft === null
-                        ? null
-                        : {
-                              label: view.nextRevealedId
-                                  ? nicknameOf(roomState, view.nextRevealedId)
-                                  : "Résultats",
-                              secondsLeft: intermissionSecondsLeft,
-                          }
-                }
+                roomCode={roomCode}
+                revealRound={revealRound}
+                revealedPlayerId={revealRound.revealedPlayerId}
+                revealedScore={revealRound.revealedScore}
+                nextRevealedId={view.nextRevealedId}
+                secondsLeft={intermissionSecondsLeft}
+                playerId={playerId}
+                roomState={roomState}
+                scorePlayers={scorePlayers}
+                favorite={favorite}
+                isFirstReveal={round.isFirstReveal}
+                hostControls={hostControls}
             />
         );
     }
@@ -152,7 +192,20 @@ const LobbyRoundView = ({
             roundTotal={roundTotal}
             players={scorePlayers}
             secondsLeft={intermissionSecondsLeft}
-        />
+            hostControls={hostControls}
+            highlight={roundFavoriteSummary(game, favorite.results, nameOf)}
+        >
+            {game.round?.chain && (
+                <div className="flex w-full max-w-md flex-col gap-3">
+                    <DriftCurveChart
+                        links={game.round.chain.links}
+                        revealOrder={game.round.revealOrder}
+                    />
+                    <ChainLinkList steps={chainSteps(game.round.chain, playerId, nameOf)} />
+                </div>
+            )}
+            {game.round?.mystery && <MysteryAnswer mystery={game.round.mystery} nameOf={nameOf} />}
+        </RoundIntermissionScreen>
     );
 };
 

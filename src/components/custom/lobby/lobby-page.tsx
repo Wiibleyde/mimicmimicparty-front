@@ -2,6 +2,7 @@ import { useLobby } from "@/hooks/lobby/use-lobby";
 import { blockingPlayerNames } from "@/lib/lobby/player-status";
 import { waitingRoomPlayers } from "@/lib/lobby/waiting-room";
 import { playerColorClassName } from "@/lib/player-colors";
+import ConnectionBanner from "./connection-banner";
 import ConnectionLostToast from "./connection-lost-toast";
 import HostChangedDialog from "./host-changed-dialog";
 import LobbyRealtimeSync from "./lobby-realtime-sync";
@@ -18,7 +19,7 @@ type LobbyPageProps = {
 
 const LobbyPage = ({ roomCode }: LobbyPageProps) => {
     const lobby = useLobby(roomCode);
-    const { session, selfId, connection, ready, room, game, actions, round } = lobby;
+    const { session, selfId, connection, ready, room, game, actions, packs, mode, round } = lobby;
     const { roomState } = room;
     const nickname = session?.pseudo ?? DEFAULT_NICKNAME;
     const color = session?.color ?? DEFAULT_COLOR;
@@ -40,7 +41,11 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
         round: game.game?.round ?? null,
         selfId: session?.playerId,
         showRoundResults: game.game?.phase === "reveal" || game.game?.phase === "results",
-        fallbackSelf: { name: `${nickname} (toi)`, color: playerColorClassName(color) },
+        revealNavigable: game.game?.phase === "reveal",
+        fallbackSelf: {
+            name: `${nickname} (toi)`,
+            color: playerColorClassName(color),
+        },
     });
 
     return (
@@ -62,6 +67,14 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                     onRetry={connection.retryNow}
                 />
             )}
+            {connection.status === "replaced" && (
+                <ConnectionBanner
+                    title="Cette partie est ouverte dans un autre onglet"
+                    detail="Tes actions ici ne sont plus envoyées."
+                    actionLabel="Reprendre ici"
+                    onAction={connection.retryNow}
+                />
+            )}
             {lobby.hostChange.notice && (
                 <HostChangedDialog
                     {...lobby.hostChange.notice}
@@ -75,11 +88,17 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                     playerId={session?.playerId}
                     roomState={roomState}
                     standings={game.standings}
+                    titles={game.titles}
                     scorePlayers={scorePlayers}
                     round={round}
+                    favorite={lobby.favorite}
+                    guess={lobby.guess}
+                    bestTakes={lobby.replay}
                     serverNow={connection.serverNow}
                     playerCount={players.length}
                     isHost={isHost}
+                    send={connection.send}
+                    spectatorCount={lobby.spectatorCount}
                     replay={{
                         replaying: actions.replaying,
                         error: actions.replayError,
@@ -93,12 +112,17 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
             ) : (
                 <LobbyWaitingRoom
                     roomCode={roomCode}
+                    spectatorCount={lobby.spectatorCount}
                     players={players}
                     isHost={isHost}
                     rounds={actions.rounds}
                     onRoundsChange={actions.setRounds}
+                    advance={actions.advance}
+                    onAdvanceChange={actions.setAdvance}
                     starting={actions.starting}
                     startError={actions.startError}
+                    packs={packs}
+                    mode={mode}
                     onStart={actions.startGame}
                     otherPlayersCount={roomState ? roomState.players.length - 1 : 0}
                     notReadyNames={
@@ -106,6 +130,8 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                     }
                     ready={ready.ready}
                     onToggleReady={ready.toggleReady}
+                    keepTakes={lobby.replay.keepTakes}
+                    onKeepTakesChange={lobby.replay.changeKeepTakes}
                 />
             )}
         </>

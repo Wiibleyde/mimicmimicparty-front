@@ -28,7 +28,7 @@ describe("useWebSocket connection", () => {
 
     it("sends a message only while the connection is open", () => {
         const { result } = renderHook(() => useWebSocket("ws://test/ws"));
-        const message = { type: "echo", payload: { text: "hi" } } as const;
+        const message = { type: "ready", payload: { roundId: "r1" } } as const;
 
         expect(result.current.send(message)).toBe(false);
 

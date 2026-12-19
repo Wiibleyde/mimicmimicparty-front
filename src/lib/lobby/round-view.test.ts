@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
-import type { PhaseChange, PhaseRound } from "@/lib/ws/protocol";
+import type { PhaseChain, PhaseChange, PhaseRound } from "@/lib/ws/protocol";
+import { chainLink } from "@/test/chain-links";
 import { deriveRoundView, imitatingMaxSeconds, imitatingRoundId } from "./round-view";
 
 const round = (overrides: Partial<PhaseRound> = {}): PhaseRound => ({
     id: "r1",
     index: 0,
     total: 3,
+    rule: "echo",
     soundId: "s1",
     soundUrl: "/sounds/s1/playback.mp3",
     startAt: null,
@@ -14,7 +16,12 @@ const round = (overrides: Partial<PhaseRound> = {}): PhaseRound => ({
     revealedPlayerId: null,
     takeUrl: null,
     revealedScore: null,
+    revealedTotal: null,
     scores: {},
+    mode: "classic",
+    chain: null,
+    mystery: null,
+    vote: null,
     ...overrides,
 });
 
@@ -30,6 +37,16 @@ describe("deriveRoundView", () => {
         expect(view.loadingRound?.id).toBe("r1");
         expect(view.listeningRound).toBeNull();
         expect(view.isIntermissionPhase).toBe(false);
+    });
+
+    it("preloads the round sound from the wheel on, but loads it only in loading", () => {
+        const wheel = deriveRoundView(phase("wheel"), "me");
+        expect(wheel.preloadRound?.id).toBe("r1");
+        expect(wheel.loadingRound).toBeNull();
+        expect(wheel.isIntermissionPhase).toBe(false);
+
+        const loading = deriveRoundView(phase("loading"), "me");
+        expect(loading.preloadRound?.id).toBe("r1");
     });
 
     it("treats a skipped player as out of the listening round", () => {
@@ -61,6 +78,22 @@ describe("deriveRoundView", () => {
         expect(view.nextRevealedId).toBeUndefined();
     });
 
+    it("finds the player revealed before the current one", () => {
+        const view = deriveRoundView(
+            phase("reveal", { revealOrder: ["a", "b", "c"], revealedPlayerId: "b" }),
+            "me",
+        );
+        expect(view.previousRevealedId).toBe("a");
+    });
+
+    it("has no previous revealed player before the first one", () => {
+        const view = deriveRoundView(
+            phase("reveal", { revealOrder: ["a", "b"], revealedPlayerId: "a" }),
+            "me",
+        );
+        expect(view.previousRevealedId).toBeNull();
+    });
+
     it("flags the phases between rounds as intermission", () => {
         expect(deriveRoundView(phase("results"), "me").isIntermissionPhase).toBe(true);
         expect(deriveRoundView(phase("imitating"), "me").isIntermissionPhase).toBe(false);
@@ -75,9 +108,15 @@ describe("deriveRoundView", () => {
 
 describe("imitatingRoundId", () => {
     it("returns the round id during imitation only", () => {
-        expect(imitatingRoundId(phase("imitating"))).toBe("r1");
-        expect(imitatingRoundId(phase("listening"))).toBeUndefined();
-        expect(imitatingRoundId(null)).toBeUndefined();
+        expect(imitatingRoundId(phase("imitating"), "me")).toBe("r1");
+        expect(imitatingRoundId(phase("listening"), "me")).toBeUndefined();
+        expect(imitatingRoundId(null, "me")).toBeUndefined();
+    });
+
+    it("returns the round id only during the player's own turn of a chain", () => {
+        const chain = { activePlayerId: "me", sourceUrl: null, links: [] };
+        expect(imitatingRoundId(phase("imitating", { chain }), "me")).toBe("r1");
+        expect(imitatingRoundId(phase("imitating", { chain }), "bob")).toBeUndefined();
     });
 });
 
@@ -89,5 +128,77 @@ describe("imitatingMaxSeconds", () => {
 
     it("falls back to the deadline duration", () => {
         expect(imitatingMaxSeconds(null, 15)).toBe(15);
+    });
+});
+
+describe("deriveRoundView in telephone mode", () => {
+    const chain = (overrides: Partial<PhaseChain> = {}): PhaseChain => ({
+        activePlayerId: "me",
+        sourceUrl: "/sounds/s1/playback.mp3",
+        links: [
+            chainLink("a", { status: "done" }),
+            chainLink("me", { sourcePlayerId: "a", status: "active" }),
+        ],
+        ...overrides,
+    });
+    const telephone = (name: PhaseChange["phase"], chainOverrides?: Partial<PhaseChain>) =>
+        phase(name, { mode: "telephone", chain: chain(chainOverrides) });
+
+    it("loads the previous take under its own cache key, without sabotage", () => {
+        const sourceUrl = "/rooms/12345/rounds/r1/takes/a.mp3";
+        const view = deriveRoundView(telephone("loading", { sourceUrl }), "me");
+
+        expect(view.loadingRound).toEqual({
+            id: "r1",
+            soundId: "take:r1:a",
+            soundUrl: sourceUrl,
+            startAt: null,
+            rule: null,
+        });
+        expect(view.preloadRound).toEqual(view.loadingRound);
+        expect(view.showReferencePitch).toBe(false);
+        expect(view.chainWaiting).toBe(false);
+    });
+
+    it("keeps the original sound, its id and the wheel rule for a link listening to it", () => {
+        const links = chain().links.map((link) => ({ ...link, sourcePlayerId: null }));
+        const view = deriveRoundView(telephone("listening", { links }), "me");
+
+        expect(view.listeningRound).toMatchObject({ soundId: "s1", rule: "echo" });
+        expect(view.showReferencePitch).toBe(true);
+    });
+
+    it("makes the other players wait without loading or playing anything", () => {
+        for (const name of ["loading", "listening", "imitating"] as const) {
+            const view = deriveRoundView(telephone(name, { activePlayerId: "a" }), "me");
+            expect(view.chainWaiting).toBe(true);
+            expect(view.preloadRound).toBeNull();
+            expect(view.loadingRound).toBeNull();
+            expect(view.listeningRound).toBeNull();
+        }
+    });
+
+    it("shows the waiting screen, not the skipped screen, to a player who missed the load", () => {
+        const view = deriveRoundView(
+            phase("listening", {
+                mode: "telephone",
+                chain: chain({ activePlayerId: "a" }),
+                skippedIds: ["me"],
+            }),
+            "me",
+        );
+
+        expect(view.skippedFromRound).toBe(false);
+        expect(view.chainWaiting).toBe(true);
+    });
+
+    it("preloads nothing during the wheel, before any link starts", () => {
+        const view = deriveRoundView(
+            telephone("wheel", { activePlayerId: null, sourceUrl: null }),
+            "me",
+        );
+
+        expect(view.preloadRound).toBeNull();
+        expect(view.chainWaiting).toBe(false);
     });
 });

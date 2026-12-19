@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { apiUrl } from "@/lib/api/url";
+import { sharedAudioContext } from "@/lib/audio/audio-context";
+import { hasSabotage, sabotageBuffer } from "@/lib/audio/sabotage";
 import { type SoundLoader, soundLoader } from "@/lib/audio/sound-loader";
 import { errorReporter } from "@/lib/sentry";
-import type { PhaseRound } from "@/lib/ws/protocol";
+import type { PhaseRound, WheelRuleId } from "@/lib/ws/protocol";
 
 const SLOW_AFTER_MS = 5_000;
 
@@ -18,13 +20,18 @@ export type SoundPreload = {
 type SoundPreloadOptions = {
     loader?: SoundLoader;
     slowAfterMs?: number;
+    audioContext?: () => Pick<BaseAudioContext, "createBuffer">;
 };
 
 type PreloadState = { roundId: string | null; status: SoundPreloadStatus; slow: boolean };
 
 export function useSoundPreload(
-    round: Pick<PhaseRound, "id" | "soundId" | "soundUrl"> | null,
-    { loader = soundLoader, slowAfterMs = SLOW_AFTER_MS }: SoundPreloadOptions = {},
+    round: (Pick<PhaseRound, "id" | "soundId" | "soundUrl"> & { rule?: WheelRuleId | null }) | null,
+    {
+        loader = soundLoader,
+        slowAfterMs = SLOW_AFTER_MS,
+        audioContext = sharedAudioContext,
+    }: SoundPreloadOptions = {},
 ): SoundPreload {
     const [state, setState] = useState<PreloadState>({
         roundId: null,
@@ -35,6 +42,7 @@ export function useSoundPreload(
     const roundId = round?.id ?? null;
     const soundId = round?.soundId ?? null;
     const soundUrl = round?.soundUrl ?? null;
+    const rule = round?.rule ?? null;
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: attempt relance le chargement après « Réessayer »
     useEffect(() => {
@@ -47,9 +55,12 @@ export function useSoundPreload(
             );
         }, slowAfterMs);
         const loading =
-            soundId && soundUrl ? loader.load(soundId, apiUrl(soundUrl)) : Promise.resolve();
+            soundId && soundUrl ? loader.load(soundId, apiUrl(soundUrl)) : Promise.resolve(null);
         loading.then(
-            () => {
+            (buffer) => {
+                if (buffer && rule && hasSabotage(rule) && !cancelled) {
+                    sabotageBuffer(audioContext(), buffer, rule);
+                }
                 clearTimeout(slowTimer);
                 if (!cancelled) setState({ roundId, status: "loaded", slow: false });
             },
@@ -67,7 +78,7 @@ export function useSoundPreload(
             cancelled = true;
             clearTimeout(slowTimer);
         };
-    }, [roundId, soundId, soundUrl, attempt, loader, slowAfterMs]);
+    }, [roundId, soundId, soundUrl, rule, attempt, loader, slowAfterMs, audioContext]);
 
     return { ...state, retry: () => setAttempt((value) => value + 1) };
 }

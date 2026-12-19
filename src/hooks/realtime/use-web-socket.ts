@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ClientMessage, ServerMessage } from "@/lib/ws/protocol";
+import type { ServerMessage } from "@/lib/ws/protocol";
 import {
     openSocketConnection,
     type SocketConnection,
     type SocketConnectionStatus,
     type SocketReconnect,
 } from "@/lib/ws/socket-connection";
+import { getStoredClockOffset, setStoredClockOffset } from "@/lib/ws/stored-clock-offset";
 
 const DEFAULT_HEARTBEAT_INTERVAL_MS = 10_000;
 const DEFAULT_HEARTBEAT_TIMEOUT_MS = 5_000;
@@ -29,12 +30,12 @@ export type UseWebSocketResult = {
     status: SocketConnectionStatus;
     latencyMs: number | null;
     clockOffsetMs: number | null;
-    /** Heure du serveur estimée, en ms epoch. Vaut `Date.now()` tant qu'aucune mesure n'a abouti. */
+    /** Heure du serveur estimée, en ms epoch. Avant la première mesure, part du dernier décalage de l'onglet. */
     serverNow: () => number;
     /** Temps restant avant la prochaine tentative de reconnexion, `null` hors statut `reconnecting`. */
     retryInMs: number | null;
     /** Envoie un message. Retourne `false` si la connexion n'est pas ouverte. */
-    send: (message: ClientMessage) => boolean;
+    send: SocketConnection["send"];
     retryNow: () => void;
 };
 
@@ -63,7 +64,7 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
     });
 
     useEffect(() => {
-        clockOffsetRef.current = 0;
+        clockOffsetRef.current = getStoredClockOffset();
         setClockOffsetMs(null);
         const connection = openSocketConnection(
             {
@@ -83,6 +84,7 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
                 onLatency: setLatencyMs,
                 onClockOffset: (offsetMs) => {
                     clockOffsetRef.current = offsetMs;
+                    setStoredClockOffset(offsetMs);
                     setClockOffsetMs(offsetMs);
                 },
                 onRetryIn: setRetryInMs,
@@ -104,8 +106,8 @@ export function useWebSocket(url: string, options: UseWebSocketOptions = {}): Us
         reconnectMaxDelayMs,
     ]);
 
-    const send = useCallback(
-        (message: ClientMessage) => connectionRef.current?.send(message) ?? false,
+    const send = useCallback<SocketConnection["send"]>(
+        (message) => connectionRef.current?.send(message) ?? false,
         [],
     );
 

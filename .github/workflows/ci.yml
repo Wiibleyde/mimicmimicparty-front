@@ -19,44 +19,47 @@ permissions:
   contents: read
 
 jobs:
-  bun-version:
+  # Sur une PR, le job docker ne tourne que si un fichier qui entre dans l'image change.
+  changes:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      docker: ${{ steps.filter.outputs.docker }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.version && format('v{0}', inputs.version) }}
-      - run: ./scripts/check-bun-version.sh
+      - id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" -q '.[].filename')
+          if grep -qE '^(Dockerfile|\.dockerignore|nginx\.conf|package\.json|bun\.lock|\.bun-version|\.trivyignore\.yaml|scripts/check-image\.sh|\.github/workflows/ci\.yml)$' <<< "$files"; then
+            echo "docker=true" >> "$GITHUB_OUTPUT"
+          fi
 
-  lint:
+  # Vérifications rapides regroupées : chaque job est facturé à la minute entamée.
+  checks:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.version && format('v{0}', inputs.version) }}
+      - name: Version de Bun des Dockerfile
+        run: ./scripts/check-bun-version.sh
       - uses: ./.github/actions/setup
-      - run: bunx biome ci .
-
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.version && format('v{0}', inputs.version) }}
-      - uses: ./.github/actions/setup
-      - run: bun run build
-
-  test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.version && format('v{0}', inputs.version) }}
-      - uses: ./.github/actions/setup
-      - run: bun run test
+        if: ${{ !cancelled() }}
+      - name: Biome
+        if: ${{ !cancelled() }}
+        run: bunx biome ci .
+      - name: Typecheck et build
+        if: ${{ !cancelled() }}
+        run: bun run build
+      - name: Audit des dépendances
+        if: ${{ !cancelled() }}
+        run: bun run audit
 
   e2e:
     runs-on: ubuntu-latest
@@ -66,7 +69,18 @@ jobs:
         with:
           ref: ${{ inputs.version && format('v{0}', inputs.version) }}
       - uses: ./.github/actions/setup
-      - run: bunx playwright install --with-deps chromium
+      - id: playwright
+        run: echo "version=$(jq -r .version node_modules/@playwright/test/package.json)" >> "$GITHUB_OUTPUT"
+      - id: playwright-cache
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      # Les tests tournent en headless : le headless shell suffit, sans le Chromium complet.
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: bunx playwright install --with-deps --only-shell chromium
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: bunx playwright install-deps chromium
       - run: bun run test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -76,16 +90,6 @@ jobs:
             playwright-report
             test-results
           if-no-files-found: ignore
-
-  audit:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.version && format('v{0}', inputs.version) }}
-      - uses: ./.github/actions/setup
-      - run: bun run audit
 
   trivy:
     runs-on: ubuntu-latest
@@ -114,6 +118,8 @@ jobs:
           if-no-files-found: ignore
 
   docker:
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.docker == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -130,6 +136,8 @@ jobs:
             VITE_WS_URL=wss://example.test/ws
             VITE_API_URL=https://api.example.test
             APP_VERSION=ci
+          # Sinon `apk upgrade` sort du cache et les correctifs Alpine n'arrivent jamais
+          no-cache-filters: runtime
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Démarrer l'image et vérifier nginx
@@ -162,7 +170,8 @@ jobs:
         with:
           ref: ${{ inputs.version && format('v{0}', inputs.version) }}
       - uses: ./.github/actions/setup
-      - run: bun run quality:coverage
+      - name: Tests et couverture
+        run: bun run quality:coverage
       - if: ${{ !cancelled() }}
         run: bun run quality:duplication
       - if: ${{ !cancelled() }}
@@ -228,7 +237,7 @@ jobs:
 
   publish:
     if: inputs.version
-    needs: [bun-version, lint, build, test, e2e, audit, trivy, docker, quality]
+    needs: [checks, e2e, trivy, docker, quality]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: production
@@ -280,4 +289,6 @@ jobs:
           # Secret BuildKit et non build-arg : le jeton ne reste pas dans les métadonnées de l'image.
           secrets: |
             sentry_auth_token=${{ secrets.SENTRY_AUTH_TOKEN }}
+          # Sinon `apk upgrade` sort du cache et les correctifs Alpine n'arrivent jamais
+          no-cache-filters: runtime
           cache-from: type=gha

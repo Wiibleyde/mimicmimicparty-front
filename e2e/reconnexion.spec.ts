@@ -50,10 +50,9 @@ test("a page reload reconnects with rejoin instead of the consumed token", async
 
     expect(connections).toHaveLength(2);
     expect(connections[1]?.url).toContain("?rejoin");
-    expect(connections[1]?.messages[0]).toEqual({
-        type: "rejoin",
-        payload: { code: ROOM_CODE, sessionToken: "session-1" },
-    });
+    await expect
+        .poll(() => connections[1]?.messages[0])
+        .toEqual({ type: "rejoin", payload: { code: ROOM_CODE, sessionToken: "session-1" } });
 });
 
 test("an expired session clears the local session and sends the player home with a message", async ({
@@ -113,4 +112,30 @@ test("a lost connection shows the E-6 banner until the player is back", async ({
     await expect(banner).toBeHidden({ timeout: 1_000 });
     expect(accepted).toBe(2);
     await expect(page.getByText("Alice")).toBeVisible();
+});
+
+test("a tab replaced by another one says so and can take the game back", async ({ page }) => {
+    const sockets: WebSocketRoute[] = [];
+    await page.routeWebSocket(/\/ws\?/, (ws) => {
+        sockets.push(ws);
+        send(ws, { type: "welcome", payload: { clientId: "p1" } });
+        send(ws, { type: "players_updated", payload: { hostId: "p1", players: PLAYERS } });
+    });
+    await page.goto(`/lobby/${ROOM_CODE}`);
+    await expect(page.getByText("Alice")).toBeVisible();
+    const banner = page
+        .getByRole("status")
+        .filter({ hasText: "Cette partie est ouverte dans un autre onglet" });
+    await expect(banner).toBeHidden();
+
+    await sockets[0]?.close({ code: 1000 });
+
+    await expect(banner).toBeVisible();
+    expect(sockets).toHaveLength(1);
+
+    await banner.getByRole("button", { name: "Reprendre ici" }).click();
+
+    await expect(banner).toBeHidden();
+    expect(sockets).toHaveLength(2);
+    expect(sockets[1]?.url()).toContain("?rejoin");
 });

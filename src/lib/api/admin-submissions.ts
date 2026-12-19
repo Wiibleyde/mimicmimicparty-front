@@ -1,0 +1,51 @@
+import { jsonRequest, requestApi } from "./api-request";
+import type { SubmissionStatus } from "./submissions";
+
+export const SUBMISSION_AUDIO_UNAVAILABLE_MESSAGE = "Audio indisponible.";
+
+export type AdminSubmission = {
+    id: string;
+    authorId: string;
+    name: string;
+    category: string | null;
+    source: string | null;
+    status: SubmissionStatus;
+    reviewerId: string | null;
+    reviewedAt: string | null;
+    reviewComment: string | null;
+    soundId: string | null;
+    createdAt: string;
+    audioUrl: string;
+};
+
+export type SubmissionPage = {
+    items: AdminSubmission[];
+    total: number;
+    page: number;
+    pageSize: number;
+};
+
+export type SubmissionQuery = { page: number; status?: SubmissionStatus };
+
+export type SubmissionAcceptance = {
+    name?: string;
+    category?: string | null;
+    aliases?: string[];
+};
+
+export type SubmissionDecision = {
+    status: "REJECTED" | "NEEDS_CHANGES";
+    comment: string;
+};
+
+export function listAdminSubmissions({ page, status }: SubmissionQuery) {
+    const params = new URLSearchParams({ page: String(page) });
+    if (status) params.set("status", status);
+    return requestApi<SubmissionPage>(`/admin/submissions?${params}`);
+}
+
+export const acceptAdminSubmission = (id: string, acceptance: SubmissionAcceptance) =>
+    requestApi<AdminSubmission>(`/admin/submissions/${id}/accept`, jsonRequest("POST", acceptance));
+
+export const declineAdminSubmission = (id: string, decision: SubmissionDecision) =>
+    requestApi<AdminSubmission>(`/admin/submissions/${id}/decline`, jsonRequest("POST", decision));

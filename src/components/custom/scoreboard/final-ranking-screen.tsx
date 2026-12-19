@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useId } from "react";
+import CopyButton from "@/components/custom/copy-button";
 import FormErrorBanner from "@/components/custom/form-error-banner";
 import PageLayout from "@/components/custom/page-layout";
 import FinalRankingOthers from "@/components/custom/scoreboard/final-ranking-others";
@@ -9,7 +10,12 @@ import FinalRankingPodium, {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { type FinalRankingPlayer, winnerTitle } from "@/lib/lobby/final-ranking";
+import {
+    type FinalRankingPlayer,
+    recapText,
+    titleRevealOrder,
+    winnerTitle,
+} from "@/lib/lobby/final-ranking";
 
 type FinalRankingScreenProps = {
     players: FinalRankingPlayer[];
@@ -17,6 +23,8 @@ type FinalRankingScreenProps = {
     replaying: boolean;
     error: string | null;
     onPlayAgain: () => void;
+    favoriteSummary?: string | null;
+    bestTakes?: React.ReactNode;
 };
 
 const FinalRankingScreen = ({
@@ -25,9 +33,12 @@ const FinalRankingScreen = ({
     replaying,
     error,
     onPlayAgain,
+    favoriteSummary,
+    bestTakes,
 }: FinalRankingScreenProps) => {
     const podium = players.slice(0, PODIUM_ORDERS.length);
     const others = players.slice(PODIUM_ORDERS.length);
+    const revealOrder = titleRevealOrder(players);
     const hostOnlyHintId = useId();
 
     return (
@@ -54,11 +65,24 @@ const FinalRankingScreen = ({
                     <h1 className="text-center break-words font-grotesque text-4xl font-extrabold leading-[1.1] tracking-[-0.02em] text-foreground lg:text-6xl">
                         {winnerTitle(players)}
                     </h1>
-                    {podium.length > 0 && <FinalRankingPodium players={podium} />}
-                    {others.length > 0 && <FinalRankingOthers players={others} />}
+                    {favoriteSummary && (
+                        <p className="text-center text-lg font-bold text-muted-foreground">
+                            {favoriteSummary}
+                        </p>
+                    )}
+                    {podium.length > 0 && (
+                        <FinalRankingPodium players={podium} revealOrder={revealOrder} />
+                    )}
+                    {others.length > 0 && (
+                        <FinalRankingOthers players={others} revealOrder={revealOrder} />
+                    )}
+                    {players.length > 0 && (
+                        <CopyButton value={recapText(players)} label="Copier le récap" />
+                    )}
                 </CardContent>
             </Card>
             <div className="flex w-full shrink-0 flex-col justify-end gap-3 lg:w-85">
+                {bestTakes}
                 {error && <FormErrorBanner title="Impossible de rejouer" description={error} />}
                 {!isHost && (
                     <p id={hostOnlyHintId} className="text-sm text-muted-foreground">

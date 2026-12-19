@@ -11,11 +11,11 @@ test("records a solo take, scores it locally, then exports and re-imports the tr
     page,
 }) => {
     const authorizations: (string | undefined)[] = [];
-    await page.route("**/admin/sounds", (route) => {
+    await page.route("**/admin/sounds?*", (route) => {
         authorizations.push(route.request().headers().authorization);
         return route.fulfill({
             json: {
-                sounds: [
+                items: [
                     {
                         id: SOUND_ID,
                         name: "Glissando",
@@ -24,6 +24,7 @@ test("records a solo take, scores it locally, then exports and re-imports the tr
                         playbackUrl: `/sounds/${SOUND_ID}/playback.mp3`,
                     },
                 ],
+                total: 1,
             },
         });
     });
@@ -41,6 +42,7 @@ test("records a solo take, scores it locally, then exports and re-imports the tr
     await expect(page.getByTestId("reference-pitch").first()).toBeVisible();
 
     await page.getByRole("button", { name: "Commencer la prise" }).click();
+    await expect(page.getByRole("button", { name: "Arrêter la prise" })).toBeVisible();
     await page.waitForTimeout(1200);
     await page.getByRole("button", { name: "Arrêter la prise" }).click();
 
@@ -50,7 +52,7 @@ test("records a solo take, scores it locally, then exports and re-imports the tr
     const tolerance = page.getByLabel("Tolérance du rythme");
     await tolerance.focus();
     await page.keyboard.press("Home");
-    await expect(page.getByText("20 ms", { exact: true })).toBeVisible();
+    await expect(tolerance).toHaveAttribute("aria-valuetext", "20 ms");
 
     const [download] = await Promise.all([
         page.waitForEvent("download"),
@@ -70,13 +72,13 @@ test("records a solo take, scores it locally, then exports and re-imports the tr
     await page.getByRole("button", { name: "Valeurs du jeu" }).click();
     await page.getByLabel("Importer un essai").setInputFiles(path);
     await expect(page.getByText(/^Essai importé : Glissando/)).toBeVisible();
-    await expect(page.getByText("20 ms", { exact: true })).toBeVisible();
+    await expect(tolerance).toHaveAttribute("aria-valuetext", "20 ms");
     await expect(page.getByLabel("Seuil de clarté")).toBeDisabled();
     await expect(page.getByTestId("lab-total")).toHaveText(String(trial.score.total));
 });
 
 test("explains that the back refused the key", async ({ page }) => {
-    await page.route("**/admin/sounds", (route) =>
+    await page.route("**/admin/sounds?*", (route) =>
         route.fulfill({
             status: 401,
             json: { error: { code: "UNAUTHORIZED", message: "Clé admin absente ou invalide" } },

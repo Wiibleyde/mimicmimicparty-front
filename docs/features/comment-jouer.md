@@ -8,8 +8,9 @@ de base-ui.
 
 - 4 étapes (Écoute, Imite, La note, La roue), chacune avec une icône dédiée (`public/how-to-play/`),
   un numéro et une description.
-- Bandeau "Les sabotages" listant les 5 types (Saturé, Écho, Pitch, Découpé, Pet) via le composant
-  `Badge`.
+- Bandeau "Les sabotages" listant les 5 sabotages de la roue (Saturé, Écho, Pitch, Découpé, Pet)
+  via le composant `Badge`, lus dans `SABOTAGE_RULES` (`src/lib/wheel/wheel-rules.ts`, voir
+  [roue.md](roue.md)).
 - CTA "Compris" (ferme la popup) et "Créer une salle" (navigue vers `paths.createRoom`).
 
 ## Responsive

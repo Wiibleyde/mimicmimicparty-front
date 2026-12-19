@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+    type AccountServerMessage,
     type LeaderboardEntry,
     type PhaseChange,
+    parseAccountServerMessage,
     parseServerMessage,
     type RoundResults,
 } from "./protocol";
@@ -22,6 +24,7 @@ describe("parseServerMessage", () => {
                 id: "r1",
                 index: 0,
                 total: 3,
+                rule: "echo",
                 soundId: "s1",
                 soundUrl: "/sounds/s1/playback.mp3",
                 startAt: null,
@@ -30,7 +33,12 @@ describe("parseServerMessage", () => {
                 revealedPlayerId: null,
                 takeUrl: null,
                 revealedScore: null,
+                revealedTotal: null,
                 scores: {},
+                mode: "classic",
+                chain: null,
+                mystery: null,
+                vote: null,
             },
             deadline: 1_000,
         } satisfies PhaseChange;
@@ -55,6 +63,7 @@ describe("parseServerMessage", () => {
                 id: "r1",
                 index: 0,
                 total: 3,
+                rule: "echo",
                 soundId: "s1",
                 soundUrl: "/sounds/s1/playback.mp3",
                 startAt: 2_000,
@@ -63,7 +72,12 @@ describe("parseServerMessage", () => {
                 revealedPlayerId: "p2",
                 takeUrl: "/rooms/12345/rounds/r1/takes/p2.mp3",
                 revealedScore: { total: 72, pitch: 80, rhythm: 53 },
+                revealedTotal: 72,
                 scores: { p2: 72 },
+                mode: "classic",
+                chain: null,
+                mystery: null,
+                vote: null,
             },
             deadline: 9_000,
         } satisfies PhaseChange;
@@ -123,5 +137,43 @@ describe("parseServerMessage", () => {
     it("rejects JSON that is not an object", () => {
         expect(parseServerMessage("42")).toBeNull();
         expect(parseServerMessage("null")).toBeNull();
+    });
+});
+
+describe("parseAccountServerMessage", () => {
+    it("parses an invitation", () => {
+        const message: AccountServerMessage = {
+            type: "invitation_received",
+            payload: {
+                invitationId: "i1",
+                roomCode: "12345",
+                from: { userId: "u1", pseudo: "Alice", avatarUrl: null },
+                expiresAt: 1_000,
+            },
+        };
+        expect(parseAccountServerMessage(JSON.stringify(message))).toEqual(message);
+    });
+
+    it("parses a moderation notice", () => {
+        const message: AccountServerMessage = {
+            type: "sanction_received",
+            payload: { sanctionType: "MUTE", reason: "Spam", expiresAt: 2_000 },
+        };
+        expect(parseAccountServerMessage(JSON.stringify(message))).toEqual(message);
+    });
+
+    it("parses a message without payload", () => {
+        expect(parseAccountServerMessage('{"type":"friends_changed"}')).toEqual({
+            type: "friends_changed",
+        });
+    });
+
+    it("rejects a room message", () => {
+        const pong = JSON.stringify({ type: "pong", payload: { ts: 1, serverTs: 2 } });
+        expect(parseAccountServerMessage(pong)).toBeNull();
+    });
+
+    it("rejects invalid JSON", () => {
+        expect(parseAccountServerMessage("{not json")).toBeNull();
     });
 });

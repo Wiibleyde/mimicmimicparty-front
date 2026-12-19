@@ -47,6 +47,29 @@ describe("scrubEvent", () => {
     });
 });
 
+describe("scrubEvent on spans", () => {
+    it("drops the query string the SDK puts in url.full and url.query", () => {
+        const event: Event = {
+            spans: [
+                {
+                    span_id: "s",
+                    trace_id: "t",
+                    start_timestamp: 0,
+                    status: "ok",
+                    data: {
+                        "url.full": "https://mimic.test/join?code=12345",
+                        "url.query": "code=12345",
+                    },
+                },
+            ],
+        };
+
+        const scrubbed = scrubEvent(event);
+
+        expect(scrubbed.spans?.[0].data).toEqual({ "url.full": "https://mimic.test/join" });
+    });
+});
+
 describe("scrubBreadcrumb", () => {
     it("removes the query string from navigation and fetch breadcrumbs", () => {
         expect(scrubBreadcrumb({ data: { from: "/a?x=1", to: "/b?token=secret" } }).data).toEqual({

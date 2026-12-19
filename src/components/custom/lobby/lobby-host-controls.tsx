@@ -5,6 +5,7 @@ import { hostStartHint } from "@/lib/lobby/waiting-room";
 type LobbyHostControlsProps = {
     otherPlayersCount: number;
     notReadyNames: string[];
+    modeBlocker: string | null;
     starting: boolean;
     startError: string | null;
     onStart: () => void;
@@ -13,6 +14,7 @@ type LobbyHostControlsProps = {
 const LobbyHostControls = ({
     otherPlayersCount,
     notReadyNames,
+    modeBlocker,
     starting,
     startError,
     onStart,
@@ -25,13 +27,18 @@ const LobbyHostControls = ({
             type="button"
             size="lg"
             className="w-full text-base"
-            disabled={otherPlayersCount === 0 || notReadyNames.length > 0 || starting}
+            disabled={
+                otherPlayersCount === 0 ||
+                notReadyNames.length > 0 ||
+                modeBlocker !== null ||
+                starting
+            }
             onClick={onStart}
         >
             {starting ? "Lancement…" : "Lancer la partie"}
         </Button>
         <p className="text-center text-sm text-muted-foreground">
-            {hostStartHint(otherPlayersCount, notReadyNames)}
+            {modeBlocker ?? hostStartHint(otherPlayersCount, notReadyNames)}
         </p>
     </>
 );

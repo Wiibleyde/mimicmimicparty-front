@@ -1,3 +1,5 @@
+import { Pause, Play } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { AudioPlayer } from "@/hooks/audio/use-audio-player";
 import { formatTime } from "@/lib/format-time";
 import { hasPlaybackStarted, playedBarCount } from "@/lib/scoreboard/playback-progress";
@@ -12,25 +14,33 @@ export interface ResultTrack {
 
 export interface TakeTrack extends ResultTrack {
     label: string;
-    replayLabel: string;
 }
 
 interface ComparisonRowProps {
     label: string;
     track: ResultTrack;
     color: string;
+    onToggle: () => void;
 }
 
-const ComparisonRow = ({ label, track, color }: ComparisonRowProps) => {
+const ComparisonRow = ({ label, track, color, onToggle }: ComparisonRowProps) => {
     const { peaks, player } = track;
     const started = hasPlaybackStarted(player);
     const played = playedBarCount(player, peaks.length);
 
     return (
         <div className="flex flex-col gap-1 @min-[520px]/detail:flex-row @min-[520px]/detail:items-center @min-[520px]/detail:gap-3">
-            <span className="text-sm font-medium text-foreground @min-[520px]/detail:w-35 @min-[520px]/detail:shrink-0">
+            <Button
+                type="button"
+                variant="neutral"
+                size="sm"
+                disabled={player.status === "error"}
+                onClick={onToggle}
+                className="justify-start gap-2 @min-[520px]/detail:w-35 @min-[520px]/detail:shrink-0"
+            >
+                {player.isPlaying ? <Pause /> : <Play />}
                 {label}
-            </span>
+            </Button>
             <div className="flex min-w-0 items-center gap-3 @min-[520px]/detail:contents">
                 <div
                     className="flex h-9.25 min-w-0 flex-1 items-center justify-between @min-[520px]/detail:flex-none @min-[520px]/detail:justify-start @min-[520px]/detail:gap-1"

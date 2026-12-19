@@ -62,6 +62,20 @@ describe("createSoundLoader", () => {
         expect(fetchFn).toHaveBeenCalledOnce();
     });
 
+    it("keeps only the sounds used last", async () => {
+        const fetchFn = vi.fn(async (_url: string) => okResponse());
+        const loader = createSoundLoader({ decode: async () => buffer, fetchFn, maxSounds: 2 });
+
+        for (const id of ["s1", "s2", "s1", "s3", "s1", "s2"]) await loader.load(id, `/${id}.mp3`);
+
+        expect(fetchFn.mock.calls.map(([url]) => url)).toEqual([
+            "/s1.mp3",
+            "/s2.mp3",
+            "/s3.mp3",
+            "/s2.mp3",
+        ]);
+    });
+
     it("shares a download in progress", async () => {
         const { loader, fetchFn } = setup([okResponse()]);
 

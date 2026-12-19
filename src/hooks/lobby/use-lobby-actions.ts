@@ -11,6 +11,7 @@ import type { LobbyConnection } from "./lobby-connection";
 
 export function useLobbyActions({ status, send }: Pick<LobbyConnection, "status" | "send">) {
     const [rounds, setRounds] = useState(DEFAULT_ROUNDS);
+    const [advance, setAdvance] = useState<"auto" | "manual">("auto");
     const [starting, setStarting] = useState(false);
     const [startError, setStartError] = useState<string | null>(null);
     const [replaying, setReplaying] = useState(false);
@@ -26,7 +27,7 @@ export function useLobbyActions({ status, send }: Pick<LobbyConnection, "status"
     const startGame = () => {
         setStartError(null);
         unlockAudio();
-        if (send({ type: "start_game", payload: { rounds } })) {
+        if (send({ type: "start_game", payload: { rounds, advance } })) {
             setStarting(true);
             return;
         }
@@ -51,7 +52,11 @@ export function useLobbyActions({ status, send }: Pick<LobbyConnection, "status"
     }, []);
 
     const onActionRefused = useCallback(
-        (error: { code: ErrorCode; message: string }, gameFinished: boolean) => {
+        (
+            error: { code: ErrorCode; message: string },
+            gameFinished: boolean,
+            fixedRounds: boolean,
+        ) => {
             if (gameFinished) {
                 const description = replayErrorMessage(error.code);
                 if (description) {
@@ -60,7 +65,7 @@ export function useLobbyActions({ status, send }: Pick<LobbyConnection, "status"
                 }
                 return;
             }
-            const description = startErrorMessage(error.code, error.message);
+            const description = startErrorMessage(error.code, error.message, fixedRounds);
             setStarting(false);
             if (description) setStartError(description);
         },
@@ -70,6 +75,8 @@ export function useLobbyActions({ status, send }: Pick<LobbyConnection, "status"
     return {
         rounds,
         setRounds,
+        advance,
+        setAdvance,
         starting,
         startError,
         replaying,

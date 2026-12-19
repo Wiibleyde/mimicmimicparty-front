@@ -11,10 +11,11 @@ G-2 s'affiche donc à tout le monde en même temps, et l'écran spectateur (G-3)
 ## G-1 : écoute (`phase === "listening"`)
 
 `RoundListeningScreen` (`src/components/custom/round/round-listening-screen.tsx`) réutilise les
-composants du visuel de référence (`Game`, `Score`, `VoiceChat`, voir la page mock `/game`) avec
+composants du visuel de référence (`Game`, `Score`, `VoiceChat`) avec
 les vraies données : `label` = manche courante, `audio` alimenté par `useRoundPlayback` (voir
 [lecture-synchronisee.md](https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/features/lecture-synchronisee.md)
-du dépôt parent). `waveform` est remis à l'échelle des pics
+du dépôt parent). Si la règle de la manche est un sabotage, c'est le son saboté qui est joué
+(voir [roue.md](roue.md#sabotages-à-lécoute)). `waveform` est remis à l'échelle des pics
 0-1 du hook vers la hauteur en pixels attendue par `Waveform` (`peak * MAX_BAR_HEIGHT`, plancher
 `MIN_BAR_HEIGHT` pour rester visible).
 
@@ -31,15 +32,15 @@ sont optionnels et masqués quand l'information n'existe pas encore côté back.
 `maxSeconds` est la durée du son de la manche, arrondie à la seconde supérieure : celle du buffer
 décodé pour G-1 (`useRoundPlayback().duration`), dont l'état est conservé après la fin de la phase
 `listening`. Elle n'est retenue que si elle concerne la manche en cours (`playback.roundId`), et
-elle est plafonnée au temps restant avant la `deadline` : un son de 15,2 s (tolérance
+elle est plafonnée au temps restant avant la `deadline`, moins les 3 s du compte à rebours : un son de 15,2 s (tolérance
 `limits.soundMaxDurationMs` du back) ne doit pas afficher 16 s quand la prise est coupée à 15 s.
 
 Sans son chargé (manche sans son, erreur de chargement), `maxSeconds` vient de
-`phase_changed.deadline` au moment de l'entrée en phase (`deadline - serverNow()`), qui correspond
-à `imitatingMs` du mode (voir `game-phases.md` du repo back). La valeur est figée à la réception
+`phase_changed.deadline` au moment de l'entrée en phase (`deadline - serverNow()`) moins le
+compte à rebours (voir [prise-joueur.md](prise-joueur.md)). La valeur est figée à la réception
 de la `deadline` (`useDeadlineDuration`, voir `src/hooks/realtime/use-deadline-duration.ts`) : elle ne
 bouge plus d'un rendu à l'autre. Un joueur qui arrive en cours de phase voit donc le temps
-restant, pas `imitatingMs`. Sans `deadline`, la durée retombe sur `FALLBACK_IMITATING_SECONDS`
+restant, pas la durée de la phase. Sans `deadline`, la durée retombe sur `FALLBACK_IMITATING_SECONDS`
 (15 s).
 
 La prise s'arrête aussi à la `deadline` du serveur (`serverNow() >= deadline`), même si elle a été
@@ -48,6 +49,9 @@ lancée tard et n'a pas atteint `maxSeconds`. Le back garde la phase `imitating`
 finir (voir [analyse-imitation.md](analyse-imitation.md#envoi)) : pendant ce délai, une prise ne
 peut plus commencer. `useTakeTimer` passe en `done` à la `deadline` si la prise n'a pas été lancée,
 et ignore `start` après.
+
+Le back ajoute la durée du compte à rebours à la phase (`countdownMs`, voir `game-phases.md` du repo
+back) : une prise de toute la durée du son reste possible en cliquant dès le début de la phase.
 
 ## Joueur exclu de la manche
 

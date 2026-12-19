@@ -92,3 +92,7 @@ docker compose -f docker-compose.prod.yml up -d front
 - Délai entre la publication et la mise en ligne : jusqu'à `WATCHTOWER_INTERVAL` secondes.
 - Rien ne vérifie la mise en ligne après une release : contrôler `/version.json` une fois Watchtower passé.
 - Les paquets GHCR privés exigent un jeton valide : un `GHCR_TOKEN` expiré bloque les mises à jour sans erreur côté front (voir les logs de Watchtower).
+
+## En-têtes de sécurité du front
+
+nginx (`nginx.conf`) ajoute `Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'` à toutes les réponses : le jeu ne peut pas être affiché dans une iframe. Ce n'est pas une CSP complète. L'en-tête est répété dans chaque `location`, car un `add_header` dans une `location` annule ceux du `server`.

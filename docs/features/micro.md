@@ -13,6 +13,10 @@
   visiblement sans son très fort.
 - `src/components/custom/room-entry/mic-test.tsx` : bloc "Tester le micro" de `/join` et `/create`.
 
+- `useMicLevelListener(barCount, onLevels)` (même fichier) : la même mesure, passée à un callback à
+  chaque image sans état React. L'écran de prise l'utilise pour ne pas se redessiner 60 fois par
+  seconde pendant l'analyse de la voix ; `useMicLevel` garde l'état, pour `MicTest`.
+
 ## États
 
 | État        | Signification                                                  |
@@ -57,7 +61,7 @@ contexte sécurisé : utiliser `localhost` ou un tunnel HTTPS.
 - Le flux n'est fermé (`release()`) que par « Couper » (`MicTest`) et l'arrivée sur l'accueil `/`
   (dont « Quitter » sur `/take`), ou au rechargement de la page.
 - `enabled` est exposé dans l'état : `useMicLevel` n'analyse le flux que quand la piste capte, ce
-  qui évite un rendu par frame pour des niveaux à 0.
+  qui évite un calcul par frame pour des niveaux à 0.
 - Si la piste se termine (micro débranché, permission retirée), l'état passe à `error` avec le
   message de déconnexion. Le listener `ended` est retiré à la libération.
 - Une réponse de `getUserMedia` qui arrive après un `release()` ou un nouveau `request()` est

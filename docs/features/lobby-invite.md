@@ -10,11 +10,10 @@ qu'un joueur rejoint ou quitte la salle.
 ## Différences avec la vue hôte
 
 - **Mode de jeu** / **Pack de sons** : lecture seule (`lobby-game-mode-summary.tsx`,
-  `lobby-sound-pack-summary.tsx`). Un seul mode affiché ("Classique", contenu statique de la
-  maquette) avec le badge "Choisi par l'hôte" au lieu de "Sélectionné", et un seul pack
-  ("Aléatoire") au lieu des 4 boutons cliquables de la vue hôte : seuls ces deux-là sont
-  réellement prévus côté back (cf. `lobby-hote.md`), pas la peine de synchroniser un choix qui
-  n'existe pas encore.
+  `lobby-sound-pack-summary.tsx`), avec les réglages choisis par l'hôte et diffusés par le back
+  (`settings_updated`) : le mode (libellé et description de `src/lib/lobby/game-modes.ts`, badge
+  "Choisi par l'hôte") et les packs choisis, ou "Tout le catalogue" sans sélection. Un pack personnel
+  auquel l'invité n'a pas accès apparaît comme "1 pack de l'hôte".
 - **Nombre de manches** : non diffusé avant le lancement, les invités le voient à l'écran de
   chargement ("Manche 1 / N", `round.total`).
 - **Bas de page** : indicateur animé "En attente que l'hôte lance la partie…" et bouton "Je suis

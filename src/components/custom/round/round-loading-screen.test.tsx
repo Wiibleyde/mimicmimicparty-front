@@ -30,6 +30,13 @@ describe("RoundLoadingScreen", () => {
         expect(screen.getByText("1 joueur prêt sur 3")).toBeInTheDocument();
     });
 
+    it("hides the ready count when the player loads their chain link alone", () => {
+        render(<RoundLoadingScreen {...defaults} status="loaded" solo />);
+
+        expect(screen.getByRole("status")).toHaveTextContent("Son prêt. C'est ton tour !");
+        expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    });
+
     it("warns when the load is slow", () => {
         render(<RoundLoadingScreen {...defaults} slow />);
 

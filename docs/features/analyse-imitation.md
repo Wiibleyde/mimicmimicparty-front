@@ -83,10 +83,14 @@ Branché dans l'écran de manche G-2 (SCRUM-431) :
 
 La prise s'arrête au plus tard à la `deadline` de `imitating`, puis il faut encore arrêter la capture (200 ms au plus), l'analyser (jusqu'à ~1,5 s sur téléphone pour une prise de 15 s) et envoyer. Le back garde donc la phase `imitating` ouverte `submitGraceMs` (2 s) après la `deadline` diffusée (voir `game-phases.md` du repo back) : une prise de toute la durée est acceptée, et un son de 15 s peut être imité en entier. Une soumission arrivée après ce délai est refusée.
 
+### Renvoi après une coupure
+
+Les features restent en mémoire jusqu'à la phase `wheel`, `loading` ou `lobby` suivante, même après un envoi qui semble réussi : une connexion morte n'est détectée qu'au heartbeat. À chaque `phase_changed` en `imitating` (dont celui de la reconnexion), le lobby les renvoie si c'est la même manche et, en Téléphone arabe ou Son mystère, toujours le tour du joueur. Le back ignore une seconde soumission du même joueur pour la même manche et garde la première. Un rechargement de la page perd les features.
+
 ### Échecs d'envoi
 
 Ils remontent à Sentry en `warning` :
 
-- `Imitation not sent: connection closed` : `send` a échoué (WebSocket fermé), les features sont perdues.
+- `Imitation not sent: connection closed` : `send` a échoué (WebSocket fermé). Les features sont gardées, voir ci-dessous.
 - `Imitation not sent: phase over` : la phase `imitating` de ce round s'est terminée pendant l'attente de l'envoi de l'audio.
 - `Imitation refused` (tags `roundId`, `code`) : le back a répondu par une `error` `INVALID_PHASE`, `ROUND_NOT_FOUND` ou `PLAYER_SKIPPED` après un envoi. Le protocole ne relie pas une `error` au message qui l'a causée : le lobby retient le dernier round envoyé (`submittedRoundRef`) jusqu'à la phase `loading` suivante, et lui attribue ces codes. Le front n'envoie pas d'autre message qui renvoie ces codes entre la fin de `imitating` et le `loading` suivant.

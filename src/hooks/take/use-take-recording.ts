@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useMicLevel } from "@/hooks/mic/use-mic-level";
+import { useMicLevelListener } from "@/hooks/mic/use-mic-level";
 import { createLivePitchTrack } from "@/lib/take/live-pitch";
 import { useTakeCapture } from "./use-take-capture";
 import { useTakeTimer } from "./use-take-timer";
@@ -12,19 +12,18 @@ export function useTakeRecording(
     deadline: number | null = null,
     serverNow: () => number = Date.now,
 ) {
-    const { status, startedAt, elapsedSeconds, start, stop, reset } = useTakeTimer(
+    const { status, countdown, startedAt, elapsedSeconds, start, stop, reset } = useTakeTimer(
         maxSeconds,
         deadline,
         serverNow,
     );
-    const mic = useMicLevel(barCount);
-    const waveform = useTakeWaveform({
+    const { bars: waveform, addLevels } = useTakeWaveform({
         status,
         startedAt,
         maxSeconds,
-        levels: mic.levels,
         barCount,
     });
+    const mic = useMicLevelListener(barCount, addLevels);
     const [startRequested, setStartRequested] = useState(false);
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: une piste neuve à chaque prise (nouveau `startedAt`)
@@ -55,13 +54,15 @@ export function useTakeRecording(
         }
     }, [startRequested, mic.status, start]);
 
-    // Micro perdu pendant la prise : on l'annule pour que le joueur puisse la relancer.
+    // Micro perdu pendant le décompte ou la prise : on l'annule pour que le joueur puisse la relancer.
     useEffect(() => {
-        if (status === "recording" && mic.status !== "granted") reset();
+        const running = status === "countdown" || status === "recording";
+        if (running && mic.status !== "granted") reset();
     }, [status, mic.status, reset]);
 
     return {
         status,
+        countdown,
         elapsedSeconds,
         capture,
         pitchTrack,
@@ -72,6 +73,6 @@ export function useTakeRecording(
             setStartRequested(true);
             mic.request();
         },
-        onStop: stop,
+        onStop: status === "countdown" ? reset : stop,
     };
 }

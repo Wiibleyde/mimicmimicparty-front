@@ -5,7 +5,11 @@ import { useEntryProfile } from "@/hooks/room-entry/use-entry-profile";
 import { fetchRoomPreview, joinRoom, type RoomPreview } from "@/lib/api/rooms";
 import { firstFreeColor, type PlayerColorId } from "@/lib/player-colors";
 import type { BannerError } from "@/lib/room-entry/banner-error";
-import { type JoinScreenError, mapJoinError } from "@/lib/room-entry/join-errors";
+import {
+    type JoinScreenError,
+    LOCKED_PSEUDO_TAKEN_BANNER,
+    mapJoinError,
+} from "@/lib/room-entry/join-errors";
 import { isInvitationCode } from "@/lib/room-entry/join-search";
 import {
     isNicknameTaken,
@@ -30,11 +34,11 @@ export const useJoinRoomForm = (initialCode: string | undefined) => {
     const [screenError, setScreenError] = useState<JoinScreenError | null>(null);
     const invitationChecked = useRef(false);
 
-    const { trimmedPseudo, color, setColor, micTested, setPseudo } = profile;
+    const { trimmedPseudo, color, setColor, micTested, setPseudo, pseudoLocked } = profile;
     const takenColors = takenColorsOf(preview);
 
     const showError = (error: unknown) => {
-        const outcome = mapJoinError(error, isInvitation);
+        const outcome = mapJoinError(error, isInvitation, pseudoLocked);
         switch (outcome.kind) {
             case "banner":
                 setBannerError(outcome.banner);
@@ -121,8 +125,9 @@ export const useJoinRoomForm = (initialCode: string | undefined) => {
             setCodeInvalid(false);
             checkRoom(roomCode);
         } else if (step === "profile") {
-            if (isNicknameTaken(preview, trimmedPseudo)) setPseudoError(NICKNAME_TAKEN_MESSAGE);
-            else goTo("mic");
+            if (!isNicknameTaken(preview, trimmedPseudo)) goTo("mic");
+            else if (pseudoLocked) setBannerError(LOCKED_PSEUDO_TAKEN_BANNER);
+            else setPseudoError(NICKNAME_TAKEN_MESSAGE);
         } else {
             join();
         }

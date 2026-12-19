@@ -1,11 +1,19 @@
+import { ChevronLeft } from "lucide-react";
+import { useEffect, useState } from "react";
 import LeaveButton from "@/components/custom/leave-button";
 import PageLayout from "@/components/custom/page-layout";
 import ResultCard from "@/components/custom/scoreboard/result-card";
 import Score, { type ScorePlayer } from "@/components/custom/scoreboard/score";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { useAudioPeaks } from "@/hooks/audio/use-audio-peaks";
 import { useAudioPlayer } from "@/hooks/audio/use-audio-player";
-import type { TakeScore } from "@/lib/ws/protocol";
+import { createAudioLoader } from "@/lib/audio/sound-loader";
+import { wheelRule } from "@/lib/wheel/wheel-rules";
+import type { TakeScore, WheelRuleId } from "@/lib/ws/protocol";
+import FavoriteButton, { type RevealFavorite } from "./favorite-button";
+import NextStepButton from "./next-step-button";
+import WaitingForHostBadge from "./waiting-for-host-badge";
 
 const MAX_SCORE = 100;
 const PEAK_COUNT = 34;
@@ -25,9 +33,20 @@ type RoundRevealScreenProps = {
     revealedNickname: string;
     revealedIsSelf: boolean;
     score: TakeScore;
+    rule: WheelRuleId;
+    boostedTotal: number | null;
+    soundId: string | null;
     soundUrl: string | null;
     takeUrl: string | null;
     nextStep: { label: string; secondsLeft: number } | null;
+    isFirstReveal: boolean;
+    hostControls: {
+        onNext: () => void;
+        advancing: boolean;
+        onRevealPlayer: (playerId: string) => void;
+        previousPlayerId: string | null;
+    } | null;
+    favorite: RevealFavorite | null;
 };
 
 const RoundRevealScreen = ({
@@ -37,15 +56,31 @@ const RoundRevealScreen = ({
     revealedNickname,
     revealedIsSelf,
     score,
+    rule,
+    boostedTotal,
+    soundId,
     soundUrl,
     takeUrl,
     nextStep,
+    isFirstReveal,
+    hostControls,
+    favorite,
 }: RoundRevealScreenProps) => {
     const originalPlayer = useAudioPlayer(soundUrl);
     const takePlayer = useAudioPlayer(takeUrl);
-    const originalPeaks = useAudioPeaks(soundUrl, PEAK_COUNT);
-    const takePeaks = useAudioPeaks(takeUrl, PEAK_COUNT);
+
+    useEffect(() => {
+        if (takeUrl && isFirstReveal) takePlayer.play();
+    }, [takeUrl, isFirstReveal, takePlayer.play]);
+
+    const [takeLoader] = useState(createAudioLoader);
+    const originalPeaks = useAudioPeaks(soundUrl, PEAK_COUNT, { soundId });
+    const takePeaks = useAudioPeaks(takeUrl, PEAK_COUNT, { loader: takeLoader });
     const total = Math.round(score.total);
+    const boost =
+        boostedTotal !== null && boostedTotal !== score.total
+            ? `${wheelRule(rule).label} : ${Math.round(boostedTotal)} pts`
+            : null;
     const criteria = [
         { label: "Mélodie", value: score.pitch, color: "bg-main" },
         { label: "Rythme", value: score.rhythm, color: "bg-chart-3" },
@@ -64,6 +99,7 @@ const RoundRevealScreen = ({
                         {nextStep.label} dans {nextStep.secondsLeft} s
                     </Badge>
                 ),
+                !nextStep && !hostControls && <WaitingForHostBadge key="waiting" />,
                 <LeaveButton key="leave" />,
             ]}
             className="w-full flex flex-1 flex-col-reverse gap-4 lg:flex-row lg:gap-7"
@@ -72,27 +108,50 @@ const RoundRevealScreen = ({
                 chatEnabled={false}
                 chatDescription="Coupé pendant le reveal des prises."
                 players={players}
+                onSelectPlayer={hostControls?.onRevealPlayer}
             />
-            <ResultCard
-                label={revealedIsSelf ? "Ta prise" : `Prise de ${revealedNickname}`}
-                score={total}
-                maxScore={MAX_SCORE}
-                verdict={VERDICTS.find(({ minScore }) => total >= minScore)?.label ?? ""}
-                criteria={criteria}
-                original={{ peaks: originalPeaks, player: originalPlayer }}
-                take={
-                    takeUrl
-                        ? {
-                              peaks: takePeaks,
-                              player: takePlayer,
-                              label: revealedIsSelf ? "Ta prise" : revealedNickname,
-                              replayLabel: revealedIsSelf
-                                  ? "Réécouter ta prise"
-                                  : "Réécouter la prise",
-                          }
-                        : null
-                }
-            />
+            <div className="relative flex-1 lg:w-2/3 lg:flex-none">
+                {hostControls?.previousPlayerId && (
+                    <Button
+                        type="button"
+                        variant="neutral"
+                        size="sm"
+                        aria-label="Précédent"
+                        className="-left-4 md:-left-5 -translate-y-1/2 absolute top-1/2 z-10 rounded-full"
+                        onClick={() =>
+                            hostControls.onRevealPlayer(hostControls.previousPlayerId as string)
+                        }
+                    >
+                        <ChevronLeft />
+                    </Button>
+                )}
+                {hostControls && (
+                    <NextStepButton
+                        advancing={hostControls.advancing}
+                        onNext={hostControls.onNext}
+                    />
+                )}
+                <ResultCard
+                    className="lg:w-full"
+                    label={revealedIsSelf ? "Ta prise" : `Prise de ${revealedNickname}`}
+                    score={total}
+                    maxScore={MAX_SCORE}
+                    verdict={VERDICTS.find(({ minScore }) => total >= minScore)?.label ?? ""}
+                    boost={boost}
+                    criteria={criteria}
+                    original={{ peaks: originalPeaks, player: originalPlayer }}
+                    take={
+                        takeUrl
+                            ? {
+                                  peaks: takePeaks,
+                                  player: takePlayer,
+                                  label: revealedIsSelf ? "Ta prise" : revealedNickname,
+                              }
+                            : null
+                    }
+                    action={favorite && <FavoriteButton {...favorite} />}
+                />
+            </div>
         </PageLayout>
     );
 };

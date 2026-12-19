@@ -10,19 +10,36 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as CreateRouteImport } from './routes/create'
-import { Route as GameRouteImport } from './routes/game'
-import { Route as HowToPlayRouteImport } from './routes/how-to-play'
+import { Route as FriendsRouteImport } from './routes/friends'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as LabRouteImport } from './routes/lab'
-import { Route as ResultRouteImport } from './routes/result'
-import { Route as SpectateRouteImport } from './routes/spectate'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as PacksRouteImport } from './routes/packs'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as RegisterRouteImport } from './routes/register'
+import { Route as ShopRouteImport } from './routes/shop'
+import { Route as SubmissionsRouteImport } from './routes/submissions'
 import { Route as TakeRouteImport } from './routes/take'
+import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as LobbyRoomCodeRouteImport } from './routes/lobby.$roomCode'
+import { Route as OverlayRoomCodeRouteImport } from './routes/overlay.$roomCode'
+import { Route as WatchIndexRouteImport } from './routes/watch.index'
+import { Route as WatchRoomCodeRouteImport } from './routes/watch.$roomCode'
+import { Route as AdminAdminIndexRouteImport } from './routes/_admin.admin.index'
+import { Route as AdminAdminPacksRouteImport } from './routes/_admin.admin.packs'
+import { Route as AdminAdminReportsRouteImport } from './routes/_admin.admin.reports'
+import { Route as AdminAdminSoundsRouteImport } from './routes/_admin.admin.sounds'
+import { Route as AdminAdminSubmissionsRouteImport } from './routes/_admin.admin.submissions'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/_admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CreateRoute = CreateRouteImport.update({
@@ -30,14 +47,9 @@ const CreateRoute = CreateRouteImport.update({
   path: '/create',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GameRoute = GameRouteImport.update({
-  id: '/game',
-  path: '/game',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HowToPlayRoute = HowToPlayRouteImport.update({
-  id: '/how-to-play',
-  path: '/how-to-play',
+const FriendsRoute = FriendsRouteImport.update({
+  id: '/friends',
+  path: '/friends',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JoinRoute = JoinRouteImport.update({
@@ -50,14 +62,34 @@ const LabRoute = LabRouteImport.update({
   path: '/lab',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ResultRoute = ResultRouteImport.update({
-  id: '/result',
-  path: '/result',
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SpectateRoute = SpectateRouteImport.update({
-  id: '/spectate',
-  path: '/spectate',
+const PacksRoute = PacksRouteImport.update({
+  id: '/packs',
+  path: '/packs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopRoute = ShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SubmissionsRoute = SubmissionsRouteImport.update({
+  id: '/submissions',
+  path: '/submissions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TakeRoute = TakeRouteImport.update({
@@ -65,99 +97,226 @@ const TakeRoute = TakeRouteImport.update({
   path: '/take',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin/login',
+  path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LobbyRoomCodeRoute = LobbyRoomCodeRouteImport.update({
   id: '/lobby/$roomCode',
   path: '/lobby/$roomCode',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OverlayRoomCodeRoute = OverlayRoomCodeRouteImport.update({
+  id: '/overlay/$roomCode',
+  path: '/overlay/$roomCode',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WatchIndexRoute = WatchIndexRouteImport.update({
+  id: '/watch/',
+  path: '/watch/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WatchRoomCodeRoute = WatchRoomCodeRouteImport.update({
+  id: '/watch/$roomCode',
+  path: '/watch/$roomCode',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminAdminIndexRoute = AdminAdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAdminPacksRoute = AdminAdminPacksRouteImport.update({
+  id: '/admin/packs',
+  path: '/admin/packs',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAdminReportsRoute = AdminAdminReportsRouteImport.update({
+  id: '/admin/reports',
+  path: '/admin/reports',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAdminSoundsRoute = AdminAdminSoundsRouteImport.update({
+  id: '/admin/sounds',
+  path: '/admin/sounds',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAdminSubmissionsRoute = AdminAdminSubmissionsRouteImport.update({
+  id: '/admin/submissions',
+  path: '/admin/submissions',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/create': typeof CreateRoute
-  '/game': typeof GameRoute
-  '/how-to-play': typeof HowToPlayRoute
+  '/friends': typeof FriendsRoute
   '/join': typeof JoinRoute
   '/lab': typeof LabRoute
-  '/result': typeof ResultRoute
-  '/spectate': typeof SpectateRoute
+  '/login': typeof LoginRoute
+  '/packs': typeof PacksRoute
+  '/profile': typeof ProfileRoute
+  '/register': typeof RegisterRoute
+  '/shop': typeof ShopRoute
+  '/submissions': typeof SubmissionsRoute
   '/take': typeof TakeRoute
+  '/admin/login': typeof AdminLoginRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
+  '/overlay/$roomCode': typeof OverlayRoomCodeRoute
+  '/watch/$roomCode': typeof WatchRoomCodeRoute
+  '/watch/': typeof WatchIndexRoute
+  '/admin/packs': typeof AdminAdminPacksRoute
+  '/admin/reports': typeof AdminAdminReportsRoute
+  '/admin/sounds': typeof AdminAdminSoundsRoute
+  '/admin/submissions': typeof AdminAdminSubmissionsRoute
+  '/admin/': typeof AdminAdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/create': typeof CreateRoute
-  '/game': typeof GameRoute
-  '/how-to-play': typeof HowToPlayRoute
+  '/friends': typeof FriendsRoute
   '/join': typeof JoinRoute
   '/lab': typeof LabRoute
-  '/result': typeof ResultRoute
-  '/spectate': typeof SpectateRoute
+  '/login': typeof LoginRoute
+  '/packs': typeof PacksRoute
+  '/profile': typeof ProfileRoute
+  '/register': typeof RegisterRoute
+  '/shop': typeof ShopRoute
+  '/submissions': typeof SubmissionsRoute
   '/take': typeof TakeRoute
+  '/admin/login': typeof AdminLoginRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
+  '/overlay/$roomCode': typeof OverlayRoomCodeRoute
+  '/watch/$roomCode': typeof WatchRoomCodeRoute
+  '/watch': typeof WatchIndexRoute
+  '/admin/packs': typeof AdminAdminPacksRoute
+  '/admin/reports': typeof AdminAdminReportsRoute
+  '/admin/sounds': typeof AdminAdminSoundsRoute
+  '/admin/submissions': typeof AdminAdminSubmissionsRoute
+  '/admin': typeof AdminAdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_admin': typeof AdminRouteWithChildren
   '/create': typeof CreateRoute
-  '/game': typeof GameRoute
-  '/how-to-play': typeof HowToPlayRoute
+  '/friends': typeof FriendsRoute
   '/join': typeof JoinRoute
   '/lab': typeof LabRoute
-  '/result': typeof ResultRoute
-  '/spectate': typeof SpectateRoute
+  '/login': typeof LoginRoute
+  '/packs': typeof PacksRoute
+  '/profile': typeof ProfileRoute
+  '/register': typeof RegisterRoute
+  '/shop': typeof ShopRoute
+  '/submissions': typeof SubmissionsRoute
   '/take': typeof TakeRoute
+  '/admin/login': typeof AdminLoginRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
+  '/overlay/$roomCode': typeof OverlayRoomCodeRoute
+  '/watch/$roomCode': typeof WatchRoomCodeRoute
+  '/watch/': typeof WatchIndexRoute
+  '/_admin/admin/packs': typeof AdminAdminPacksRoute
+  '/_admin/admin/reports': typeof AdminAdminReportsRoute
+  '/_admin/admin/sounds': typeof AdminAdminSoundsRoute
+  '/_admin/admin/submissions': typeof AdminAdminSubmissionsRoute
+  '/_admin/admin/': typeof AdminAdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/create'
-    | '/game'
-    | '/how-to-play'
+    | '/friends'
     | '/join'
     | '/lab'
-    | '/result'
-    | '/spectate'
+    | '/login'
+    | '/packs'
+    | '/profile'
+    | '/register'
+    | '/shop'
+    | '/submissions'
     | '/take'
+    | '/admin/login'
     | '/lobby/$roomCode'
+    | '/overlay/$roomCode'
+    | '/watch/$roomCode'
+    | '/watch/'
+    | '/admin/packs'
+    | '/admin/reports'
+    | '/admin/sounds'
+    | '/admin/submissions'
+    | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/create'
-    | '/game'
-    | '/how-to-play'
+    | '/friends'
     | '/join'
     | '/lab'
-    | '/result'
-    | '/spectate'
+    | '/login'
+    | '/packs'
+    | '/profile'
+    | '/register'
+    | '/shop'
+    | '/submissions'
     | '/take'
+    | '/admin/login'
     | '/lobby/$roomCode'
+    | '/overlay/$roomCode'
+    | '/watch/$roomCode'
+    | '/watch'
+    | '/admin/packs'
+    | '/admin/reports'
+    | '/admin/sounds'
+    | '/admin/submissions'
+    | '/admin'
   id:
     | '__root__'
     | '/'
+    | '/_admin'
     | '/create'
-    | '/game'
-    | '/how-to-play'
+    | '/friends'
     | '/join'
     | '/lab'
-    | '/result'
-    | '/spectate'
+    | '/login'
+    | '/packs'
+    | '/profile'
+    | '/register'
+    | '/shop'
+    | '/submissions'
     | '/take'
+    | '/admin/login'
     | '/lobby/$roomCode'
+    | '/overlay/$roomCode'
+    | '/watch/$roomCode'
+    | '/watch/'
+    | '/_admin/admin/packs'
+    | '/_admin/admin/reports'
+    | '/_admin/admin/sounds'
+    | '/_admin/admin/submissions'
+    | '/_admin/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   CreateRoute: typeof CreateRoute
-  GameRoute: typeof GameRoute
-  HowToPlayRoute: typeof HowToPlayRoute
+  FriendsRoute: typeof FriendsRoute
   JoinRoute: typeof JoinRoute
   LabRoute: typeof LabRoute
-  ResultRoute: typeof ResultRoute
-  SpectateRoute: typeof SpectateRoute
+  LoginRoute: typeof LoginRoute
+  PacksRoute: typeof PacksRoute
+  ProfileRoute: typeof ProfileRoute
+  RegisterRoute: typeof RegisterRoute
+  ShopRoute: typeof ShopRoute
+  SubmissionsRoute: typeof SubmissionsRoute
   TakeRoute: typeof TakeRoute
+  AdminLoginRoute: typeof AdminLoginRoute
   LobbyRoomCodeRoute: typeof LobbyRoomCodeRoute
+  OverlayRoomCodeRoute: typeof OverlayRoomCodeRoute
+  WatchRoomCodeRoute: typeof WatchRoomCodeRoute
+  WatchIndexRoute: typeof WatchIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -169,6 +328,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_admin': {
+      id: '/_admin'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/create': {
       id: '/create'
       path: '/create'
@@ -176,18 +342,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CreateRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/game': {
-      id: '/game'
-      path: '/game'
-      fullPath: '/game'
-      preLoaderRoute: typeof GameRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/how-to-play': {
-      id: '/how-to-play'
-      path: '/how-to-play'
-      fullPath: '/how-to-play'
-      preLoaderRoute: typeof HowToPlayRouteImport
+    '/friends': {
+      id: '/friends'
+      path: '/friends'
+      fullPath: '/friends'
+      preLoaderRoute: typeof FriendsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/join': {
@@ -204,18 +363,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LabRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/result': {
-      id: '/result'
-      path: '/result'
-      fullPath: '/result'
-      preLoaderRoute: typeof ResultRouteImport
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/spectate': {
-      id: '/spectate'
-      path: '/spectate'
-      fullPath: '/spectate'
-      preLoaderRoute: typeof SpectateRouteImport
+    '/packs': {
+      id: '/packs'
+      path: '/packs'
+      fullPath: '/packs'
+      preLoaderRoute: typeof PacksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop': {
+      id: '/shop'
+      path: '/shop'
+      fullPath: '/shop'
+      preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/submissions': {
+      id: '/submissions'
+      path: '/submissions'
+      fullPath: '/submissions'
+      preLoaderRoute: typeof SubmissionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/take': {
@@ -225,6 +412,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TakeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/admin/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lobby/$roomCode': {
       id: '/lobby/$roomCode'
       path: '/lobby/$roomCode'
@@ -232,20 +426,102 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LobbyRoomCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/overlay/$roomCode': {
+      id: '/overlay/$roomCode'
+      path: '/overlay/$roomCode'
+      fullPath: '/overlay/$roomCode'
+      preLoaderRoute: typeof OverlayRoomCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/watch/': {
+      id: '/watch/'
+      path: '/watch'
+      fullPath: '/watch/'
+      preLoaderRoute: typeof WatchIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/watch/$roomCode': {
+      id: '/watch/$roomCode'
+      path: '/watch/$roomCode'
+      fullPath: '/watch/$roomCode'
+      preLoaderRoute: typeof WatchRoomCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_admin/admin/': {
+      id: '/_admin/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminAdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/admin/packs': {
+      id: '/_admin/admin/packs'
+      path: '/admin/packs'
+      fullPath: '/admin/packs'
+      preLoaderRoute: typeof AdminAdminPacksRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/admin/reports': {
+      id: '/_admin/admin/reports'
+      path: '/admin/reports'
+      fullPath: '/admin/reports'
+      preLoaderRoute: typeof AdminAdminReportsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/admin/sounds': {
+      id: '/_admin/admin/sounds'
+      path: '/admin/sounds'
+      fullPath: '/admin/sounds'
+      preLoaderRoute: typeof AdminAdminSoundsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/admin/submissions': {
+      id: '/_admin/admin/submissions'
+      path: '/admin/submissions'
+      fullPath: '/admin/submissions'
+      preLoaderRoute: typeof AdminAdminSubmissionsRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminAdminPacksRoute: typeof AdminAdminPacksRoute
+  AdminAdminReportsRoute: typeof AdminAdminReportsRoute
+  AdminAdminSoundsRoute: typeof AdminAdminSoundsRoute
+  AdminAdminSubmissionsRoute: typeof AdminAdminSubmissionsRoute
+  AdminAdminIndexRoute: typeof AdminAdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAdminPacksRoute: AdminAdminPacksRoute,
+  AdminAdminReportsRoute: AdminAdminReportsRoute,
+  AdminAdminSoundsRoute: AdminAdminSoundsRoute,
+  AdminAdminSubmissionsRoute: AdminAdminSubmissionsRoute,
+  AdminAdminIndexRoute: AdminAdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   CreateRoute: CreateRoute,
-  GameRoute: GameRoute,
-  HowToPlayRoute: HowToPlayRoute,
+  FriendsRoute: FriendsRoute,
   JoinRoute: JoinRoute,
   LabRoute: LabRoute,
-  ResultRoute: ResultRoute,
-  SpectateRoute: SpectateRoute,
+  LoginRoute: LoginRoute,
+  PacksRoute: PacksRoute,
+  ProfileRoute: ProfileRoute,
+  RegisterRoute: RegisterRoute,
+  ShopRoute: ShopRoute,
+  SubmissionsRoute: SubmissionsRoute,
   TakeRoute: TakeRoute,
+  AdminLoginRoute: AdminLoginRoute,
   LobbyRoomCodeRoute: LobbyRoomCodeRoute,
+  OverlayRoomCodeRoute: OverlayRoomCodeRoute,
+  WatchRoomCodeRoute: WatchRoomCodeRoute,
+  WatchIndexRoute: WatchIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
