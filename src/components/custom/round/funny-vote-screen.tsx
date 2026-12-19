@@ -54,6 +54,7 @@ const FunnyVoteScreen = ({
                                         <PlayerAvatar
                                             nickname={candidate.nickname}
                                             color={candidate.color}
+                                            avatarUrl={candidate.avatarUrl}
                                             size="sm"
                                         />
                                         {candidate.nickname}

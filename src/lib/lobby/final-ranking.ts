@@ -6,6 +6,7 @@ export type FinalRankingPlayer = {
     id: string;
     nickname: string;
     color: PlayerColorId;
+    avatarUrl?: string | null;
     total: number;
     rank: number;
     isSelf: boolean;
@@ -59,6 +60,7 @@ export function toFinalRanking(
                 id: player.id,
                 nickname: player.nickname,
                 color: player.color,
+                avatarUrl: player.avatarUrl,
                 total: entry.total,
                 rank: entry.rank,
                 isSelf: player.id === selfId,
