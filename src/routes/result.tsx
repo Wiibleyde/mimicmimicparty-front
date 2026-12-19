@@ -80,7 +80,6 @@ function ResultPage() {
                     peaks: takePeaks,
                     player: takePlayer,
                     label: "Ta prise (avec écho)",
-                    replayLabel: "Réécouter ta prise",
                 }}
             />
         </PageLayout>

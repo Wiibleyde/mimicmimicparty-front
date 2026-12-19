@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import RoundIntermissionScreen from "./round-intermission-screen";
 
@@ -21,9 +21,52 @@ describe("RoundIntermissionScreen", () => {
         expect(screen.getByText("3")).toBeInTheDocument();
     });
 
-    it("shows that the game is over without a deadline", () => {
-        render(<RoundIntermissionScreen {...defaults} secondsLeft={null} />);
+    it("montre le bouton Suivant à l'hôte en mode manuel, pas de message d'attente", () => {
+        const onNext = vi.fn();
+        render(
+            <RoundIntermissionScreen
+                {...defaults}
+                secondsLeft={null}
+                hostControls={{ onNext, advancing: false }}
+            />,
+        );
+        expect(screen.queryByText(/En attente de l'hôte/)).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
+        expect(onNext).toHaveBeenCalled();
+    });
 
-        expect(screen.getByText(/Partie terminée/)).toBeInTheDocument();
+    it("montre 'En attente de l'hôte' à un invité en mode manuel", () => {
+        render(<RoundIntermissionScreen {...defaults} secondsLeft={null} hostControls={null} />);
+        expect(screen.getByText(/En attente de l'hôte/)).toBeInTheDocument();
+    });
+
+    it("montre aussi le bouton Suivant à l'hôte en mode auto, pendant le compte à rebours", () => {
+        const onNext = vi.fn();
+        render(
+            <RoundIntermissionScreen
+                {...defaults}
+                secondsLeft={5}
+                hostControls={{ onNext, advancing: false }}
+            />,
+        );
+        expect(screen.getByText("5")).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
+        expect(onNext).toHaveBeenCalled();
+    });
+
+    it("ne montre pas de bouton Suivant à un invité en mode auto", () => {
+        render(<RoundIntermissionScreen {...defaults} secondsLeft={5} hostControls={null} />);
+        expect(screen.queryByRole("button", { name: "Suivant" })).not.toBeInTheDocument();
+    });
+
+    it("désactive le bouton Suivant tant que l'étape suivante n'est pas arrivée", () => {
+        render(
+            <RoundIntermissionScreen
+                {...defaults}
+                secondsLeft={null}
+                hostControls={{ onNext: vi.fn(), advancing: true }}
+            />,
+        );
+        expect(screen.getByRole("button", { name: "Suivant" })).toBeDisabled();
     });
 });

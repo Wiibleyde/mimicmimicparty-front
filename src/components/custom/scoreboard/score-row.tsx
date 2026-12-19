@@ -9,14 +9,23 @@ interface PlayerProps {
     color: string;
     badge?: React.ReactNode;
     highlighted?: boolean;
+    focused?: boolean;
 }
 
-const Player = ({ name, score, color, badge, highlighted = false }: PlayerProps) => {
+const Player = ({
+    name,
+    score,
+    color,
+    badge,
+    highlighted = false,
+    focused = false,
+}: PlayerProps) => {
     return (
         <Card
             className={cn(
                 "shadow-none! flex flex-col items-center gap-1 rounded-2xl px-1.5 py-2 lg:flex-row lg:justify-between lg:gap-2.5 lg:px-2.5",
                 highlighted ? "bg-background" : "bg-secondary-background",
+                focused && "border-[3px] border-main",
             )}
         >
             <Avatar

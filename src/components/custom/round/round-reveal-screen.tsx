@@ -1,14 +1,18 @@
+import { ChevronLeft } from "lucide-react";
 import { useEffect } from "react";
 import LeaveButton from "@/components/custom/leave-button";
 import PageLayout from "@/components/custom/page-layout";
 import ResultCard from "@/components/custom/scoreboard/result-card";
 import Score, { type ScorePlayer } from "@/components/custom/scoreboard/score";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { useAudioPeaks } from "@/hooks/audio/use-audio-peaks";
 import { useAudioPlayer } from "@/hooks/audio/use-audio-player";
 import { wheelRule } from "@/lib/wheel/wheel-rules";
 import type { TakeScore, WheelRuleId } from "@/lib/ws/protocol";
 import FavoriteButton, { type RevealFavorite } from "./favorite-button";
+import NextStepButton from "./next-step-button";
+import WaitingForHostBadge from "./waiting-for-host-badge";
 
 const MAX_SCORE = 100;
 const PEAK_COUNT = 34;
@@ -33,6 +37,13 @@ type RoundRevealScreenProps = {
     soundUrl: string | null;
     takeUrl: string | null;
     nextStep: { label: string; secondsLeft: number } | null;
+    isFirstReveal: boolean;
+    hostControls: {
+        onNext: () => void;
+        advancing: boolean;
+        onRevealPlayer: (playerId: string) => void;
+        previousPlayerId: string | null;
+    } | null;
     favorite: RevealFavorite | null;
 };
 
@@ -48,14 +59,16 @@ const RoundRevealScreen = ({
     soundUrl,
     takeUrl,
     nextStep,
+    isFirstReveal,
+    hostControls,
     favorite,
 }: RoundRevealScreenProps) => {
     const originalPlayer = useAudioPlayer(soundUrl);
     const takePlayer = useAudioPlayer(takeUrl);
 
     useEffect(() => {
-        if (takeUrl) takePlayer.play();
-    }, [takeUrl, takePlayer.play]);
+        if (takeUrl && isFirstReveal) takePlayer.play();
+    }, [takeUrl, isFirstReveal, takePlayer.play]);
 
     const originalPeaks = useAudioPeaks(soundUrl, PEAK_COUNT);
     const takePeaks = useAudioPeaks(takeUrl, PEAK_COUNT);
@@ -82,6 +95,7 @@ const RoundRevealScreen = ({
                         {nextStep.label} dans {nextStep.secondsLeft} s
                     </Badge>
                 ),
+                !nextStep && !hostControls && <WaitingForHostBadge key="waiting" />,
                 <LeaveButton key="leave" />,
             ]}
             className="w-full flex flex-1 flex-col-reverse gap-4 lg:flex-row lg:gap-7"
@@ -90,29 +104,50 @@ const RoundRevealScreen = ({
                 chatEnabled={false}
                 chatDescription="Coupé pendant le reveal des prises."
                 players={players}
+                onSelectPlayer={hostControls?.onRevealPlayer}
             />
-            <ResultCard
-                label={revealedIsSelf ? "Ta prise" : `Prise de ${revealedNickname}`}
-                score={total}
-                maxScore={MAX_SCORE}
-                verdict={VERDICTS.find(({ minScore }) => total >= minScore)?.label ?? ""}
-                boost={boost}
-                criteria={criteria}
-                original={{ peaks: originalPeaks, player: originalPlayer }}
-                take={
-                    takeUrl
-                        ? {
-                              peaks: takePeaks,
-                              player: takePlayer,
-                              label: revealedIsSelf ? "Ta prise" : revealedNickname,
-                              replayLabel: revealedIsSelf
-                                  ? "Réécouter ta prise"
-                                  : "Réécouter la prise",
-                          }
-                        : null
-                }
-                action={favorite && <FavoriteButton {...favorite} />}
-            />
+            <div className="relative flex-1 lg:w-2/3 lg:flex-none">
+                {hostControls?.previousPlayerId && (
+                    <Button
+                        type="button"
+                        variant="neutral"
+                        size="sm"
+                        aria-label="Précédent"
+                        className="-left-4 md:-left-5 -translate-y-1/2 absolute top-1/2 z-10 rounded-full"
+                        onClick={() =>
+                            hostControls.onRevealPlayer(hostControls.previousPlayerId as string)
+                        }
+                    >
+                        <ChevronLeft />
+                    </Button>
+                )}
+                {hostControls && (
+                    <NextStepButton
+                        advancing={hostControls.advancing}
+                        onNext={hostControls.onNext}
+                    />
+                )}
+                <ResultCard
+                    className="lg:w-full"
+                    label={revealedIsSelf ? "Ta prise" : `Prise de ${revealedNickname}`}
+                    score={total}
+                    maxScore={MAX_SCORE}
+                    verdict={VERDICTS.find(({ minScore }) => total >= minScore)?.label ?? ""}
+                    boost={boost}
+                    criteria={criteria}
+                    original={{ peaks: originalPeaks, player: originalPlayer }}
+                    take={
+                        takeUrl
+                            ? {
+                                  peaks: takePeaks,
+                                  player: takePlayer,
+                                  label: revealedIsSelf ? "Ta prise" : revealedNickname,
+                              }
+                            : null
+                    }
+                    action={favorite && <FavoriteButton {...favorite} />}
+                />
+            </div>
         </PageLayout>
     );
 };

@@ -18,7 +18,10 @@ export type RoomSettings = { packIds: string[]; mode: GameModeId };
 export type ClientMessage =
     | { type: "ping"; payload: { ts: number } }
     | { type: "rejoin"; payload: { code: string; sessionToken: string } }
-    | { type: "start_game"; payload?: { rounds?: number } }
+    | {
+          type: "start_game";
+          payload?: { rounds?: number; advance?: "auto" | "manual" };
+      }
     | { type: "update_settings"; payload: Partial<RoomSettings> }
     | { type: "next" }
     | { type: "reveal_player"; payload: { playerId: string } }
@@ -27,7 +30,10 @@ export type ClientMessage =
     | { type: "play_again" }
     | { type: "ready"; payload: { roundId: string } }
     | { type: "playback_started"; payload: { roundId: string; playedAt: number } }
-    | { type: "imitation_submitted"; payload: { roundId: string; features: SoundFeatures } }
+    | {
+          type: "imitation_submitted";
+          payload: { roundId: string; features: SoundFeatures };
+      }
     | { type: "echo"; payload: { text: string } };
 
 export type RoomPlayer = {
@@ -53,7 +59,11 @@ export type Phase =
     | "funny_vote"
     | "finished";
 
-export type TakeScore = { total: number; pitch: number | null; rhythm: number | null };
+export type TakeScore = {
+    total: number;
+    pitch: number | null;
+    rhythm: number | null;
+};
 
 export type WheelRuleId =
     | "saturated"
@@ -112,11 +122,18 @@ export type PhaseRound = {
     chain: PhaseChain | null;
 };
 
-export type PhaseChange = { phase: Phase; round: PhaseRound | null; deadline: number | null };
+export type PhaseChange = {
+    phase: Phase;
+    round: PhaseRound | null;
+    deadline: number | null;
+};
 
 export type ReadyProgress = { roundId: string; ready: number; total: number };
 
-export type RoundResults = { roundId: string; scores: Record<string, TakeScore> };
+export type RoundResults = {
+    roundId: string;
+    scores: Record<string, TakeScore>;
+};
 
 export type LeaderboardEntry = {
     playerId: string;

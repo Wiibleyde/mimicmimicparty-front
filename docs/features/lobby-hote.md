@@ -50,7 +50,13 @@ par défaut.
   à 10, 3 par défaut (`src/lib/lobby/rounds.ts`). Le choix vit dans l'état du hook `src/hooks/lobby/use-lobby-actions.ts` et n'est
   pas persisté ; le sélecteur est désactivé dès que "Lancer la partie" est cliqué. La durée n'est
   plus affichée sur les modes : elle dépend du nombre de manches.
-- **"Lancer la partie"** : envoie `start_game` avec `payload.rounds` (le nombre choisi) sur le
+- **Enchaînement** : sélecteur à deux options (`advance-selector.tsx`) sous le nombre de
+  manches, "Automatique" (défaut, comportement historique : `reveal`/`results` avancent seuls
+  après un délai) ou "Manuel" (seuls `next` et `reveal_player` de l'hôte font avancer ces deux
+  phases, voir [resultat-prise.md](resultat-prise.md)). Même état local non persisté que
+  `rounds`, désactivé dans les mêmes conditions.
+- **"Lancer la partie"** : envoie `start_game` avec `payload.rounds` et `payload.advance` (les
+  valeurs choisies) sur le
   WebSocket, puis tous les joueurs passent sur l'écran de chargement de la manche. Un refus du
   serveur s'affiche dans un bandeau au-dessus du bouton, voir
   [`chargement-manche.md`](https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/features/chargement-manche.md#refus-du-lancement) du dépôt parent. Désactivé tant qu'il n'y a aucun autre joueur dans la salle (minimum 2 joueurs pour lancer), ou tant qu'un
