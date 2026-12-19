@@ -26,21 +26,31 @@ describe("useLobbyReplay", () => {
         });
     });
 
-    it("announces the choice to the server and remembers a refusal after a reload", () => {
+    it("keeps nothing until the player agrees, and remembers the agreement after a reload", () => {
         const { send, result, unmount } = setup();
-        expect(send).toHaveBeenLastCalledWith({ type: "keep_takes", payload: { keep: true } });
-
-        act(() => result.current.changeKeepTakes(false));
+        expect(result.current.keepTakes).toBe(false);
         expect(send).toHaveBeenLastCalledWith({ type: "keep_takes", payload: { keep: false } });
-        expect(getLobbySession(ROOM)?.keepTakes).toBe(false);
+
+        act(() => result.current.changeKeepTakes(true));
+        expect(send).toHaveBeenLastCalledWith({ type: "keep_takes", payload: { keep: true } });
+        expect(getLobbySession(ROOM)?.keepTakesConsent).toBe(true);
         unmount();
 
         const reloaded = setup();
-        expect(reloaded.result.current.keepTakes).toBe(false);
+        expect(reloaded.result.current.keepTakes).toBe(true);
         expect(reloaded.send).toHaveBeenLastCalledWith({
             type: "keep_takes",
-            payload: { keep: false },
+            payload: { keep: true },
         });
+    });
+
+    it("ignores an old stored choice the player did not make under the opt-in", () => {
+        const session = getLobbySession(ROOM);
+        if (!session) throw new Error("no session");
+        storeLobbySession(ROOM, { ...session, keepTakes: true } as typeof session);
+        const { result, send } = setup();
+        expect(result.current.keepTakes).toBe(false);
+        expect(send).toHaveBeenLastCalledWith({ type: "keep_takes", payload: { keep: false } });
     });
 
     it("plays locally on the server clock without telling the room", () => {

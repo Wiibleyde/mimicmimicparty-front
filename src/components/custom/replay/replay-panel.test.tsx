@@ -37,7 +37,7 @@ function setup({ isHost = true, selfId = "p1", list = takes as ReplayTake[] } = 
     const replay = {
         takes: list,
         state: null,
-        keepTakes: true,
+        keepTakes: false,
         changeKeepTakes: vi.fn(),
         control: vi.fn(),
         applyTakes: vi.fn(),
@@ -107,6 +107,12 @@ describe("ReplayPanel", () => {
         await userEvent.click(screen.getByRole("checkbox", { name: "Lire pour toute la salle" }));
         await userEvent.click(screen.getByRole("button", { name: "Lecture" }));
         expect(control).toHaveBeenLastCalledWith(expect.anything(), true);
+    });
+
+    it("says clearly that nothing was kept when nobody agreed", () => {
+        setup({ list: [] });
+        expect(screen.getByText(/Aucune imitation gardée/)).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Lecture" })).not.toBeInTheDocument();
     });
 
     it("hides the room option from guests and lets them delete their own takes", async () => {

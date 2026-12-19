@@ -4,11 +4,11 @@ En fin de partie, l'écran G-6 ([classement-final.md](classement-final.md)) prop
 
 | Fichier                                           | Rôle                                                              |
 | ------------------------------------------------- | ----------------------------------------------------------------- |
-| `src/hooks/lobby/use-lobby-replay.ts`             | prises reçues, état de lecture, choix de conservation             |
+| `src/hooks/lobby/use-lobby-replay.ts`             | prises reçues, état de lecture, accord de conservation             |
 | `src/hooks/replay/use-replay-playback.ts`         | chargement des deux sons, lecture et position                     |
 | `src/lib/audio/replay-playback.ts`                | enchaînement des sons sur l'horloge du serveur                    |
 | `src/components/custom/replay/`                   | liste, lecteur et courbes                                         |
-| `src/components/custom/lobby/lobby-recording-notice.tsx` | information et refus dans le lobby                         |
+| `src/components/custom/lobby/lobby-recording-notice.tsx` | information et accord dans le lobby                         |
 
 ## Lecteur
 
@@ -26,6 +26,6 @@ L'état de lecture est `{ roundId, playerId, positionMs, startAt }` : `positionM
 
 Un invité peut toujours lancer sa propre lecture : la commande suivante de l'hôte la remplace.
 
-## Information et refus (SCRUM-254)
+## Accord préalable (SCRUM-254)
 
-Le lobby explique l'enregistrement et sa durée, avec une case « Garder mes meilleures imitations pour le replay », cochée par défaut. Le choix est gardé dans la session de la salle (`sessionStorage`) et envoyé au back (`keep_takes`) à chaque connexion et à chaque changement. En fin de partie, « Supprimer mes imitations » envoie le même refus, qui vaut aussi pour les parties suivantes de la salle.
+Le lobby explique ce qui est enregistré, pour combien de temps et pour qui, avec une case « Garder mes meilleures imitations pour le replay », décochée par défaut. Rien n'est gardé tant que le joueur ne l'a pas cochée. Le choix est gardé dans la session de la salle (`sessionStorage`, clé `keepTakesConsent`, une ancienne valeur `keepTakes` est ignorée) et envoyé au back (`keep_takes`) à chaque connexion et à chaque changement. En fin de partie, « Supprimer mes imitations » retire l'accord, qui vaut aussi pour les parties suivantes de la salle. Quand aucune prise n'est gardée, l'écran de fin affiche un message à la place de la liste.

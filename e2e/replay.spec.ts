@@ -10,12 +10,17 @@ test("the host replays the best take, alone then for the whole room", async ({ p
     );
     const { received, sockets } = await openLobbyAsHost(page, () => {});
 
-    await page
-        .getByRole("checkbox", { name: "Garder mes meilleures imitations pour le replay" })
-        .click();
+    const keep = page.getByRole("checkbox", {
+        name: "Garder mes meilleures imitations pour le replay",
+    });
+    await expect(keep).not.toBeChecked();
     await expect
         .poll(() => received.filter(({ type }) => type === "keep_takes").at(-1)?.payload)
         .toEqual({ keep: false });
+    await keep.click();
+    await expect
+        .poll(() => received.filter(({ type }) => type === "keep_takes").at(-1)?.payload)
+        .toEqual({ keep: true });
 
     const [ws] = sockets;
     if (!ws) throw new Error("WebSocket not opened");
@@ -55,4 +60,17 @@ test("the host replays the best take, alone then for the whole room", async ({ p
         payload: { roundId: "r1", playerId: "p2", positionMs: 0, startAt: Date.now() },
     });
     await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+});
+
+test("the end screen says nothing was kept when nobody agreed", async ({ page }) => {
+    const { sockets } = await openLobbyAsHost(page, () => {});
+    await expect(page.getByRole("checkbox", { name: /Garder mes meilleures/ })).toBeVisible();
+    const [ws] = sockets;
+    if (!ws) throw new Error("WebSocket not opened");
+    send(ws, {
+        type: "phase_changed",
+        payload: { phase: "finished", round: ROUND, deadline: null },
+    });
+    send(ws, { type: "replay_takes", payload: { takes: [] } });
+    await expect(page.getByText("Aucune imitation gardée pour le replay")).toBeVisible();
 });
