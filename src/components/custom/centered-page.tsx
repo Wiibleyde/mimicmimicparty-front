@@ -8,14 +8,14 @@ type CenteredPageProps = {
 
 export const centeredCardClassName = (wide = false) =>
     cn(
-        "flex w-full flex-1 flex-col gap-5 md:flex-none md:gap-[22px] md:rounded-base md:border-2 md:border-border md:bg-secondary-background md:px-10 md:py-9 md:shadow-shadow",
-        wide ? "md:w-[560px]" : "md:w-[520px]",
+        "flex w-full flex-col gap-5 rounded-base border-2 border-border bg-secondary-background p-5 shadow-shadow md:px-8 md:py-8",
+        wide ? "md:w-[560px]" : "md:w-[500px]",
     );
 
 const CenteredPage = ({ headerButtons, children }: CenteredPageProps) => (
     <PageLayout
         headerButtons={headerButtons}
-        className="flex w-full flex-1 flex-col px-5 md:items-center md:justify-center md:px-12"
+        className="flex w-full flex-1 flex-col items-center md:justify-center"
     >
         {children}
     </PageLayout>

@@ -18,7 +18,7 @@ const JoinProfileStep = ({ form }: { form: JoinRoomForm }) => {
                 value={form.pseudo}
                 onChange={form.handlePseudoChange}
                 error={form.pseudoError}
-                hint="Pas de compte : choisis juste un nom."
+                hint="Les autres joueurs te verront sous ce nom."
                 maxLength={PSEUDO_MAX_LENGTH}
                 locked={form.pseudoLocked}
             />

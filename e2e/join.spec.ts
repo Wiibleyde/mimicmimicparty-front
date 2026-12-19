@@ -18,6 +18,7 @@ const ADMISSION = {
         { id: "p2", nickname: "Alice", color: "chart-2" },
     ],
     token: "token-1",
+    sessionToken: "session-1",
 };
 
 const continueButton = (page: Page) => page.getByRole("button", { name: "Continuer" });

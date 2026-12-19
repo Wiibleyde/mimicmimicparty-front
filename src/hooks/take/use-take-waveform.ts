@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { TakeStatus } from "./use-take-timer";
+import type { TakeStatus } from "@/lib/take/take-status";
 
 type UseTakeWaveformParams = {
     status: TakeStatus;

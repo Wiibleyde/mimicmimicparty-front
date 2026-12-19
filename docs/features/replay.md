@@ -13,7 +13,7 @@ En fin de partie, l'écran G-6 ([classement-final.md](classement-final.md)) prop
 ## Lecteur
 
 - La liste donne la manche, le joueur et la note de chaque prise. Les prises d'un joueur parti sont masquées ; sans prise, le panneau n'apparaît pas.
-- Choisir une prise ou « Suivant » la charge sans la lancer : « Lecture » joue le son original puis l'imitation. « Pause » garde la position. À la fin, « Lecture » reprend au début.
+- Choisir une prise ou le bouton suivant la charge sans la lancer : « Lecture » joue le son original puis l'imitation. « Pause » garde la position. À la fin, « Lecture » reprend au début.
 - Les deux courbes de hauteur sont superposées avec `PitchCurve` ([pitch-direct.md](pitch-direct.md)). Elles sont extraites des sons dans le navigateur, le protocole ne les transporte pas.
 - Les prises ont leur propre cache audio, libéré avec l'écran. Le son original vient du cache commun.
 

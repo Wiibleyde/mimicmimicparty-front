@@ -6,7 +6,6 @@ import { guessProgress, isImitator, waitingHeadline } from "@/lib/mystery/myster
 import type { PhaseChange, PhaseMystery, PhaseRound } from "@/lib/ws/protocol";
 
 type LobbyMysteryViewProps = {
-    roomCode: string;
     phase: PhaseChange["phase"];
     round: PhaseRound;
     mystery: PhaseMystery;
@@ -19,7 +18,6 @@ type LobbyMysteryViewProps = {
 };
 
 const LobbyMysteryView = ({
-    roomCode,
     phase,
     round,
     mystery,
@@ -31,7 +29,6 @@ const LobbyMysteryView = ({
     guess,
 }: LobbyMysteryViewProps) => {
     const layout = {
-        roomCode,
         roundNumber: round.index + 1,
         roundTotal: round.total,
         players: scorePlayers,

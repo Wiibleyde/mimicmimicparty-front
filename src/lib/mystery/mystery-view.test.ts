@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { PhaseMystery } from "@/lib/ws/protocol";
-import { answerName, answerRows, guessProgress, isImitator, waitingHeadline } from "./mystery-view";
+import {
+    answerRows,
+    guessProgress,
+    isImitator,
+    mysteryAnswerTitle,
+    waitingHeadline,
+} from "./mystery-view";
 
 const mystery = (overrides: Partial<PhaseMystery> = {}): PhaseMystery => ({
     imitatorId: "imi",
@@ -30,9 +36,9 @@ describe("mystery view", () => {
             points: { imi: 33, bob: 90, carol: 0, dan: 0 },
         });
 
-        expect(answerName(results)).toBe("Chèvre");
+        expect(mysteryAnswerTitle(results)).toBe("C'était « Chèvre » !");
         expect(answerRows(results, nameOf)).toEqual([
-            { playerId: "imi", name: "IMI", detail: "Imitateur", found: null, points: 33 },
+            { playerId: "imi", name: "IMI", detail: "A imité le son", found: null, points: 33 },
             { playerId: "bob", name: "BOB", detail: "Chèvre", found: true, points: 90 },
             { playerId: "carol", name: "CAROL", detail: "Tracteur", found: false, points: 0 },
             { playerId: "dan", name: "DAN", detail: "Pas de réponse", found: false, points: 0 },
@@ -47,6 +53,6 @@ describe("mystery view", () => {
     });
 
     it("has no answer before the results", () => {
-        expect(answerName(mystery())).toBeNull();
+        expect(mysteryAnswerTitle(mystery())).toBeNull();
     });
 });

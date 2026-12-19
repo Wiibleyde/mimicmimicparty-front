@@ -7,7 +7,7 @@ export type LobbyPlayer = {
     nickname: string;
     color: PlayerColorId;
     avatarUrl?: string | null;
-    subline: string;
+    isSelf: boolean;
     badge?: { label: string; className: string };
 };
 
@@ -19,11 +19,6 @@ type WaitingRoomInput = {
     ready: boolean;
     isHost: boolean;
     hostId: string | undefined;
-};
-
-const sublineOf = (isHost: boolean, isSelf: boolean) => {
-    if (isHost) return isSelf ? "Toi · hôte" : "Hôte";
-    return isSelf ? "Toi" : "";
 };
 
 export function waitingRoomPlayers({
@@ -44,49 +39,40 @@ export function waitingRoomPlayers({
                 nickname: player.nickname,
                 color: player.color,
                 avatarUrl: player.avatarUrl,
-                subline: sublineOf(isPlayerHost, isSelf),
+                isSelf,
                 badge: getPlayerBadge({
                     connected: player.connected,
                     isHost: isPlayerHost,
-                    isSelf,
                     isReady: isSelf ? ready : player.lobbyReady,
                 }),
             };
         });
     }
     if (isHost) {
-        return [{ id: selfId, nickname, color, subline: "Toi · hôte", badge: PLAYER_BADGES.host }];
+        return [{ id: selfId, nickname, color, isSelf: true, badge: PLAYER_BADGES.host }];
     }
     return [
         {
             id: hostId ?? "host",
             nickname: "L'hôte",
             color: "chart-1",
-            subline: "Hôte",
+            isSelf: false,
             badge: PLAYER_BADGES.host,
         },
         {
             id: selfId,
             nickname,
             color,
-            subline: "Toi",
-            badge: ready ? PLAYER_BADGES.ready : PLAYER_BADGES.self,
+            isSelf: true,
+            badge: ready ? PLAYER_BADGES.ready : PLAYER_BADGES.notReady,
         },
     ];
 }
 
-const plural = (count: number, singular: string) => `${singular}${count > 1 ? "s" : ""}`;
-
 const nameList = new Intl.ListFormat("fr", { type: "conjunction" });
 
 export function hostStartHint(otherPlayersCount: number, notReadyNames: string[]): string {
-    if (otherPlayersCount === 0) {
-        return "Impossible de lancer : il faut au moins 2 joueurs. Partage le code de la salle pour inviter tes amis.";
-    }
-    if (notReadyNames.length > 0) {
-        const waitingOn =
-            notReadyNames.length > 1 ? "ne sont pas encore prêt·es" : "n'est pas encore prêt·e";
-        return `Impossible de lancer : ${nameList.format(notReadyNames)} ${waitingOn}.`;
-    }
-    return `${otherPlayersCount} ${plural(otherPlayersCount, "autre")} ${plural(otherPlayersCount, "joueur")} dans la salle, tout le monde est prêt.`;
+    if (otherPlayersCount === 0) return "Il faut au moins 2 joueurs. Envoie le lien à tes amis !";
+    if (notReadyNames.length > 0) return `On attend ${nameList.format(notReadyNames)}.`;
+    return "Tout le monde est prêt !";
 }

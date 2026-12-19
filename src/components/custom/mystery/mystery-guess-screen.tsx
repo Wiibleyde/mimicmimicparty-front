@@ -7,7 +7,6 @@ import type { PhaseMystery } from "@/lib/ws/protocol";
 import MysteryLayout from "./mystery-layout";
 
 type MysteryGuessScreenProps = {
-    roomCode: string;
     roundNumber: number;
     roundTotal: number;
     players: ScorePlayer[];
@@ -52,10 +51,14 @@ const MysteryGuessScreen = ({
                             key={choice}
                             type="button"
                             variant="neutral"
+                            size="lg"
                             aria-pressed={selectedChoice === index}
                             disabled={answered}
                             onClick={() => onGuess(index)}
-                            className={cn(selectedChoice === index && "bg-chart-2")}
+                            className={cn(
+                                "h-auto min-h-14 px-3 py-2 text-base font-bold whitespace-normal",
+                                selectedChoice === index && "bg-chart-2 disabled:opacity-100",
+                            )}
                         >
                             {choice}
                         </Button>

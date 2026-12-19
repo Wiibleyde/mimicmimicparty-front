@@ -4,7 +4,7 @@ test("the home page leads to the join page", async ({ page }) => {
     await page.goto("/");
 
     await expect(
-        page.getByRole("heading", { name: "Tu entends un son. Tu as une seule prise." }),
+        page.getByRole("heading", { name: "Tu entends un son. Tu as un seul essai." }),
     ).toBeVisible();
 
     await page.getByRole("button", { name: "Rejoindre avec un code" }).click();

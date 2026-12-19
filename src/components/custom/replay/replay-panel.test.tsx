@@ -71,6 +71,7 @@ describe("ReplayPanel", () => {
     it("shows nothing without any kept take", () => {
         setup({ list: [] });
         expect(screen.queryByText("Meilleures imitations")).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Lecture" })).not.toBeInTheDocument();
     });
 
     it("plays, then moves on to the next take", async () => {
@@ -107,12 +108,6 @@ describe("ReplayPanel", () => {
         await userEvent.click(screen.getByRole("checkbox", { name: "Lire pour toute la salle" }));
         await userEvent.click(screen.getByRole("button", { name: "Lecture" }));
         expect(control).toHaveBeenLastCalledWith(expect.anything(), true);
-    });
-
-    it("says clearly that nothing was kept when nobody agreed", () => {
-        setup({ list: [] });
-        expect(screen.getByText(/Aucune imitation gardée/)).toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Lecture" })).not.toBeInTheDocument();
     });
 
     it("hides the room option from guests and lets them delete their own takes", async () => {

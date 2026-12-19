@@ -13,7 +13,7 @@ import {
     type TakeAudio,
     type TakeRecorderSession,
 } from "@/lib/take/take-recorder";
-import type { TakeStatus } from "./use-take-timer";
+import type { TakeStatus } from "@/lib/take/take-status";
 
 /** `pcm` sert à l'analyse, `audio` (fichier encodé) au reveal. `null` si leur capture a échoué. */
 export type TakeCapture = { pcm: MicCapture | null; audio: TakeAudio | null };

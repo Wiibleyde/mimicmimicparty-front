@@ -28,7 +28,7 @@ describe("wheelSubtitle", () => {
             guesses: null,
             points: null,
         };
-        expect(wheelSubtitle(round({ mystery }), nameOf)).toBe("Imitateur : C");
+        expect(wheelSubtitle(round({ mystery }), nameOf)).toBe("C'est C qui imite.");
     });
 
     it("shows nothing in the classic mode", () => {

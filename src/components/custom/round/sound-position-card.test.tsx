@@ -44,7 +44,7 @@ describe("SoundPositionCard", () => {
     it("colors the original bars the cursor has passed", () => {
         renderCard(1.25);
 
-        const original = screen.getByRole("progressbar", { name: "Son original" });
+        const original = screen.getByRole("progressbar", { name: "Son à imiter" });
         const bars = Array.from(original.querySelectorAll("span"));
         expect(bars.map((bar) => bar.classList.contains("bg-chart-3"))).toEqual([
             true,

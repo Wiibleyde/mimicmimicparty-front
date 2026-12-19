@@ -3,7 +3,7 @@ import CenteredPage, { centeredCardClassName } from "@/components/custom/centere
 import PageTitle from "@/components/custom/page-title";
 import { Button } from "@/components/ui/button";
 
-const GameStartedScreen = () => {
+const GameStartedScreen = ({ onRetry }: { onRetry: () => void }) => {
     return (
         <CenteredPage>
             <div className={centeredCardClassName()}>
@@ -17,12 +17,11 @@ const GameStartedScreen = () => {
                 />
                 <PageTitle>La partie a déjà commencé</PageTitle>
                 <p className="text-base text-muted-foreground">
-                    Cette salle a déjà lancé sa partie. Reviens un peu plus tard, ou demande à
-                    l'hôte un nouveau lien pour la prochaine.
+                    Tu pourras entrer dès qu'elle sera finie. Réessaie dans quelques minutes.
                 </p>
                 <div className="flex w-full flex-col gap-3">
-                    <Button size="lg" className="w-full">
-                        Attendre la prochaine partie
+                    <Button size="lg" className="w-full" onClick={onRetry}>
+                        Réessayer
                     </Button>
                     <Button
                         variant="neutral"

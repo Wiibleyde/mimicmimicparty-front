@@ -2,7 +2,7 @@ import { SUBMISSION_NAME_MAX_LENGTH } from "@/lib/submissions/submission-limits"
 
 const MAX_SOUND_BYTES = 5 * 1024 * 1024;
 const FORMAT_ERROR = "Formats acceptés : MP3, WAV, OGG, FLAC";
-const SIZE_ERROR = "Le fichier dépasse 5 Mio";
+const SIZE_ERROR = "Le fichier dépasse 5 Mo";
 
 export const SOUND_FILE_ACCEPT =
     "audio/mpeg,audio/wav,audio/x-wav,audio/ogg,audio/flac,.mp3,.wav,.ogg,.flac";

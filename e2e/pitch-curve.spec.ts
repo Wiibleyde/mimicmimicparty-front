@@ -135,7 +135,7 @@ test("the take screen draws the round sound's pitch under the live voice curve",
     }, ROOM_CODE);
 
     await page.goto(`/lobby/${ROOM_CODE}`);
-    await expect(page.getByText("Son à imiter")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Position dans le son à imiter" })).toBeVisible();
     await expect.poll(() => paintedPixels(page, [46, 196, 241])).toBeGreaterThan(100);
 
     await page.getByRole("button", { name: "Commencer la prise" }).click();

@@ -15,6 +15,7 @@ import { favoriteOfRound, gameFavoriteSummary, roundFavoriteSummary } from "@/li
 import { toFinalRanking } from "@/lib/lobby/final-ranking";
 import { nicknameOf, type RoomState } from "@/lib/lobby/room-state";
 import type { Standings } from "@/lib/lobby/score-board";
+import { mysteryAnswerTitle } from "@/lib/mystery/mystery-view";
 import type { TakeAudio } from "@/lib/take/take-recorder";
 import { chainSteps } from "@/lib/telephone/chain-steps";
 import type { GameTitle, PhaseChange, SoundFeatures } from "@/lib/ws/protocol";
@@ -23,7 +24,6 @@ import LobbyRevealView from "./lobby-reveal-view";
 import LobbyVoteView, { VOTE_PHASES } from "./lobby-vote-view";
 
 type LobbyRoundViewProps = {
-    roomCode: string;
     game: PhaseChange;
     playerId: string | undefined;
     roomState: RoomState | null;
@@ -47,7 +47,6 @@ type LobbyRoundViewProps = {
 };
 
 const LobbyRoundView = ({
-    roomCode,
     game,
     playerId,
     roomState,
@@ -83,7 +82,6 @@ const LobbyRoundView = ({
     if (view.skippedFromRound) {
         return (
             <RoundIntermissionScreen
-                roomCode={roomCode}
                 roundNumber={roundNumber}
                 roundTotal={roundTotal}
                 players={scorePlayers}
@@ -95,7 +93,6 @@ const LobbyRoundView = ({
     if (ACTIVE_ROUND_PHASES.includes(game.phase)) {
         return (
             <LobbyActiveRoundView
-                roomCode={roomCode}
                 game={game}
                 selfId={playerId}
                 nameOf={nameOf}
@@ -112,7 +109,6 @@ const LobbyRoundView = ({
     if (game.round?.vote?.candidates.length && VOTE_PHASES.includes(game.phase)) {
         return (
             <LobbyVoteView
-                roomCode={roomCode}
                 round={game.round}
                 vote={game.round.vote}
                 roomState={roomState}
@@ -130,7 +126,8 @@ const LobbyRoundView = ({
         const roundId = game.round.id;
         return (
             <FunnyVoteScreen
-                roomCode={roomCode}
+                roundNumber={roundNumber}
+                roundTotal={roundTotal}
                 players={scorePlayers}
                 candidates={(roomState?.players ?? []).filter(({ id }) => id !== playerId)}
                 choiceId={favoriteOfRound(favorite.choice, roundId)}
@@ -149,6 +146,7 @@ const LobbyRoundView = ({
                     playerId,
                     titles,
                 )}
+                hostName={nameOf(roomState?.hostId ?? "")}
                 isHost={isHost}
                 replaying={replay.replaying}
                 error={replay.error}
@@ -170,7 +168,6 @@ const LobbyRoundView = ({
         return (
             <LobbyRevealView
                 key={`${revealRound.id}:${revealRound.revealedPlayerId}`}
-                roomCode={roomCode}
                 revealRound={revealRound}
                 revealedPlayerId={revealRound.revealedPlayerId}
                 revealedScore={revealRound.revealedScore}
@@ -187,12 +184,12 @@ const LobbyRoundView = ({
     }
     return (
         <RoundIntermissionScreen
-            roomCode={roomCode}
             roundNumber={roundNumber}
             roundTotal={roundTotal}
             players={scorePlayers}
             secondsLeft={intermissionSecondsLeft}
             hostControls={hostControls}
+            title={game.round?.mystery && mysteryAnswerTitle(game.round.mystery)}
             highlight={roundFavoriteSummary(game, favorite.results, nameOf)}
         >
             {game.round?.chain && (

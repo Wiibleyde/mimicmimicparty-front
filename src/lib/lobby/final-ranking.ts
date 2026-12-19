@@ -43,7 +43,7 @@ export function recapText(players: FinalRankingPlayer[]): string {
         const line = `${rank}. ${nickname} - ${formatPoints(total)}`;
         return title ? `${line} - ${GAME_TITLE_LABELS[title]}` : line;
     });
-    return ["MimicMimicParty", ...lines].join("\n");
+    return ["Mimic Party x2", ...lines].join("\n");
 }
 
 export function toFinalRanking(

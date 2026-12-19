@@ -11,7 +11,7 @@ const NON_INTERMISSION_PHASES: PhaseChange["phase"][] = [
 
 const TURN_PHASES: PhaseChange["phase"][] = ["loading", "listening", "imitating"];
 
-/** En Téléphone arabe, la manche garde son id d'un tour à l'autre : le tour doit être celui du joueur. */
+/** En Téléphone sans fil, la manche garde son id d'un tour à l'autre : le tour doit être celui du joueur. */
 export function imitatingRoundId(game: PhaseChange | null, selfId: string): string | undefined {
     if (game?.phase !== "imitating" || !game.round) return undefined;
     const { id, chain, mystery } = game.round;
@@ -106,11 +106,14 @@ export function deriveRoundView(game: PhaseChange | null, selfId: string): Round
     };
 }
 
+/** Temps de réaction : sans lui, un son d'une seconde est déjà fini quand le joueur commence. */
+const REACTION_SECONDS = 1;
+
 export function imitatingMaxSeconds(
     roundSoundSeconds: number | null,
     deadlineSeconds: number,
 ): number {
     return roundSoundSeconds === null
         ? deadlineSeconds
-        : Math.min(roundSoundSeconds, deadlineSeconds);
+        : Math.min(roundSoundSeconds + REACTION_SECONDS, deadlineSeconds);
 }

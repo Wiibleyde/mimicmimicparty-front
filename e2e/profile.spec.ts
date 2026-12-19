@@ -51,7 +51,7 @@ test("a player changes their pseudo and photo", async ({ page }) => {
     await pseudo.fill("Alicia");
     await page.getByRole("button", { name: "Enregistrer" }).click();
     await expect(page.getByText("Pseudo enregistré.")).toBeVisible();
-    await expect(page.getByRole("navigation").getByLabel("Alicia")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Menu du compte de Alicia" })).toBeVisible();
 
     await page
         .getByLabel("Fichier de la photo de profil")

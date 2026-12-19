@@ -27,10 +27,7 @@ const AuthField = ({
 
     return (
         <div className="flex w-full flex-col gap-1.5">
-            <Label
-                htmlFor={id}
-                className="font-mono text-xs font-bold uppercase leading-[1.3] tracking-[0.12em] text-muted-foreground"
-            >
+            <Label htmlFor={id} className="font-bold">
                 {label}
             </Label>
             <Input

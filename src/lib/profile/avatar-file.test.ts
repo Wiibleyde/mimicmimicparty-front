@@ -4,7 +4,7 @@ import { avatarFileError } from "./avatar-file";
 const file = (type: string, size = 10) => new File([new Uint8Array(size)], "a", { type });
 
 describe("avatarFileError", () => {
-    it("accepts PNG, JPEG and WebP under 2 Mio", () => {
+    it("accepts PNG, JPEG and WebP under 2 Mo", () => {
         for (const type of ["image/png", "image/jpeg", "image/webp"]) {
             expect(avatarFileError(file(type))).toBeNull();
         }
@@ -14,9 +14,9 @@ describe("avatarFileError", () => {
         expect(avatarFileError(file("image/gif"))).toBe("Formats acceptés : PNG, JPEG, WebP");
     });
 
-    it("refuses a file over 2 Mio", () => {
+    it("refuses a file over 2 Mo", () => {
         expect(avatarFileError(file("image/png", 2 * 1024 * 1024 + 1))).toBe(
-            "L'image dépasse 2 Mio",
+            "L'image dépasse 2 Mo",
         );
     });
 });

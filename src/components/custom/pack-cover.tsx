@@ -1,4 +1,5 @@
 import { apiUrl } from "@/lib/api/url";
+import { packCoverColor } from "@/lib/packs/cover-color";
 import { cn } from "@/lib/utils";
 
 type PackCoverProps = {
@@ -21,7 +22,8 @@ const PackCover = ({ name, coverUrl, className }: PackCoverProps) =>
         <div
             aria-hidden="true"
             className={cn(
-                "flex size-14 shrink-0 items-center justify-center rounded-base border-2 border-border bg-chart-2 font-grotesque text-2xl font-bold",
+                "flex size-14 shrink-0 items-center justify-center rounded-base border-2 border-border font-grotesque text-2xl font-extrabold",
+                packCoverColor(name),
                 className,
             )}
         >

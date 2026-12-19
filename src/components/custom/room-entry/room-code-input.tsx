@@ -30,7 +30,7 @@ const RoomCodeInput = ({ id, value, onChange, error = false, disabled }: RoomCod
                         key={index}
                         index={index}
                         className={cn(
-                            "h-16 w-[60px] font-grotesque text-[32px] font-bold leading-[1.15] tracking-[-0.16px] md:h-[72px] md:w-16",
+                            "h-16 w-13 font-grotesque text-[32px] font-bold leading-[1.15] tracking-[-0.16px] md:h-[72px] md:w-16",
                             error && "border-[3px] border-main",
                         )}
                     />

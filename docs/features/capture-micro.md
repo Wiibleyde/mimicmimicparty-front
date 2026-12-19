@@ -19,7 +19,7 @@ Le même flux sert au test micro de `/join` et `/create` et à la prise : il est
 fois, donc toujours brut. Conséquences :
 
 - sans casque, le son à imiter peut repasser dans le micro (pas d'annulation d'écho), d'où le
-  conseil casque ;
+  conseil casque affiché en ligne sous le test du micro (voir [micro.md](micro.md#conseil-casque)) ;
 - sans gain automatique, les barres de niveau de `useMicLevel` sont plus basses ;
 - le chat vocal aura besoin d'un flux avec annulation d'écho : il devra demander son propre flux.
 

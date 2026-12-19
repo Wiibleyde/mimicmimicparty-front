@@ -256,3 +256,10 @@ html:has([data-overlay]) body {
         scrollbar-color: var(--sb-thumb-color) var(--sb-track-color);
     }
 }
+
+/* Sur mobile, la barre d'action du lobby est collée en bas : les notifications passent au-dessus. */
+@media (width < 64rem) {
+    body:has([data-sticky-actions]) [data-slot="toast-viewport"] {
+        bottom: 8rem;
+    }
+}

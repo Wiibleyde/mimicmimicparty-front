@@ -44,11 +44,11 @@ async function openChainLobby(page: Page) {
     return { ...lobby, ws };
 }
 
-test("the host picks the Téléphone arabe and cannot start it with two players", async ({
+test("the host picks the Téléphone sans fil and cannot start it with two players", async ({
     page,
 }) => {
     const { received, sockets } = await openLobbyAsHost(page, () => {});
-    await page.getByRole("button", { name: /Téléphone arabe/ }).click();
+    await page.getByRole("button", { name: /Téléphone sans fil/ }).click();
     await expect
         .poll(() => received.filter((message: ClientMessage) => message.type === "update_settings"))
         .toEqual([{ type: "update_settings", payload: { mode: "telephone" } }]);
@@ -57,7 +57,7 @@ test("the host picks the Téléphone arabe and cannot start it with two players"
     if (!ws) throw new Error("WebSocket not opened");
     send(ws, { type: "settings_updated", payload: { packIds: [], mode: "telephone" } });
     await expect(page.getByRole("button", { name: "Lancer la partie" })).toBeDisabled();
-    await expect(page.getByText(/il faut au moins 3 joueurs/)).toBeVisible();
+    await expect(page.getByText(/Il faut au moins 3 joueurs/)).toBeVisible();
 });
 
 test("a waiting player follows the chain without loading the source", async ({ page }) => {
@@ -117,7 +117,7 @@ test("the active player loads the previous take and reports ready", async ({ pag
     await expect
         .poll(() => readyMessages(received))
         .toEqual([{ type: "ready", payload: { roundId: "r1" } }]);
-    await expect(page.getByText("Son prêt. C'est ton tour !")).toBeVisible();
+    await expect(page.getByText(/C'est ton tour/)).toBeVisible();
 });
 
 test("the chain reveal shows each link score and the drift curve", async ({ page }) => {
@@ -153,8 +153,10 @@ test("the chain reveal shows each link score and the drift curve", async ({ page
         ),
     );
 
-    await expect(page.getByText("Prise de Bob", { exact: true })).toBeVisible();
-    await expect(page.getByText("Jugée sur le son original", { exact: false })).toBeVisible();
+    await expect(page.getByText("La prise de Bob", { exact: true })).toBeVisible();
+    await expect(
+        page.getByText("Par rapport à ce qu'il fallait imiter", { exact: false }),
+    ).toBeVisible();
     await expect(page.getByRole("img", { name: /Courbe de dérive : 100, 72/ })).toBeVisible();
     await expect(page.getByRole("button", { name: "Réécouter la prise de Bob" })).toBeEnabled();
 });

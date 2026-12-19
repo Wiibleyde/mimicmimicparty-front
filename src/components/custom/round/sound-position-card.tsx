@@ -10,7 +10,10 @@ type SoundPositionCardProps = {
     maxSeconds: number;
 };
 
-const WAVEFORM_CLASS_NAME = "h-11 lg:h-14";
+const WAVEFORM_CLASS_NAME = "h-11 lg:h-12";
+/** Le fond masque le curseur de lecture derrière le texte. */
+const LABEL_CLASS_NAME =
+    "relative z-10 w-fit bg-background pr-2 text-sm font-medium text-muted-foreground";
 
 const formatSeconds = (seconds: number) =>
     `${seconds.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`;
@@ -27,26 +30,24 @@ const SoundPositionCard = ({
 
     return (
         <section
-            aria-label="Position dans le son original"
-            className="w-full max-w-130 rounded-base border-2 border-border bg-background px-4 py-3.5"
+            aria-label="Position dans le son à imiter"
+            className="w-full max-w-130 rounded-base border-2 border-border bg-background px-4 py-3"
         >
             <div className="flex items-baseline justify-between gap-2 font-mono text-xs leading-[1.3] font-bold tracking-[0.12em] uppercase">
-                <h3 className="text-muted-foreground">
-                    Position<span className="max-sm:hidden"> dans le son original</span>
-                </h3>
+                <h2 className="text-muted-foreground">Le rythme</h2>
                 <p className="text-foreground">
                     {formatSeconds(elapsedSeconds)} / {formatSeconds(maxSeconds)}
                 </p>
             </div>
             <div className="relative mt-2 flex flex-col gap-1">
-                <p className="text-sm font-medium text-muted-foreground">Original</p>
+                <p className={LABEL_CLASS_NAME}>Son à imiter</p>
                 <Waveform
                     bars={referenceBars}
                     slots={slots}
                     progress={progress}
                     playedClassName="bg-chart-3"
                     className={WAVEFORM_CLASS_NAME}
-                    label="Son original"
+                    label="Son à imiter"
                 />
                 <div className="relative h-2" aria-hidden>
                     {onsets.map((onset) => (
@@ -58,14 +59,14 @@ const SoundPositionCard = ({
                         />
                     ))}
                 </div>
-                <p className="text-sm font-medium text-muted-foreground">Ta prise</p>
+                <p className={LABEL_CLASS_NAME}>Ta voix</p>
                 <Waveform
                     bars={voiceBars}
                     slots={slots}
                     progress={progress}
                     playedClassName="bg-chart-1"
                     className={WAVEFORM_CLASS_NAME}
-                    label="Ta prise"
+                    label="Ta voix"
                 />
                 <span
                     data-testid="cursor"

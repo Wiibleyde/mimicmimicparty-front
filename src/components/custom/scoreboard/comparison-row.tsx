@@ -29,7 +29,7 @@ const ComparisonRow = ({ label, track, color, onToggle }: ComparisonRowProps) =>
     const played = playedBarCount(player, peaks.length);
 
     return (
-        <div className="flex flex-col gap-1 @min-[520px]/detail:flex-row @min-[520px]/detail:items-center @min-[520px]/detail:gap-3">
+        <div className="flex flex-col gap-3 @min-[520px]/detail:flex-row @min-[520px]/detail:items-center @min-[520px]/detail:gap-3">
             <Button
                 type="button"
                 variant="neutral"

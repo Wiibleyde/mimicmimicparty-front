@@ -1,61 +1,35 @@
 import PlayerAvatar from "@/components/custom/player-avatar";
+import SectionTitle from "@/components/custom/section-title";
 import { Badge } from "@/components/ui/badge";
 import type { LobbyPlayer } from "@/lib/lobby/waiting-room";
 
 const ROOM_CAPACITY = 8;
 
-type LobbyPlayersPanelProps = {
-    players: LobbyPlayer[];
-};
-
-const LobbyPlayersPanel = ({ players }: LobbyPlayersPanelProps) => {
-    const emptySlots = players.length < ROOM_CAPACITY ? 1 : 0;
-
-    return (
-        <div className="flex w-full shrink-0 flex-col gap-2.5 rounded-base border-2 border-border bg-secondary-background p-5 shadow-shadow lg:h-full lg:w-90">
-            <div className="flex w-full items-center justify-between text-foreground">
-                <p className="font-grotesque text-2xl font-bold">Joueurs</p>
-                <p className="font-mono text-xl font-bold">
-                    {players.length} / {ROOM_CAPACITY}
-                </p>
-            </div>
-
-            <div className="flex w-full min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto">
-                {players.map((player) => (
-                    <div
-                        key={player.id}
-                        className="flex w-full shrink-0 items-center gap-3 rounded-base border-2 border-border bg-secondary-background px-3 py-2.5"
-                    >
-                        <PlayerAvatar
-                            nickname={player.nickname}
-                            color={player.color}
-                            avatarUrl={player.avatarUrl}
-                        />
-                        <div className="flex min-w-0 flex-1 flex-col">
-                            <p className="truncate font-bold text-base text-foreground">
-                                {player.nickname}
-                            </p>
-                            <p className="text-sm text-muted-foreground">{player.subline}</p>
-                        </div>
-                        {player.badge && (
-                            <Badge className={player.badge.className}>{player.badge.label}</Badge>
+const LobbyPlayersPanel = ({ players }: { players: LobbyPlayer[] }) => (
+    <section className="flex w-full flex-col gap-3 rounded-base border-2 border-border bg-secondary-background p-4 shadow-shadow">
+        <SectionTitle aside={`${players.length} / ${ROOM_CAPACITY}`}>Joueurs</SectionTitle>
+        <ul className="flex flex-col gap-2">
+            {players.map((player) => (
+                <li key={player.id} className="flex items-center gap-3">
+                    <PlayerAvatar
+                        nickname={player.nickname}
+                        color={player.color}
+                        avatarUrl={player.avatarUrl}
+                        size="sm"
+                    />
+                    <p className="min-w-0 flex-1 truncate font-bold text-foreground">
+                        {player.nickname}
+                        {player.isSelf && (
+                            <span className="font-medium text-muted-foreground"> (toi)</span>
                         )}
-                    </div>
-                ))}
-
-                {Array.from({ length: emptySlots }, (_, index) => (
-                    <div
-                        // biome-ignore lint/suspicious/noArrayIndexKey: places vides statiques, jamais réordonnées
-                        key={index}
-                        className="flex w-full shrink-0 items-center gap-3 rounded-base border-2 border-dashed border-border px-3 py-2.5"
-                    >
-                        <div className="size-10 shrink-0 rounded-full border-2 border-dashed border-border" />
-                        <p className="text-base text-muted-foreground">Place libre</p>
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-};
+                    </p>
+                    {player.badge && (
+                        <Badge className={player.badge.className}>{player.badge.label}</Badge>
+                    )}
+                </li>
+            ))}
+        </ul>
+    </section>
+);
 
 export default LobbyPlayersPanel;

@@ -1,8 +1,5 @@
-import SoundWaveBars from "@/components/custom/sound-wave-bars";
+import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-
-const WAIT_INDICATOR_BAR_HEIGHTS = [6, 20, 9, 9, 8, 14];
 
 type LobbyReadyPanelProps = {
     ready: boolean;
@@ -11,20 +8,28 @@ type LobbyReadyPanelProps = {
 
 const LobbyReadyPanel = ({ ready, onToggle }: LobbyReadyPanelProps) => (
     <>
-        <div className="flex w-full items-center gap-2.5">
-            <SoundWaveBars heights={WAIT_INDICATOR_BAR_HEIGHTS} barClassName="w-1.5 bg-main" />
-            <p className="flex-1 text-sm text-muted-foreground">
-                En attente que l'hôte lance la partie…
-            </p>
-        </div>
         <Button
             type="button"
             size="lg"
-            className={cn("w-full text-base", ready && "bg-chart-4 text-main-foreground")}
+            variant={ready ? "neutral" : "default"}
+            className="w-full text-base font-bold"
             onClick={onToggle}
         >
-            {ready ? "Plus prêt·e" : "Je suis prêt·e"}
+            {ready ? "Annuler, je ne suis plus prêt·e" : "Je suis prêt·e"}
         </Button>
+        <p
+            role="status"
+            className="flex items-center justify-center gap-1.5 text-center text-sm font-medium"
+        >
+            {ready ? (
+                <>
+                    <Check className="size-4" aria-hidden />
+                    C'est noté, l'hôte va lancer la partie.
+                </>
+            ) : (
+                "L'hôte attend que tout le monde soit prêt."
+            )}
+        </p>
     </>
 );
 

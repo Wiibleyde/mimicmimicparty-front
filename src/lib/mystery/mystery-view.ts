@@ -44,7 +44,7 @@ export function answerRows(
     const imitator: MysteryAnswerRow = {
         playerId: imitatorId,
         name: nameOf(imitatorId),
-        detail: "Imitateur",
+        detail: "A imité le son",
         found: null,
         points: scored[imitatorId] ?? 0,
     };
@@ -64,5 +64,7 @@ export function answerRows(
     return [imitator, ...guessers];
 }
 
-export const answerName = (mystery: PhaseMystery): string | null =>
-    mystery.answer === null ? null : (mystery.choices?.[mystery.answer] ?? null);
+export function mysteryAnswerTitle({ answer, choices }: PhaseMystery): string | null {
+    const name = answer === null ? undefined : choices?.[answer];
+    return name ? `C'était « ${name} » !` : null;
+}

@@ -2,9 +2,9 @@ import GuestSignupButton from "@/components/custom/auth/guest-signup-button";
 import LeaveButton from "@/components/custom/leave-button";
 import PageLayout from "@/components/custom/page-layout";
 import StreamPanel from "@/components/custom/public-vote/stream-panel";
-import { Badge } from "@/components/ui/badge";
 import type { useLobbyMode } from "@/hooks/lobby/use-lobby-mode";
 import type { useLobbyPacks } from "@/hooks/lobby/use-lobby-packs";
+import type { useLobbyWheel } from "@/hooks/lobby/use-lobby-wheel";
 import { modeStartBlocker } from "@/lib/lobby/game-modes";
 import type { LobbyPlayer } from "@/lib/lobby/waiting-room";
 import { paths } from "@/lib/paths";
@@ -15,6 +15,7 @@ import LobbyInvitePanel from "./lobby-invite-panel";
 import LobbyPlayersPanel from "./lobby-players-panel";
 import LobbyReadyPanel from "./lobby-ready-panel";
 import LobbyRecordingNotice from "./lobby-recording-notice";
+import LobbySettingsPanel from "./lobby-settings-panel";
 import LobbySoundPackPanel from "./lobby-sound-pack-panel";
 import LobbySoundPackSummary from "./lobby-sound-pack-summary";
 
@@ -28,6 +29,7 @@ type LobbyWaitingRoomProps = {
     advance: "auto" | "manual";
     onAdvanceChange: (advance: "auto" | "manual") => void;
     mode: ReturnType<typeof useLobbyMode>;
+    wheel: ReturnType<typeof useLobbyWheel>;
     packs: ReturnType<typeof useLobbyPacks>;
     starting: boolean;
     startError: string | null;
@@ -50,6 +52,7 @@ const LobbyWaitingRoom = ({
     advance,
     onAdvanceChange,
     mode,
+    wheel,
     packs,
     starting,
     startError,
@@ -66,24 +69,37 @@ const LobbyWaitingRoom = ({
     return (
         <PageLayout
             headerButtons={[
-                <Badge key="room-code" variant="neutral">
-                    Salle {roomCode}
-                </Badge>,
                 <GuestSignupButton key="signup" roomCode={roomCode} />,
                 <LeaveButton key="leave" />,
             ]}
-            className="flex w-full flex-1 flex-col gap-5 px-5 lg:flex-row lg:items-start lg:gap-7 lg:px-12"
+            className="grid w-full flex-1 grid-cols-1 content-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:gap-8"
         >
-            <LobbyPlayersPanel players={players} />
+            <div className="flex flex-col gap-5 lg:col-start-2">
+                <LobbyInvitePanel roomCode={roomCode} inviteLink={inviteLink} />
+                <LobbyPlayersPanel players={players} />
+                {mode.mode === "public_vote" && (
+                    <StreamPanel
+                        roomCode={roomCode}
+                        spectatorCount={spectatorCount}
+                        isHost={isHost}
+                    />
+                )}
+            </div>
 
-            <div className="flex w-full min-w-0 flex-col gap-5 lg:flex-1">
+            <div className="flex min-w-0 flex-col gap-7 lg:col-start-1 lg:row-span-2 lg:row-start-1">
                 {isHost ? (
                     <>
                         <LobbyGameModePanel
                             mode={mode.mode}
                             onModeChange={mode.select}
+                            disabled={starting}
+                        />
+                        <LobbySettingsPanel
+                            mode={mode.mode}
                             rounds={rounds}
                             onRoundsChange={onRoundsChange}
+                            wheel={wheel.enabled}
+                            onWheelChange={wheel.toggle}
                             advance={advance}
                             onAdvanceChange={onAdvanceChange}
                             disabled={starting}
@@ -95,31 +111,26 @@ const LobbyWaitingRoom = ({
                             failed={packs.failed}
                             personalFailed={packs.personalFailed}
                             onToggle={packs.toggle}
+                            onClear={packs.clear}
                             disabled={starting}
                         />
                     </>
                 ) : (
                     <>
-                        <LobbyGameModeSummary mode={mode.mode} hostLabel="l'hôte" />
+                        <LobbyGameModeSummary mode={mode.mode} wheel={wheel.enabled} />
                         <LobbySoundPackSummary
                             packs={packs.packs}
                             selectedIds={packs.selectedIds}
                         />
                     </>
                 )}
+                <LobbyRecordingNotice keepTakes={keepTakes} onChange={onKeepTakesChange} />
             </div>
 
-            <div className="flex w-full shrink-0 flex-col gap-5 lg:h-full lg:w-85">
-                <LobbyInvitePanel roomCode={roomCode} inviteLink={inviteLink} />
-                {mode.mode === "public_vote" && (
-                    <StreamPanel
-                        roomCode={roomCode}
-                        spectatorCount={spectatorCount}
-                        isHost={isHost}
-                    />
-                )}
-                <LobbyRecordingNotice keepTakes={keepTakes} onChange={onKeepTakesChange} />
-                <div className="hidden lg:block lg:min-h-px lg:flex-1" />
+            <div
+                data-sticky-actions
+                className="sticky bottom-0 z-20 -mx-4 flex flex-col gap-2.5 border-t-2 border-border bg-background px-4 pt-3 pb-4 max-lg:-mb-6 sm:-mx-6 sm:px-6 lg:top-5 lg:bottom-auto lg:col-start-2 lg:mx-0 lg:self-start lg:border-0 lg:p-0"
+            >
                 {isHost ? (
                     <LobbyHostControls
                         otherPlayersCount={otherPlayersCount}

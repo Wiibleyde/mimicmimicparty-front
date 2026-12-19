@@ -4,8 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 import type { FinalRankingPlayer } from "@/lib/lobby/final-ranking";
 import FinalRankingScreen from "./final-ranking-screen";
 
-vi.mock("@/components/custom/page-layout", () => ({
-    default: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
+vi.mock("@/components/custom/page-layout", () => import("@/test/fake-page-layout"));
+vi.mock("@/components/custom/leave-button", async () => ({
+    default: (await import("@/test/fake-page-layout")).FakeLeaveButton,
 }));
 
 const player = (
@@ -24,6 +25,7 @@ const player = (
 });
 
 const defaults = {
+    hostName: "Nina",
     isHost: true,
     replaying: false,
     error: null,
@@ -44,7 +46,7 @@ describe("FinalRankingScreen", () => {
             />,
         );
 
-        expect(screen.getByRole("heading", { name: "Léa gagne la partie !" })).toBeInTheDocument();
+        expect(screen.getByRole("status")).toHaveTextContent("Léa gagne la partie !");
         const podium = within(screen.getByRole("list", { name: "Podium" }));
         expect(podium.getAllByRole("listitem")).toHaveLength(3);
         expect(podium.getByText("2 860 pts")).toBeInTheDocument();
@@ -84,9 +86,9 @@ describe("FinalRankingScreen", () => {
             />,
         );
 
-        expect(
-            screen.getByRole("heading", { name: "Égalité ! Léa et Tom gagnent la partie !" }),
-        ).toBeInTheDocument();
+        expect(screen.getByRole("status")).toHaveTextContent(
+            "Égalité ! Léa et Tom gagnent la partie !",
+        );
         const podium = within(screen.getByRole("list", { name: "Podium" }));
         expect(podium.getAllByText("1")).toHaveLength(2);
         expect(podium.getByText("3")).toBeInTheDocument();
@@ -95,7 +97,7 @@ describe("FinalRankingScreen", () => {
     it("waits for the leaderboard without a podium", () => {
         render(<FinalRankingScreen {...defaults} players={[]} />);
 
-        expect(screen.getByRole("heading", { name: "Partie terminée !" })).toBeInTheDocument();
+        expect(screen.getByRole("status")).toHaveTextContent("Partie terminée !");
         expect(screen.queryByRole("list", { name: "Podium" })).not.toBeInTheDocument();
     });
 
@@ -107,7 +109,7 @@ describe("FinalRankingScreen", () => {
             />,
         );
 
-        expect(screen.getByRole("heading", { name: "Tu gagnes la partie !" })).toBeInTheDocument();
+        expect(screen.getByRole("status")).toHaveTextContent("Tu gagnes la partie !");
         expect(screen.getByText("Léa (toi)")).toBeInTheDocument();
     });
 
@@ -126,7 +128,7 @@ describe("FinalRankingScreen", () => {
         expect(onPlayAgain).toHaveBeenCalledOnce();
     });
 
-    it("locks the actions and shows the error while going back to the lobby", () => {
+    it("locks the button and shows the error while going back to the lobby", () => {
         render(
             <FinalRankingScreen
                 {...defaults}
@@ -137,18 +139,22 @@ describe("FinalRankingScreen", () => {
         );
 
         expect(screen.getByRole("button", { name: "Retour au lobby…" })).toBeDisabled();
-        expect(screen.getByRole("button", { name: "Retour au lobby" })).toBeDisabled();
         expect(screen.getByText("La partie n'est plus terminée.")).toBeInTheDocument();
     });
 
-    it("keeps the replay actions for the host only", () => {
+    it("names the host to the guests instead of offering to replay", () => {
         render(
             <FinalRankingScreen {...defaults} isHost={false} players={[player("Léa", 1, 10)]} />,
         );
 
-        const replay = screen.getByRole("button", { name: "Rejouer" });
-        expect(replay).toBeDisabled();
-        expect(replay).toHaveAccessibleDescription("Seul l'hôte peut relancer une partie.");
-        expect(screen.getByRole("button", { name: "Retour au lobby" })).toBeDisabled();
+        expect(screen.queryByRole("button", { name: "Rejouer" })).not.toBeInTheDocument();
+        expect(screen.getByText("Nina peut relancer une partie.")).toBeInTheDocument();
+    });
+
+    it("has a single replay button for the host", () => {
+        render(<FinalRankingScreen {...defaults} players={[player("Léa", 1, 10)]} />);
+
+        expect(screen.getAllByRole("button", { name: /Rejouer|Retour au lobby/ })).toHaveLength(1);
+        expect(screen.queryByText(/peut relancer une partie/)).not.toBeInTheDocument();
     });
 });

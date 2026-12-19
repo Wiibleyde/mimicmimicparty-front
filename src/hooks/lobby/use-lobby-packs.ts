@@ -70,6 +70,9 @@ export function useLobbyPacks(
         selectedIds,
         toggle,
         refresh,
+        clear: () => {
+            if (send({ type: "update_settings", payload: { packIds: [] } })) setSelectedIds([]);
+        },
         applySettings: (settings: RoomSettings) => setSelectedIds(settings.packIds),
     };
 }

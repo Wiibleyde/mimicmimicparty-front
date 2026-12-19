@@ -16,10 +16,6 @@ vi.mock("@tanstack/react-router", () => ({
     ),
 }));
 
-vi.mock("@/hooks/mic/use-headphones-tip", () => ({
-    useHeadphonesTip: () => undefined,
-}));
-
 vi.mock("@/lib/api/rooms", async (importOriginal) => ({
     ...(await importOriginal<object>()),
     fetchRoomPreview: vi.fn(),
@@ -135,9 +131,7 @@ describe("JoinRoomPage", () => {
         await userEvent.click(continueButton());
 
         expect(screen.getByRole("heading", { name: "Teste ton micro" })).toBeInTheDocument();
-        expect(
-            screen.getByText("Teste ton micro pour pouvoir rejoindre la salle."),
-        ).toBeInTheDocument();
+        expect(screen.getByText("Teste ton micro pour rejoindre la salle.")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Rejoindre la partie" })).toBeDisabled();
 
         await userEvent.click(screen.getByRole("button", { name: "← Précédent" }));

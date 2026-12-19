@@ -133,7 +133,7 @@ test("the reveal shows the take score and updates the score panel", async ({ pag
         "67",
     );
     await expect(page.getByRole("button", { name: "Bob", exact: true })).toBeEnabled();
-    await expect(page.getByText(/^Alice dans \d+ s$/)).toBeVisible();
+    await expect(page.getByText(/^Prise de Alice dans \d+ s$/)).toBeVisible();
     await expect(page.getByText("132 pts")).toBeVisible();
     await expect(page.getByText("+82")).toBeVisible();
     await expect(page.getByText("À venir")).toBeVisible();
@@ -158,7 +158,7 @@ test("the own reveal without audio shows the score only", async ({ page }) => {
     await expect(page.getByRole("progressbar", { name: "Mélodie" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Ta prise", exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /coup de cœur/i })).toHaveCount(0);
-    await expect(page.getByText(/^Résultats dans \d+ s$/)).toBeVisible();
+    await expect(page.getByText(/^Classement dans \d+ s$/)).toBeVisible();
 });
 
 test("the round results do not count the round twice", async ({ page }) => {
@@ -264,6 +264,8 @@ test("the round results show no favorite line when nobody voted", async ({ page 
         payload: { roundId: "r2", votes: {}, totals: {} },
     });
 
-    await expect(page.getByText("Prochaine étape dans un instant…")).toBeVisible();
+    await expect(
+        page.getByRole("status").filter({ hasText: "Classement après la manche 2" }),
+    ).toBeVisible();
     await expect(page.getByText(/Coup de cœur/)).toHaveCount(0);
 });

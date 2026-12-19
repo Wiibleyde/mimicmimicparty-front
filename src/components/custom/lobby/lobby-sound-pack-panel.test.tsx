@@ -11,6 +11,7 @@ const PACKS: LobbyPack[] = [
 
 const renderPanel = (props: Partial<Parameters<typeof LobbySoundPackPanel>[0]> = {}) => {
     const onToggle = vi.fn();
+    const onClear = vi.fn();
     render(
         <LobbySoundPackPanel
             packs={PACKS}
@@ -18,10 +19,11 @@ const renderPanel = (props: Partial<Parameters<typeof LobbySoundPackPanel>[0]> =
             loading={false}
             failed={false}
             onToggle={onToggle}
+            onClear={onClear}
             {...props}
         />,
     );
-    return onToggle;
+    return Object.assign(onToggle, { onClear });
 };
 
 describe("LobbySoundPackPanel", () => {
@@ -29,7 +31,7 @@ describe("LobbySoundPackPanel", () => {
         renderPanel();
 
         expect(screen.getByText("12 sons")).toBeInTheDocument();
-        expect(screen.getByText("1 pack sélectionné")).toBeInTheDocument();
+        expect(screen.getByText("1 pack au choix")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Animaux" })).toHaveAttribute(
             "aria-pressed",
             "true",
@@ -37,7 +39,7 @@ describe("LobbySoundPackPanel", () => {
     });
 
     it("shows the cover and offers a preview", () => {
-        renderPanel();
+        renderPanel({ selectedIds: [] });
 
         expect(
             screen.getByRole("button", { name: "Écouter l'aperçu de Animaux" }),
@@ -54,10 +56,23 @@ describe("LobbySoundPackPanel", () => {
         expect(screen.getByText("P")).toBeInTheDocument();
     });
 
-    it("explains that no selection means the whole catalogue", () => {
+    it("presents the whole catalogue as selected when no pack is chosen", () => {
         renderPanel({ selectedIds: [] });
 
-        expect(screen.getByText(/Aucun pack coché/)).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /Tous les sons/ })).toHaveAttribute(
+            "aria-pressed",
+            "true",
+        );
+    });
+
+    it("goes back to the whole catalogue from the tile", () => {
+        const onToggle = renderPanel();
+        const tile = screen.getByRole("button", { name: /Tous les sons/ });
+        expect(tile).toHaveAttribute("aria-pressed", "false");
+
+        fireEvent.click(tile);
+
+        expect(onToggle.onClear).toHaveBeenCalledOnce();
     });
 
     it("toggles a playable pack", () => {
@@ -72,7 +87,6 @@ describe("LobbySoundPackPanel", () => {
         renderPanel();
 
         expect(screen.getByRole("button", { name: "Premium" })).toBeDisabled();
-        expect(screen.getByText("Verrouillé")).toBeInTheDocument();
         expect(
             screen.getByRole("link", { name: "Obtenir Premium dans la boutique (nouvel onglet)" }),
         ).toHaveAttribute("href", "/shop");
@@ -110,18 +124,22 @@ describe("LobbySoundPackPanel", () => {
 
         expect(screen.getByText(/n'a pas pu être chargé/)).toBeInTheDocument();
         expect(screen.queryByText(/pas accessible avec ton compte/)).not.toBeInTheDocument();
-        expect(screen.queryByText(/tout le catalogue/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/Aucun pack pour l'instant/)).not.toBeInTheDocument();
     });
 
     it("falls back to the catalogue when no pack is playable", () => {
         renderPanel({ packs: [PACKS[1]], selectedIds: [] });
 
-        expect(screen.getByText(/Aucun pack jouable/)).toBeInTheDocument();
+        expect(screen.getByText(/Aucun pack pour l'instant/)).toBeInTheDocument();
     });
 
-    it("tells the host the whole catalogue is used when packs fail to load", () => {
+    it("keeps the whole catalogue selected when packs fail to load", () => {
         renderPanel({ packs: [], selectedIds: [], failed: true });
 
-        expect(screen.getByText(/tout le catalogue/)).toBeInTheDocument();
+        expect(screen.getByText("Impossible de charger les packs.")).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /Tous les sons/ })).toHaveAttribute(
+            "aria-pressed",
+            "true",
+        );
     });
 });

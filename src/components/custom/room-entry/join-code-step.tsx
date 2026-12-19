@@ -7,10 +7,7 @@ import { ROOM_CODE_LENGTH } from "@/lib/room-entry/limits";
 const JoinCodeStep = ({ form }: { form: JoinRoomForm }) => (
     <>
         {form.isInvitation ? (
-            <RoomEntryHeading
-                title="On t'invite à jouer"
-                description={`Salle ${form.roomCode} · Mode Classique`}
-            />
+            <RoomEntryHeading title="On t'invite à jouer" description={`Salle ${form.roomCode}`} />
         ) : (
             <RoomEntryHeading
                 title="Rejoindre une salle"

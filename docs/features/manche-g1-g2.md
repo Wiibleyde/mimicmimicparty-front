@@ -10,23 +10,19 @@ G-2 s'affiche donc à tout le monde en même temps, et l'écran spectateur (G-3)
 
 ## G-1 : écoute (`phase === "listening"`)
 
-`RoundListeningScreen` (`src/components/custom/round/round-listening-screen.tsx`) réutilise les
-composants du visuel de référence (`Game`, `Score`, `VoiceChat`) avec
-les vraies données : `label` = manche courante, `audio` alimenté par `useRoundPlayback` (voir
+`RoundListeningScreen` (`src/components/custom/round/round-listening-screen.tsx`) est bâti sur le gabarit commun des écrans de manche : `RoundLayout` (en-tête avec le badge « Manche N / M » et « Quitter », colonne `Score`), `RoundStage` (carte centrale) et `StageTitle` (annonce de l'étape, un `h1` en `role="status"`). Il affiche la mascotte, « Écoute bien ! » et la forme d'onde alimentée par `useRoundPlayback` (voir
 [lecture-synchronisee.md](https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/features/lecture-synchronisee.md)
 du dépôt parent). Si la règle de la manche est un sabotage, c'est le son saboté qui est joué
 (voir [roue.md](roue.md#sabotages-à-lécoute)). `waveform` est remis à l'échelle des pics
 0-1 du hook vers la hauteur en pixels attendue par `Waveform` (`peak * MAX_BAR_HEIGHT`, plancher
 `MIN_BAR_HEIGHT` pour rester visible).
 
-`Game` (`src/components/custom/round/listening-card.tsx`) a été rendu plus générique pour ce branchement :
-`label` remplace le texte de pack de sons codé en dur, `replays` et `players` (ordre de passage)
-sont optionnels et masqués quand l'information n'existe pas encore côté back.
+`RoundLayout` ne reçoit plus le code de salle ni de description de chat : il n'y a plus de bandeau de chat vocal. Si la lecture échoue, le titre devient « Le son n'a pas pu être joué ».
 
 ## G-2 : imitation (`phase === "imitating"`)
 
 `RoundTakeScreen` (`src/components/custom/round/round-take-screen.tsx`) affiche `TakeScreen` (visuel de
-`/take`, voir `prise-joueur.md`) à tous les joueurs. L'orchestration micro/chrono/waveform
+`/take`, voir `prise-joueur.md`) à tous les joueurs. Le titre (`takeTitle`) et le texte d'aide (`takeHint`) viennent de `src/lib/take/take-copy.ts`, le gros bouton rond est `take-button.tsx` et le type `TakeStatus` est dans `src/lib/take/take-status.ts`. Tant que la prise n'est pas lancée, l'aide indique le temps restant pour appuyer sur le micro : la `deadline` moins les 3 s du compte à rebours (`secondsToStart`). L'orchestration micro/chrono/waveform
 (`useTakeRecording`, extraite de la page `/take`) est partagée entre les deux.
 
 `maxSeconds` est la durée du son de la manche, arrondie à la seconde supérieure : celle du buffer
@@ -72,8 +68,7 @@ Détail dans [resultat-prise.md](resultat-prise.md#panneau-des-scores-scrum-124)
 `reveal` affiche l'écran G-4 (voir [resultat-prise.md](resultat-prise.md)) et `finished` l'écran
 G-6 (voir [classement-final.md](classement-final.md)). `results`, et un `reveal` sans score
 (cas qui ne devrait pas arriver), retombent sur `RoundIntermissionScreen`
-(`src/components/custom/round/round-intermission-screen.tsx`) : même gabarit que G-1/G-2 (`Score` +
-carte + `VoiceChat`) avec le compte à rebours jusqu'à `phase_changed.deadline` (`useCountdown`,
+(`src/components/custom/round/round-intermission-screen.tsx`) : même gabarit que G-1/G-2 (`RoundLayout` + `RoundStage`), avec le classement de la manche (`RoundStandings`) et le compte à rebours jusqu'à `phase_changed.deadline` (`useCountdown`,
 voir `src/hooks/realtime/use-countdown.ts`).
 
 ## Limites (hors scope de ce ticket)

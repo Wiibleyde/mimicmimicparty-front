@@ -3,8 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 import { wheelRule } from "@/lib/wheel/wheel-rules";
 import RoundWheelScreen from "./round-wheel-screen";
 
-vi.mock("@/components/custom/page-layout", () => ({
-    default: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
+vi.mock("@/components/custom/page-layout", () => import("@/test/fake-page-layout"));
+vi.mock("@/components/custom/leave-button", async () => ({
+    default: (await import("@/test/fake-page-layout")).FakeLeaveButton,
 }));
 
 const defaults = {
