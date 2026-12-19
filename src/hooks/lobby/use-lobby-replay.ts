@@ -11,7 +11,9 @@ export function useLobbyReplay(
 ) {
     const [takes, setTakes] = useState<ReplayTake[]>([]);
     const [state, setState] = useState<ReplayState | null>(null);
-    const [keepTakes, setKeepTakes] = useState(() => getLobbySession(roomCode)?.keepTakes ?? true);
+    const [keepTakes, setKeepTakes] = useState(
+        () => getLobbySession(roomCode)?.keepTakesConsent === true,
+    );
 
     useEffect(() => {
         if (status === "open") send({ type: "keep_takes", payload: { keep: keepTakes } });

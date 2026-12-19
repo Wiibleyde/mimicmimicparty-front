@@ -30,7 +30,18 @@ const ReplayPanel = ({ replay, roomState, selfId, isHost, serverNow }: ReplayPan
         take.roundId === state?.roundId && take.playerId === state.playerId;
     const current = takes.find(isCurrent);
     const selected = current ?? takes[0];
-    if (!selected) return null;
+    if (!selected) {
+        return (
+            <Card className="w-full bg-white">
+                <CardContent>
+                    <p className="text-sm text-muted-foreground">
+                        Aucune imitation n'a été gardée pour le replay : elles ne le sont qu'avec
+                        l'accord de leur joueur.
+                    </p>
+                </CardContent>
+            </Card>
+        );
+    }
 
     const shared = isHost && forRoom;
     const select = (take: ReplayTake) => control({ take, positionMs: 0, playing: false }, shared);
