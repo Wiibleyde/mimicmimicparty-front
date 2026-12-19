@@ -1,4 +1,6 @@
 import MysteryAnswer from "@/components/custom/mystery/mystery-answer";
+import ReplayPanel from "@/components/custom/replay/replay-panel";
+import FunnyVoteScreen from "@/components/custom/round/funny-vote-screen";
 import RoundIntermissionScreen from "@/components/custom/round/round-intermission-screen";
 import FinalRankingScreen from "@/components/custom/scoreboard/final-ranking-screen";
 import type { ScorePlayer } from "@/components/custom/scoreboard/score";
@@ -6,14 +8,15 @@ import ChainLinkList from "@/components/custom/telephone/chain-link-list";
 import DriftCurveChart from "@/components/custom/telephone/drift-curve-chart";
 import type { useLobbyFavorite } from "@/hooks/lobby/use-lobby-favorite";
 import type { useLobbyGuess } from "@/hooks/lobby/use-lobby-guess";
+import type { useLobbyReplay } from "@/hooks/lobby/use-lobby-replay";
 import type { useLobbyRound } from "@/hooks/lobby/use-lobby-round";
-import { gameFavoriteSummary, roundFavoriteSummary } from "@/lib/lobby/favorites";
+import { favoriteOfRound, gameFavoriteSummary, roundFavoriteSummary } from "@/lib/lobby/favorites";
 import { toFinalRanking } from "@/lib/lobby/final-ranking";
 import { nicknameOf, type RoomState } from "@/lib/lobby/room-state";
 import type { Standings } from "@/lib/lobby/score-board";
 import type { TakeAudio } from "@/lib/take/take-recorder";
 import { chainSteps } from "@/lib/telephone/chain-steps";
-import type { PhaseChange, SoundFeatures } from "@/lib/ws/protocol";
+import type { GameTitle, PhaseChange, SoundFeatures } from "@/lib/ws/protocol";
 import LobbyActiveRoundView, { ACTIVE_ROUND_PHASES } from "./lobby-active-round-view";
 import LobbyRevealView from "./lobby-reveal-view";
 
@@ -23,10 +26,12 @@ type LobbyRoundViewProps = {
     playerId: string | undefined;
     roomState: RoomState | null;
     standings: Standings;
+    titles: GameTitle[];
     scorePlayers: ScorePlayer[];
     round: ReturnType<typeof useLobbyRound>;
     favorite: ReturnType<typeof useLobbyFavorite>;
     guess: ReturnType<typeof useLobbyGuess>;
+    bestTakes: ReturnType<typeof useLobbyReplay>;
     serverNow: () => number;
     playerCount: number;
     isHost: boolean;
@@ -43,10 +48,12 @@ const LobbyRoundView = ({
     playerId,
     roomState,
     standings,
+    titles,
     scorePlayers,
     round,
     favorite,
     guess,
+    bestTakes,
     serverNow,
     playerCount,
     isHost,
@@ -96,15 +103,43 @@ const LobbyRoundView = ({
             />
         );
     }
+    if (game.phase === "funny_vote" && game.round) {
+        const roundId = game.round.id;
+        return (
+            <FunnyVoteScreen
+                roomCode={roomCode}
+                players={scorePlayers}
+                candidates={(roomState?.players ?? []).filter(({ id }) => id !== playerId)}
+                choiceId={favoriteOfRound(favorite.choice, roundId)}
+                secondsLeft={intermissionSecondsLeft}
+                onPick={(id) => favorite.pick(roundId, id)}
+                hostControls={hostControls}
+            />
+        );
+    }
     if (game.phase === "finished") {
         return (
             <FinalRankingScreen
-                players={toFinalRanking(standings.entries, roomState?.players ?? [], playerId)}
+                players={toFinalRanking(
+                    standings.entries,
+                    roomState?.players ?? [],
+                    playerId,
+                    titles,
+                )}
                 isHost={isHost}
                 replaying={replay.replaying}
                 error={replay.error}
                 onPlayAgain={replay.onPlayAgain}
                 favoriteSummary={gameFavoriteSummary(favorite.results, nameOf)}
+                bestTakes={
+                    <ReplayPanel
+                        replay={bestTakes}
+                        roomState={roomState}
+                        selfId={playerId}
+                        isHost={isHost}
+                        serverNow={serverNow}
+                    />
+                }
             />
         );
     }

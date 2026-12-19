@@ -7,10 +7,12 @@ const REFERENCE_STROKE_WIDTH = 4;
 const VOICE_STROKE_WIDTH = 3;
 
 type PitchCurveProps = {
-    track: LivePitchTrack;
+    track: Pick<LivePitchTrack, "points">;
     reference: SoundFeatures | null;
     durationSeconds: number;
     live: boolean;
+    voiceLabel?: string;
+    description?: string;
 };
 
 function stroke(
@@ -34,7 +36,14 @@ function stroke(
     }
 }
 
-const PitchCurve = ({ track, reference, durationSeconds, live }: PitchCurveProps) => {
+const PitchCurve = ({
+    track,
+    reference,
+    durationSeconds,
+    live,
+    voiceLabel = "Ta voix",
+    description = "Hauteur de ta voix en direct, comparée au son à imiter",
+}: PitchCurveProps) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
     useEffect(() => {
@@ -93,13 +102,13 @@ const PitchCurve = ({ track, reference, durationSeconds, live }: PitchCurveProps
             <canvas
                 ref={canvasRef}
                 role="img"
-                aria-label="Hauteur de ta voix en direct, comparée au son à imiter"
+                aria-label={description}
                 className="h-28 w-full rounded-base border-2 border-border bg-secondary-background"
             />
             <figcaption className="flex flex-wrap justify-center gap-4 text-xs font-bold text-muted-foreground">
                 <span className="flex items-center gap-1.5">
                     <span className="inline-block h-1 w-5 rounded-full bg-chart-1" aria-hidden />
-                    Ta voix
+                    {voiceLabel}
                 </span>
                 {referenceHasMelody && (
                     <span className="flex items-center gap-1.5">

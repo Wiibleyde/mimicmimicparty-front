@@ -57,6 +57,8 @@ export function createSoundLoader({
     };
 }
 
-export const soundLoader = createSoundLoader({
-    decode: (data) => sharedAudioContext().decodeAudioData(data),
-});
+/** Un chargeur propre à un écran : son cache disparaît avec lui. */
+export const createAudioLoader = () =>
+    createSoundLoader({ decode: (data) => sharedAudioContext().decodeAudioData(data) });
+
+export const soundLoader = createAudioLoader();

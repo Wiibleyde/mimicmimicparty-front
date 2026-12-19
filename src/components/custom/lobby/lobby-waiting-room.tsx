@@ -13,6 +13,7 @@ import LobbyHostControls from "./lobby-host-controls";
 import LobbyInvitePanel from "./lobby-invite-panel";
 import LobbyPlayersPanel from "./lobby-players-panel";
 import LobbyReadyPanel from "./lobby-ready-panel";
+import LobbyRecordingNotice from "./lobby-recording-notice";
 import LobbySoundPackPanel from "./lobby-sound-pack-panel";
 import LobbySoundPackSummary from "./lobby-sound-pack-summary";
 
@@ -33,6 +34,8 @@ type LobbyWaitingRoomProps = {
     notReadyNames: string[];
     ready: boolean;
     onToggleReady: () => void;
+    keepTakes: boolean;
+    onKeepTakesChange: (keepTakes: boolean) => void;
 };
 
 const LobbyWaitingRoom = ({
@@ -52,6 +55,8 @@ const LobbyWaitingRoom = ({
     notReadyNames,
     ready,
     onToggleReady,
+    keepTakes,
+    onKeepTakesChange,
 }: LobbyWaitingRoomProps) => {
     const inviteLink = `${window.location.origin}${paths.joinRoom}?code=${roomCode}`;
 
@@ -103,6 +108,7 @@ const LobbyWaitingRoom = ({
 
             <div className="flex w-full shrink-0 flex-col gap-5 lg:h-full lg:w-85">
                 <LobbyInvitePanel roomCode={roomCode} inviteLink={inviteLink} />
+                <LobbyRecordingNotice keepTakes={keepTakes} onChange={onKeepTakesChange} />
                 <div className="hidden lg:block lg:min-h-px lg:flex-1" />
                 {isHost ? (
                     <LobbyHostControls
