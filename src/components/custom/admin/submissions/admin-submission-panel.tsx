@@ -18,6 +18,7 @@ import {
     type AdminSubmission,
     SUBMISSION_AUDIO_UNAVAILABLE_MESSAGE,
 } from "@/lib/api/admin-submissions";
+import { sourceHref } from "@/lib/submissions/source-link";
 import {
     SUBMISSION_CATEGORY_MAX_LENGTH,
     SUBMISSION_NAME_MAX_LENGTH,
@@ -37,6 +38,8 @@ const AdminSubmissionPanel = ({ submission, decidable }: AdminSubmissionPanelPro
         onChange: (value: string) => setValues({ ...values, [key]: value }),
     });
 
+    const href = sourceHref(submission.source ?? "");
+
     return (
         <section aria-label={`Modérer ${submission.name}`} className={adminFormPanelClassName}>
             <div className="flex items-start justify-between gap-2">
@@ -52,16 +55,19 @@ const AdminSubmissionPanel = ({ submission, decidable }: AdminSubmissionPanelPro
                 loadingLabel="Chargement de l'audio..."
                 unavailableMessage={SUBMISSION_AUDIO_UNAVAILABLE_MESSAGE}
             />
-            {submission.source && (
-                <a
-                    href={submission.source}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="break-all text-sm underline"
-                >
-                    Lien d'origine
-                </a>
-            )}
+            {submission.source &&
+                (href ? (
+                    <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="break-all text-sm underline"
+                    >
+                        Lien d'origine
+                    </a>
+                ) : (
+                    <p className="break-all text-sm">Origine : {submission.source}</p>
+                ))}
             {submission.reviewComment && (
                 <p className="text-sm">Motif : {submission.reviewComment}</p>
             )}
