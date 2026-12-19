@@ -21,7 +21,8 @@ fois, donc toujours brut. Conséquences :
 - sans casque, le son à imiter peut repasser dans le micro (pas d'annulation d'écho), d'où le
   conseil casque ;
 - sans gain automatique, les barres de niveau de `useMicLevel` sont plus basses ;
-- le chat vocal aura besoin d'un flux avec annulation d'écho : il devra demander son propre flux.
+- le chat vocal publie une copie de ce flux, sans annulation d'écho non plus (voir
+  [chat-vocal.md](chat-vocal.md)).
 
 ## Fichiers
 

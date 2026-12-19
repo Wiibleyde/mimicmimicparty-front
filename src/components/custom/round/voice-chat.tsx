@@ -1,6 +1,8 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { Mic } from "lucide-react";
+import { useContext } from "react";
 import { Card } from "@/components/ui/card";
+import { VoiceOpenContext } from "@/hooks/voice/voice-open-context";
 import { cn } from "@/lib/utils";
 
 const voiceChatVariants = cva(
@@ -38,7 +40,10 @@ interface VoiceChatProps {
 }
 
 const VoiceChat = ({ enabled, description, compact = false, className }: VoiceChatProps) => {
-    const state: VoiceChatState = enabled ? "enabled" : "disabled";
+    const roomVoiceOpen = useContext(VoiceOpenContext);
+    if (roomVoiceOpen === null) return null;
+    const state: VoiceChatState = (roomVoiceOpen ?? enabled) ? "enabled" : "disabled";
+    const defaultText = (compact ? COMPACT_DESCRIPTION : DEFAULT_DESCRIPTION)[state];
 
     return (
         <Card className={cn(voiceChatVariants({ state }), className)}>
@@ -50,7 +55,7 @@ const VoiceChat = ({ enabled, description, compact = false, className }: VoiceCh
                     </span>
                 )}
                 <span className="text-sm leading-[1.45] font-medium">
-                    {description ?? (compact ? COMPACT_DESCRIPTION : DEFAULT_DESCRIPTION)[state]}
+                    {roomVoiceOpen ? defaultText : (description ?? defaultText)}
                 </span>
             </div>
         </Card>

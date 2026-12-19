@@ -14,6 +14,7 @@ export const createFakeStream = (settings: MediaTrackSettings = RAW_SETTINGS) =>
         stop: vi.fn(),
         addEventListener: vi.fn(),
         removeEventListener: vi.fn(),
+        clone: () => createFakeStream(settings).track,
         getSettings: () => settings,
         readyState: "live",
         enabled: true,
