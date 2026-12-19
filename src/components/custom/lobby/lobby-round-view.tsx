@@ -12,7 +12,6 @@ import type { useLobbyReplay } from "@/hooks/lobby/use-lobby-replay";
 import type { useLobbyRound } from "@/hooks/lobby/use-lobby-round";
 import { favoriteOfRound, gameFavoriteSummary, roundFavoriteSummary } from "@/lib/lobby/favorites";
 import { toFinalRanking } from "@/lib/lobby/final-ranking";
-import { funnyVoteCandidates } from "@/lib/lobby/funny-vote";
 import { nicknameOf, type RoomState } from "@/lib/lobby/room-state";
 import type { Standings } from "@/lib/lobby/score-board";
 import type { TakeAudio } from "@/lib/take/take-recorder";
@@ -110,7 +109,7 @@ const LobbyRoundView = ({
             <FunnyVoteScreen
                 roomCode={roomCode}
                 players={scorePlayers}
-                candidates={funnyVoteCandidates(roomState?.players ?? [], playerId)}
+                candidates={(roomState?.players ?? []).filter(({ id }) => id !== playerId)}
                 choiceId={favoriteOfRound(favorite.choice, roundId)}
                 secondsLeft={intermissionSecondsLeft}
                 onPick={(id) => favorite.pick(roundId, id)}

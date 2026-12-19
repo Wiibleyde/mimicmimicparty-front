@@ -87,6 +87,9 @@ export function useLobby(roomCode: string) {
                 if (phase === "wheel" || phase === "loading" || phase === "lobby") {
                     imitation.reset();
                 }
+                // Ce vote partage `favorite` et le `roundId` du dernier coup de cœur. Reçu à
+                // l'ouverture et à la reconnexion : repartir sans choix pour que tout clic soit envoyé.
+                if (phase === "funny_vote") favorite.reset();
                 actions.onPhaseChanged();
                 if (previousPhase === "finished" && message.payload.phase === "lobby") {
                     resetForNextGame();
