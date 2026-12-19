@@ -93,6 +93,7 @@ const LobbyRevealView = ({
     return (
         <RoundRevealScreen
             {...shared}
+            soundId={revealRound.soundId}
             soundUrl={revealRound.soundUrl ? apiUrl(revealRound.soundUrl) : null}
             takeUrl={revealRound.takeUrl ? apiUrl(revealRound.takeUrl) : null}
             isFirstReveal={isFirstReveal}
