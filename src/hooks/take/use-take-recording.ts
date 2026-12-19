@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useMicLevel } from "@/hooks/mic/use-mic-level";
+import { useMicLevelListener } from "@/hooks/mic/use-mic-level";
 import { createLivePitchTrack } from "@/lib/take/live-pitch";
 import { useTakeCapture } from "./use-take-capture";
 import { useTakeTimer } from "./use-take-timer";
@@ -17,14 +17,13 @@ export function useTakeRecording(
         deadline,
         serverNow,
     );
-    const mic = useMicLevel(barCount);
-    const waveform = useTakeWaveform({
+    const { bars: waveform, addLevels } = useTakeWaveform({
         status,
         startedAt,
         maxSeconds,
-        levels: mic.levels,
         barCount,
     });
+    const mic = useMicLevelListener(barCount, addLevels);
     const [startRequested, setStartRequested] = useState(false);
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: une piste neuve à chaque prise (nouveau `startedAt`)

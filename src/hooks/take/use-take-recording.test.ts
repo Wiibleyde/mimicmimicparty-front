@@ -5,15 +5,16 @@ import { useTakeRecording } from "./use-take-recording";
 const mic = vi.hoisted(() => ({
     status: "granted",
     stream: {},
-    levels: { current: [] },
     errorMessage: null,
     request: vi.fn(),
     setEnabled: vi.fn(),
 }));
 const capturedStatuses = vi.hoisted(() => [] as string[]);
 
-vi.mock("@/hooks/mic/use-mic-level", () => ({ useMicLevel: () => mic }));
-vi.mock("./use-take-waveform", () => ({ useTakeWaveform: () => [] }));
+vi.mock("@/hooks/mic/use-mic-level", () => ({ useMicLevelListener: () => mic }));
+vi.mock("./use-take-waveform", () => ({
+    useTakeWaveform: () => ({ bars: [], addLevels: () => {} }),
+}));
 vi.mock("./use-take-capture", () => ({
     useTakeCapture: (_stream: unknown, status: string) => {
         capturedStatuses.push(status);
