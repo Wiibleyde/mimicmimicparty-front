@@ -11,7 +11,7 @@ G-2 s'affiche donc à tout le monde en même temps, et l'écran spectateur (G-3)
 ## G-1 : écoute (`phase === "listening"`)
 
 `RoundListeningScreen` (`src/components/custom/round/round-listening-screen.tsx`) réutilise les
-composants du visuel de référence (`Game`, `Score`, `VoiceChat`, voir la page mock `/game`) avec
+composants du visuel de référence (`Game`, `Score`, `VoiceChat`) avec
 les vraies données : `label` = manche courante, `audio` alimenté par `useRoundPlayback` (voir
 [lecture-synchronisee.md](https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/features/lecture-synchronisee.md)
 du dépôt parent). Si la règle de la manche est un sabotage, c'est le son saboté qui est joué

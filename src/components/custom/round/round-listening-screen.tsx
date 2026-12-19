@@ -42,7 +42,6 @@ const RoundListeningScreen = ({
                 label={`Manche ${roundNumber} / ${roundTotal}`}
                 title={title(status)}
                 audio={{
-                    url: null,
                     waveform: waveform.map((peak) =>
                         Math.max(MIN_BAR_HEIGHT, peak * MAX_BAR_HEIGHT),
                     ),

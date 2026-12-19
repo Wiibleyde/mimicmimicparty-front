@@ -1,26 +1,19 @@
 import Waveform from "@/components/custom/round/waveform";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
 interface GameProps {
     label: string;
     title?: string;
-    players?: {
-        name: string;
-        score: number;
-    }[];
     audio: Audio;
 }
 
 interface Audio {
-    url: string | null;
     waveform: number[];
-    replays?: number;
     currentTime: number;
     duration: number;
 }
 
-const Game = ({ label, title = "Écoute bien.", players = [], audio }: GameProps) => {
+const Game = ({ label, title = "Écoute bien.", audio }: GameProps) => {
     const progress = audio.duration > 0 ? audio.currentTime / audio.duration : 0;
 
     return (
@@ -45,20 +38,7 @@ const Game = ({ label, title = "Écoute bien.", players = [], audio }: GameProps
                     <p className="text-xl text-foreground font-mono font-bold">
                         {Math.round(audio.currentTime)} / {Math.round(audio.duration)}
                     </p>
-                    {audio.replays !== undefined && (
-                        <Badge className="bg-chart-3">Le son passe {audio.replays} fois</Badge>
-                    )}
                 </div>
-                {players.length > 0 && (
-                    <div className="flex flex-row flex-wrap justify-center gap-1.5 lg:gap-3">
-                        <p className="max-lg:hidden uppercase text-muted-foreground font-mono text-sm">
-                            Ordre de passage
-                        </p>
-                        {players.map((player) => (
-                            <Badge key={player.name}>{player.name}</Badge>
-                        ))}
-                    </div>
-                )}
             </CardContent>
         </Card>
     );
