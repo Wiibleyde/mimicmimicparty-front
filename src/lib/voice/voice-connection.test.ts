@@ -200,4 +200,18 @@ describe("leaving", () => {
         await expect(connectVoice("ws://voice", "token", events)).rejects.toThrow("timeout");
         expect(events.onLost).not.toHaveBeenCalled();
     });
+
+    it("retire de la page le lecteur d'un joueur qui coupe son micro", async () => {
+        await connectVoice("ws://voice", "jeton", {
+            onSpeakingChange: vi.fn(),
+            onPlaybackBlocked: vi.fn(),
+            onPublishFailed: vi.fn(),
+            onLost: vi.fn(),
+        });
+        const { element, track } = Room.last.addSpeaker("p2");
+        expect(element.isConnected).toBe(true);
+
+        Room.last.emit("trackUnsubscribed", track);
+        expect(element.isConnected).toBe(false);
+    });
 });

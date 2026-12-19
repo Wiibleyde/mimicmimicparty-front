@@ -1,4 +1,4 @@
-import type { RemoteParticipant } from "livekit-client";
+import type { RemoteParticipant, RemoteTrack } from "livekit-client";
 import { errorReporter } from "@/lib/sentry";
 
 type VoiceEvents = {
@@ -22,6 +22,7 @@ export async function connectVoice(url: string, token: string, events: VoiceEven
     const { Room, RoomEvent, Track } = await import("livekit-client");
     const room = new Room();
     const volumes = new Map<string, number>();
+    const players = new Map<RemoteTrack, HTMLMediaElement>();
     let open = false;
     let microphone: MediaStreamTrack | null = null;
     let published: Published | null = null;
@@ -78,11 +79,15 @@ export async function connectVoice(url: string, token: string, events: VoiceEven
 
     room.on(RoomEvent.TrackSubscribed, (track, _publication, participant) => {
         if (track.kind !== Track.Kind.Audio) return;
-        document.body.append(track.attach());
+        const player = track.attach();
+        players.set(track, player);
+        document.body.append(player);
         applyPlayback(participant);
     })
         .on(RoomEvent.TrackUnsubscribed, (track) => {
-            for (const element of track.detach()) element.remove();
+            // LiveKit a déjà détaché la piste : `track.detach()` ne rendrait plus l'élément.
+            players.get(track)?.remove();
+            players.delete(track);
         })
         .on(RoomEvent.ParticipantPermissionsChanged, syncMicrophone)
         .on(RoomEvent.LocalTrackUnpublished, (publication) => {

@@ -57,7 +57,8 @@ const fakeParticipant = (identity: string) => {
         kind: "audio",
         attachedElements: [element],
         attach: () => element,
-        detach: () => [element],
+        // Comme LiveKit : la piste est déjà détachée quand `TrackUnsubscribed` arrive.
+        detach: () => [],
     };
     return {
         identity,
