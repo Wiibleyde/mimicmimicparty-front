@@ -38,6 +38,8 @@ const AdminSubmissionPanel = ({ submission, decidable }: AdminSubmissionPanelPro
         onChange: (value: string) => setValues({ ...values, [key]: value }),
     });
 
+    const href = sourceHref(submission.source ?? "");
+
     return (
         <section aria-label={`Modérer ${submission.name}`} className={adminFormPanelClassName}>
             <div className="flex items-start justify-between gap-2">
@@ -54,9 +56,9 @@ const AdminSubmissionPanel = ({ submission, decidable }: AdminSubmissionPanelPro
                 unavailableMessage={SUBMISSION_AUDIO_UNAVAILABLE_MESSAGE}
             />
             {submission.source &&
-                (sourceHref(submission.source) ? (
+                (href ? (
                     <a
-                        href={sourceHref(submission.source) ?? undefined}
+                        href={href}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="break-all text-sm underline"
