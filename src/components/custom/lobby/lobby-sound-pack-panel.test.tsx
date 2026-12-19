@@ -75,6 +75,22 @@ describe("LobbySoundPackPanel", () => {
         expect(screen.getByText("Payant")).toBeInTheDocument();
     });
 
+    it("lets the host drop a pack emptied after being chosen", () => {
+        const onToggle = renderPanel({ packs: [publicPack("a", { soundCount: 0 })] });
+
+        fireEvent.click(screen.getByRole("button", { name: "a" }));
+
+        expect(onToggle).toHaveBeenCalledWith("a");
+    });
+
+    it("lets the host drop a pack their account cannot reach", () => {
+        const onToggle = renderPanel({ selectedIds: ["a", "gone"] });
+
+        fireEvent.click(screen.getByRole("button", { name: "Retirer le pack inaccessible" }));
+
+        expect(onToggle).toHaveBeenCalledWith("gone");
+    });
+
     it("falls back to the catalogue when no pack is playable", () => {
         renderPanel({ packs: [PACKS[1]], selectedIds: [] });
 

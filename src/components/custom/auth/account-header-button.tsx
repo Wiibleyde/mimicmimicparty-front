@@ -35,6 +35,16 @@ const AccountHeaderButton = () => {
             >
                 Amis
             </Button>
+            {pathname !== paths.packs && (
+                <Button
+                    variant="neutral"
+                    size="sm"
+                    nativeButton={false}
+                    render={<Link to={paths.packs} />}
+                >
+                    Mes packs
+                </Button>
+            )}
             {pathname !== paths.submissions && (
                 <Button
                     variant="neutral"

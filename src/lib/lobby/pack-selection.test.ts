@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { personalPack, sharedPack } from "@/test/personal-pack";
 import { publicPack } from "@/test/public-pack";
 import {
     isPackPlayable,
     MAX_GAME_PACKS,
+    ownLobbyPack,
     packsLabel,
-    selectedPackNames,
+    sharedLobbyPack,
     togglePack,
+    unknownPackIds,
 } from "./pack-selection";
 
 describe("isPackPlayable", () => {
@@ -28,10 +31,22 @@ describe("togglePack", () => {
     });
 });
 
-describe("selectedPackNames", () => {
-    it("ignores ids of packs that are no longer published", () => {
-        const packs = [publicPack("a", { name: "Animaux" }), publicPack("b")];
-        expect(selectedPackNames(packs, ["a", "gone"])).toEqual(["Animaux"]);
+describe("unknownPackIds", () => {
+    it("keeps only the selected packs missing from the list", () => {
+        expect(unknownPackIds([publicPack("a")], ["a", "gone"])).toEqual(["gone"]);
+    });
+});
+
+describe("personal packs in the lobby", () => {
+    it("labels the owner and counts only the active sounds", () => {
+        expect(ownLobbyPack(personalPack({ soundIds: ["s1"], activeSoundCount: 0 }))).toMatchObject(
+            { ownerLabel: "Ton pack", soundCount: 0 },
+        );
+        expect(sharedLobbyPack(sharedPack())).toMatchObject({
+            ownerLabel: "Pack de Bob",
+            soundCount: 4,
+            accessType: "FREE",
+        });
     });
 });
 

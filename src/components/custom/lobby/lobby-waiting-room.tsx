@@ -79,6 +79,7 @@ const LobbyWaitingRoom = ({
                             selectedIds={packs.selectedIds}
                             loading={packs.loading}
                             failed={packs.failed}
+                            personalFailed={packs.personalFailed}
                             onToggle={packs.toggle}
                             disabled={starting}
                         />
