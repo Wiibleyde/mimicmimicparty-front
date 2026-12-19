@@ -29,7 +29,10 @@ export function useLobby(roomCode: string) {
     const room = useLobbyRoom(playerId);
     const hostChange = useHostChangeNotice(room.roomState);
     const game = useLobbyGame();
-    const packs = useLobbyPacks(connection.send);
+    const packs = useLobbyPacks(
+        connection.send,
+        room.roomState?.players.find((player) => player.id === playerId)?.userId ?? null,
+    );
     const actions = useLobbyActions(connection);
     const mode = useLobbyMode(connection.send, (next) =>
         actions.setRounds(modeDefaultRounds(next)),
@@ -117,6 +120,7 @@ export function useLobby(roomCode: string) {
                     addToast({ title: message.payload.message });
                     break;
                 }
+                if (message.payload.code === "PACK_UNAVAILABLE") packs.refresh();
                 if (favorite.handleRefusal(message.payload.code)) break;
                 if (guess.handleRefusal(message.payload.code)) {
                     addToast({ title: message.payload.message });

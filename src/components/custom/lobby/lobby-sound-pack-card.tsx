@@ -1,28 +1,26 @@
 import PackCover from "@/components/custom/pack-cover";
+import PreviewButton from "@/components/custom/preview-button";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { useAudioPlayer } from "@/hooks/audio/use-audio-player";
-import type { PublicPack } from "@/lib/api/packs";
-import { apiUrl } from "@/lib/api/url";
-import { isPackPlayable } from "@/lib/lobby/pack-selection";
+import { isPackPlayable, type LobbyPack } from "@/lib/lobby/pack-selection";
+import { soundCountLabel } from "@/lib/packs/sound-count";
 import { cn } from "@/lib/utils";
 
 type LobbySoundPackCardProps = {
-    pack: PublicPack;
+    pack: LobbyPack;
     selected: boolean;
     disabled?: boolean;
     onToggle: () => void;
 };
 
 const LobbySoundPackCard = ({ pack, selected, disabled, onToggle }: LobbySoundPackCardProps) => {
-    const preview = useAudioPlayer(apiUrl(pack.previewUrl));
-    const playable = isPackPlayable(pack);
+    const label = pack.ownerLabel ? `${pack.name} (${pack.ownerLabel})` : pack.name;
+    const selectable = selected || isPackPlayable(pack);
 
     return (
         <div
             className={cn(
                 "flex items-center gap-3 rounded-base border-2 border-border p-2.5 transition-colors",
-                !playable
+                !selectable
                     ? "bg-secondary-background opacity-50"
                     : selected
                       ? "bg-chart-2 shadow-shadow"
@@ -31,9 +29,9 @@ const LobbySoundPackCard = ({ pack, selected, disabled, onToggle }: LobbySoundPa
         >
             <button
                 type="button"
-                disabled={disabled || !playable}
+                disabled={disabled || !selectable}
                 aria-pressed={selected}
-                aria-label={pack.name}
+                aria-label={label}
                 onClick={onToggle}
                 className="flex min-w-0 flex-1 items-center gap-3 rounded-base text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 disabled:cursor-not-allowed"
             >
@@ -48,20 +46,12 @@ const LobbySoundPackCard = ({ pack, selected, disabled, onToggle }: LobbySoundPa
                         )}
                     </span>
                     <span className="font-mono text-xs uppercase tracking-[1.44px] text-muted-foreground">
-                        {pack.soundCount} son{pack.soundCount > 1 ? "s" : ""}
+                        {soundCountLabel(pack.soundCount)}
+                        {pack.ownerLabel && ` - ${pack.ownerLabel}`}
                     </span>
                 </span>
             </button>
-            <Button
-                type="button"
-                size="xs"
-                variant="neutral"
-                aria-label={`${preview.isPlaying ? "Arrêter" : "Écouter"} l'aperçu de ${pack.name}`}
-                disabled={preview.status === "error"}
-                onClick={preview.toggle}
-            >
-                {preview.isPlaying ? "Stop" : "Écouter"}
-            </Button>
+            <PreviewButton name={label} previewUrl={pack.previewUrl} />
         </div>
     );
 };

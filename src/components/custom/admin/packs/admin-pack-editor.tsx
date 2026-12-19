@@ -12,9 +12,9 @@ import {
     packDraft,
     packNameValid,
 } from "@/lib/admin/pack-form";
-import { addSound, moveSound, removeSound } from "@/lib/admin/pack-sounds";
 import type { AdminPack } from "@/lib/api/admin-packs";
 import type { AdminSound } from "@/lib/api/admin-sounds";
+import { addSound, moveSound, removeSound } from "@/lib/packs/pack-sounds";
 import { cn } from "@/lib/utils";
 import AdminPackShopPreview from "./admin-pack-shop-preview";
 import AdminPackSoundList from "./admin-pack-sound-list";
