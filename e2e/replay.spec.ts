@@ -72,5 +72,5 @@ test("the end screen says nothing was kept when nobody agreed", async ({ page })
         payload: { phase: "finished", round: ROUND, deadline: null },
     });
     send(ws, { type: "replay_takes", payload: { takes: [] } });
-    await expect(page.getByText("Aucune imitation n'a été gardée pour le replay")).toBeVisible();
+    await expect(page.getByText("Aucune imitation gardée pour le replay")).toBeVisible();
 });

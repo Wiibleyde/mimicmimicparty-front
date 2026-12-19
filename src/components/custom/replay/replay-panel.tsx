@@ -35,8 +35,7 @@ const ReplayPanel = ({ replay, roomState, selfId, isHost, serverNow }: ReplayPan
             <Card className="w-full bg-white">
                 <CardContent>
                     <p className="text-sm text-muted-foreground">
-                        Aucune imitation n'a été gardée pour le replay : elles ne le sont qu'avec
-                        l'accord de leur joueur.
+                        Aucune imitation gardée pour le replay.
                     </p>
                 </CardContent>
             </Card>

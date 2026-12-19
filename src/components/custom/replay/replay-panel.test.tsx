@@ -111,7 +111,7 @@ describe("ReplayPanel", () => {
 
     it("says clearly that nothing was kept when nobody agreed", () => {
         setup({ list: [] });
-        expect(screen.getByText(/Aucune imitation n'a été gardée/)).toBeInTheDocument();
+        expect(screen.getByText(/Aucune imitation gardée/)).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Lecture" })).not.toBeInTheDocument();
     });
 

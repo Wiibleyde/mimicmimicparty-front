@@ -17,8 +17,7 @@ const LobbyRecordingNotice = ({ keepTakes, onChange }: LobbyRecordingNoticeProps
                 à la fin de la manche. Si tu es d'accord, tes meilleures imitations sont gardées en
                 mémoire pour le replay de fin de partie, et visibles par les joueurs de la salle.
                 Elles sont supprimées au retour au lobby, à ton départ ou à la fermeture de la
-                salle. Sans ton accord, rien n'est gardé. Une imitation signalée est gardée pour la
-                modération.
+                salle. Seule exception : une imitation signalée est gardée pour la modération.
             </p>
             <div className="flex items-center gap-2.5">
                 <Checkbox
