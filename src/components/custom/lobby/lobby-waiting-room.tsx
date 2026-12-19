@@ -107,7 +107,11 @@ const LobbyWaitingRoom = ({
             <div className="flex w-full shrink-0 flex-col gap-5 lg:h-full lg:w-85">
                 <LobbyInvitePanel roomCode={roomCode} inviteLink={inviteLink} />
                 {mode.mode === "public_vote" && (
-                    <StreamPanel roomCode={roomCode} spectatorCount={spectatorCount} />
+                    <StreamPanel
+                        roomCode={roomCode}
+                        spectatorCount={spectatorCount}
+                        isHost={isHost}
+                    />
                 )}
                 <div className="hidden lg:block lg:min-h-px lg:flex-1" />
                 {isHost ? (

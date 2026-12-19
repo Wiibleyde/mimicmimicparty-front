@@ -28,3 +28,12 @@ Les raccourcis clavier, facultatifs dans le ticket, ne sont pas faits.
 - Le vote n'est montré comme enregistré qu'à la réception de `vote_recorded`, renvoyé aussi à la reconnexion. Il se change jusqu'à la clôture.
 - `vote_update` ne remplace que les décomptes du vote ouvert (`withVoteCounts`) : un message en retard ne touche pas le résultat final, reçu avec `phase_changed`. Les joueurs et l'hôte le reçoivent aussi.
 - Un refus du back (`INVALID_PHASE`, `INVALID_VOTE`) s'affiche dans un toast.
+
+## Overlay OBS (SCRUM-140)
+
+- `/overlay/$roomCode?token=...` affiche la manche, le nom du joueur dont l'imitation passe et les votes en direct, puis le gagnant. Aucun en-tête, aucun contrôle, aucun son (le son vient de la page du streamer).
+- L'hôte copie le lien depuis `StreamPanel` (`OverlayLink`, `GET /rooms/{code}/overlay`). Le jeton ne donne qu'un accès en lecture, refusé par le back pour tout autre message.
+- Fond transparent : règles `html:has([data-overlay])` de `src/index.css`. Les tailles sont en `em`, calculées depuis la largeur et la hauteur de la source : 8 joueurs tiennent en 1920 x 1080.
+- Coupure réseau : l'overlay garde la dernière image et se reconnecte seul, comme le reste du jeu. Si le jeton est refusé ou la salle fermée, il affiche « Overlay indisponible ».
+
+`e2e/public-vote.spec.ts` couvre le vote sur mobile, la transparence (thèmes clair et sombre) et la reconnexion dans Chromium, avec un WebSocket simulé. Le rendu dans OBS reste à vérifier à la main.

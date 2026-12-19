@@ -233,6 +233,14 @@ body,
     --sb-track-color: #ffffff;
     --sb-thumb-color: #000000;
 }
+/* Overlay OBS : fond transparent. `color-scheme` repasse à `normal`, sinon un navigateur en thème sombre peint un fond opaque. */
+html:has([data-overlay]) {
+    color-scheme: normal;
+}
+html:has([data-overlay]),
+html:has([data-overlay]) body {
+    background: transparent;
+}
 .scrollbar::-webkit-scrollbar {
     width: 16px;
 }

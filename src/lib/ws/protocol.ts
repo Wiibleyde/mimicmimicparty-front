@@ -47,6 +47,7 @@ export type VoteUpdate = { roundId: string; counts: Record<string, number> };
 export type AudienceClientMessage =
     | { type: "ping"; payload: { ts: number } }
     | { type: "rejoin"; payload: { code: string; sessionToken: string } }
+    | { type: "overlay"; payload: { code: string; token: string } }
     | { type: "vote"; payload: Ballot };
 
 export type RoomPlayer = {

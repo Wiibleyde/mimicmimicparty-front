@@ -26,6 +26,7 @@ import { Route as SubmissionsRouteImport } from './routes/submissions'
 import { Route as TakeRouteImport } from './routes/take'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as LobbyRoomCodeRouteImport } from './routes/lobby.$roomCode'
+import { Route as OverlayRoomCodeRouteImport } from './routes/overlay.$roomCode'
 import { Route as WatchIndexRouteImport } from './routes/watch.index'
 import { Route as WatchRoomCodeRouteImport } from './routes/watch.$roomCode'
 import { Route as AdminAdminIndexRouteImport } from './routes/_admin.admin.index'
@@ -118,6 +119,11 @@ const LobbyRoomCodeRoute = LobbyRoomCodeRouteImport.update({
   path: '/lobby/$roomCode',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OverlayRoomCodeRoute = OverlayRoomCodeRouteImport.update({
+  id: '/overlay/$roomCode',
+  path: '/overlay/$roomCode',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WatchIndexRoute = WatchIndexRouteImport.update({
   id: '/watch/',
   path: '/watch/',
@@ -171,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/take': typeof TakeRoute
   '/admin/login': typeof AdminLoginRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
+  '/overlay/$roomCode': typeof OverlayRoomCodeRoute
   '/watch/$roomCode': typeof WatchRoomCodeRoute
   '/watch/': typeof WatchIndexRoute
   '/admin/packs': typeof AdminAdminPacksRoute
@@ -196,6 +203,7 @@ export interface FileRoutesByTo {
   '/take': typeof TakeRoute
   '/admin/login': typeof AdminLoginRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
+  '/overlay/$roomCode': typeof OverlayRoomCodeRoute
   '/watch/$roomCode': typeof WatchRoomCodeRoute
   '/watch': typeof WatchIndexRoute
   '/admin/packs': typeof AdminAdminPacksRoute
@@ -223,6 +231,7 @@ export interface FileRoutesById {
   '/take': typeof TakeRoute
   '/admin/login': typeof AdminLoginRoute
   '/lobby/$roomCode': typeof LobbyRoomCodeRoute
+  '/overlay/$roomCode': typeof OverlayRoomCodeRoute
   '/watch/$roomCode': typeof WatchRoomCodeRoute
   '/watch/': typeof WatchIndexRoute
   '/_admin/admin/packs': typeof AdminAdminPacksRoute
@@ -250,6 +259,7 @@ export interface FileRouteTypes {
     | '/take'
     | '/admin/login'
     | '/lobby/$roomCode'
+    | '/overlay/$roomCode'
     | '/watch/$roomCode'
     | '/watch/'
     | '/admin/packs'
@@ -275,6 +285,7 @@ export interface FileRouteTypes {
     | '/take'
     | '/admin/login'
     | '/lobby/$roomCode'
+    | '/overlay/$roomCode'
     | '/watch/$roomCode'
     | '/watch'
     | '/admin/packs'
@@ -301,6 +312,7 @@ export interface FileRouteTypes {
     | '/take'
     | '/admin/login'
     | '/lobby/$roomCode'
+    | '/overlay/$roomCode'
     | '/watch/$roomCode'
     | '/watch/'
     | '/_admin/admin/packs'
@@ -328,6 +340,7 @@ export interface RootRouteChildren {
   TakeRoute: typeof TakeRoute
   AdminLoginRoute: typeof AdminLoginRoute
   LobbyRoomCodeRoute: typeof LobbyRoomCodeRoute
+  OverlayRoomCodeRoute: typeof OverlayRoomCodeRoute
   WatchRoomCodeRoute: typeof WatchRoomCodeRoute
   WatchIndexRoute: typeof WatchIndexRoute
 }
@@ -453,6 +466,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LobbyRoomCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/overlay/$roomCode': {
+      id: '/overlay/$roomCode'
+      path: '/overlay/$roomCode'
+      fullPath: '/overlay/$roomCode'
+      preLoaderRoute: typeof OverlayRoomCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/watch/': {
       id: '/watch/'
       path: '/watch'
@@ -541,6 +561,7 @@ const rootRouteChildren: RootRouteChildren = {
   TakeRoute: TakeRoute,
   AdminLoginRoute: AdminLoginRoute,
   LobbyRoomCodeRoute: LobbyRoomCodeRoute,
+  OverlayRoomCodeRoute: OverlayRoomCodeRoute,
   WatchRoomCodeRoute: WatchRoomCodeRoute,
   WatchIndexRoute: WatchIndexRoute,
 }

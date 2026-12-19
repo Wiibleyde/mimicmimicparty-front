@@ -4,6 +4,7 @@ export const paths = {
     createRoom: "/create",
     joinRoom: "/join",
     watchRoom: "/watch",
+    overlay: "/overlay",
     login: "/login",
     friends: "/friends",
     packs: "/packs",
