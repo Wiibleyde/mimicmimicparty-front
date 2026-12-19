@@ -29,9 +29,7 @@ const PersonalSoundForm = ({ addToPack }: { addToPack: AddToPack }) => {
                 required
             />
             {form.errorMessage && (
-                <div role="alert">
-                    <FormErrorBanner title="Envoi impossible" description={form.errorMessage} />
-                </div>
+                <FormErrorBanner title="Envoi impossible" description={form.errorMessage} />
             )}
             <Button type="submit" disabled={!form.canSubmit}>
                 {form.sending ? "Envoi en cours..." : "Envoyer et ajouter au pack"}
