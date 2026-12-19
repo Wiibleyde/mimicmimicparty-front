@@ -51,7 +51,7 @@ const LobbySoundPackPanel = ({
         {!loading && !failed && !packs.some(isPackPlayable) && (
             <p className="text-sm text-muted-foreground">{NO_PLAYABLE_PACK_MESSAGE}</p>
         )}
-        <div className="grid gap-2.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {packs.map((pack) => (
                 <LobbySoundPackCard
                     key={pack.id}
