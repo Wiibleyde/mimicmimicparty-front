@@ -8,7 +8,7 @@ import type { PhaseRound } from "@/lib/ws/protocol";
 type LobbyWheelViewProps = {
     roomCode: string;
     round: PhaseRound;
-    chainOrder: string | null;
+    subtitle: string | null;
     deadline: number | null;
     players: ScorePlayer[];
     serverNow: () => number;
@@ -17,7 +17,7 @@ type LobbyWheelViewProps = {
 const LobbyWheelView = ({
     roomCode,
     round,
-    chainOrder,
+    subtitle,
     deadline,
     players,
     serverNow,
@@ -39,7 +39,7 @@ const LobbyWheelView = ({
             players={players}
             rotorRef={rotorRef}
             rule={landed ? wheelRule(round.rule) : null}
-            chainOrder={chainOrder}
+            subtitle={subtitle}
         />
     );
 };

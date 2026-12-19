@@ -37,6 +37,7 @@ export type ClientMessage =
           type: "imitation_submitted";
           payload: { roundId: string; features: SoundFeatures };
       }
+    | { type: "guess"; payload: { roundId: string; choice: number } }
     | { type: "echo"; payload: { text: string } };
 
 export type Ballot = { roundId: string; targetPlayerId: string };
@@ -68,6 +69,7 @@ export type Phase =
     | "loading"
     | "listening"
     | "imitating"
+    | "guessing"
     | "reveal"
     | "voting"
     | "results"
@@ -119,6 +121,23 @@ export type PhaseVote = {
     winnerIds: string[];
 };
 
+/** Son mystère, propre à chaque joueur : le nom du son ne va jamais à l'imitateur avant les résultats. */
+export type PhaseMystery = {
+    imitatorId: string;
+    /** Noms des sons proposés, `null` pour l'imitateur avant les résultats. */
+    choices: string[] | null;
+    /** Devineurs qui ont répondu, sans leur choix. */
+    guessedIds: string[];
+    /** Réponse du joueur (index dans `choices`), `null` s'il n'a pas répondu. */
+    ownChoice: number | null;
+    /** Prise de l'imitateur, à préfixer par l'URL de l'API, seulement en `guessing`. */
+    takeUrl: string | null;
+    /** Bonne réponse, réponse de chaque devineur et points du round (règle de la roue comprise) : seulement aux résultats. */
+    answer: number | null;
+    guesses: Record<string, number> | null;
+    points: Record<string, number> | null;
+};
+
 export type PhaseRound = {
     id: string;
     index: number;
@@ -142,10 +161,12 @@ export type PhaseRound = {
     revealedTotal: number | null;
     scores: Record<string, number>;
     mode: GameModeId;
-    /** `null` en mode classique. */
+    /** `null` hors Téléphone arabe. */
     chain: PhaseChain | null;
     /** `null` hors mode Public vote. */
     vote: PhaseVote | null;
+    /** `null` hors Son mystère. En Son mystère, `soundId` et `soundUrl` valent `null` pour les devineurs avant les résultats. */
+    mystery: PhaseMystery | null;
 };
 
 export type PhaseChange = {
@@ -261,6 +282,7 @@ export type ErrorCode =
     | "INVALID_FAVORITE"
     | "INVALID_VOTE"
     | "PLAYER_SKIPPED"
+    | "INVALID_GUESS"
     | "INVALID_SESSION"
     | "INTERNAL_ERROR";
 

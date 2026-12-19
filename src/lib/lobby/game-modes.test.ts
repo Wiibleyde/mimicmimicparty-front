@@ -3,18 +3,14 @@ import { GAME_MODES, gameModeInfo, modeDefaultRounds, modeStartBlocker } from ".
 import { DEFAULT_ROUNDS } from "./rounds";
 
 describe("GAME_MODES", () => {
-    it("lists every mode of the protocol once, with all but the mystery sound playable", () => {
+    it("lists every mode of the protocol once, all playable", () => {
         expect(GAME_MODES.map(({ id }) => id)).toEqual([
             "classic",
             "telephone",
             "mystery",
             "public_vote",
         ]);
-        expect(GAME_MODES.filter(({ playable }) => playable).map(({ id }) => id)).toEqual([
-            "classic",
-            "telephone",
-            "public_vote",
-        ]);
+        expect(GAME_MODES.every(({ playable }) => playable)).toBe(true);
     });
 
     it("finds the label of a mode", () => {
@@ -38,6 +34,13 @@ describe("modeStartBlocker", () => {
     it("blocks the public vote for a player alone", () => {
         expect(modeStartBlocker("public_vote", 1)).toMatch(/au moins 2 joueurs/);
         expect(modeStartBlocker("public_vote", 2)).toBeNull();
+    });
+
+    it("blocks the mystery sound below 3 players", () => {
+        expect(modeStartBlocker("mystery", 2)).toBe(
+            "Impossible de lancer : il faut au moins 3 joueurs pour le mode Son mystère.",
+        );
+        expect(modeStartBlocker("mystery", 3)).toBeNull();
     });
 
     it("leaves the classic minimum to the usual start checks", () => {

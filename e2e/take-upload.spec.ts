@@ -74,6 +74,7 @@ async function openImitating(
                         scores: {},
                         mode: "classic",
                         chain: null,
+                        mystery: null,
                         vote: null,
                     },
                 },

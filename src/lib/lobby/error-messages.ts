@@ -8,6 +8,10 @@ const NOT_ENOUGH_SOUNDS_ADVICE = {
     packs: "Réduis le nombre de manches ou ajoute des packs.",
     catalogue: "Réduis le nombre de manches.",
 };
+const FIXED_ROUNDS_ADVICE = {
+    packs: "Ajoute des packs ou change de mode de jeu.",
+    catalogue: "Change de mode de jeu.",
+};
 
 const START_ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
     NOT_HOST: "Seul l'hôte peut lancer la partie.",
@@ -31,10 +35,16 @@ const SUBMISSION_ERROR_CODES: ErrorCode[] = [
     "NOT_YOUR_TURN",
 ];
 
-export function startErrorMessage(code: ErrorCode, message: string): string | undefined {
+export function startErrorMessage(
+    code: ErrorCode,
+    message: string,
+    fixedRounds: boolean,
+): string | undefined {
     if (code === "NOT_ENOUGH_PLAYERS") return message;
-    if (code === "NOT_ENOUGH_SOUNDS")
-        return `${message.replace(/\.$/, "")}. ${NOT_ENOUGH_SOUNDS_ADVICE[message.includes(CHOSEN_PACKS_MARKER) ? "packs" : "catalogue"]}`;
+    if (code === "NOT_ENOUGH_SOUNDS") {
+        const advice = fixedRounds ? FIXED_ROUNDS_ADVICE : NOT_ENOUGH_SOUNDS_ADVICE;
+        return `${message.replace(/\.$/, "")}. ${advice[message.includes(CHOSEN_PACKS_MARKER) ? "packs" : "catalogue"]}`;
+    }
     return START_ERROR_MESSAGES[code];
 }
 

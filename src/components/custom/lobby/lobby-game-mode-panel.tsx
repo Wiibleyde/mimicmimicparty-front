@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { GAME_MODES, type GameModeInfo } from "@/lib/lobby/game-modes";
+import { GAME_MODES, type GameModeInfo, gameModeInfo } from "@/lib/lobby/game-modes";
 import { cn } from "@/lib/utils";
 import type { GameModeId } from "@/lib/ws/protocol";
 import AdvanceSelector from "./advance-selector";
@@ -73,8 +73,18 @@ const LobbyGameModePanel = ({
             />
         ))}
         <AdvanceSelector value={advance} onChange={onAdvanceChange} disabled={disabled} />
-        <RoundsSelector value={rounds} onChange={onRoundsChange} disabled={disabled} />
-        <p className="text-sm text-muted-foreground">Chaque manche utilise un son différent.</p>
+        {gameModeInfo(mode).fixedRounds ? (
+            <p className="text-sm text-muted-foreground">
+                Une manche par joueur : chacun imite un son à son tour.
+            </p>
+        ) : (
+            <>
+                <RoundsSelector value={rounds} onChange={onRoundsChange} disabled={disabled} />
+                <p className="text-sm text-muted-foreground">
+                    Chaque manche utilise un son différent.
+                </p>
+            </>
+        )}
     </div>
 );
 

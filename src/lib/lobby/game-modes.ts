@@ -8,6 +8,8 @@ export type GameModeInfo = {
     meta: string;
     playable: boolean;
     minPlayers: number | null;
+    /** Le mode fixe lui-même le nombre de manches (une par joueur) : le sélecteur est masqué. */
+    fixedRounds: boolean;
 };
 
 export const DEFAULT_GAME_MODE: GameModeId = "classic";
@@ -20,6 +22,7 @@ const GAME_MODE_DETAILS: Record<GameModeId, Omit<GameModeInfo, "id">> = {
         meta: "2 à 8 joueurs",
         playable: true,
         minPlayers: null,
+        fixedRounds: false,
     },
     telephone: {
         label: "Téléphone arabe",
@@ -28,13 +31,15 @@ const GAME_MODE_DETAILS: Record<GameModeId, Omit<GameModeInfo, "id">> = {
         meta: "3 à 8 joueurs",
         playable: true,
         minPlayers: 3,
+        fixedRounds: false,
     },
     mystery: {
         label: "Son mystère",
         description: "Un joueur imite un son secret, les autres devinent lequel c'était.",
-        meta: "2 à 8 joueurs",
-        playable: false,
-        minPlayers: null,
+        meta: "3 à 8 joueurs, une manche par joueur",
+        playable: true,
+        minPlayers: 3,
+        fixedRounds: true,
     },
     public_vote: {
         label: "Vote du public",
@@ -42,6 +47,7 @@ const GAME_MODE_DETAILS: Record<GameModeId, Omit<GameModeInfo, "id">> = {
         meta: "2 à 8 joueurs, pour les streams",
         playable: true,
         minPlayers: 2,
+        fixedRounds: false,
     },
 };
 

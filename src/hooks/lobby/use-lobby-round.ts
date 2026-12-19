@@ -37,8 +37,10 @@ export function useLobbyRound({ game, readyProgress, selfId, connection }: Lobby
         view.isIntermissionPhase || view.skippedFromRound ? (game?.deadline ?? null) : null,
         serverNow,
     );
-    const chainSecondsLeft = useCountdown(
-        view.chainWaiting ? (game?.deadline ?? null) : null,
+    const turnSecondsLeft = useCountdown(
+        view.chainWaiting || view.mysteryWaiting || game?.phase === "guessing"
+            ? (game?.deadline ?? null)
+            : null,
         serverNow,
     );
     const recordableSeconds = useDeadlineDuration(
@@ -90,7 +92,7 @@ export function useLobbyRound({ game, readyProgress, selfId, connection }: Lobby
         roundProgress,
         isFirstReveal,
         intermissionSecondsLeft,
-        chainSecondsLeft,
+        turnSecondsLeft,
         imitatingMaxSeconds: imitatingMaxSeconds(roundSoundSeconds, recordableSeconds),
         // Chaque phase_changed crée un nouvel objet game, même à étape identique après une reconnexion.
         advancing: game !== null && advancedFrom === game,

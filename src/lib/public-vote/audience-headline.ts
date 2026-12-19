@@ -6,6 +6,7 @@ const HEADLINES: Record<Phase, string> = {
     loading: "Chargement du son",
     listening: "Les joueurs écoutent le son",
     imitating: "Les joueurs enregistrent leur imitation",
+    guessing: "Les joueurs devinent le son",
     reveal: "On écoute les imitations",
     voting: "Vote du public",
     results: "Résultats de la manche",

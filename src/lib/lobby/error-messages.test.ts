@@ -3,35 +3,54 @@ import { isSubmissionRefusal, replayErrorMessage, startErrorMessage } from "./er
 
 describe("startErrorMessage", () => {
     it("explains known start errors", () => {
-        expect(startErrorMessage("NOT_HOST", "")).toBe("Seul l'hôte peut lancer la partie.");
-        expect(startErrorMessage("PLAYERS_NOT_READY", "")).toBe(
+        expect(startErrorMessage("NOT_HOST", "", false)).toBe("Seul l'hôte peut lancer la partie.");
+        expect(startErrorMessage("PLAYERS_NOT_READY", "", false)).toBe(
             "Tous les joueurs ne sont pas encore prêts.",
         );
     });
 
     it("advises adding packs only when the host chose packs", () => {
         expect(
-            startErrorMessage("NOT_ENOUGH_SOUNDS", "Pas assez de sons dans les packs choisis."),
+            startErrorMessage(
+                "NOT_ENOUGH_SOUNDS",
+                "Pas assez de sons dans les packs choisis.",
+                false,
+            ),
         ).toBe(
             "Pas assez de sons dans les packs choisis. Réduis le nombre de manches ou ajoute des packs.",
         );
-        expect(startErrorMessage("NOT_ENOUGH_SOUNDS", "Pas assez de sons dans le catalogue.")).toBe(
-            "Pas assez de sons dans le catalogue. Réduis le nombre de manches.",
+        expect(
+            startErrorMessage("NOT_ENOUGH_SOUNDS", "Pas assez de sons dans le catalogue.", false),
+        ).toBe("Pas assez de sons dans le catalogue. Réduis le nombre de manches.");
+    });
+
+    it("does not advise fewer rounds when the mode sets them", () => {
+        expect(
+            startErrorMessage(
+                "NOT_ENOUGH_SOUNDS",
+                "Pas assez de sons dans les packs choisis",
+                true,
+            ),
+        ).toBe(
+            "Pas assez de sons dans les packs choisis. Ajoute des packs ou change de mode de jeu.",
         );
+        expect(
+            startErrorMessage("NOT_ENOUGH_SOUNDS", "Pas assez de sons dans le catalogue", true),
+        ).toBe("Pas assez de sons dans le catalogue. Change de mode de jeu.");
     });
 
     it("explains refused packs", () => {
-        expect(startErrorMessage("PACK_UNAVAILABLE", "")).toContain("plus disponible");
-        expect(startErrorMessage("PACK_LOCKED", "")).toContain("payant");
+        expect(startErrorMessage("PACK_UNAVAILABLE", "", false)).toContain("plus disponible");
+        expect(startErrorMessage("PACK_LOCKED", "", false)).toContain("payant");
     });
 
     it("shows the server's minimum of players, which depends on the mode", () => {
         const message = "Il faut au moins 3 joueurs pour ce mode de jeu";
-        expect(startErrorMessage("NOT_ENOUGH_PLAYERS", message)).toBe(message);
+        expect(startErrorMessage("NOT_ENOUGH_PLAYERS", message, false)).toBe(message);
     });
 
     it("ignores unrelated codes", () => {
-        expect(startErrorMessage("INVALID_JSON", "")).toBeUndefined();
+        expect(startErrorMessage("INVALID_JSON", "", false)).toBeUndefined();
     });
 });
 
