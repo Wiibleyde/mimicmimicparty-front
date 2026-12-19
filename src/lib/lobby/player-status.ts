@@ -9,7 +9,7 @@ type PlayerBadgeInput = {
     isReady: boolean;
 };
 
-const BADGES = {
+export const PLAYER_BADGES = {
     disconnected: { label: "Déconnecté·e", className: "bg-background text-muted-foreground" },
     host: { label: "Hôte", className: "bg-chart-2 text-main-foreground" },
     ready: { label: "Prêt·e", className: "bg-chart-4 text-main-foreground" },
@@ -18,10 +18,10 @@ const BADGES = {
 } satisfies Record<string, PlayerBadge>;
 
 export function getPlayerBadge({ connected, isHost, isSelf, isReady }: PlayerBadgeInput) {
-    if (!connected) return BADGES.disconnected;
-    if (isHost) return BADGES.host;
-    if (isSelf) return isReady ? BADGES.ready : BADGES.self;
-    return isReady ? BADGES.ready : BADGES.notReady;
+    if (!connected) return PLAYER_BADGES.disconnected;
+    if (isHost) return PLAYER_BADGES.host;
+    if (isSelf) return isReady ? PLAYER_BADGES.ready : PLAYER_BADGES.self;
+    return isReady ? PLAYER_BADGES.ready : PLAYER_BADGES.notReady;
 }
 
 export function blockingPlayerNames(players: RoomPlayer[], hostId: string): string[] {
