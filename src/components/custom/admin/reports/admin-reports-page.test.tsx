@@ -72,8 +72,8 @@ describe("AdminReportsPage", () => {
         const requests: string[] = [];
         mockApi(requests, (page) =>
             page === 2
-                ? listResponse([report("4"), report("5")], 2, 102, 100)
-                : listResponse(REPORTS, 1, 102, 100),
+                ? listResponse([report("4"), report("5")], 2, 5, 100)
+                : listResponse(REPORTS, 1, 5, 100),
         );
         renderPage();
         expect(await screen.findByText("5 signalements ouverts")).toBeTruthy();

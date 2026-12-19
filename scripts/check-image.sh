@@ -26,6 +26,13 @@ if [[ "$status" != "404" ]]; then
   exit 1
 fi
 
+for path in / /join /version.json /assets/inexistant.js; do
+  if ! curl -s -D - -o /dev/null "http://localhost:$port$path" | grep -qi "^content-security-policy:.*frame-ancestors 'none'"; then
+    echo "$path ne renvoie pas la protection frame-ancestors" >&2
+    exit 1
+  fi
+done
+
 body=$(curl -s "http://localhost:$port/version.json")
 if [[ "$body" != "{\"version\":\"$version\"}" ]]; then
   echo "/version.json renvoie $body au lieu de la version $version" >&2

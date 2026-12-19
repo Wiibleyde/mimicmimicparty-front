@@ -2,7 +2,7 @@
 
 ## Fonctionnement
 
-L'écran `/result` compare le son original et la prise du joueur. Chaque piste est lue par deux hooks qui ne dépendent que de l'URL du fichier :
+L'écran de reveal compare le son original et la prise du joueur. Chaque piste est lue par deux hooks qui ne dépendent que de l'URL du fichier :
 
 - `useAudioPlayer(src)` : lecture, pause, arrêt, `currentTime` et `duration` (en secondes). La durée est lue dans les métadonnées du fichier (`preload="metadata"`), elle vaut 0 tant qu'elle n'est pas connue.
 - `useAudioPeaks(src, count)` : décode le fichier et renvoie `count` pics normalisés entre 0 et 1, utilisés pour dessiner la waveform.
@@ -18,10 +18,10 @@ L'écran `/result` compare le son original et la prise du joueur. Chaque piste e
 
 ## Branchement
 
-L'écran G-4 (`round-reveal-screen.tsx`, voir [resultat-prise.md](resultat-prise.md)) passe aux deux hooks les URLs de `phase_changed.round` en `reveal` : `soundUrl` pour l'original et `takeUrl` pour la prise, préfixées par `apiUrl`. La durée et la waveform sont déduites des fichiers. `/result` reste une maquette statique sur les fichiers de test.
+L'écran G-4 (`round-reveal-screen.tsx`, voir [resultat-prise.md](resultat-prise.md)) passe aux deux hooks les URLs de `phase_changed.round` en `reveal` : `soundUrl` pour l'original et `takeUrl` pour la prise, préfixées par `apiUrl`. La durée et la waveform sont déduites des fichiers.
 
 Les URLs de l'API doivent autoriser le CORS, car `useAudioPeaks` les télécharge avec `fetch` pour les décoder.
 
 ## Fichiers de test
 
-`public/audio/original.mp3` (4 s) et `public/audio/take.mp3` (3,5 s) sont des sons synthétiques générés avec ffmpeg, sans droits à gérer. À supprimer une fois l'API branchée.
+`public/audio/original.mp3` (4 s) est un son synthétique généré avec ffmpeg, sans droits à gérer, utilisé par les tests e2e.

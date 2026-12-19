@@ -13,16 +13,12 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as CreateRouteImport } from './routes/create'
 import { Route as FriendsRouteImport } from './routes/friends'
-import { Route as GameRouteImport } from './routes/game'
-import { Route as HowToPlayRouteImport } from './routes/how-to-play'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as LabRouteImport } from './routes/lab'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PacksRouteImport } from './routes/packs'
 import { Route as RegisterRouteImport } from './routes/register'
-import { Route as ResultRouteImport } from './routes/result'
 import { Route as ShopRouteImport } from './routes/shop'
-import { Route as SpectateRouteImport } from './routes/spectate'
 import { Route as SubmissionsRouteImport } from './routes/submissions'
 import { Route as TakeRouteImport } from './routes/take'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
@@ -55,16 +51,6 @@ const FriendsRoute = FriendsRouteImport.update({
   path: '/friends',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GameRoute = GameRouteImport.update({
-  id: '/game',
-  path: '/game',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HowToPlayRoute = HowToPlayRouteImport.update({
-  id: '/how-to-play',
-  path: '/how-to-play',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const JoinRoute = JoinRouteImport.update({
   id: '/join',
   path: '/join',
@@ -90,19 +76,9 @@ const RegisterRoute = RegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ResultRoute = ResultRouteImport.update({
-  id: '/result',
-  path: '/result',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
   path: '/shop',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SpectateRoute = SpectateRouteImport.update({
-  id: '/spectate',
-  path: '/spectate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SubmissionsRoute = SubmissionsRouteImport.update({
@@ -170,16 +146,12 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/create': typeof CreateRoute
   '/friends': typeof FriendsRoute
-  '/game': typeof GameRoute
-  '/how-to-play': typeof HowToPlayRoute
   '/join': typeof JoinRoute
   '/lab': typeof LabRoute
   '/login': typeof LoginRoute
   '/packs': typeof PacksRoute
   '/register': typeof RegisterRoute
-  '/result': typeof ResultRoute
   '/shop': typeof ShopRoute
-  '/spectate': typeof SpectateRoute
   '/submissions': typeof SubmissionsRoute
   '/take': typeof TakeRoute
   '/admin/login': typeof AdminLoginRoute
@@ -197,16 +169,12 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/create': typeof CreateRoute
   '/friends': typeof FriendsRoute
-  '/game': typeof GameRoute
-  '/how-to-play': typeof HowToPlayRoute
   '/join': typeof JoinRoute
   '/lab': typeof LabRoute
   '/login': typeof LoginRoute
   '/packs': typeof PacksRoute
   '/register': typeof RegisterRoute
-  '/result': typeof ResultRoute
   '/shop': typeof ShopRoute
-  '/spectate': typeof SpectateRoute
   '/submissions': typeof SubmissionsRoute
   '/take': typeof TakeRoute
   '/admin/login': typeof AdminLoginRoute
@@ -226,16 +194,12 @@ export interface FileRoutesById {
   '/_admin': typeof AdminRouteWithChildren
   '/create': typeof CreateRoute
   '/friends': typeof FriendsRoute
-  '/game': typeof GameRoute
-  '/how-to-play': typeof HowToPlayRoute
   '/join': typeof JoinRoute
   '/lab': typeof LabRoute
   '/login': typeof LoginRoute
   '/packs': typeof PacksRoute
   '/register': typeof RegisterRoute
-  '/result': typeof ResultRoute
   '/shop': typeof ShopRoute
-  '/spectate': typeof SpectateRoute
   '/submissions': typeof SubmissionsRoute
   '/take': typeof TakeRoute
   '/admin/login': typeof AdminLoginRoute
@@ -255,16 +219,12 @@ export interface FileRouteTypes {
     | '/'
     | '/create'
     | '/friends'
-    | '/game'
-    | '/how-to-play'
     | '/join'
     | '/lab'
     | '/login'
     | '/packs'
     | '/register'
-    | '/result'
     | '/shop'
-    | '/spectate'
     | '/submissions'
     | '/take'
     | '/admin/login'
@@ -282,16 +242,12 @@ export interface FileRouteTypes {
     | '/'
     | '/create'
     | '/friends'
-    | '/game'
-    | '/how-to-play'
     | '/join'
     | '/lab'
     | '/login'
     | '/packs'
     | '/register'
-    | '/result'
     | '/shop'
-    | '/spectate'
     | '/submissions'
     | '/take'
     | '/admin/login'
@@ -310,16 +266,12 @@ export interface FileRouteTypes {
     | '/_admin'
     | '/create'
     | '/friends'
-    | '/game'
-    | '/how-to-play'
     | '/join'
     | '/lab'
     | '/login'
     | '/packs'
     | '/register'
-    | '/result'
     | '/shop'
-    | '/spectate'
     | '/submissions'
     | '/take'
     | '/admin/login'
@@ -339,16 +291,12 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   CreateRoute: typeof CreateRoute
   FriendsRoute: typeof FriendsRoute
-  GameRoute: typeof GameRoute
-  HowToPlayRoute: typeof HowToPlayRoute
   JoinRoute: typeof JoinRoute
   LabRoute: typeof LabRoute
   LoginRoute: typeof LoginRoute
   PacksRoute: typeof PacksRoute
   RegisterRoute: typeof RegisterRoute
-  ResultRoute: typeof ResultRoute
   ShopRoute: typeof ShopRoute
-  SpectateRoute: typeof SpectateRoute
   SubmissionsRoute: typeof SubmissionsRoute
   TakeRoute: typeof TakeRoute
   AdminLoginRoute: typeof AdminLoginRoute
@@ -388,20 +336,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FriendsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/game': {
-      id: '/game'
-      path: '/game'
-      fullPath: '/game'
-      preLoaderRoute: typeof GameRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/how-to-play': {
-      id: '/how-to-play'
-      path: '/how-to-play'
-      fullPath: '/how-to-play'
-      preLoaderRoute: typeof HowToPlayRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/join': {
       id: '/join'
       path: '/join'
@@ -437,25 +371,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/result': {
-      id: '/result'
-      path: '/result'
-      fullPath: '/result'
-      preLoaderRoute: typeof ResultRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/shop': {
       id: '/shop'
       path: '/shop'
       fullPath: '/shop'
       preLoaderRoute: typeof ShopRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/spectate': {
-      id: '/spectate'
-      path: '/spectate'
-      fullPath: '/spectate'
-      preLoaderRoute: typeof SpectateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/submissions': {
@@ -568,16 +488,12 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   CreateRoute: CreateRoute,
   FriendsRoute: FriendsRoute,
-  GameRoute: GameRoute,
-  HowToPlayRoute: HowToPlayRoute,
   JoinRoute: JoinRoute,
   LabRoute: LabRoute,
   LoginRoute: LoginRoute,
   PacksRoute: PacksRoute,
   RegisterRoute: RegisterRoute,
-  ResultRoute: ResultRoute,
   ShopRoute: ShopRoute,
-  SpectateRoute: SpectateRoute,
   SubmissionsRoute: SubmissionsRoute,
   TakeRoute: TakeRoute,
   AdminLoginRoute: AdminLoginRoute,
