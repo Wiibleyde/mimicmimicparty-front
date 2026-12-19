@@ -13,6 +13,8 @@ const HostPanel = ({ send }: { send: (message: ClientMessage) => boolean }) => {
             onModeChange={mode.select}
             rounds={3}
             onRoundsChange={() => {}}
+            advance="auto"
+            onAdvanceChange={() => {}}
         />
     );
 };
@@ -39,9 +41,8 @@ describe("LobbyGameModePanel", () => {
     it("disables the modes that are not playable yet", () => {
         render(<HostPanel send={() => true} />);
 
-        for (const label of ["Son mystère", "Vote du public"]) {
-            expect(screen.getByRole("button", { name: new RegExp(label) })).toBeDisabled();
-        }
-        expect(screen.getAllByText("Bientôt")).toHaveLength(2);
+        expect(screen.getByRole("button", { name: /Vote du public/ })).toBeDisabled();
+        expect(screen.getByRole("button", { name: /Son mystère/ })).toBeEnabled();
+        expect(screen.getAllByText("Bientôt")).toHaveLength(1);
     });
 });

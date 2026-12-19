@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PACK_SOUNDS_MAX } from "@/lib/admin/pack-form";
-import { searchSounds } from "@/lib/admin/pack-sounds";
 import type { AdminSound } from "@/lib/api/admin-sounds";
+import { searchSounds } from "@/lib/packs/pack-sounds";
 
 const MAX_RESULTS = 8;
 

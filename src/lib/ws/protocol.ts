@@ -18,7 +18,10 @@ export type RoomSettings = { packIds: string[]; mode: GameModeId };
 export type ClientMessage =
     | { type: "ping"; payload: { ts: number } }
     | { type: "rejoin"; payload: { code: string; sessionToken: string } }
-    | { type: "start_game"; payload?: { rounds?: number } }
+    | {
+          type: "start_game";
+          payload?: { rounds?: number; advance?: "auto" | "manual" };
+      }
     | { type: "update_settings"; payload: Partial<RoomSettings> }
     | { type: "next" }
     | { type: "reveal_player"; payload: { playerId: string } }
@@ -27,7 +30,11 @@ export type ClientMessage =
     | { type: "play_again" }
     | { type: "ready"; payload: { roundId: string } }
     | { type: "playback_started"; payload: { roundId: string; playedAt: number } }
-    | { type: "imitation_submitted"; payload: { roundId: string; features: SoundFeatures } }
+    | {
+          type: "imitation_submitted";
+          payload: { roundId: string; features: SoundFeatures };
+      }
+    | { type: "guess"; payload: { roundId: string; choice: number } }
     | { type: "echo"; payload: { text: string } };
 
 export type RoomPlayer = {
@@ -48,12 +55,17 @@ export type Phase =
     | "loading"
     | "listening"
     | "imitating"
+    | "guessing"
     | "reveal"
     | "results"
     | "funny_vote"
     | "finished";
 
-export type TakeScore = { total: number; pitch: number | null; rhythm: number | null };
+export type TakeScore = {
+    total: number;
+    pitch: number | null;
+    rhythm: number | null;
+};
 
 export type WheelRuleId =
     | "saturated"
@@ -85,6 +97,23 @@ export type PhaseChain = {
     links: ChainLink[];
 };
 
+/** Son mystère, propre à chaque joueur : le nom du son ne va jamais à l'imitateur avant les résultats. */
+export type PhaseMystery = {
+    imitatorId: string;
+    /** Noms des sons proposés, `null` pour l'imitateur avant les résultats. */
+    choices: string[] | null;
+    /** Devineurs qui ont répondu, sans leur choix. */
+    guessedIds: string[];
+    /** Réponse du joueur (index dans `choices`), `null` s'il n'a pas répondu. */
+    ownChoice: number | null;
+    /** Prise de l'imitateur, à préfixer par l'URL de l'API, seulement en `guessing`. */
+    takeUrl: string | null;
+    /** Bonne réponse, réponse de chaque devineur et points du round (règle de la roue comprise) : seulement aux résultats. */
+    answer: number | null;
+    guesses: Record<string, number> | null;
+    points: Record<string, number> | null;
+};
+
 export type PhaseRound = {
     id: string;
     index: number;
@@ -108,15 +137,24 @@ export type PhaseRound = {
     revealedTotal: number | null;
     scores: Record<string, number>;
     mode: GameModeId;
-    /** `null` en mode classique. */
+    /** `null` hors Téléphone arabe. */
     chain: PhaseChain | null;
+    /** `null` hors Son mystère. En Son mystère, `soundId` et `soundUrl` valent `null` pour les devineurs avant les résultats. */
+    mystery: PhaseMystery | null;
 };
 
-export type PhaseChange = { phase: Phase; round: PhaseRound | null; deadline: number | null };
+export type PhaseChange = {
+    phase: Phase;
+    round: PhaseRound | null;
+    deadline: number | null;
+};
 
 export type ReadyProgress = { roundId: string; ready: number; total: number };
 
-export type RoundResults = { roundId: string; scores: Record<string, TakeScore> };
+export type RoundResults = {
+    roundId: string;
+    scores: Record<string, TakeScore>;
+};
 
 export type LeaderboardEntry = {
     playerId: string;
@@ -216,6 +254,7 @@ export type ErrorCode =
     | "INVALID_REVEAL_TARGET"
     | "INVALID_FAVORITE"
     | "PLAYER_SKIPPED"
+    | "INVALID_GUESS"
     | "INVALID_SESSION"
     | "INTERNAL_ERROR";
 

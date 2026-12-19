@@ -12,7 +12,8 @@ qu'un joueur rejoint ou quitte la salle.
 - **Mode de jeu** / **Pack de sons** : lecture seule (`lobby-game-mode-summary.tsx`,
   `lobby-sound-pack-summary.tsx`), avec les réglages choisis par l'hôte et diffusés par le back
   (`settings_updated`) : le mode (libellé et description de `src/lib/lobby/game-modes.ts`, badge
-  "Choisi par l'hôte") et les packs choisis, ou "Tout le catalogue" sans sélection.
+  "Choisi par l'hôte") et les packs choisis, ou "Tout le catalogue" sans sélection. Un pack personnel
+  auquel l'invité n'a pas accès apparaît comme "1 pack de l'hôte".
 - **Nombre de manches** : non diffusé avant le lancement, les invités le voient à l'écran de
   chargement ("Manche 1 / N", `round.total`).
 - **Bas de page** : indicateur animé "En attente que l'hôte lance la partie…" et bouton "Je suis

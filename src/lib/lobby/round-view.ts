@@ -6,12 +6,18 @@ const NON_INTERMISSION_PHASES: PhaseChange["phase"][] = [
     "loading",
     "listening",
     "imitating",
+    "guessing",
 ];
 
-const CHAIN_LINK_PHASES: PhaseChange["phase"][] = ["loading", "listening", "imitating"];
+const TURN_PHASES: PhaseChange["phase"][] = ["loading", "listening", "imitating"];
 
 export const imitatingRoundId = (game: PhaseChange | null) =>
     game?.phase === "imitating" ? game.round?.id : undefined;
+
+export function nextRevealedIdOf(round: PhaseRound | null): string | undefined {
+    const revealedIndex = round?.revealOrder.indexOf(round.revealedPlayerId ?? "");
+    return round?.revealOrder[(revealedIndex ?? -1) + 1];
+}
 
 /** `soundId` est la clé du cache de `soundLoader` ; `rule` à `null` : pas de sabotage. */
 type RoundSound = Pick<PhaseRound, "id" | "soundId" | "soundUrl" | "startAt"> & {
@@ -24,8 +30,10 @@ export type RoundView = {
     listeningRound: RoundSound | null;
     revealRound: PhaseRound | null;
     nextRevealedId: string | undefined;
+    previousRevealedId: string | null;
     skippedFromRound: boolean;
     chainWaiting: boolean;
+    mysteryWaiting: boolean;
     showReferencePitch: boolean;
     isIntermissionPhase: boolean;
     imitatingDeadline: number | null;
@@ -37,39 +45,55 @@ function chainSound(round: PhaseRound, chain: PhaseChain, selfId: string): Round
     if (chain.activePlayerId !== selfId) return null;
     const sourcePlayerId =
         chain.links.find((link) => link.playerId === selfId)?.sourcePlayerId ?? null;
-    const source = { id: round.id, soundUrl: chain.sourceUrl, startAt: round.startAt };
+    const source = {
+        id: round.id,
+        soundUrl: chain.sourceUrl,
+        startAt: round.startAt,
+    };
     return sourcePlayerId === null
         ? { ...source, soundId: round.soundId, rule: round.rule }
-        : { ...source, soundId: takeCacheKey(round.id, sourcePlayerId), rule: null };
+        : {
+              ...source,
+              soundId: takeCacheKey(round.id, sourcePlayerId),
+              rule: null,
+          };
+}
+
+function turnSound(round: PhaseRound | null, selfId: string): RoundSound | null {
+    if (round?.chain) return chainSound(round, round.chain, selfId);
+    if (round?.mystery && round.mystery.imitatorId !== selfId) return null;
+    return round;
 }
 
 export function deriveRoundView(game: PhaseChange | null, selfId: string): RoundView {
     const phase = game?.phase;
     const round = game?.round ?? null;
     const chain = round?.chain ?? null;
-    const sound = round && chain ? chainSound(round, chain, selfId) : round;
+    const mystery = round?.mystery ?? null;
+    const sound = turnSound(round, selfId);
+    const inTurn = phase !== undefined && TURN_PHASES.includes(phase);
     const skippedFromRound =
         chain === null &&
         (phase === "listening" || phase === "imitating") &&
         (round?.skippedIds.includes(selfId) ?? false);
     const loadingRound = phase === "loading" ? sound : null;
     const revealRound = phase === "reveal" ? round : null;
-    const nextRevealedId =
-        revealRound?.revealOrder[
-            revealRound.revealOrder.indexOf(revealRound.revealedPlayerId ?? "") + 1
-        ];
+    const revealedIndex = revealRound?.revealOrder.indexOf(revealRound.revealedPlayerId ?? "");
+    const nextRevealedId = nextRevealedIdOf(revealRound);
+    const previousRevealedId =
+        revealedIndex !== undefined && revealedIndex > 0
+            ? (revealRound?.revealOrder[revealedIndex - 1] ?? null)
+            : null;
     return {
-        preloadRound: phase === "wheel" && chain === null ? round : loadingRound,
+        preloadRound: phase === "wheel" && chain === null ? sound : loadingRound,
         loadingRound,
         listeningRound: phase === "listening" && !skippedFromRound ? sound : null,
         revealRound,
         nextRevealedId,
+        previousRevealedId,
         skippedFromRound,
-        chainWaiting:
-            chain !== null &&
-            phase !== undefined &&
-            CHAIN_LINK_PHASES.includes(phase) &&
-            chain.activePlayerId !== selfId,
+        chainWaiting: inTurn && chain !== null && chain.activePlayerId !== selfId,
+        mysteryWaiting: inTurn && mystery !== null && mystery.imitatorId !== selfId,
         showReferencePitch: chain === null || (sound !== null && sound.soundId === round?.soundId),
         isIntermissionPhase: game !== null && !NON_INTERMISSION_PHASES.includes(game.phase),
         imitatingDeadline: phase === "imitating" ? (game?.deadline ?? null) : null,
