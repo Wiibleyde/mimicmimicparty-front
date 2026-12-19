@@ -39,8 +39,7 @@ export type ClientMessage =
           type: "imitation_submitted";
           payload: { roundId: string; features: SoundFeatures };
       }
-    | { type: "guess"; payload: { roundId: string; choice: number } }
-    | { type: "echo"; payload: { text: string } };
+    | { type: "guess"; payload: { roundId: string; choice: number } };
 
 export type Ballot = { roundId: string; targetPlayerId: string };
 
@@ -261,7 +260,6 @@ export type ServerMessage =
     | { type: "replay_state"; payload: ReplayState }
     | { type: "playback_report"; payload: PlaybackReport }
     | { type: "pong"; payload: { ts: number; serverTs: number } }
-    | { type: "echo"; payload: { text: string } }
     | { type: "error"; payload: { code: ErrorCode; message: string } };
 
 export type AccountServerMessage =
@@ -340,7 +338,6 @@ const SERVER_MESSAGE_TYPES = new Set<string>([
     "replay_state",
     "playback_report",
     "pong",
-    "echo",
     "error",
 ]);
 
