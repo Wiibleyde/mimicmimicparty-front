@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { centeredCardClassName } from "@/components/custom/centered-page";
 import FormErrorBanner from "@/components/custom/form-error-banner";
 import GameStartedScreen from "@/components/custom/room-entry/game-started-screen";
@@ -12,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useHeadphonesTip } from "@/hooks/mic/use-headphones-tip";
 import { type JoinRoomForm, useJoinRoomForm } from "@/hooks/room-entry/use-join-room-form";
+import { paths } from "@/lib/paths";
 
 type JoinRoomPageProps = {
     code: string | undefined;
@@ -63,7 +65,11 @@ const JoinRoomPage = ({ code }: JoinRoomPageProps) => {
                     </div>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                    Une salle accueille 8 joueurs maximum, chacun avec sa couleur.
+                    Une salle accueille 8 joueurs maximum, chacun avec sa couleur. Pas envie de
+                    jouer ?{" "}
+                    <Link to={paths.watchRoom} className="font-bold underline">
+                        Regarder et voter
+                    </Link>
                 </p>
             </form>
         </RoomEntryLayout>

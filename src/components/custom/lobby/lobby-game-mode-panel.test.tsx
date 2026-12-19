@@ -38,11 +38,11 @@ describe("LobbyGameModePanel", () => {
         );
     });
 
-    it("disables the modes that are not playable yet", () => {
+    it("offers every mode", () => {
         render(<HostPanel send={() => true} />);
 
-        expect(screen.getByRole("button", { name: /Vote du public/ })).toBeDisabled();
+        expect(screen.getByRole("button", { name: /Vote du public/ })).toBeEnabled();
         expect(screen.getByRole("button", { name: /Son mystère/ })).toBeEnabled();
-        expect(screen.getAllByText("Bientôt")).toHaveLength(1);
+        expect(screen.queryByText("Bientôt")).not.toBeInTheDocument();
     });
 });

@@ -25,6 +25,7 @@ export function useLobby(roomCode: string) {
     const navigate = useNavigate();
     const { add: addToast } = useToastManager();
 
+    const [spectatorCount, setSpectatorCount] = useState(0);
     const [connection, setConnection] = useState(INITIAL_LOBBY_CONNECTION);
     const ready = useLobbyReady(roomCode, selfId);
     const room = useLobbyRoom(playerId);
@@ -77,6 +78,9 @@ export function useLobby(roomCode: string) {
                 packs.applySettings(message.payload);
                 mode.applySettings(message.payload);
                 break;
+            case "spectators_updated":
+                setSpectatorCount(message.payload.count);
+                break;
             case "player_disconnected":
             case "player_reconnected":
                 room.announcePlayerConnection(message.type, message.payload.playerId);
@@ -96,6 +100,9 @@ export function useLobby(roomCode: string) {
                 }
                 break;
             }
+            case "vote_update":
+                game.applyVoteUpdate(message.payload);
+                break;
             case "leaderboard":
                 game.applyLeaderboard(message.payload.entries);
                 break;
@@ -158,6 +165,7 @@ export function useLobby(roomCode: string) {
         selfId,
         connection,
         setConnection,
+        spectatorCount,
         handleServerMessage,
         ready,
         room,

@@ -40,6 +40,7 @@ export const ROUND = {
     mode: "classic",
     chain: null,
     mystery: null,
+    vote: null,
 };
 
 export type ClientMessage = { type: string; payload?: Record<string, unknown> };

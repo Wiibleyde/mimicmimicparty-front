@@ -33,6 +33,7 @@ const phase = (name: PhaseChange["phase"], imitatorView: boolean): PhaseChange =
         scores: {},
         mode: "mystery",
         chain: null,
+        vote: null,
         mystery,
     },
 });

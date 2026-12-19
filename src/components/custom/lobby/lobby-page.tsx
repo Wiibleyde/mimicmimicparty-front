@@ -88,6 +88,8 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                     serverNow={connection.serverNow}
                     playerCount={players.length}
                     isHost={isHost}
+                    send={connection.send}
+                    spectatorCount={lobby.spectatorCount}
                     replay={{
                         replaying: actions.replaying,
                         error: actions.replayError,
@@ -101,6 +103,7 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
             ) : (
                 <LobbyWaitingRoom
                     roomCode={roomCode}
+                    spectatorCount={lobby.spectatorCount}
                     players={players}
                     isHost={isHost}
                     rounds={actions.rounds}

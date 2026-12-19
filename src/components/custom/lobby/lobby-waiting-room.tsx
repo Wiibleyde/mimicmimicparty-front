@@ -1,6 +1,7 @@
 import GuestSignupButton from "@/components/custom/auth/guest-signup-button";
 import LeaveButton from "@/components/custom/leave-button";
 import PageLayout from "@/components/custom/page-layout";
+import StreamPanel from "@/components/custom/public-vote/stream-panel";
 import { Badge } from "@/components/ui/badge";
 import type { useLobbyMode } from "@/hooks/lobby/use-lobby-mode";
 import type { useLobbyPacks } from "@/hooks/lobby/use-lobby-packs";
@@ -19,6 +20,7 @@ import LobbySoundPackSummary from "./lobby-sound-pack-summary";
 
 type LobbyWaitingRoomProps = {
     roomCode: string;
+    spectatorCount: number;
     players: LobbyPlayer[];
     isHost: boolean;
     rounds: number;
@@ -40,6 +42,7 @@ type LobbyWaitingRoomProps = {
 
 const LobbyWaitingRoom = ({
     roomCode,
+    spectatorCount,
     players,
     isHost,
     rounds,
@@ -108,6 +111,13 @@ const LobbyWaitingRoom = ({
 
             <div className="flex w-full shrink-0 flex-col gap-5 lg:h-full lg:w-85">
                 <LobbyInvitePanel roomCode={roomCode} inviteLink={inviteLink} />
+                {mode.mode === "public_vote" && (
+                    <StreamPanel
+                        roomCode={roomCode}
+                        spectatorCount={spectatorCount}
+                        isHost={isHost}
+                    />
+                )}
                 <LobbyRecordingNotice keepTakes={keepTakes} onChange={onKeepTakesChange} />
                 <div className="hidden lg:block lg:min-h-px lg:flex-1" />
                 {isHost ? (

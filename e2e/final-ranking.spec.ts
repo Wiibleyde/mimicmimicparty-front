@@ -24,6 +24,7 @@ const FINISHED_ROUND = {
     mode: "classic",
     chain: null,
     mystery: null,
+    vote: null,
 };
 
 type ClientMessage = { type: string; payload?: Record<string, unknown> };

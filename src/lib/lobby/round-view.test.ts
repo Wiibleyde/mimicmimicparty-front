@@ -21,6 +21,7 @@ const round = (overrides: Partial<PhaseRound> = {}): PhaseRound => ({
     mode: "classic",
     chain: null,
     mystery: null,
+    vote: null,
     ...overrides,
 });
 

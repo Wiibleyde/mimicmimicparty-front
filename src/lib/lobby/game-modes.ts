@@ -44,9 +44,9 @@ const GAME_MODE_DETAILS: Record<GameModeId, Omit<GameModeInfo, "id">> = {
     public_vote: {
         label: "Vote du public",
         description: "Le public d'un stream vote pour la meilleure imitation.",
-        meta: "Pour les streams",
-        playable: false,
-        minPlayers: null,
+        meta: "2 à 8 joueurs, pour les streams",
+        playable: true,
+        minPlayers: 2,
         fixedRounds: false,
     },
 };

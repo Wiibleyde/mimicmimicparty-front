@@ -25,6 +25,9 @@ export type ClientMessage =
     | { type: "update_settings"; payload: Partial<RoomSettings> }
     | { type: "next" }
     | { type: "reveal_player"; payload: { playerId: string } }
+    /** `duration` en ms. */
+    | { type: "open_vote"; payload: { roundId: string; duration: number } }
+    | { type: "close_vote" }
     | { type: "favorite"; payload: { roundId: string; playerId: string } }
     | { type: "lobby_ready"; payload: { ready: boolean } }
     | { type: "play_again" }
@@ -38,6 +41,17 @@ export type ClientMessage =
       }
     | { type: "guess"; payload: { roundId: string; choice: number } }
     | { type: "echo"; payload: { text: string } };
+
+export type Ballot = { roundId: string; targetPlayerId: string };
+
+export type VoteUpdate = { roundId: string; counts: Record<string, number> };
+
+/** Messages acceptés sur `/ws/watch` : le public ne peut envoyer aucune commande de joueur. */
+export type AudienceClientMessage =
+    | { type: "ping"; payload: { ts: number } }
+    | { type: "rejoin"; payload: { code: string; sessionToken: string } }
+    | { type: "overlay"; payload: { code: string; token: string } }
+    | { type: "vote"; payload: Ballot };
 
 export type RoomPlayer = {
     id: string;
@@ -59,6 +73,7 @@ export type Phase =
     | "imitating"
     | "guessing"
     | "reveal"
+    | "voting"
     | "results"
     | "funny_vote"
     | "finished";
@@ -97,6 +112,15 @@ export type PhaseChain = {
     /** Ce que le joueur actif écoute, à préfixer par l'URL de l'API. `null` hors `loading`, `listening` et `imitating`. */
     sourceUrl: string | null;
     links: ChainLink[];
+};
+
+export type PhaseVote = {
+    status: "pending" | "open" | "closed";
+    /** Prise écoutable pendant la phase `voting`, `null` sans audio. Chemin à préfixer par l'URL de l'API. */
+    candidates: { playerId: string; takeUrl: string | null }[];
+    counts: Record<string, number>;
+    /** Vide avant la clôture et sans aucun vote, plusieurs en cas d'égalité. */
+    winnerIds: string[];
 };
 
 /** Son mystère, propre à chaque joueur : le nom du son ne va jamais à l'imitateur avant les résultats. */
@@ -141,6 +165,8 @@ export type PhaseRound = {
     mode: GameModeId;
     /** `null` hors Téléphone arabe. */
     chain: PhaseChain | null;
+    /** `null` hors mode Public vote. */
+    vote: PhaseVote | null;
     /** `null` hors Son mystère. En Son mystère, `soundId` et `soundUrl` valent `null` pour les devineurs avant les résultats. */
     mystery: PhaseMystery | null;
 };
@@ -218,10 +244,13 @@ export type ServerMessage =
           payload: { hostId: string; players: RoomPlayer[] };
       }
     | { type: "settings_updated"; payload: RoomSettings }
+    | { type: "spectators_updated"; payload: { count: number } }
     | { type: "player_disconnected"; payload: { playerId: string } }
     | { type: "player_reconnected"; payload: { playerId: string } }
     | { type: "game_started" }
     | { type: "phase_changed"; payload: PhaseChange }
+    | { type: "vote_update"; payload: VoteUpdate }
+    | { type: "vote_recorded"; payload: Ballot }
     | { type: "ready_progress"; payload: ReadyProgress }
     | { type: "round_started"; payload: { roundId: string; startAt: number } }
     | { type: "round_results"; payload: RoundResults }
@@ -283,6 +312,7 @@ export type ErrorCode =
     | "INVALID_PHASE"
     | "INVALID_REVEAL_TARGET"
     | "INVALID_FAVORITE"
+    | "INVALID_VOTE"
     | "INVALID_REPLAY"
     | "PLAYER_SKIPPED"
     | "INVALID_GUESS"
@@ -293,10 +323,13 @@ const SERVER_MESSAGE_TYPES = new Set<string>([
     "welcome",
     "players_updated",
     "settings_updated",
+    "spectators_updated",
     "player_disconnected",
     "player_reconnected",
     "game_started",
     "phase_changed",
+    "vote_update",
+    "vote_recorded",
     "ready_progress",
     "round_started",
     "round_results",
