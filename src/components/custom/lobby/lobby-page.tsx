@@ -79,10 +79,12 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                     playerId={session?.playerId}
                     roomState={roomState}
                     standings={game.standings}
+                    titles={game.titles}
                     scorePlayers={scorePlayers}
                     round={round}
                     favorite={lobby.favorite}
                     guess={lobby.guess}
+                    bestTakes={lobby.replay}
                     serverNow={connection.serverNow}
                     playerCount={players.length}
                     isHost={isHost}
@@ -119,6 +121,8 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                     }
                     ready={ready.ready}
                     onToggleReady={ready.toggleReady}
+                    keepTakes={lobby.replay.keepTakes}
+                    onKeepTakesChange={lobby.replay.changeKeepTakes}
                 />
             )}
         </>

@@ -25,3 +25,21 @@ it("lets the player answer again when the connection was lost before the server 
 
     expect(result.current.guess.pendingChoice("r1")).toBeNull();
 });
+
+it("starts the funniest vote without the favorite of the last round", () => {
+    const send = vi.fn(() => true);
+    const { result } = renderHook(() => useLobby("12345"), { wrapper });
+    act(() => result.current.setConnection((current) => ({ ...current, send })));
+    act(() => result.current.favorite.pick("r1", "bob"));
+
+    act(() =>
+        result.current.handleServerMessage({
+            type: "phase_changed",
+            payload: { phase: "funny_vote", round: null, deadline: null },
+        }),
+    );
+    expect(result.current.favorite.choice).toBeNull();
+
+    act(() => result.current.favorite.pick("r1", "bob"));
+    expect(send).toHaveBeenCalledTimes(2);
+});

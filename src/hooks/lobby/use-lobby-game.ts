@@ -1,12 +1,19 @@
 import { useCallback, useRef, useState } from "react";
 import { EMPTY_STANDINGS, type Standings } from "@/lib/lobby/score-board";
 import { withVoteCounts } from "@/lib/public-vote/vote-results";
-import type { LeaderboardEntry, PhaseChange, ReadyProgress, VoteUpdate } from "@/lib/ws/protocol";
+import type {
+    GameTitle,
+    LeaderboardEntry,
+    PhaseChange,
+    ReadyProgress,
+    VoteUpdate,
+} from "@/lib/ws/protocol";
 
 export function useLobbyGame() {
     const [game, setGame] = useState<PhaseChange | null>(null);
     const gameRef = useRef<PhaseChange | null>(null);
     const [standings, setStandings] = useState<Standings>(EMPTY_STANDINGS);
+    const [titles, setTitles] = useState<GameTitle[]>([]);
     const [readyProgress, setReadyProgress] = useState<ReadyProgress | null>(null);
 
     const applyPhaseChange = useCallback((next: PhaseChange) => {
@@ -32,12 +39,17 @@ export function useLobbyGame() {
         setStandings({ roundId: includesRound ? (current.round?.id ?? null) : null, entries });
     }, []);
 
-    const resetStandings = useCallback(() => setStandings(EMPTY_STANDINGS), []);
+    const resetStandings = useCallback(() => {
+        setStandings(EMPTY_STANDINGS);
+        setTitles([]);
+    }, []);
 
     return {
         game,
         gameRef,
         standings,
+        titles,
+        setTitles,
         readyProgress,
         setReadyProgress,
         applyPhaseChange,

@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { LeaderboardEntry, RoomPlayer } from "@/lib/ws/protocol";
-import { displayName, type FinalRankingPlayer, toFinalRanking, winnerTitle } from "./final-ranking";
+import {
+    displayName,
+    type FinalRankingPlayer,
+    recapText,
+    titleRevealOrder,
+    toFinalRanking,
+    winnerTitle,
+} from "./final-ranking";
 
 const player = (
     id: string,
@@ -36,6 +43,22 @@ describe("toFinalRanking", () => {
             { id: "a", nickname: "Léa", color: "chart-1", total: 300, rank: 1, isSelf: true },
             { id: "c", nickname: "Inès", color: "chart-3", total: 10, rank: 3, isSelf: false },
         ]);
+    });
+
+    it("gives each player their title and ignores the unknown ones", () => {
+        const ranking = toFinalRanking(
+            [entry("a", 300, 1), entry("b", 200, 2), entry("c", 10, 3)],
+            [player("a", "Léa"), player("b", "Tom"), player("c", "Inès")],
+            undefined,
+            [
+                { id: "future" as "funniest", playerIds: ["c"] },
+                { id: "funniest", playerIds: ["a", "c"] },
+                { id: "latest", playerIds: ["b"] },
+            ],
+        );
+
+        expect(ranking.map(({ title }) => title)).toEqual(["funniest", "latest", "funniest"]);
+        expect(titleRevealOrder(ranking)).toEqual(["c", "b", "a"]);
     });
 
     it("skips entries of players no longer in the room", () => {
@@ -87,5 +110,13 @@ describe("displayName", () => {
     it("flags the local player", () => {
         expect(displayName(ranked("Tom", 1, { isSelf: true }))).toBe("Tom (toi)");
         expect(displayName(ranked("Tom", 1))).toBe("Tom");
+    });
+});
+
+describe("recapText", () => {
+    it("lists the ranking with the titles", () => {
+        expect(recapText([ranked("Tom", 1, { title: "latest" }), ranked("Léa", 2)])).toBe(
+            "MimicMimicParty\n1. Tom - 100 pts - Le plus en retard\n2. Léa - 100 pts",
+        );
     });
 });
