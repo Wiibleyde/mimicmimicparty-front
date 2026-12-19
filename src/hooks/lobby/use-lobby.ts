@@ -34,6 +34,7 @@ export function useLobby(roomCode: string) {
     const packs = useLobbyPacks(
         connection.send,
         room.roomState?.players.find((player) => player.id === playerId)?.userId ?? null,
+        !game.game || game.game.phase === "lobby",
     );
     const actions = useLobbyActions(connection);
     const mode = useLobbyMode(connection.send, (next) =>

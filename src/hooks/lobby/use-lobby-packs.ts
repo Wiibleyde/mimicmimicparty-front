@@ -19,19 +19,22 @@ const PUBLIC_PACKS_KEY = "public-packs";
 export function useLobbyPacks(
     send: (message: ClientMessage) => boolean,
     roomUserId: string | null,
+    inWaitingRoom: boolean,
 ) {
     const queryClient = useQueryClient();
     const query = useQuery({
         queryKey: [PUBLIC_PACKS_KEY],
         queryFn: fetchPublicPacks,
         retry: false,
+        enabled: inWaitingRoom,
     });
     const { account, loading: accountLoading } = useAuth();
     // Le back juge l'accès sur le compte enregistré à l'entrée en salle, pas sur la session actuelle.
     const accountInRoom = account !== null && account.id === roomUserId;
-    const personal = usePersonalPacks(accountInRoom);
-    const shared = useSharedPacks(accountInRoom);
-    const ownedShop = useOwnedShopPacks(accountInRoom);
+    const accountPacksActive = accountInRoom && inWaitingRoom;
+    const personal = usePersonalPacks(accountPacksActive);
+    const shared = useSharedPacks(accountPacksActive);
+    const ownedShop = useOwnedShopPacks(accountPacksActive);
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
     const toggle = (packId: string) => {
