@@ -25,6 +25,8 @@ export type ClientMessage =
     | { type: "favorite"; payload: { roundId: string; playerId: string } }
     | { type: "lobby_ready"; payload: { ready: boolean } }
     | { type: "play_again" }
+    | { type: "keep_takes"; payload: { keep: boolean } }
+    | { type: "replay_control"; payload: ReplayControl }
     | { type: "ready"; payload: { roundId: string } }
     | { type: "playback_started"; payload: { roundId: string; playedAt: number } }
     | { type: "imitation_submitted"; payload: { roundId: string; features: SoundFeatures } }
@@ -125,6 +127,32 @@ export type LeaderboardEntry = {
     rank: number;
 };
 
+/** Prise conservée pour la fin de partie. `soundUrl` et `takeUrl` sont à préfixer par l'URL de l'API. */
+export type ReplayTake = {
+    roundId: string;
+    roundIndex: number;
+    soundId: string | null;
+    soundUrl: string | null;
+    playerId: string;
+    score: number;
+    takeUrl: string;
+};
+
+type ReplayControl = {
+    roundId: string;
+    playerId: string;
+    positionMs: number;
+    playing: boolean;
+};
+
+export type ReplayState = {
+    roundId: string;
+    playerId: string;
+    positionMs: number;
+    /** Heure serveur à laquelle `positionMs` est audible, `null` en pause. */
+    startAt: number | null;
+};
+
 export type GameTitleId = "funniest" | "most_accurate" | "steadiest" | "latest" | "earliest";
 
 export type GameTitle = {
@@ -162,6 +190,8 @@ export type ServerMessage =
     | { type: "leaderboard"; payload: { entries: LeaderboardEntry[] } }
     | { type: "favorites"; payload: FavoriteResults }
     | { type: "titles"; payload: { titles: GameTitle[] } }
+    | { type: "replay_takes"; payload: { takes: ReplayTake[] } }
+    | { type: "replay_state"; payload: ReplayState }
     | { type: "playback_report"; payload: PlaybackReport }
     | { type: "pong"; payload: { ts: number; serverTs: number } }
     | { type: "echo"; payload: { text: string } }
@@ -215,6 +245,7 @@ export type ErrorCode =
     | "INVALID_PHASE"
     | "INVALID_REVEAL_TARGET"
     | "INVALID_FAVORITE"
+    | "INVALID_REPLAY"
     | "PLAYER_SKIPPED"
     | "INVALID_SESSION"
     | "INTERNAL_ERROR";
@@ -233,6 +264,8 @@ const SERVER_MESSAGE_TYPES = new Set<string>([
     "leaderboard",
     "favorites",
     "titles",
+    "replay_takes",
+    "replay_state",
     "playback_report",
     "pong",
     "echo",

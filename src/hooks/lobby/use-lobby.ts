@@ -13,6 +13,7 @@ import { useLobbyGame } from "./use-lobby-game";
 import { useLobbyMode } from "./use-lobby-mode";
 import { useLobbyPacks } from "./use-lobby-packs";
 import { useLobbyReady } from "./use-lobby-ready";
+import { useLobbyReplay } from "./use-lobby-replay";
 import { useLobbyRoom } from "./use-lobby-room";
 import { useLobbyRound } from "./use-lobby-round";
 
@@ -34,6 +35,7 @@ export function useLobby(roomCode: string) {
         actions.setRounds(modeDefaultRounds(next)),
     );
     const favorite = useLobbyFavorite(connection.send);
+    const replay = useLobbyReplay(roomCode, connection);
     const imitation = useImitationSubmitter({
         roomCode,
         sessionToken: session?.sessionToken,
@@ -52,12 +54,14 @@ export function useLobby(roomCode: string) {
     const { resetStandings } = game;
     const { resetForNextGame: resetActions } = actions;
     const { reset: resetFavorite } = favorite;
+    const { reset: resetReplay } = replay;
     const resetForNextGame = useCallback(() => {
         resetActions();
         resetStandings();
         resetReady();
         resetFavorite();
-    }, [resetActions, resetStandings, resetReady, resetFavorite]);
+        resetReplay();
+    }, [resetActions, resetStandings, resetReady, resetFavorite, resetReplay]);
 
     const handleServerMessage = (message: ServerMessage) => {
         switch (message.type) {
@@ -89,6 +93,12 @@ export function useLobby(roomCode: string) {
                 break;
             case "titles":
                 game.setTitles(message.payload.titles);
+                break;
+            case "replay_takes":
+                replay.applyTakes(message.payload.takes);
+                break;
+            case "replay_state":
+                replay.applyState(message.payload);
                 break;
             case "favorites":
                 favorite.applyResults(message.payload);
@@ -141,6 +151,7 @@ export function useLobby(roomCode: string) {
         packs,
         mode,
         favorite,
+        replay,
         imitation,
         round,
     };

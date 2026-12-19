@@ -1,9 +1,11 @@
+import ReplayPanel from "@/components/custom/replay/replay-panel";
 import RoundIntermissionScreen from "@/components/custom/round/round-intermission-screen";
 import FinalRankingScreen from "@/components/custom/scoreboard/final-ranking-screen";
 import type { ScorePlayer } from "@/components/custom/scoreboard/score";
 import ChainLinkList from "@/components/custom/telephone/chain-link-list";
 import DriftCurveChart from "@/components/custom/telephone/drift-curve-chart";
 import type { useLobbyFavorite } from "@/hooks/lobby/use-lobby-favorite";
+import type { useLobbyReplay } from "@/hooks/lobby/use-lobby-replay";
 import type { useLobbyRound } from "@/hooks/lobby/use-lobby-round";
 import { gameFavoriteSummary, roundFavoriteSummary } from "@/lib/lobby/favorites";
 import { toFinalRanking } from "@/lib/lobby/final-ranking";
@@ -25,6 +27,7 @@ type LobbyRoundViewProps = {
     scorePlayers: ScorePlayer[];
     round: ReturnType<typeof useLobbyRound>;
     favorite: ReturnType<typeof useLobbyFavorite>;
+    bestTakes: ReturnType<typeof useLobbyReplay>;
     serverNow: () => number;
     playerCount: number;
     isHost: boolean;
@@ -45,6 +48,7 @@ const LobbyRoundView = ({
     scorePlayers,
     round,
     favorite,
+    bestTakes,
     serverNow,
     playerCount,
     isHost,
@@ -98,6 +102,15 @@ const LobbyRoundView = ({
                 error={replay.error}
                 onPlayAgain={replay.onPlayAgain}
                 favoriteSummary={gameFavoriteSummary(favorite.results, nameOf)}
+                bestTakes={
+                    <ReplayPanel
+                        replay={bestTakes}
+                        roomState={roomState}
+                        selfId={playerId}
+                        isHost={isHost}
+                        serverNow={serverNow}
+                    />
+                }
             />
         );
     }

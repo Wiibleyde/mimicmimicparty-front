@@ -24,6 +24,7 @@ type FinalRankingScreenProps = {
     error: string | null;
     onPlayAgain: () => void;
     favoriteSummary?: string | null;
+    bestTakes?: React.ReactNode;
 };
 
 const FinalRankingScreen = ({
@@ -33,6 +34,7 @@ const FinalRankingScreen = ({
     error,
     onPlayAgain,
     favoriteSummary,
+    bestTakes,
 }: FinalRankingScreenProps) => {
     const podium = players.slice(0, PODIUM_ORDERS.length);
     const others = players.slice(PODIUM_ORDERS.length);
@@ -80,6 +82,7 @@ const FinalRankingScreen = ({
                 </CardContent>
             </Card>
             <div className="flex w-full shrink-0 flex-col justify-end gap-3 lg:w-85">
+                {bestTakes}
                 {error && <FormErrorBanner title="Impossible de rejouer" description={error} />}
                 {!isHost && (
                     <p id={hostOnlyHintId} className="text-sm text-muted-foreground">

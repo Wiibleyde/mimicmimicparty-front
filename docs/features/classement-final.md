@@ -11,6 +11,7 @@
 - **Coup de cœur du public** : sous le titre, le joueur qui a reçu le plus de coups de cœur sur la partie (voir [coup-de-coeur.md](coup-de-coeur.md)).
 - **Titres** : le titre de chaque joueur, sous son pseudo (voir [Titres](#titres-scrum-223)).
 - **Copier le récap** : copie le classement et les titres en texte, une ligne par joueur.
+- **Meilleures imitations** : le replay des prises conservées, au-dessus des actions (voir [replay.md](replay.md)).
 - **Actions** : "Rejouer" et "Retour au lobby" déclenchent toutes les deux `onPlayAgain` : côté back, `play_again` ramène toute la salle au lobby, l'hôte relance ensuite avec `start_game` (voir `game-phases.md` du repo back). Elles sont désactivées pour les invités, avec le message "Seul l'hôte peut relancer une partie.", et pendant le retour au lobby (`replaying`). Une erreur passée en `error` s'affiche au-dessus des boutons. "Quitter" (en-tête) ramène à l'accueil.
 
 Écarts avec la maquette :
