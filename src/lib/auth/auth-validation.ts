@@ -21,7 +21,7 @@ const validateEmail = (email: string) => {
     return undefined;
 };
 
-const validatePseudo = (pseudo: string) => {
+export const validatePseudo = (pseudo: string) => {
     if (pseudo.length < PSEUDO_MIN_LENGTH) {
         return `Ton pseudo doit faire au moins ${PSEUDO_MIN_LENGTH} caractères.`;
     }

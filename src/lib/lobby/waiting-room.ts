@@ -6,6 +6,7 @@ export type LobbyPlayer = {
     id: string;
     nickname: string;
     color: PlayerColorId;
+    avatarUrl?: string | null;
     subline: string;
     badge?: { label: string; className: string };
 };
@@ -42,6 +43,7 @@ export function waitingRoomPlayers({
                 id: player.id,
                 nickname: player.nickname,
                 color: player.color,
+                avatarUrl: player.avatarUrl,
                 subline: sublineOf(isPlayerHost, isSelf),
                 badge: getPlayerBadge({
                     connected: player.connected,

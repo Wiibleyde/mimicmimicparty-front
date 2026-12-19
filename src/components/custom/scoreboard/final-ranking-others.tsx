@@ -19,7 +19,12 @@ export default function FinalRankingOthers({
                     className="flex items-center gap-3 rounded-base border-2 border-border bg-secondary-background px-3 py-2"
                 >
                     <span className="w-6 font-mono font-bold text-foreground">{player.rank}</span>
-                    <PlayerAvatar nickname={player.nickname} color={player.color} size="sm" />
+                    <PlayerAvatar
+                        nickname={player.nickname}
+                        color={player.color}
+                        avatarUrl={player.avatarUrl}
+                        size="sm"
+                    />
                     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
                         <span className="max-w-full truncate font-bold text-foreground">
                             {displayName(player)}

@@ -7,6 +7,7 @@ export const paths = {
     login: "/login",
     friends: "/friends",
     packs: "/packs",
+    profile: "/profile",
     shop: "/shop",
     register: "/register",
     admin: "/admin",

@@ -40,9 +40,33 @@ describe("toFinalRanking", () => {
         );
 
         expect(ranking).toEqual([
-            { id: "b", nickname: "Tom", color: "chart-2", total: 300, rank: 1, isSelf: false },
-            { id: "a", nickname: "Léa", color: "chart-1", total: 300, rank: 1, isSelf: true },
-            { id: "c", nickname: "Inès", color: "chart-3", total: 10, rank: 3, isSelf: false },
+            {
+                id: "b",
+                nickname: "Tom",
+                color: "chart-2",
+                avatarUrl: null,
+                total: 300,
+                rank: 1,
+                isSelf: false,
+            },
+            {
+                id: "a",
+                nickname: "Léa",
+                color: "chart-1",
+                avatarUrl: null,
+                total: 300,
+                rank: 1,
+                isSelf: true,
+            },
+            {
+                id: "c",
+                nickname: "Inès",
+                color: "chart-3",
+                avatarUrl: null,
+                total: 10,
+                rank: 3,
+                isSelf: false,
+            },
         ]);
     });
 

@@ -236,7 +236,8 @@ jobs:
           git push --force origin quality-badges
 
   publish:
-    if: inputs.version
+    # `changes` est sautée en release : sans `!cancelled()`, ce job le serait aussi.
+    if: ${{ !cancelled() && !failure() && inputs.version }}
     needs: [checks, e2e, trivy, docker, quality]
     runs-on: ubuntu-latest
     timeout-minutes: 30

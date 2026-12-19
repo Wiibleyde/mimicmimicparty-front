@@ -16,7 +16,7 @@ Le back ne couvre pas ces éléments, ils sont omis ou reformulés :
 
 - « Mot de passe oublié » (S0d) : pas de route de réinitialisation.
 - « Il te reste N essais » : le back ne renvoie pas de compteur d'essais.
-- Trophées, niveau, e-mail de confirmation, « Voir mon profil » : pas de trophées, de confirmation d'e-mail ni de page profil. Les avantages affichés sont ceux qui existent (pseudo réservé, amis, packs).
+- Trophées, niveau, e-mail de confirmation : pas de trophées ni de confirmation d'e-mail. La page profil existe (voir `profil.md`). Les avantages affichés sont ceux qui existent (pseudo réservé, amis, packs).
 - Le bandeau invité affiche le pseudo, sans le suffixe `#4821` : l'invité n'a pas de tag.
 
 ## `useAuth`

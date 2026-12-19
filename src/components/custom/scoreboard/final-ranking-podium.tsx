@@ -38,7 +38,11 @@ export default function FinalRankingPodium({
                             draggable={false}
                         />
                     )}
-                    <PlayerAvatar nickname={player.nickname} color={player.color} />
+                    <PlayerAvatar
+                        nickname={player.nickname}
+                        color={player.color}
+                        avatarUrl={player.avatarUrl}
+                    />
                     <p className="max-w-full truncate text-sm font-bold text-foreground lg:text-xl">
                         {displayName(player)}
                     </p>
