@@ -3,7 +3,9 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import type { TakeStatus } from "@/hooks/take/use-take-timer";
 import { formatTime } from "@/lib/format-time";
+import { type ReferenceTimeline, takeProgress } from "@/lib/take/reference-timeline";
 import { cn } from "@/lib/utils";
+import SoundPositionCard from "./sound-position-card";
 import Waveform, { MAX_BAR_HEIGHT } from "./waveform";
 
 const MIN_BAR_HEIGHT = 6;
@@ -20,6 +22,7 @@ interface TakeScreenProps {
     onStart: () => void;
     onStop: () => void;
     pitchCurve?: React.ReactNode;
+    referenceTimeline?: ReferenceTimeline | null;
 }
 
 const TIME_UP_LABEL = "Temps écoulé";
@@ -44,8 +47,9 @@ const TakeScreen = ({
     onStart,
     onStop,
     pitchCurve,
+    referenceTimeline = null,
 }: TakeScreenProps) => {
-    const progress = maxSeconds > 0 ? Math.min(elapsedSeconds / maxSeconds, 1) : 0;
+    const progress = takeProgress(elapsedSeconds, maxSeconds);
     const missed = status === "done" && elapsedSeconds === 0;
     const buttonLabel = missed ? TIME_UP_LABEL : BUTTON_LABELS[status];
     const announcements: Record<TakeStatus, React.ReactNode> = {
@@ -54,7 +58,9 @@ const TakeScreen = ({
         recording: RECORDING_ANNOUNCEMENT,
         done: buttonLabel,
     };
-    const bars = levels.map((level) => Math.max(MIN_BAR_HEIGHT, level * MAX_BAR_HEIGHT));
+    const scaleBars = (heights: number[]) =>
+        heights.map((height) => Math.max(MIN_BAR_HEIGHT, height * MAX_BAR_HEIGHT));
+    const bars = scaleBars(levels);
 
     return (
         <Card className="w-full flex-1 bg-white lg:w-2/3 lg:flex-none lg:shadow-none!">
@@ -100,12 +106,23 @@ const TakeScreen = ({
                         )}
                     </button>
                 </div>
-                <Waveform
-                    bars={bars}
-                    progress={progress}
-                    playedClassName="bg-chart-4"
-                    className="h-14 max-w-130 lg:h-14"
-                />
+                {referenceTimeline ? (
+                    <SoundPositionCard
+                        referenceBars={scaleBars(referenceTimeline.peaks)}
+                        onsets={referenceTimeline.onsets}
+                        voiceBars={bars}
+                        slots={referenceTimeline.slotCount}
+                        elapsedSeconds={elapsedSeconds}
+                        maxSeconds={maxSeconds}
+                    />
+                ) : (
+                    <Waveform
+                        bars={bars}
+                        progress={progress}
+                        playedClassName="bg-chart-4"
+                        className="h-14 max-w-130 lg:h-14"
+                    />
+                )}
                 {pitchCurve}
                 <div
                     role="progressbar"

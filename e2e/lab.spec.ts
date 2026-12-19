@@ -52,7 +52,7 @@ test("records a solo take, scores it locally, then exports and re-imports the tr
     const tolerance = page.getByLabel("Tolérance du rythme");
     await tolerance.focus();
     await page.keyboard.press("Home");
-    await expect(page.getByText("20 ms", { exact: true })).toBeVisible();
+    await expect(tolerance).toHaveAttribute("aria-valuetext", "20 ms");
 
     const [download] = await Promise.all([
         page.waitForEvent("download"),
@@ -72,7 +72,7 @@ test("records a solo take, scores it locally, then exports and re-imports the tr
     await page.getByRole("button", { name: "Valeurs du jeu" }).click();
     await page.getByLabel("Importer un essai").setInputFiles(path);
     await expect(page.getByText(/^Essai importé : Glissando/)).toBeVisible();
-    await expect(page.getByText("20 ms", { exact: true })).toBeVisible();
+    await expect(tolerance).toHaveAttribute("aria-valuetext", "20 ms");
     await expect(page.getByLabel("Seuil de clarté")).toBeDisabled();
     await expect(page.getByTestId("lab-total")).toHaveText(String(trial.score.total));
 });

@@ -52,6 +52,7 @@ export type Phase =
     | "guessing"
     | "reveal"
     | "results"
+    | "funny_vote"
     | "finished";
 
 export type TakeScore = { total: number; pitch: number | null; rhythm: number | null };
@@ -145,6 +146,11 @@ export type LeaderboardEntry = {
     rank: number;
 };
 
+type GameTitle = {
+    id: "funniest";
+    playerIds: string[];
+};
+
 export type FavoriteResults = {
     roundId: string;
     votes: Record<string, number>;
@@ -174,6 +180,7 @@ export type ServerMessage =
     | { type: "round_results"; payload: RoundResults }
     | { type: "leaderboard"; payload: { entries: LeaderboardEntry[] } }
     | { type: "favorites"; payload: FavoriteResults }
+    | { type: "titles"; payload: { titles: GameTitle[] } }
     | { type: "playback_report"; payload: PlaybackReport }
     | { type: "pong"; payload: { ts: number; serverTs: number } }
     | { type: "echo"; payload: { text: string } }
@@ -245,6 +252,7 @@ const SERVER_MESSAGE_TYPES = new Set<string>([
     "round_results",
     "leaderboard",
     "favorites",
+    "titles",
     "playback_report",
     "pong",
     "echo",

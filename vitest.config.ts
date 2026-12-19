@@ -8,9 +8,26 @@ export default defineConfig({
         alias: { "@": path.resolve(import.meta.dirname, "./src") },
     },
     test: {
-        environment: "jsdom",
-        setupFiles: ["./src/test/setup.ts"],
-        include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.ts"],
+        // Monter jsdom coûte plus que les tests eux-mêmes : seuls les composants et les hooks le chargent.
+        // Un autre test qui a besoin du navigateur (storage, ...) le demande avec `// @vitest-environment jsdom`.
+        projects: [
+            {
+                test: {
+                    name: "dom",
+                    environment: "jsdom",
+                    setupFiles: ["./src/test/setup.ts"],
+                    include: ["src/**/*.test.tsx", "src/hooks/**/*.test.ts"],
+                },
+            },
+            {
+                test: {
+                    name: "node",
+                    environment: "node",
+                    include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
+                    exclude: ["src/hooks/**"],
+                },
+            },
+        ],
         coverage: {
             provider: "v8",
             reporter: ["lcov", "text-summary"],
