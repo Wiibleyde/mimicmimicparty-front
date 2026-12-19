@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useVoiceCamera } from "@/hooks/voice/use-voice-camera";
 import { useVoiceChat } from "@/hooks/voice/use-voice-chat";
 import type { Account } from "@/lib/api/auth";
 import type { RoomPlayer } from "@/lib/ws/protocol";
@@ -22,6 +23,7 @@ const player = (id: string, nickname: string, voiceMuted = false): RoomPlayer =>
     lobbyReady: true,
     connected: true,
     voiceMuted,
+    cameraOn: false,
 });
 
 type DockProps = {
@@ -45,10 +47,18 @@ const Dock = ({
         available,
         open,
     });
+    const camera = useVoiceCamera({
+        roomCode: "12345",
+        connection: voice.connection,
+        cameraPlayerId: null,
+        self: players[0],
+        send: () => true,
+    });
     return (
         <FakeAuth account={account}>
             <VoiceDock
                 voice={voice}
+                camera={camera}
                 open={open}
                 roomCode="12345"
                 sessionToken="session-1"
@@ -86,7 +96,9 @@ describe("VoiceDock", () => {
         expect(url).toContain("/voice/token");
         expect(init.headers).toMatchObject({ Authorization: "Bearer session-1" });
         expect(init.body).toBe(JSON.stringify({ code: "12345" }));
-        expect(Room.last.connect).toHaveBeenCalledWith("ws://voice", "voice-token");
+        expect(Room.last.connect).toHaveBeenCalledWith("ws://voice", "voice-token", {
+            autoSubscribe: false,
+        });
         expect(getUserMedia).not.toHaveBeenCalled();
     });
 

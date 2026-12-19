@@ -8,6 +8,7 @@ type LobbySession = {
     sessionToken: string;
     tokenConsumed?: boolean;
     keepTakesConsent?: boolean;
+    hiddenCameraIds?: string[];
     playerId: string;
     hostId: string;
 };
@@ -46,6 +47,11 @@ export const markTokenConsumed = (roomCode: string) => {
 export const storeKeepTakes = (roomCode: string, keepTakesConsent: boolean) => {
     const session = getLobbySession(roomCode);
     if (session) storeLobbySession(roomCode, { ...session, keepTakesConsent });
+};
+
+export const storeHiddenCameras = (roomCode: string, hiddenCameraIds: string[]) => {
+    const session = getLobbySession(roomCode);
+    if (session) storeLobbySession(roomCode, { ...session, hiddenCameraIds });
 };
 
 export const clearLobbySession = (roomCode: string) => {

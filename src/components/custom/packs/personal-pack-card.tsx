@@ -1,11 +1,11 @@
 import { useId, useState } from "react";
+import ConfirmButton from "@/components/custom/confirm-button";
 import PackCover from "@/components/custom/pack-cover";
 import { Button } from "@/components/ui/button";
 import { usePersonalPackActions } from "@/hooks/packs/use-personal-packs";
 import { PACK_NAME_MAX_LENGTH } from "@/lib/admin/pack-form";
 import type { PersonalPack } from "@/lib/api/personal-packs";
 import { soundCountLabel } from "@/lib/packs/sound-count";
-import ConfirmButton from "./confirm-button";
 import PackSharePanel from "./pack-share-panel";
 import PackSoundsPanel from "./pack-sounds-panel";
 import PackTextForm from "./pack-text-form";

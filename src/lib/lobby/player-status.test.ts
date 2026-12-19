@@ -11,6 +11,7 @@ const player = (overrides: Partial<RoomPlayer>): RoomPlayer => ({
     lobbyReady: false,
     connected: true,
     voiceMuted: false,
+    cameraOn: false,
     ...overrides,
 });
 

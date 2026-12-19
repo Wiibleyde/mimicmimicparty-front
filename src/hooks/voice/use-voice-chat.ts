@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMicrophone } from "@/hooks/mic/use-microphone";
 import { fetchVoiceToken } from "@/lib/api/voice";
-import { connectVoice, type VoiceConnection } from "@/lib/voice/voice-connection";
+import {
+    connectVoice,
+    type RemoteCamera,
+    type VoiceConnection,
+} from "@/lib/voice/voice-connection";
 
 type VoiceStatus = "idle" | "connecting" | "connected";
 
@@ -16,6 +20,7 @@ type UseVoiceChatInput = {
 
 const LOST_MESSAGE = "Chat vocal interrompu. La partie continue, tu peux le rejoindre à nouveau.";
 const PUBLISH_FAILED_MESSAGE = "Ton micro n'a pas pu être envoyé au chat vocal.";
+const CAMERA_FAILED_MESSAGE = "Ta caméra n'a pas pu être envoyée aux autres joueurs.";
 const CONNECT_FAILED_MESSAGE = "Le chat vocal ne répond pas. La partie continue sans lui.";
 
 export function useVoiceChat({ roomCode, sessionToken, available, open }: UseVoiceChatInput) {
@@ -25,6 +30,8 @@ export function useVoiceChat({ roomCode, sessionToken, available, open }: UseVoi
     const [micOn, setMicOn] = useState(false);
     const [speakingIds, setSpeakingIds] = useState<string[]>([]);
     const [playbackBlocked, setPlaybackBlocked] = useState(false);
+    const [remoteCamera, setRemoteCamera] = useState<RemoteCamera | null>(null);
+    const [cameraPaused, setCameraPaused] = useState(false);
     const [volumes, setVolumes] = useState<Record<string, number>>({});
     const { stream, status: micStatus, errorMessage: micError, request } = useMicrophone();
     /** Change à chaque connexion ou départ : une réponse arrivée trop tard est ignorée. */
@@ -37,6 +44,8 @@ export function useVoiceChat({ roomCode, sessionToken, available, open }: UseVoi
         setMicOn(false);
         setSpeakingIds([]);
         setPlaybackBlocked(false);
+        setRemoteCamera(null);
+        setCameraPaused(false);
         setErrorMessage(message);
     }, []);
 
@@ -66,6 +75,9 @@ export function useVoiceChat({ roomCode, sessionToken, available, open }: UseVoi
                     setMicOn(false);
                     setErrorMessage(PUBLISH_FAILED_MESSAGE);
                 }),
+                onRemoteCamera: ifCurrent(setRemoteCamera),
+                onCameraPaused: ifCurrent(setCameraPaused),
+                onCameraFailed: ifCurrent(() => setErrorMessage(CAMERA_FAILED_MESSAGE)),
                 onLost: ifCurrent(() => reset(LOST_MESSAGE)),
             });
             if (attempt.current !== current) return connected.close();
@@ -103,10 +115,13 @@ export function useVoiceChat({ roomCode, sessionToken, available, open }: UseVoi
 
     return {
         status,
+        connection,
         errorMessage,
         micOn,
         speakingIds,
         playbackBlocked,
+        remoteCamera,
+        cameraPaused,
         volumes,
         join,
         leave: () => reset(),

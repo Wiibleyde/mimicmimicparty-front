@@ -16,6 +16,7 @@ const candidate = (id: string): RoomPlayer => ({
     lobbyReady: false,
     connected: true,
     voiceMuted: false,
+    cameraOn: false,
 });
 
 const defaults = {

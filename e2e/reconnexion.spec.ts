@@ -11,6 +11,7 @@ const PLAYERS = [
         lobbyReady: false,
         connected: true,
         voiceMuted: false,
+        cameraOn: false,
     },
 ];
 

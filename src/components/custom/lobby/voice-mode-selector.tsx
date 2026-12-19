@@ -35,7 +35,8 @@ const VoiceModeSelector = ({ value, onChange, disabled }: VoiceModeSelectorProps
             </div>
         </div>
         <p className="text-sm text-muted-foreground">
-            Toujours coupé pendant l'écoute, l'imitation et le reveal.
+            Toujours coupé pendant l'écoute, l'imitation et le reveal. « Désactivé » retire aussi
+            les caméras.
         </p>
     </div>
 );

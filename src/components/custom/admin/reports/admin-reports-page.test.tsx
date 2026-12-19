@@ -14,6 +14,7 @@ const report = (id: string, overrides: Partial<AdminReport> = {}): AdminReport =
     soundId: null,
     roomCode: "ABCD",
     roundId: "r1",
+    camera: false,
     reason: "OFFENSIVE_AUDIO",
     comment: null,
     createdAt: `2026-12-10T10:00:0${id}.000Z`,

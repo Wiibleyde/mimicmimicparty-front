@@ -13,6 +13,7 @@ const players: RoomPlayer[] = [
         lobbyReady: false,
         connected: true,
         voiceMuted: false,
+        cameraOn: false,
     },
     {
         id: "b",
@@ -23,6 +24,7 @@ const players: RoomPlayer[] = [
         lobbyReady: false,
         connected: true,
         voiceMuted: false,
+        cameraOn: false,
     },
     {
         id: "c",
@@ -33,6 +35,7 @@ const players: RoomPlayer[] = [
         lobbyReady: false,
         connected: true,
         voiceMuted: false,
+        cameraOn: false,
     },
 ];
 

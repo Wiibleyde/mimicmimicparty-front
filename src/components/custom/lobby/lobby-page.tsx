@@ -1,5 +1,8 @@
+import CameraTile from "@/components/custom/voice/camera-tile";
 import VoiceDock from "@/components/custom/voice/voice-dock";
 import { useLobby } from "@/hooks/lobby/use-lobby";
+import { CameraSlotContext } from "@/hooks/voice/camera-slot-context";
+import { useVoiceCamera } from "@/hooks/voice/use-voice-camera";
 import { useVoiceChat } from "@/hooks/voice/use-voice-chat";
 import { VoiceOpenContext } from "@/hooks/voice/voice-open-context";
 import { blockingPlayerNames } from "@/lib/lobby/player-status";
@@ -30,6 +33,13 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
         sessionToken: session?.sessionToken,
         available: voiceOpen !== null,
         open: voiceOpen === true,
+    });
+    const camera = useVoiceCamera({
+        roomCode,
+        connection: voice.connection,
+        cameraPlayerId: lobby.voice.cameraPlayerId,
+        self: roomState?.players.find(({ id }) => id === selfId),
+        send: connection.send,
     });
     const nickname = session?.pseudo ?? DEFAULT_NICKNAME;
     const color = session?.color ?? DEFAULT_COLOR;
@@ -92,33 +102,48 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                 />
             )}
             {game.game && game.game.phase !== "lobby" ? (
-                <LobbyRoundView
-                    roomCode={roomCode}
-                    game={game.game}
-                    playerId={session?.playerId}
-                    roomState={roomState}
-                    standings={game.standings}
-                    titles={game.titles}
-                    scorePlayers={scorePlayers}
-                    round={round}
-                    favorite={lobby.favorite}
-                    guess={lobby.guess}
-                    bestTakes={lobby.replay}
-                    serverNow={connection.serverNow}
-                    playerCount={players.length}
-                    isHost={isHost}
-                    send={connection.send}
-                    spectatorCount={lobby.spectatorCount}
-                    replay={{
-                        replaying: actions.replaying,
-                        error: actions.replayError,
-                        onPlayAgain: actions.playAgain,
-                    }}
-                    imitation={{
-                        onAudio: lobby.imitation.uploadTakeAudio,
-                        onFeatures: lobby.imitation.submitImitation,
-                    }}
-                />
+                <CameraSlotContext
+                    value={
+                        session && (
+                            <CameraTile
+                                voice={voice}
+                                camera={camera}
+                                roomCode={roomCode}
+                                sessionToken={session.sessionToken}
+                                selfId={selfId}
+                                players={roomState?.players ?? []}
+                            />
+                        )
+                    }
+                >
+                    <LobbyRoundView
+                        roomCode={roomCode}
+                        game={game.game}
+                        playerId={session?.playerId}
+                        roomState={roomState}
+                        standings={game.standings}
+                        titles={game.titles}
+                        scorePlayers={scorePlayers}
+                        round={round}
+                        favorite={lobby.favorite}
+                        guess={lobby.guess}
+                        bestTakes={lobby.replay}
+                        serverNow={connection.serverNow}
+                        playerCount={players.length}
+                        isHost={isHost}
+                        send={connection.send}
+                        spectatorCount={lobby.spectatorCount}
+                        replay={{
+                            replaying: actions.replaying,
+                            error: actions.replayError,
+                            onPlayAgain: actions.playAgain,
+                        }}
+                        imitation={{
+                            onAudio: lobby.imitation.uploadTakeAudio,
+                            onFeatures: lobby.imitation.submitImitation,
+                        }}
+                    />
+                </CameraSlotContext>
             ) : (
                 <LobbyWaitingRoom
                     roomCode={roomCode}
@@ -152,6 +177,7 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                     <div aria-hidden className="h-16 shrink-0 lg:hidden" />
                     <VoiceDock
                         voice={voice}
+                        camera={camera}
                         open={voiceOpen}
                         roomCode={roomCode}
                         sessionToken={session.sessionToken}

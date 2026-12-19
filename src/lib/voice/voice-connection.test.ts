@@ -10,6 +10,9 @@ const events = {
     onSpeakingChange: vi.fn(),
     onPlaybackBlocked: vi.fn(),
     onPublishFailed: vi.fn(),
+    onRemoteCamera: vi.fn(),
+    onCameraPaused: vi.fn(),
+    onCameraFailed: vi.fn(),
     onLost: vi.fn(),
 };
 
@@ -202,12 +205,7 @@ describe("leaving", () => {
     });
 
     it("retire de la page le lecteur d'un joueur qui coupe son micro", async () => {
-        await connectVoice("ws://voice", "jeton", {
-            onSpeakingChange: vi.fn(),
-            onPlaybackBlocked: vi.fn(),
-            onPublishFailed: vi.fn(),
-            onLost: vi.fn(),
-        });
+        await connectVoice("ws://voice", "jeton", events);
         const { element, track } = Room.last.addSpeaker("p2");
         expect(element.isConnected).toBe(true);
 

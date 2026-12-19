@@ -48,6 +48,7 @@ async function openImitating(
                             lobbyReady: true,
                             connected: true,
                             voiceMuted: false,
+                            cameraOn: false,
                         },
                     ],
                 },

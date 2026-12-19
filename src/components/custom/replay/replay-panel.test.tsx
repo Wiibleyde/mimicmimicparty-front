@@ -30,6 +30,7 @@ const roomState: RoomState = {
         lobbyReady: true,
         connected: true,
         voiceMuted: false,
+        cameraOn: false,
     })),
 };
 const takes = [replayTake("p2"), replayTake("p1", 1), replayTake("gone", 2)];
