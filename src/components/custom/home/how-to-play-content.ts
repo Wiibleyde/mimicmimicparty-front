@@ -2,8 +2,8 @@ export const STEPS = [
     {
         number: 1,
         title: "Écoute",
-        description: "Un son passe deux fois. Chèvre, klaxon, machine à café… retiens-le bien.",
-        descriptionMobile: "Un son passe deux fois. Retiens-le bien.",
+        description: "Un son passe une fois. Chèvre, klaxon, machine à café… retiens-le bien.",
+        descriptionMobile: "Un son passe une fois. Retiens-le bien.",
         icon: "/how-to-play/step-ecoute.svg",
         color: "bg-chart-3",
         rotation: "rotate-3",
@@ -11,8 +11,8 @@ export const STEPS = [
     {
         number: 2,
         title: "Imite",
-        description: "Une seule prise de 5 secondes avec ta voix. Pas de reprise, aucune pitié.",
-        descriptionMobile: "Une seule prise de 5 s. Aucune reprise.",
+        description: "Une seule prise avec ta voix. Pas de reprise, aucune pitié.",
+        descriptionMobile: "Une seule prise. Aucune reprise.",
         icon: "/how-to-play/step-imite.svg",
         color: "bg-chart-1",
         rotation: "-rotate-3",
@@ -43,5 +43,5 @@ export const META = [
     "2 à 8 joueurs",
     "~10 min par partie",
     "Micro requis",
-    "Ta voix reste dans ton navigateur",
+    "Tes prises sont réécoutées par la salle, puis supprimées",
 ];
