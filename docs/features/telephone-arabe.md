@@ -4,7 +4,7 @@ Mode de jeu où chaque joueur imite l'imitation du joueur précédent, puis où 
 
 ## Choix du mode dans le lobby (SCRUM-133)
 
-- `lobby-game-mode-panel.tsx` (hôte) propose « Classique » et « Téléphone arabe » ; « Son mystère » et « Vote du public » restent désactivés avec le badge « Bientôt ». Le catalogue des cartes (libellé, description, nombre de joueurs) est dans `src/lib/lobby/game-modes.ts`.
+- `lobby-game-mode-panel.tsx` (hôte) propose « Classique », « Téléphone arabe » et « Son mystère » ; « Vote du public » reste désactivé avec le badge « Bientôt ». Le catalogue des cartes (libellé, description, nombre de joueurs) est dans `src/lib/lobby/game-modes.ts`.
 - Le mode vit dans `useLobbyMode` (`src/hooks/lobby/use-lobby-mode.ts`) : un clic envoie `update_settings { mode }` (sans `packIds`, qui ne change pas), et chaque `settings_updated` (aussi reçu à la connexion et à la reconnexion) remplace le mode affiché. `useLobbyPacks` n'envoie de son côté que `{ packIds }`.
 - Les invités voient le mode choisi dans `lobby-game-mode-summary.tsx`.
 - Choisir un mode remet le nombre de manches à celui du mode (`modeDefaultRounds` : 3 en classique, 2 en Téléphone arabe, comme `rounds` des modes du back).
