@@ -4,8 +4,10 @@ import ComparisonRow, {
     type TakeTrack,
 } from "@/components/custom/scoreboard/comparison-row";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { verdictOf } from "@/lib/scoreboard/verdict";
 import { cn } from "@/lib/utils";
+
+const MAX_SCORE = 100;
 
 interface Criterion {
     label: string;
@@ -16,28 +18,14 @@ interface Criterion {
 interface ResultCardProps {
     label: string;
     score: number;
-    maxScore: number;
-    verdict: string;
     boost?: string | null;
     criteria: Criterion[];
     original: ResultTrack;
     take: TakeTrack | null;
     action?: ReactNode;
-    className?: string;
 }
 
-const ResultCard = ({
-    label,
-    score,
-    maxScore,
-    verdict,
-    boost,
-    criteria,
-    original,
-    take,
-    action,
-    className,
-}: ResultCardProps) => {
+const ResultCard = ({ label, score, boost, criteria, original, take, action }: ResultCardProps) => {
     const toggleOriginal = () => {
         take?.player.stop();
         original.player.toggle();
@@ -47,83 +35,73 @@ const ResultCard = ({
         take?.player.toggle();
     };
 
+    const verdict = verdictOf(score);
+
     return (
-        <Card
-            className={cn(
-                "@container h-full w-full flex-1 bg-white lg:w-2/3 lg:flex-none lg:shadow-none!",
-                className,
-            )}
-        >
-            <CardContent className="flex h-full w-full flex-col items-center justify-center gap-8 px-5 lg:px-10 @min-[700px]:flex-row @min-[700px]:gap-10">
-                <div className="flex w-52.75 shrink-0 flex-col items-center gap-2">
-                    <img
-                        src="/blob/win.svg"
-                        alt=""
-                        width={150}
-                        height={150}
-                        className="size-37.5 select-none"
-                        draggable={false}
-                    />
-                    <p className="font-mono text-xs leading-[1.3] font-bold tracking-[0.12em] text-muted-foreground uppercase">
-                        {label}
-                    </p>
-                    <p className="flex items-baseline gap-1.5 font-grotesque text-foreground">
-                        <span className="text-[120px] leading-none font-extrabold tracking-[-3px]">
-                            {score}
-                        </span>
-                        <span className="text-2xl font-medium">/{maxScore}</span>
-                    </p>
-                    <Badge className="bg-chart-2">{verdict}</Badge>
-                    {boost && <Badge className="bg-chart-4">{boost}</Badge>}
-                </div>
-                <div className="@container/detail flex w-full max-w-130 min-w-0 flex-col gap-4.5">
-                    <h2 className="font-grotesque text-2xl font-bold text-foreground">
-                        Détail de la note
-                    </h2>
-                    {criteria.map(({ label, value, color }) => (
-                        <div key={label} className="flex flex-col gap-1.5">
-                            <div className="flex items-center justify-between">
-                                <span className="font-bold text-foreground">{label}</span>
-                                <span className="font-mono text-xl leading-[1.2] font-bold text-foreground">
-                                    {value}
-                                </span>
-                            </div>
-                            <div
-                                className="h-3.5 overflow-hidden rounded-full border-2 border-border bg-secondary-background"
-                                role="progressbar"
-                                aria-label={label}
-                                aria-valuemin={0}
-                                aria-valuemax={maxScore}
-                                aria-valuenow={value}
-                            >
-                                <div
-                                    className={cn("h-full border-r-2 border-border", color)}
-                                    style={{ width: `${(value / maxScore) * 100}%` }}
-                                />
-                            </div>
+        <div className="flex w-full flex-col items-center justify-center gap-6 @min-[700px]:flex-row @min-[700px]:gap-10">
+            <div className="flex w-56 shrink-0 flex-col items-center gap-2 text-center">
+                <img
+                    src={verdict.mascot}
+                    alt=""
+                    className="size-28 select-none lg:size-36"
+                    draggable={false}
+                />
+                <h1 className="max-w-full truncate font-grotesque text-2xl font-extrabold text-foreground">
+                    {label}
+                </h1>
+                <p className="flex items-baseline gap-1.5 font-grotesque text-foreground">
+                    <span className="text-8xl leading-none font-extrabold tracking-[-3px]">
+                        {score}
+                    </span>
+                    <span className="text-2xl font-medium">/{MAX_SCORE}</span>
+                </p>
+                <Badge className="bg-chart-2 text-sm font-bold">{verdict.label}</Badge>
+                {boost && <Badge className="bg-chart-4 text-sm font-bold">{boost}</Badge>}
+            </div>
+            <div className="@container/detail flex w-full max-w-130 min-w-0 flex-col gap-4.5">
+                {criteria.map(({ label, value, color }) => (
+                    <div key={label} className="flex flex-col gap-1.5">
+                        <div className="flex items-center justify-between">
+                            <span className="font-bold text-foreground">{label}</span>
+                            <span className="font-mono text-xl leading-[1.2] font-bold text-foreground">
+                                {value}
+                            </span>
                         </div>
-                    ))}
-                    <p className="font-mono text-xs leading-[1.3] font-bold tracking-[0.12em] text-muted-foreground uppercase">
-                        Comparaison
-                    </p>
+                        <div
+                            className="h-3.5 overflow-hidden rounded-full border-2 border-border bg-secondary-background"
+                            role="progressbar"
+                            aria-label={label}
+                            aria-valuemin={0}
+                            aria-valuemax={MAX_SCORE}
+                            aria-valuenow={value}
+                        >
+                            <div
+                                className={cn("h-full border-r-2 border-border", color)}
+                                style={{ width: `${(value / MAX_SCORE) * 100}%` }}
+                            />
+                        </div>
+                    </div>
+                ))}
+                <p className="mt-1 font-mono text-xs leading-[1.3] font-bold tracking-[0.12em] text-muted-foreground uppercase">
+                    Réécouter
+                </p>
+                <ComparisonRow
+                    label="Original"
+                    track={original}
+                    color="bg-chart-3"
+                    onToggle={toggleOriginal}
+                />
+                {take && (
                     <ComparisonRow
-                        label="Original"
-                        track={original}
-                        color="bg-chart-3"
-                        onToggle={toggleOriginal}
+                        label={take.label}
+                        track={take}
+                        color="bg-main"
+                        onToggle={toggleTake}
                     />
-                    {take && (
-                        <ComparisonRow
-                            label={take.label}
-                            track={take}
-                            color="bg-main"
-                            onToggle={toggleTake}
-                        />
-                    )}
-                    {action}
-                </div>
-            </CardContent>
-        </Card>
+                )}
+                {action}
+            </div>
+        </div>
     );
 };
 

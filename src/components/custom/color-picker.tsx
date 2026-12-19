@@ -20,7 +20,11 @@ const ColorPicker = ({
     const groupName = useId();
 
     return (
-        <div role="radiogroup" aria-labelledby={labelledBy} className="flex flex-wrap gap-2.5">
+        <div
+            role="radiogroup"
+            aria-labelledby={labelledBy}
+            className="flex justify-between gap-1 sm:justify-start sm:gap-2.5"
+        >
             {PLAYER_COLORS.map((color) => {
                 const selected = color.id === value;
                 const taken = takenColors.includes(color.id);
@@ -42,7 +46,7 @@ const ColorPicker = ({
                         />
                         <span
                             className={cn(
-                                "flex size-9 items-center justify-center rounded-full border-border font-bold text-base text-foreground transition-transform peer-focus-visible:ring-2 peer-focus-visible:ring-black peer-focus-visible:ring-offset-2",
+                                "flex size-8 items-center justify-center rounded-full border-border font-bold text-base text-foreground transition-transform sm:size-9 peer-focus-visible:ring-2 peer-focus-visible:ring-black peer-focus-visible:ring-offset-2",
                                 color.className,
                                 selected ? "border-4" : "border-2",
                                 taken ? "opacity-25" : "hover:scale-110",

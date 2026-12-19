@@ -26,7 +26,7 @@ const LobbyHostControls = ({
         <Button
             type="button"
             size="lg"
-            className="w-full text-base"
+            className="w-full text-base font-bold"
             disabled={
                 otherPlayersCount === 0 ||
                 notReadyNames.length > 0 ||
@@ -37,7 +37,7 @@ const LobbyHostControls = ({
         >
             {starting ? "Lancement…" : "Lancer la partie"}
         </Button>
-        <p className="text-center text-sm text-muted-foreground">
+        <p role="status" className="text-center text-sm font-medium">
             {modeBlocker ?? hostStartHint(otherPlayersCount, notReadyNames)}
         </p>
     </>

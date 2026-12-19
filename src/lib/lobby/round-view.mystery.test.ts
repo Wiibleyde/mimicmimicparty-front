@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PhaseChange, PhaseMystery } from "@/lib/ws/protocol";
+import type { PhaseChange, PhaseMystery, PhaseRound } from "@/lib/ws/protocol";
 import { deriveRoundView } from "./round-view";
 
 const mystery: PhaseMystery = {
@@ -13,14 +13,18 @@ const mystery: PhaseMystery = {
     points: null,
 };
 
-const phase = (name: PhaseChange["phase"], imitatorView: boolean): PhaseChange => ({
+const phase = (
+    name: PhaseChange["phase"],
+    imitatorView: boolean,
+    rule: PhaseRound["rule"] = "echo",
+): PhaseChange => ({
     phase: name,
     deadline: null,
     round: {
         id: "r1",
         index: 0,
         total: 3,
-        rule: "echo",
+        rule,
         soundId: imitatorView ? "s1" : null,
         soundUrl: imitatorView ? "/sounds/s1/playback.mp3" : null,
         startAt: null,
@@ -61,5 +65,12 @@ describe("deriveRoundView in mystery", () => {
         const view = deriveRoundView(phase("guessing", false), "bob");
         expect(view.isIntermissionPhase).toBe(false);
         expect(view.mysteryWaiting).toBe(false);
+    });
+
+    it("loads and plays the secret sound without sabotage when the wheel is off", () => {
+        expect(deriveRoundView(phase("loading", true, null), "imi").loadingRound?.rule).toBeNull();
+        expect(deriveRoundView(phase("listening", true, null), "imi").listeningRound).toMatchObject(
+            { soundId: "s1", rule: null },
+        );
     });
 });

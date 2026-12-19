@@ -1,4 +1,5 @@
-import { answerName, answerRows } from "@/lib/mystery/mystery-view";
+import SectionTitle from "@/components/custom/section-title";
+import { answerRows } from "@/lib/mystery/mystery-view";
 import { cn } from "@/lib/utils";
 import type { PhaseMystery } from "@/lib/ws/protocol";
 
@@ -8,14 +9,9 @@ type MysteryAnswerProps = {
 };
 
 const MysteryAnswer = ({ mystery, nameOf }: MysteryAnswerProps) => {
-    const answer = answerName(mystery);
     return (
         <div className="flex w-full max-w-md flex-col gap-3">
-            {answer && (
-                <p className="text-center text-lg font-bold text-foreground">
-                    C'était : <span className="font-extrabold">{answer}</span>
-                </p>
-            )}
+            <SectionTitle>Réponses</SectionTitle>
             <ol aria-label="Réponses" className="flex w-full flex-col gap-2">
                 {answerRows(mystery, nameOf).map((row) => (
                     <li

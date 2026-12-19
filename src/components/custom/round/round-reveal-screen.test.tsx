@@ -4,22 +4,9 @@ import type { AudioPlayer } from "@/hooks/audio/use-audio-player";
 import { useAudioPlayer } from "@/hooks/audio/use-audio-player";
 import RoundRevealScreen from "./round-reveal-screen";
 
-vi.mock("@/components/custom/leave-button", () => ({
-    default: () => <button type="button">Quitter</button>,
-}));
-vi.mock("@/components/custom/page-layout", () => ({
-    default: ({
-        headerButtons,
-        children,
-    }: {
-        headerButtons?: React.ReactNode[];
-        children: React.ReactNode;
-    }) => (
-        <main>
-            {headerButtons}
-            {children}
-        </main>
-    ),
+vi.mock("@/components/custom/page-layout", () => import("@/test/fake-page-layout"));
+vi.mock("@/components/custom/leave-button", async () => ({
+    default: (await import("@/test/fake-page-layout")).FakeLeaveButton,
 }));
 vi.mock("@/hooks/audio/use-audio-peaks", () => ({ useAudioPeaks: () => [] }));
 vi.mock("@/hooks/audio/use-audio-player", () => ({ useAudioPlayer: vi.fn() }));
@@ -54,6 +41,7 @@ const defaults = {
     hostControls: null,
     favorite: null,
     isFirstReveal: true,
+    isLastReveal: false,
 };
 
 describe("RoundRevealScreen autoplay", () => {
@@ -121,7 +109,7 @@ describe("RoundRevealScreen host controls", () => {
         vi.mocked(useAudioPlayer).mockImplementation(() => fakePlayer());
     });
 
-    it("affiche le bouton Suivant pour l'hôte, qui envoie next", () => {
+    it("affiche « Prise suivante » pour l'hôte, qui envoie next", () => {
         const onNext = vi.fn();
         render(
             <RoundRevealScreen
@@ -134,16 +122,16 @@ describe("RoundRevealScreen host controls", () => {
                 }}
             />,
         );
-        fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
+        fireEvent.click(screen.getByRole("button", { name: "Prise suivante" }));
         expect(onNext).toHaveBeenCalled();
     });
 
-    it("n'affiche pas de bouton Suivant pour un invité", () => {
+    it("n'affiche pas de bouton Prise suivante pour un invité", () => {
         render(<RoundRevealScreen {...defaults} hostControls={null} />);
-        expect(screen.queryByRole("button", { name: "Suivant" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Prise suivante" })).not.toBeInTheDocument();
     });
 
-    it("désactive le bouton Suivant tant que l'étape suivante n'est pas arrivée", () => {
+    it("désactive le bouton Prise suivante tant que l'étape suivante n'est pas arrivée", () => {
         render(
             <RoundRevealScreen
                 {...defaults}
@@ -155,7 +143,24 @@ describe("RoundRevealScreen host controls", () => {
                 }}
             />,
         );
-        expect(screen.getByRole("button", { name: "Suivant" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Prise suivante" })).toBeDisabled();
+    });
+
+    it("propose de voir le classement sur la dernière prise", () => {
+        render(
+            <RoundRevealScreen
+                {...defaults}
+                isLastReveal
+                hostControls={{
+                    onNext: vi.fn(),
+                    advancing: false,
+                    onRevealPlayer: vi.fn(),
+                    previousPlayerId: null,
+                }}
+            />,
+        );
+        expect(screen.getByRole("button", { name: "Voir le classement" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Prise suivante" })).not.toBeInTheDocument();
     });
 
     it("le bouton Précédent envoie reveal_player pour le joueur précédent", () => {
@@ -190,9 +195,9 @@ describe("RoundRevealScreen host controls", () => {
         expect(screen.queryByRole("button", { name: "Précédent" })).not.toBeInTheDocument();
     });
 
-    it("montre 'En attente de l'hôte' à un invité en mode manuel", () => {
+    it("montre 'L'hôte passe à la suite' à un invité en mode manuel", () => {
         render(<RoundRevealScreen {...defaults} nextStep={null} hostControls={null} />);
-        expect(screen.getByText(/En attente de l'hôte/)).toBeInTheDocument();
+        expect(screen.getByText(/L'hôte passe à la suite/)).toBeInTheDocument();
     });
 
     it("ne montre pas de message d'attente à l'hôte en mode manuel", () => {
@@ -208,7 +213,7 @@ describe("RoundRevealScreen host controls", () => {
                 }}
             />,
         );
-        expect(screen.queryByText(/En attente de l'hôte/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/L'hôte passe à la suite/)).not.toBeInTheDocument();
     });
 
     it("ne montre pas de message d'attente en mode auto", () => {
@@ -219,7 +224,7 @@ describe("RoundRevealScreen host controls", () => {
                 hostControls={null}
             />,
         );
-        expect(screen.queryByText(/En attente de l'hôte/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/L'hôte passe à la suite/)).not.toBeInTheDocument();
     });
 });
 

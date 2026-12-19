@@ -133,6 +133,11 @@ export const useJoinRoomForm = (initialCode: string | undefined) => {
         }
     };
 
+    const retry = () => {
+        setScreenError(null);
+        checkRoom(roomCode);
+    };
+
     return {
         ...profile,
         isInvitation,
@@ -153,6 +158,7 @@ export const useJoinRoomForm = (initialCode: string | undefined) => {
         handleColorChange,
         handleSubmit,
         goBack,
+        retry,
     };
 };
 

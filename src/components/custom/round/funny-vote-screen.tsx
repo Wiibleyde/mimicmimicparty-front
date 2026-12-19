@@ -1,12 +1,15 @@
 import PlayerAvatar from "@/components/custom/player-avatar";
 import type { ScorePlayer } from "@/components/custom/scoreboard/score";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import type { RoomPlayer } from "@/lib/ws/protocol";
 import RoundLayout from "./round-layout";
+import RoundStage from "./round-stage";
+import StageTitle from "./stage-title";
 
 type FunnyVoteScreenProps = {
-    roomCode: string;
+    roundNumber: number;
+    roundTotal: number;
     players: ScorePlayer[];
     candidates: RoomPlayer[];
     choiceId: string | null;
@@ -16,7 +19,8 @@ type FunnyVoteScreenProps = {
 };
 
 const FunnyVoteScreen = ({
-    roomCode,
+    roundNumber,
+    roundTotal,
     players,
     candidates,
     choiceId,
@@ -27,54 +31,57 @@ const FunnyVoteScreen = ({
     const choice = candidates.find(({ id }) => id === choiceId);
     return (
         <RoundLayout
-            roomCode={roomCode}
+            roundNumber={roundNumber}
+            roundTotal={roundTotal}
             players={players}
-            chatDescription="Chat coupé pendant le vote."
+            nextStep={secondsLeft === null ? null : { label: "Fin de la partie", secondsLeft }}
+            hideScores
         >
-            <Card className="w-full flex-1 bg-white lg:w-2/3 lg:flex-none lg:shadow-none!">
-                <CardContent className="flex h-full w-full flex-col items-center justify-center gap-4 px-4 lg:px-6">
-                    <h2 className="text-center font-bold text-xl">Le plus drôle</h2>
-                    {secondsLeft !== null && (
-                        <p className="font-bold text-muted-foreground">
-                            Temps restant : <span aria-live="off">{secondsLeft} s</span>
-                        </p>
-                    )}
-                    <ul className="flex w-full max-w-md flex-col gap-2">
-                        {candidates.map((candidate) => {
-                            const chosen = candidate.id === choiceId;
-                            return (
-                                <li key={candidate.id}>
-                                    <Button
-                                        type="button"
-                                        variant={chosen ? "default" : "neutral"}
-                                        aria-pressed={chosen}
-                                        className="w-full justify-start gap-3"
-                                        onClick={() => onPick(candidate.id)}
-                                    >
-                                        <PlayerAvatar
-                                            nickname={candidate.nickname}
-                                            color={candidate.color}
-                                            avatarUrl={candidate.avatarUrl}
-                                            size="sm"
-                                        />
+            <RoundStage>
+                <StageTitle eyebrow="Dernier vote" title="Qui t'a fait le plus rire ?">
+                    {choice
+                        ? `Tu as voté pour ${choice.nickname}. Tu peux encore changer.`
+                        : "Choisis un joueur : le plus voté gagne un titre."}
+                </StageTitle>
+                <ul className="grid w-full max-w-2xl grid-cols-2 gap-3 sm:grid-cols-3">
+                    {candidates.map((candidate) => {
+                        const chosen = candidate.id === choiceId;
+                        return (
+                            <li key={candidate.id}>
+                                <button
+                                    type="button"
+                                    aria-pressed={chosen}
+                                    onClick={() => onPick(candidate.id)}
+                                    className={cn(
+                                        "flex w-full flex-col items-center gap-2 rounded-base border-2 border-border p-4 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2",
+                                        chosen
+                                            ? "bg-chart-2 shadow-shadow"
+                                            : "bg-secondary-background hover:bg-chart-2/30",
+                                    )}
+                                >
+                                    <PlayerAvatar
+                                        nickname={candidate.nickname}
+                                        color={candidate.color}
+                                        avatarUrl={candidate.avatarUrl}
+                                    />
+                                    <span className="max-w-full truncate font-bold">
                                         {candidate.nickname}
-                                    </Button>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                    <p role="status" className="text-center text-muted-foreground text-sm">
-                        {choice
-                            ? `Ton vote : ${choice.nickname}. Tu peux le changer.`
-                            : "Choisis le joueur le plus drôle."}
-                    </p>
-                    {hostControls && (
-                        <Button disabled={hostControls.advancing} onClick={hostControls.onNext}>
-                            Suivant
-                        </Button>
-                    )}
-                </CardContent>
-            </Card>
+                                    </span>
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ul>
+                {hostControls && (
+                    <Button
+                        variant="neutral"
+                        disabled={hostControls.advancing}
+                        onClick={hostControls.onNext}
+                    >
+                        Terminer le vote
+                    </Button>
+                )}
+            </RoundStage>
         </RoundLayout>
     );
 };

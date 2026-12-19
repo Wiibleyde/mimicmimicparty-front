@@ -8,9 +8,9 @@ const MIN_BAR_HEIGHT_PX = 4;
 const MAX_BAR_HEIGHT_PX = 25;
 
 const STATUS_TITLE: Record<MicrophoneStatus, string> = {
-    idle: "Tester le micro",
-    prompting: "Demande d'accès au micro…",
-    granted: "Micro autorisé",
+    idle: "Ton micro",
+    prompting: "Autorise le micro…",
+    granted: "Micro OK",
     denied: "Micro refusé",
     error: "Micro indisponible",
 };

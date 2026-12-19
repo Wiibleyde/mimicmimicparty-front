@@ -140,7 +140,7 @@ describe("displayName", () => {
 describe("recapText", () => {
     it("lists the ranking with the titles", () => {
         expect(recapText([ranked("Tom", 1, { title: "latest" }), ranked("Léa", 2)])).toBe(
-            "MimicMimicParty\n1. Tom - 100 pts - Le plus en retard\n2. Léa - 100 pts",
+            "Mimic Party x2\n1. Tom - 100 pts - Le plus en retard\n2. Léa - 100 pts",
         );
     });
 });

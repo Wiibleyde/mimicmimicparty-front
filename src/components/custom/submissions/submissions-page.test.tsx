@@ -3,9 +3,14 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Toaster } from "@/components/ui/toast";
+import { useAudioPlayer } from "@/hooks/audio/use-audio-player";
 import type { MySubmission } from "@/lib/api/submissions";
 import { FAKE_ACCOUNT, FakeAuth } from "@/test/fake-auth";
 import SubmissionsPage from "./submissions-page";
+
+vi.mock("@/hooks/audio/use-audio-player", async () => ({
+    useAudioPlayer: vi.fn((await import("@/test/fake-audio-player")).idlePlayer),
+}));
 
 vi.mock("@tanstack/react-router", () => ({
     useRouterState: ({ select }: { select: (state: unknown) => unknown }) =>
@@ -92,10 +97,10 @@ describe("SubmissionsPage", () => {
         renderPage();
         await chooseFile("klaxon.mp3");
         expect(screen.getByLabelText("Nom du son")).toHaveValue("klaxon");
-        expect(screen.getByLabelText("Aperçu du son proposé")).toHaveAttribute(
-            "src",
-            "blob:preview",
-        );
+        expect(
+            screen.getByRole("button", { name: "Écouter : Aperçu du son proposé" }),
+        ).toBeInTheDocument();
+        expect(useAudioPlayer).toHaveBeenCalledWith("blob:preview");
     });
 
     it("envoie le fichier, le nom et la catégorie en multipart", async () => {

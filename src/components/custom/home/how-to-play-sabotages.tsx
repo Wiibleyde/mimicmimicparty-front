@@ -7,8 +7,8 @@ export default function HowToPlaySabotages() {
         <div className="flex w-full flex-col items-start gap-2 rounded-base border-2 border-border bg-chart-5 px-4 py-2.5 lg:flex-row lg:flex-wrap lg:items-center lg:gap-3.5 lg:py-3">
             <div className="flex flex-col gap-0.5 text-foreground">
                 <p className="text-base font-bold leading-[1.5]">Les sabotages</p>
-                <p className="hidden text-sm leading-[1.45] lg:block">
-                    Le prochain son peut arriver…
+                <p className="text-sm leading-[1.45]">
+                    Si la roue est activée, le son peut arriver :
                 </p>
             </div>
             <div className="flex w-full flex-wrap items-start gap-1.5 lg:w-auto lg:flex-1 lg:justify-end">

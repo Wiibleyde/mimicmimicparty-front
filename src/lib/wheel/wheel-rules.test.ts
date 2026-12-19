@@ -19,7 +19,7 @@ describe("wheel rules", () => {
         expect(SABOTAGE_RULES.map(({ label }) => label)).toEqual([
             "Saturé",
             "Écho",
-            "Pitch",
+            "Aigu",
             "Découpé",
             "Pet",
         ]);

@@ -21,7 +21,6 @@ export const ACTIVE_ROUND_PHASES: PhaseChange["phase"][] = [
 ];
 
 type LobbyActiveRoundViewProps = {
-    roomCode: string;
     game: PhaseChange;
     selfId: string | undefined;
     nameOf: (playerId: string) => string;
@@ -38,7 +37,6 @@ type LobbyActiveRoundViewProps = {
 };
 
 const LobbyActiveRoundView = ({
-    roomCode,
     game,
     selfId,
     nameOf,
@@ -60,7 +58,6 @@ const LobbyActiveRoundView = ({
         return game.round ? (
             <LobbyWheelView
                 key={game.round.id}
-                roomCode={roomCode}
                 round={game.round}
                 subtitle={wheelSubtitle(game.round, nameOf)}
                 deadline={game.deadline}
@@ -72,7 +69,6 @@ const LobbyActiveRoundView = ({
     if (view.chainWaiting && chain) {
         return (
             <ChainWaitingScreen
-                roomCode={roomCode}
                 roundNumber={roundNumber}
                 roundTotal={roundTotal}
                 players={scorePlayers}
@@ -86,7 +82,6 @@ const LobbyActiveRoundView = ({
     if (game.round && mystery && (view.mysteryWaiting || game.phase === "guessing")) {
         return (
             <LobbyMysteryView
-                roomCode={roomCode}
                 phase={game.phase}
                 round={game.round}
                 mystery={mystery}
@@ -102,7 +97,6 @@ const LobbyActiveRoundView = ({
     if (game.phase === "listening") {
         return (
             <RoundListeningScreen
-                roomCode={roomCode}
                 roundNumber={roundNumber}
                 roundTotal={roundTotal}
                 players={scorePlayers}
@@ -116,7 +110,6 @@ const LobbyActiveRoundView = ({
     if (game.phase === "imitating") {
         return (
             <RoundTakeScreen
-                roomCode={roomCode}
                 roundNumber={roundNumber}
                 roundTotal={roundTotal}
                 maxSeconds={round.imitatingMaxSeconds}
@@ -135,6 +128,7 @@ const LobbyActiveRoundView = ({
     }
     return (
         <RoundLoadingScreen
+            players={scorePlayers}
             roundNumber={roundNumber}
             roundTotal={roundTotal}
             status={roundPreload.status}

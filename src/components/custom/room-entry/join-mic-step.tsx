@@ -7,7 +7,7 @@ const JoinMicStep = ({ form }: { form: JoinRoomForm }) => (
     <>
         <RoomEntryHeading
             title="Teste ton micro"
-            description="Dernière étape : vérifie qu'on t'entend bien avant d'entrer."
+            description="Dis quelque chose : les barres doivent bouger."
         />
 
         <div className="flex items-center gap-3 rounded-base border-2 border-border bg-background px-3 py-2.5">

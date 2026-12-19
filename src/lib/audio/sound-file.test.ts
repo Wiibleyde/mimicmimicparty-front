@@ -12,8 +12,8 @@ describe("soundFileError", () => {
         expect(soundFileError(file("chat.txt"))).toContain("Formats");
     });
 
-    it("refuse un fichier de plus de 5 Mio", () => {
-        expect(soundFileError(file("chat.wav", 5 * 1024 * 1024 + 1))).toContain("5 Mio");
+    it("refuse un fichier de plus de 5 Mo", () => {
+        expect(soundFileError(file("chat.wav", 5 * 1024 * 1024 + 1))).toContain("5 Mo");
     });
 });
 

@@ -38,7 +38,7 @@ describe("modeStartBlocker", () => {
 
     it("blocks the mystery sound below 3 players", () => {
         expect(modeStartBlocker("mystery", 2)).toBe(
-            "Impossible de lancer : il faut au moins 3 joueurs pour le mode Son mystère.",
+            "Il faut au moins 3 joueurs pour le mode Son mystère.",
         );
         expect(modeStartBlocker("mystery", 3)).toBeNull();
     });

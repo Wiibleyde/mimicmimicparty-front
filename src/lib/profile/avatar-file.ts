@@ -1,7 +1,7 @@
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 const AVATAR_TYPES = ["image/png", "image/jpeg", "image/webp"];
 const FORMAT_ERROR = "Formats acceptés : PNG, JPEG, WebP";
-const SIZE_ERROR = "L'image dépasse 2 Mio";
+const SIZE_ERROR = "L'image dépasse 2 Mo";
 
 export const AVATAR_FILE_ACCEPT = AVATAR_TYPES.join(",");
 

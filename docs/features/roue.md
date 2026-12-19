@@ -18,9 +18,15 @@ secteurs voisins n'aient jamais la même couleur (vérifié par `wheel-rules.tes
 | `double`     | ×2      | bonus    | score de la prise doublé                                      |
 | `echo`       | Écho    | sabotage | trois répétitions décalées                                    |
 | `bonus`      | +50     | bonus    | 50 points ajoutés à chaque prise notée                        |
-| `transposed` | Pitch   | sabotage | son transposé d'une quinte (×1,5), même durée                 |
+| `transposed` | Aigu    | sabotage | son transposé d'une quinte (×1,5), même durée                 |
 | `chopped`    | Découpé | sabotage | son coupé par intermittence                                   |
 | `fart`       | Pet     | sabotage | bourdonnement grave mêlé au son                               |
+
+## Réglage du lobby
+
+La roue est un réglage de la salle, `wheel: boolean` dans `RoomSettings` (`update_settings` et `settings_updated`). Elle est désactivée par défaut à la création. L'hôte la bascule avec l'interrupteur « Roue des sabotages » du panneau Réglages (`lobby-settings-panel.tsx`), les invités voient le choix dans le résumé du mode. `useLobbyWheel` (`src/hooks/lobby/use-lobby-wheel.ts`) envoie `{ wheel }` seul et suit le `settings_updated` ; un back plus ancien qui n'envoie pas `wheel` est traité comme roue active, car la sienne tourne toujours.
+
+Roue désactivée, `round.rule` vaut `null` : la manche saute l'écran de la roue, le son est joué sans sabotage et aucun bonus ne s'affiche (`ruleBoost` renvoie `null`, `src/lib/wheel/rule-boost.ts`). Tous les écrans qui lisent la règle (manche classique, Téléphone sans fil, Son mystère) acceptent donc `null`.
 
 ## Animation synchronisée
 

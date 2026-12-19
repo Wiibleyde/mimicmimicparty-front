@@ -27,7 +27,9 @@ describe("WatchVote", () => {
         const send = vi.fn().mockReturnValue(true);
         const props = { round, vote, roomState, send };
         const { rerender } = render(<WatchVote {...props} votedId={null} />);
-        expect(screen.getByLabelText("Imitation de Alice")).toBeInTheDocument();
+        expect(
+            screen.getByRole("button", { name: "Écouter : Imitation de Alice" }),
+        ).toBeInTheDocument();
         expect(screen.getByText("3 votes · 75 %")).toBeInTheDocument();
 
         await userEvent.click(screen.getByRole("button", { name: "Voter pour Bob" }));
@@ -56,7 +58,9 @@ describe("WatchVote", () => {
                 send={vi.fn()}
             />,
         );
-        expect(screen.queryByRole("button")).not.toBeInTheDocument();
+        expect(
+            screen.queryByRole("button", { name: /Voter pour|Ton vote/ }),
+        ).not.toBeInTheDocument();
         expect(screen.getByRole("heading")).toHaveTextContent("Bob remporte le vote du public");
     });
 });

@@ -14,10 +14,6 @@ vi.mock("@tanstack/react-router", () => ({
     ),
 }));
 
-vi.mock("@/hooks/mic/use-headphones-tip", () => ({
-    useHeadphonesTip: () => undefined,
-}));
-
 const renderPage = (account: Account | null = null) =>
     render(
         <QueryClientProvider client={new QueryClient()}>
@@ -33,18 +29,14 @@ describe("CreateRoomPage", () => {
 
         expect(screen.getByRole("heading", { name: "Créer une salle" })).toBeInTheDocument();
         expect(screen.getByLabelText("Ton pseudo")).toHaveAttribute("maxlength", "20");
-        expect(
-            screen.getByText("Visible par les autres joueurs. 20 caractères max."),
-        ).toBeInTheDocument();
+        expect(screen.getByText("Les autres joueurs te verront sous ce nom.")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Créer la salle" })).toBeDisabled();
     });
 
     it("explains that the mic must be tested before creating", () => {
         renderPage();
 
-        expect(
-            screen.getByText("Teste ton micro pour pouvoir créer la salle."),
-        ).toBeInTheDocument();
+        expect(screen.getByText("Teste ton micro pour créer la salle.")).toBeInTheDocument();
     });
 
     it("fills and locks the pseudo with the account pseudo", () => {

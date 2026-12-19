@@ -7,16 +7,7 @@ import LobbyGameModePanel from "./lobby-game-mode-panel";
 
 const HostPanel = ({ send }: { send: (message: ClientMessage) => boolean }) => {
     const mode = useLobbyMode(send);
-    return (
-        <LobbyGameModePanel
-            mode={mode.mode}
-            onModeChange={mode.select}
-            rounds={3}
-            onRoundsChange={() => {}}
-            advance="auto"
-            onAdvanceChange={() => {}}
-        />
-    );
+    return <LobbyGameModePanel mode={mode.mode} onModeChange={mode.select} />;
 };
 
 describe("LobbyGameModePanel", () => {
@@ -24,14 +15,14 @@ describe("LobbyGameModePanel", () => {
         const send = vi.fn().mockReturnValue(true);
         render(<HostPanel send={send} />);
 
-        await userEvent.click(screen.getByRole("button", { name: /Téléphone arabe/ }));
+        await userEvent.click(screen.getByRole("button", { name: /Téléphone sans fil/ }));
 
         expect(send).toHaveBeenCalledWith({
             type: "update_settings",
             payload: { mode: "telephone" },
         });
         expect(
-            screen.getByRole("button", { name: /Téléphone arabe/ }).getAttribute("aria-pressed"),
+            screen.getByRole("button", { name: /Téléphone sans fil/ }).getAttribute("aria-pressed"),
         ).toBe("true");
         expect(screen.getByRole("button", { name: /Classique/ }).getAttribute("aria-pressed")).toBe(
             "false",

@@ -147,6 +147,8 @@ export function openSocketConnection(
         send(message) {
             if (!socket || socket.readyState !== WebSocket.OPEN) return false;
             socket.send(JSON.stringify(message));
+            // Le serveur ferme alors avec le même code que pour une session ouverte ailleurs.
+            if (message.type === "leave") disposed = true;
             return true;
         },
         retryNow() {

@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import LeaveButton from "@/components/custom/leave-button";
 import PageLayout from "@/components/custom/page-layout";
 import TakeScreen from "@/components/custom/round/take-screen";
-import VoiceChat from "@/components/custom/round/voice-chat";
 import Score, { type ScorePlayer } from "@/components/custom/scoreboard/score";
 import { Badge } from "@/components/ui/badge";
 import { useTakeRecording } from "@/hooks/take/use-take-recording";
@@ -53,7 +52,7 @@ function TakePage() {
             ]}
             className="w-full flex flex-1 flex-col gap-4 lg:flex-row lg:gap-7"
         >
-            <Score chatEnabled={false} players={players} />
+            <Score players={players} />
             <TakeScreen
                 status={status}
                 countdown={countdown}
@@ -65,12 +64,6 @@ function TakePage() {
                 starting={starting}
                 onStart={onStart}
                 onStop={onStop}
-            />
-            <VoiceChat
-                enabled={false}
-                compact
-                description="Chat coupé : tout le monde t'écoute."
-                className="lg:hidden"
             />
         </PageLayout>
     );

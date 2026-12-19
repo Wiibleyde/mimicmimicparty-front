@@ -2,7 +2,6 @@ import type { ScorePlayer } from "@/components/custom/scoreboard/score";
 import MysteryLayout from "./mystery-layout";
 
 type MysteryWaitingScreenProps = {
-    roomCode: string;
     roundNumber: number;
     roundTotal: number;
     players: ScorePlayer[];

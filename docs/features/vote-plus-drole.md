@@ -8,7 +8,7 @@ Après les résultats du dernier round, le back ouvre la phase `funny_vote` (ave
 - La liste contient les joueurs de la salle, y compris ceux momentanément déconnectés, sans soi-même : le back refuse de voter pour soi.
 - Chaque joueur est un bouton `aria-pressed` ; un clic envoie `favorite { roundId, playerId }` avec l'id du dernier round. Revoter remplace le vote. Une zone `role="status"` annonce « Ton vote : <pseudo> ».
 - Le temps restant vient de la `deadline` de la phase (compte à rebours de `useLobbyRound`, recalé sur l'heure serveur).
-- L'hôte voit le bouton « Suivant » (message `next`) pour passer le vote.
+- L'hôte voit le bouton « Terminer le vote » (message `next`) pour passer le vote. Le compte à rebours est un badge de l'en-tête (« Fin de la partie dans N s »).
 
 ## Envoi et refus
 

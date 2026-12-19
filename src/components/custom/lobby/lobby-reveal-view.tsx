@@ -10,7 +10,6 @@ import { chainSteps } from "@/lib/telephone/chain-steps";
 import type { PhaseRound, TakeScore } from "@/lib/ws/protocol";
 
 type LobbyRevealViewProps = {
-    roomCode: string;
     revealRound: PhaseRound;
     revealedPlayerId: string;
     revealedScore: TakeScore;
@@ -30,7 +29,6 @@ type LobbyRevealViewProps = {
 };
 
 const LobbyRevealView = ({
-    roomCode,
     revealRound,
     revealedPlayerId,
     revealedScore,
@@ -59,9 +57,10 @@ const LobbyRevealView = ({
             secondsLeft === null
                 ? null
                 : {
-                      label: nextRevealedId ? nameOf(nextRevealedId) : "Résultats",
+                      label: nextRevealedId ? `Prise de ${nameOf(nextRevealedId)}` : "Classement",
                       secondsLeft,
                   },
+        isLastReveal: nextRevealedId === undefined,
         favorite: revealedIsSelf
             ? null
             : {
@@ -76,7 +75,6 @@ const LobbyRevealView = ({
         return (
             <ChainRevealScreen
                 {...shared}
-                roomCode={roomCode}
                 sourceLabel={audio.sourceLabel}
                 links={revealRound.chain.links}
                 revealOrder={revealRound.revealOrder}

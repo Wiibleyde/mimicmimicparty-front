@@ -2,8 +2,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useAudioPlayer } from "@/hooks/audio/use-audio-player";
 import type { AdminReport } from "@/lib/api/admin-reports";
 import AdminReportsPage from "./admin-reports-page";
+
+vi.mock("@/hooks/audio/use-audio-player", async () => ({
+    useAudioPlayer: vi.fn((await import("@/test/fake-audio-player")).idlePlayer),
+}));
 
 const report = (id: string, overrides: Partial<AdminReport> = {}): AdminReport => ({
     id,
@@ -88,7 +93,9 @@ describe("AdminReportsPage", () => {
         await userEvent.click(await screen.findByRole("button", { name: "Bob" }));
         expect(screen.getByText("Joueur 2")).toBeTruthy();
         expect(screen.getByText("Joueur 3")).toBeTruthy();
-        expect(await screen.findByLabelText("Imitation signalée")).toBeTruthy();
+        expect(
+            await screen.findByRole("button", { name: "Écouter : Imitation signalée" }),
+        ).toBeTruthy();
         expect(requests.some((url) => url.endsWith("/admin/reports/2/audio"))).toBe(true);
     });
 
@@ -96,7 +103,7 @@ describe("AdminReportsPage", () => {
         mockApi([]);
         renderPage();
         await userEvent.click(await screen.findByRole("button", { name: "Bob" }));
-        await screen.findByLabelText("Imitation signalée");
+        await screen.findByRole("button", { name: "Écouter : Imitation signalée" });
         await userEvent.click(screen.getByRole("button", { name: "Alice" }));
         await waitFor(() => expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:report-audio"));
     });
@@ -123,8 +130,8 @@ describe("AdminReportsPage", () => {
         renderPage();
         expect(await screen.findByText("2 salles")).toBeTruthy();
         await userEvent.click(screen.getByRole("button", { name: "Son s1" }));
-        const player = screen.getByLabelText("Son signalé");
-        expect(player.getAttribute("src")).toBe("http://localhost:3000/sounds/s1/playback.mp3");
+        expect(screen.getByRole("button", { name: "Écouter : Son signalé" })).toBeTruthy();
+        expect(useAudioPlayer).toHaveBeenCalledWith("http://localhost:3000/sounds/s1/playback.mp3");
         expect(screen.getByText("ABCD")).toBeTruthy();
         expect(screen.getByText("WXYZ")).toBeTruthy();
     });
