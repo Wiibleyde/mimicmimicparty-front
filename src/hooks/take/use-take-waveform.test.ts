@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { TakeStatus } from "./use-take-timer";
+import type { TakeStatus } from "@/lib/take/take-status";
 import { useTakeWaveform } from "./use-take-waveform";
 
 const START = 1_000_000;

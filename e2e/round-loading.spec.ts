@@ -33,9 +33,9 @@ test("the host starts the game, preloads the sound and tells the server it is re
 
     await page.getByRole("button", { name: "Lancer la partie" }).click();
 
-    await expect(page.getByRole("heading", { name: "Préparation de la manche" })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Tends l'oreille" })).toBeVisible();
     await expect(page.getByText("Manche 1 / 3")).toBeVisible();
-    await expect(page.getByRole("status")).toHaveText("Son prêt. On attend les autres joueurs…");
+    await expect(page.getByText(/joueurs sont prêts/)).toBeVisible();
     await expect
         .poll(() => received.find((message) => message.type === "ready"))
         .toEqual({ type: "ready", payload: { roundId: "r1" } });
@@ -45,7 +45,7 @@ test("the host starts the game, preloads the sound and tells the server it is re
         type: "ready_progress",
         payload: { roundId: "r1", ready: 1, total: 2 },
     });
-    await expect(page.getByText("1 joueur prêt sur 2")).toBeVisible();
+    await expect(page.getByText("1 / 2 joueurs sont prêts", { exact: false })).toBeVisible();
 
     send(socket, {
         type: "phase_changed",
@@ -55,7 +55,7 @@ test("the host starts the game, preloads the sound and tells the server it is re
             deadline: null,
         },
     });
-    await expect(page.getByText("Écoute bien.")).toBeVisible();
+    await expect(page.getByText("Écoute bien !")).toBeVisible();
     await expect(page.getByRole("progressbar", { name: "Joueurs prêts" })).toBeHidden();
 });
 
@@ -111,13 +111,13 @@ test("a sound that fails to load can be retried", async ({ page }) => {
 
     await page.getByRole("button", { name: "Lancer la partie" }).click();
 
-    await expect(page.getByRole("alert")).toContainText("Impossible de charger le son");
+    await expect(page.getByRole("alert")).toContainText("Le son n'a pas chargé");
     expect(received.some((message) => message.type === "ready")).toBe(false);
 
     soundAvailable = true;
     await page.getByRole("button", { name: "Réessayer" }).click();
 
-    await expect(page.getByRole("status")).toHaveText("Son prêt. On attend les autres joueurs…");
+    await expect(page.getByText(/joueurs sont prêts/)).toBeVisible();
     await expect.poll(() => received.some((message) => message.type === "ready")).toBe(true);
 });
 
@@ -169,7 +169,7 @@ test("a reconnection after the loading does not send ready again", async ({ page
             deadline: null,
         },
     });
-    await expect(page.getByText("Écoute bien.")).toBeVisible();
+    await expect(page.getByText("Écoute bien !")).toBeVisible();
 
     await first.close();
     await expect.poll(() => sockets.length, { timeout: 10_000 }).toBe(2);

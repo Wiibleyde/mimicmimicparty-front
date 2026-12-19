@@ -6,7 +6,6 @@ import { WHEEL_RULES, wheelRule, wheelRuleIndex } from "@/lib/wheel/wheel-rules"
 import type { PhaseRound } from "@/lib/ws/protocol";
 
 type LobbyWheelViewProps = {
-    roomCode: string;
     round: PhaseRound;
     subtitle: string | null;
     deadline: number | null;
@@ -14,31 +13,23 @@ type LobbyWheelViewProps = {
     serverNow: () => number;
 };
 
-const LobbyWheelView = ({
-    roomCode,
-    round,
-    subtitle,
-    deadline,
-    players,
-    serverNow,
-}: LobbyWheelViewProps) => {
+const LobbyWheelView = ({ round, subtitle, deadline, players, serverNow }: LobbyWheelViewProps) => {
     const rotorRef = useRef<SVGGElement>(null);
     const landed = useWheelSpin({
         rotorRef,
         startAt: round.startAt,
         deadline,
-        index: wheelRuleIndex(round.rule),
+        index: round.rule ? wheelRuleIndex(round.rule) : 0,
         count: WHEEL_RULES.length,
         serverNow,
     });
     return (
         <RoundWheelScreen
-            roomCode={roomCode}
             roundNumber={round.index + 1}
             roundTotal={round.total}
             players={players}
             rotorRef={rotorRef}
-            rule={landed ? wheelRule(round.rule) : null}
+            rule={landed && round.rule ? wheelRule(round.rule) : null}
             subtitle={subtitle}
         />
     );

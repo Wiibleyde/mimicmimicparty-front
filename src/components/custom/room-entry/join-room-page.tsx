@@ -11,7 +11,6 @@ import RoomEntrySubmitButton from "@/components/custom/room-entry/room-entry-sub
 import RoomFullScreen from "@/components/custom/room-entry/room-full-screen";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useHeadphonesTip } from "@/hooks/mic/use-headphones-tip";
 import { type JoinRoomForm, useJoinRoomForm } from "@/hooks/room-entry/use-join-room-form";
 import { paths } from "@/lib/paths";
 
@@ -32,11 +31,10 @@ const submitLabel = ({ step, pending }: JoinRoomForm) => {
 };
 
 const JoinRoomPage = ({ code }: JoinRoomPageProps) => {
-    useHeadphonesTip();
     const form = useJoinRoomForm(code);
 
     if (form.screenError === "ROOM_FULL") return <RoomFullScreen />;
-    if (form.screenError === "GAME_STARTED") return <GameStartedScreen />;
+    if (form.screenError === "GAME_STARTED") return <GameStartedScreen onRetry={form.retry} />;
 
     const StepContent = STEP_CONTENT[form.step];
 
@@ -65,10 +63,9 @@ const JoinRoomPage = ({ code }: JoinRoomPageProps) => {
                     </div>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                    Une salle accueille 8 joueurs maximum, chacun avec sa couleur. Pas envie de
-                    jouer ?{" "}
+                    Juste envie de regarder ?{" "}
                     <Link to={paths.watchRoom} className="font-bold underline">
-                        Regarder et voter
+                        Rejoindre le public
                     </Link>
                 </p>
             </form>

@@ -45,7 +45,7 @@ const RULES: Record<WheelRuleId, Omit<WheelRule, "id">> = {
     },
     transposed: {
         kind: "sabotage",
-        label: "Pitch",
+        label: "Aigu",
         description: "Le son est joué plus aigu. La note compare toujours au son original.",
         badgeClass: "bg-chart-3",
         fill: "var(--chart-3)",

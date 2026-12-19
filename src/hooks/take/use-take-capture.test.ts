@@ -1,5 +1,6 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import type { TakeStatus } from "@/lib/take/take-status";
 import {
     audio,
     loadMicCaptureWorklet,
@@ -12,7 +13,6 @@ import {
     stream,
 } from "@/test/take-capture-mocks";
 import { useTakeCapture } from "./use-take-capture";
-import type { TakeStatus } from "./use-take-timer";
 
 vi.mock("@/lib/mic/mic-capture", async () => {
     const mocks = await import("@/test/take-capture-mocks");

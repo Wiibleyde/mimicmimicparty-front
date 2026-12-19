@@ -6,12 +6,10 @@ import PseudoField from "@/components/custom/room-entry/pseudo-field";
 import RoomEntryHeading from "@/components/custom/room-entry/room-entry-heading";
 import RoomEntryLayout from "@/components/custom/room-entry/room-entry-layout";
 import RoomEntrySubmitButton from "@/components/custom/room-entry/room-entry-submit-button";
-import { useHeadphonesTip } from "@/hooks/mic/use-headphones-tip";
 import { useCreateRoomForm } from "@/hooks/room-entry/use-create-room-form";
 import { PSEUDO_MAX_LENGTH } from "@/lib/room-entry/limits";
 
 const CreateRoomPage = () => {
-    useHeadphonesTip();
     const form = useCreateRoomForm();
 
     return (
@@ -19,14 +17,14 @@ const CreateRoomPage = () => {
             <form onSubmit={form.handleSubmit} className={centeredCardClassName()}>
                 <RoomEntryHeading
                     title="Créer une salle"
-                    description="Tu seras l'hôte : tu choisiras le mode et le pack dans le lobby."
+                    description="Tu choisiras le mode et les sons juste après."
                 />
 
                 <PseudoField
                     value={form.pseudo}
                     onChange={form.handlePseudoChange}
                     error={form.pseudoError}
-                    hint={`Visible par les autres joueurs. ${PSEUDO_MAX_LENGTH} caractères max.`}
+                    hint="Les autres joueurs te verront sous ce nom."
                     maxLength={PSEUDO_MAX_LENGTH}
                     locked={form.pseudoLocked}
                 />
@@ -44,8 +42,6 @@ const CreateRoomPage = () => {
                     micTested={form.micTested}
                     action="créer la salle"
                 />
-
-                <div className="min-h-px flex-1 md:hidden" />
 
                 <RoomEntrySubmitButton disabled={!form.canSubmit || form.pending}>
                     Créer la salle

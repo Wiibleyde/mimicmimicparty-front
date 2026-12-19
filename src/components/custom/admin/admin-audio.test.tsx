@@ -1,9 +1,14 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useAudioPlayer } from "@/hooks/audio/use-audio-player";
 import { type Call, mockSubmissionsApi, renderSubmissionsPage } from "@/test/admin-submissions-api";
 
 const BLOB_URL = "blob:http://localhost/audio-1";
+
+vi.mock("@/hooks/audio/use-audio-player", async () => ({
+    useAudioPlayer: vi.fn((await import("@/test/fake-audio-player")).idlePlayer),
+}));
 
 describe("AdminAudio", () => {
     beforeEach(() => {
@@ -15,10 +20,9 @@ describe("AdminAudio", () => {
     it("télécharge l'audio avec le cookie de session et le lit via une URL blob", async () => {
         const calls: Call[] = [];
         mockSubmissionsApi(calls);
-        const { container } = renderSubmissionsPage();
+        renderSubmissionsPage();
         await userEvent.click(await screen.findByRole("button", { name: "Chèvre" }));
-        await waitFor(() => expect(container.querySelector("audio")).not.toBeNull());
-        expect(container.querySelector("audio")?.getAttribute("src")).toBe(BLOB_URL);
+        await waitFor(() => expect(useAudioPlayer).toHaveBeenCalledWith(BLOB_URL));
         const request = calls.find((call) => call.url.endsWith("/admin/submissions/1/audio"));
         expect(request?.init?.credentials).toBe("include");
     });

@@ -6,22 +6,9 @@ import { chainSteps } from "@/lib/telephone/chain-steps";
 import { chainLink } from "@/test/chain-links";
 import ChainRevealScreen from "./chain-reveal-screen";
 
-vi.mock("@/components/custom/page-layout", () => ({
-    default: ({
-        headerButtons,
-        children,
-    }: {
-        headerButtons?: React.ReactNode[];
-        children: React.ReactNode;
-    }) => (
-        <main>
-            {headerButtons}
-            {children}
-        </main>
-    ),
-}));
-vi.mock("@/components/custom/leave-button", () => ({
-    default: () => <button type="button">Quitter</button>,
+vi.mock("@/components/custom/page-layout", () => import("@/test/fake-page-layout"));
+vi.mock("@/components/custom/leave-button", async () => ({
+    default: (await import("@/test/fake-page-layout")).FakeLeaveButton,
 }));
 vi.mock("@/hooks/audio/use-audio-player", () => ({ useAudioPlayer: vi.fn() }));
 
@@ -37,7 +24,6 @@ const steps = chainSteps({ activePlayerId: null, sourceUrl: null, links }, "b", 
 );
 
 const defaults = {
-    roomCode: "12345",
     roundNumber: 1,
     roundTotal: 3,
     players: [],
@@ -50,6 +36,7 @@ const defaults = {
     links,
     revealOrder: ["a", "b"],
     steps,
+    isLastReveal: false,
     nextStep: null,
     hostControls: null,
     favorite: null,
@@ -99,7 +86,7 @@ describe("ChainRevealScreen", () => {
         render(<ChainRevealScreen {...defaults} autoplayUrls={[TAKE_B]} />);
 
         expect(screen.getByRole("img", { name: "Courbe de dérive : 100, 70" })).toBeInTheDocument();
-        expect(screen.getByText("Original 70 · Précédent 70")).toBeInTheDocument();
+        expect(screen.getByText("70", { selector: "p" })).toHaveTextContent("70/100");
         expect(screen.getByText("À venir")).toBeInTheDocument();
     });
 
@@ -124,20 +111,47 @@ describe("ChainRevealScreen", () => {
             <ChainRevealScreen
                 {...defaults}
                 autoplayUrls={[TAKE_B]}
-                hostControls={{ onNext, advancing: false }}
+                hostControls={{
+                    onNext,
+                    advancing: false,
+                    onRevealPlayer: vi.fn(),
+                    previousPlayerId: null,
+                }}
             />,
         );
 
-        await userEvent.click(screen.getByRole("button", { name: "Suivant" }));
+        await userEvent.click(screen.getByRole("button", { name: "Prise suivante" }));
 
         expect(onNext).toHaveBeenCalledTimes(1);
-        expect(screen.queryByText(/En attente de l'hôte/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/L'hôte passe à la suite/)).not.toBeInTheDocument();
+    });
+
+    it("offers the ranking on the last reveal and a way back to the previous take", async () => {
+        const onRevealPlayer = vi.fn();
+        render(
+            <ChainRevealScreen
+                {...defaults}
+                autoplayUrls={[TAKE_B]}
+                isLastReveal
+                hostControls={{
+                    onNext: vi.fn(),
+                    advancing: false,
+                    onRevealPlayer,
+                    previousPlayerId: "a",
+                }}
+            />,
+        );
+
+        expect(screen.getByRole("button", { name: "Voir le classement" })).toBeInTheDocument();
+        await userEvent.click(screen.getByRole("button", { name: "Précédent" }));
+
+        expect(onRevealPlayer).toHaveBeenCalledWith("a");
     });
 
     it("tells the guests to wait for the host in manual mode", () => {
         render(<ChainRevealScreen {...defaults} autoplayUrls={[TAKE_B]} />);
 
-        expect(screen.getByText(/En attente de l'hôte/)).toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Suivant" })).not.toBeInTheDocument();
+        expect(screen.getByText(/L'hôte passe à la suite/)).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Prise suivante" })).not.toBeInTheDocument();
     });
 });

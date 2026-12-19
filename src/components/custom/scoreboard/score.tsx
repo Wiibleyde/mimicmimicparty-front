@@ -1,5 +1,3 @@
-import VoiceChat from "@/components/custom/round/voice-chat";
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import Player from "./score-row";
 
 export interface ScorePlayer {
@@ -8,6 +6,8 @@ export interface ScorePlayer {
     color?: string;
     avatarUrl?: string | null;
     badge?: React.ReactNode;
+    /** Points gagnés dans la manche en cours, `null` sans prise ou avant sa révélation. */
+    roundScore?: number | null;
     highlighted?: boolean;
     focused?: boolean;
     playerId?: string;
@@ -16,62 +16,50 @@ export interface ScorePlayer {
 
 interface ScoreProps {
     players: ScorePlayer[];
-    chatEnabled: boolean;
-    chatDescription?: string;
     onSelectPlayer?: (playerId: string) => void;
 }
 
-const Score = ({ chatEnabled, chatDescription, players, onSelectPlayer }: ScoreProps) => {
-    return (
-        <Card className="flex self-stretch bg-white shadow-none max-lg:border-0 max-lg:bg-transparent max-lg:py-0 lg:w-1/3">
-            <CardHeader className="flex flex-row justify-between items-center max-lg:hidden lg:px-5">
-                <h2 className="text-2xl font-bold text-foreground">Scores</h2>
-                <p className="text-[12px] font-bold text-muted-foreground">
-                    {players.length} joueurs
-                </p>
-            </CardHeader>
-            <CardContent className="grid flex-1 grid-cols-3 gap-2 max-lg:px-0 lg:px-5 lg:flex lg:flex-col lg:gap-2.5">
-                {players.map((player) => {
-                    const playerId = player.playerId;
-                    if (onSelectPlayer && player.selectable && playerId) {
-                        return (
+const Score = ({ players, onSelectPlayer }: ScoreProps) => (
+    <aside
+        aria-label="Scores"
+        className="flex w-full shrink-0 flex-col gap-3 lg:w-72 lg:rounded-base lg:border-2 lg:border-border lg:bg-secondary-background lg:p-4 lg:shadow-shadow"
+    >
+        <h2 className="font-grotesque text-xl font-extrabold text-foreground max-lg:sr-only">
+            Scores
+        </h2>
+        <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:p-0">
+            {players.map((player) => {
+                const { playerId } = player;
+                const row = (
+                    <Player
+                        name={player.name}
+                        score={player.score}
+                        color={player.color ?? "bg-main"}
+                        avatarUrl={player.avatarUrl}
+                        badge={player.badge}
+                        highlighted={player.highlighted}
+                        focused={player.focused}
+                    />
+                );
+                return (
+                    <li key={player.name} className="shrink-0 lg:w-full">
+                        {onSelectPlayer && player.selectable && playerId ? (
                             <button
-                                key={player.name}
                                 type="button"
+                                className="w-full rounded-base text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
                                 aria-label={`Réécouter la prise de ${player.name}`}
                                 onClick={() => onSelectPlayer(playerId)}
                             >
-                                <Player
-                                    name={player.name}
-                                    score={player.score}
-                                    color={player.color ?? "bg-main"}
-                                    avatarUrl={player.avatarUrl}
-                                    badge={player.badge}
-                                    highlighted={player.highlighted}
-                                    focused={player.focused}
-                                />
+                                {row}
                             </button>
-                        );
-                    }
-                    return (
-                        <Player
-                            key={player.name}
-                            name={player.name}
-                            score={player.score}
-                            color={player.color ?? "bg-main"}
-                            avatarUrl={player.avatarUrl}
-                            badge={player.badge}
-                            highlighted={player.highlighted}
-                            focused={player.focused}
-                        />
-                    );
-                })}
-            </CardContent>
-            <CardFooter className="max-lg:hidden lg:px-5">
-                <VoiceChat enabled={chatEnabled} description={chatDescription} className="w-full" />
-            </CardFooter>
-        </Card>
-    );
-};
+                        ) : (
+                            row
+                        )}
+                    </li>
+                );
+            })}
+        </ul>
+    </aside>
+);
 
 export default Score;

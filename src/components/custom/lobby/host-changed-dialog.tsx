@@ -20,7 +20,7 @@ const HostChangedDialog = ({
     return (
         <Dialog open onOpenChange={(open) => !open && onAcknowledge()}>
             <DialogContent
-                className="max-w-115 gap-4 bg-secondary-background p-7"
+                className="w-[calc(100%-2rem)] max-w-115 gap-4 bg-secondary-background p-7"
                 showCloseButton={false}
             >
                 <Badge className="w-fit bg-chart-2 text-main-foreground">Changement d'hôte</Badge>

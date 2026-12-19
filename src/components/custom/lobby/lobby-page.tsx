@@ -1,3 +1,4 @@
+import { LeaveRoomContext } from "@/hooks/lobby/leave-room-context";
 import { useLobby } from "@/hooks/lobby/use-lobby";
 import { blockingPlayerNames } from "@/lib/lobby/player-status";
 import { waitingRoomPlayers } from "@/lib/lobby/waiting-room";
@@ -49,7 +50,7 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
     });
 
     return (
-        <>
+        <LeaveRoomContext value={lobby.leaveRoom}>
             {session?.token && session.sessionToken && (
                 <LobbyRealtimeSync
                     roomCode={roomCode}
@@ -83,7 +84,6 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
             )}
             {game.game && game.game.phase !== "lobby" ? (
                 <LobbyRoundView
-                    roomCode={roomCode}
                     game={game.game}
                     playerId={session?.playerId}
                     roomState={roomState}
@@ -123,6 +123,7 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                     startError={actions.startError}
                     packs={packs}
                     mode={mode}
+                    wheel={lobby.wheel}
                     onStart={actions.startGame}
                     otherPlayersCount={roomState ? roomState.players.length - 1 : 0}
                     notReadyNames={
@@ -134,7 +135,7 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                     onKeepTakesChange={lobby.replay.changeKeepTakes}
                 />
             )}
-        </>
+        </LeaveRoomContext>
     );
 };
 

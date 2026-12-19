@@ -99,11 +99,14 @@ const PitchCurve = ({
 
     return (
         <figure className="flex w-full max-w-130 flex-col gap-1.5">
+            <p className="font-mono text-xs leading-[1.3] font-bold tracking-[0.12em] text-muted-foreground uppercase">
+                La mélodie
+            </p>
             <canvas
                 ref={canvasRef}
                 role="img"
                 aria-label={description}
-                className="h-28 w-full rounded-base border-2 border-border bg-secondary-background"
+                className="h-24 w-full rounded-base border-2 border-border bg-secondary-background"
             />
             <figcaption className="flex flex-wrap justify-center gap-4 text-xs font-bold text-muted-foreground">
                 <span className="flex items-center gap-1.5">

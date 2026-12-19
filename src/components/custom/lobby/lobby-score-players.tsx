@@ -42,7 +42,7 @@ export function toScorePlayers({
         avatarUrl: row.avatarUrl,
         highlighted: row.isSelf,
         focused: row.id === round?.revealedPlayerId,
-        badge: showRoundResults ? roundResultBadge(row) : undefined,
+        badge: showRoundResults && !round?.mystery ? roundResultBadge(row) : undefined,
         playerId: row.id,
         selectable:
             revealNavigable &&

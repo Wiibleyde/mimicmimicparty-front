@@ -2,8 +2,9 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import RoundTakeScreen from "./round-take-screen";
 
-vi.mock("@/components/custom/page-layout", () => ({
-    default: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
+vi.mock("@/components/custom/page-layout", () => import("@/test/fake-page-layout"));
+vi.mock("@/components/custom/leave-button", async () => ({
+    default: (await import("@/test/fake-page-layout")).FakeLeaveButton,
 }));
 
 vi.mock("@/hooks/take/use-take-recording", () => ({
@@ -24,7 +25,6 @@ describe("RoundTakeScreen", () => {
     it("shows the take screen for the current round", () => {
         render(
             <RoundTakeScreen
-                roomCode="12345"
                 roundNumber={2}
                 roundTotal={3}
                 maxSeconds={15}

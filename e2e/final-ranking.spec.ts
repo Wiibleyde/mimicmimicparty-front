@@ -122,7 +122,9 @@ test("the host sees the final ranking and plays again", async ({ page }) => {
         });
     });
 
-    await expect(page.getByRole("heading", { name: "Bob gagne la partie !" })).toBeVisible();
+    await expect(
+        page.getByRole("status").filter({ hasText: "Bob gagne la partie !" }),
+    ).toBeVisible();
     const podium = page.getByRole("list", { name: "Podium" });
     await expect(podium.getByText("Alice (toi)")).toBeVisible();
     await expect(podium.getByText("300 pts")).toBeVisible();
@@ -147,8 +149,11 @@ test("a guest is no longer ready once the host plays again", async ({ page }) =>
         });
     });
 
-    await expect(page.getByRole("heading", { name: "Tu gagnes la partie !" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Rejouer" })).toBeDisabled();
+    await expect(
+        page.getByRole("status").filter({ hasText: "Tu gagnes la partie !" }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Rejouer" })).toHaveCount(0);
+    await expect(page.getByText(/peut relancer une partie/)).toBeVisible();
     await expect(page.getByText("Impossible de rejouer")).toHaveCount(0);
 
     if (!socket) throw new Error("WebSocket not opened");
@@ -166,7 +171,9 @@ test("a guest reconnecting after the host played again lands back in the lobby",
         setTimeout(() => ws.close(), 500);
     });
 
-    await expect(page.getByRole("heading", { name: "Tu gagnes la partie !" })).toBeVisible();
+    await expect(
+        page.getByRole("status").filter({ hasText: "Tu gagnes la partie !" }),
+    ).toBeVisible();
 
     await expect(page.getByRole("button", { name: "Je suis prêt·e" })).toBeVisible({
         timeout: 15_000,

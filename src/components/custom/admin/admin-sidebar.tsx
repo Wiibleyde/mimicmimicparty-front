@@ -41,7 +41,7 @@ const AdminSidebar = ({ account }: { account: Account }) => {
                     className="w-full"
                     onClick={() => void logout()}
                 >
-                    Quitter
+                    Se déconnecter
                 </Button>
             </div>
         </aside>

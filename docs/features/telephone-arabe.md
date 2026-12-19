@@ -1,14 +1,16 @@
-# Téléphone arabe (SCRUM-130)
+# Téléphone sans fil (SCRUM-130)
 
 Mode de jeu où chaque joueur imite l'imitation du joueur précédent, puis où la chaîne entière est comparée au son original. Flux de bout en bout et règles côté serveur : [`telephone-arabe.md`](https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/features/telephone-arabe.md) du dépôt parent ; messages et champs `round.mode` / `round.chain` : [`websocket.md`](https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/protocole/websocket.md).
 
 ## Choix du mode dans le lobby (SCRUM-133)
 
-- `lobby-game-mode-panel.tsx` (hôte) propose « Classique », « Téléphone arabe » et « Son mystère » ; « Vote du public » reste désactivé avec le badge « Bientôt ». Le catalogue des cartes (libellé, description, nombre de joueurs) est dans `src/lib/lobby/game-modes.ts`.
+- `lobby-game-mode-panel.tsx` (hôte) propose les quatre modes, dont « Classique », « Téléphone sans fil » et « Son mystère ». Le catalogue des cartes (libellé, description, nombre de joueurs) est dans `src/lib/lobby/game-modes.ts`.
 - Le mode vit dans `useLobbyMode` (`src/hooks/lobby/use-lobby-mode.ts`) : un clic envoie `update_settings { mode }` (sans `packIds`, qui ne change pas), et chaque `settings_updated` (aussi reçu à la connexion et à la reconnexion) remplace le mode affiché. `useLobbyPacks` n'envoie de son côté que `{ packIds }`.
 - Les invités voient le mode choisi dans `lobby-game-mode-summary.tsx`.
-- Choisir un mode remet le nombre de manches à celui du mode (`modeDefaultRounds` : 3 en classique, 2 en Téléphone arabe, comme `rounds` des modes du back).
-- « Lancer la partie » reste grisé en Téléphone arabe sous 3 joueurs, avec l'explication sous le bouton (`modeStartBlocker`). Si le serveur refuse quand même (`NOT_ENOUGH_PLAYERS`, salle vidée entre-temps), le bandeau d'erreur affiche le message du back (« Il faut au moins 3 joueurs pour ce mode de jeu »).
+- Choisir un mode remet le nombre de manches à celui du mode (`modeDefaultRounds` : 3 en classique, 2 en Téléphone sans fil, comme `rounds` des modes du back).
+- « Lancer la partie » reste grisé en Téléphone sans fil sous 3 joueurs, avec l'explication sous le bouton (`modeStartBlocker`). Si le serveur refuse quand même (`NOT_ENOUGH_PLAYERS`, salle vidée entre-temps), le bandeau d'erreur affiche le message du back (« Il faut au moins 3 joueurs pour ce mode de jeu »).
+
+Le nom « Téléphone sans fil » remplace « Téléphone sans fil » dans l'interface ; l'identifiant du mode (`telephone`), le nom de ce fichier et les URL ne changent pas. Quand la roue est désactivée, `round.rule` vaut `null` : l'original est joué sans sabotage (voir [roue.md](roue.md#réglage-du-lobby)). Le détail d'un maillon de la chaîne se lit « Imite … » (en cours) puis « A imité … », avec son score « 11/100 » et un bouton de réécoute à icône.
 
 ## Déroulé d'une manche (SCRUM-134, SCRUM-135)
 

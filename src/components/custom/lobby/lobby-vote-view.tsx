@@ -2,8 +2,9 @@ import AudioPlayer from "@/components/custom/audio-player";
 import VoteBars from "@/components/custom/public-vote/vote-bars";
 import VoteControls from "@/components/custom/public-vote/vote-controls";
 import RoundLayout from "@/components/custom/round/round-layout";
+import RoundStage from "@/components/custom/round/round-stage";
+import StageTitle from "@/components/custom/round/stage-title";
 import type { ScorePlayer } from "@/components/custom/scoreboard/score";
-import { Card, CardContent } from "@/components/ui/card";
 import type { LobbyConnection } from "@/hooks/lobby/lobby-connection";
 import { apiUrl } from "@/lib/api/url";
 import type { RoomState } from "@/lib/lobby/room-state";
@@ -14,7 +15,6 @@ import type { Phase, PhaseRound, PhaseVote } from "@/lib/ws/protocol";
 export const VOTE_PHASES: Phase[] = ["voting", "results"];
 
 type LobbyVoteViewProps = {
-    roomCode: string;
     round: PhaseRound;
     vote: PhaseVote;
     roomState: RoomState | null;
@@ -28,7 +28,6 @@ type LobbyVoteViewProps = {
 };
 
 const LobbyVoteView = ({
-    roomCode,
     round,
     vote,
     roomState,
@@ -40,46 +39,34 @@ const LobbyVoteView = ({
     onNext,
     advancing,
 }: LobbyVoteViewProps) => (
-    <RoundLayout
-        roomCode={roomCode}
-        roundLabel={`Manche ${round.index + 1} / ${round.total}`}
-        players={players}
-        chatDescription="Chat coupé pendant le vote du public."
-    >
-        <Card className="w-full flex-1 bg-white lg:w-2/3 lg:flex-none lg:shadow-none!">
-            <CardContent className="flex w-full flex-col items-center gap-5 px-4 lg:px-6">
-                <h1 className="text-center font-grotesque text-3xl font-bold text-foreground">
-                    {voteHeadline(vote, roomState)}
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                    {spectatorCountLabel(spectatorCount)}
-                    {secondsLeft !== null && ` · ${secondsLeft} s`}
-                </p>
-                <VoteBars
-                    rows={voteRows(vote, roomState)}
-                    renderActions={({ takeUrl, name }) =>
-                        takeUrl && (
-                            <AudioPlayer src={apiUrl(takeUrl)} label={`Imitation de ${name}`} />
-                        )
-                    }
+    <RoundLayout roundNumber={round.index + 1} roundTotal={round.total} players={players}>
+        <RoundStage>
+            <StageTitle title={voteHeadline(vote, roomState)}>
+                {spectatorCountLabel(spectatorCount)}
+                {secondsLeft !== null && ` · ${secondsLeft} s`}
+            </StageTitle>
+            <VoteBars
+                rows={voteRows(vote, roomState)}
+                renderActions={({ takeUrl, name }) =>
+                    takeUrl && <AudioPlayer src={apiUrl(takeUrl)} label={`Imitation de ${name}`} />
+                }
+            />
+            {isHost ? (
+                <VoteControls
+                    round={round}
+                    status={vote.status}
+                    send={send}
+                    onNext={onNext}
+                    advancing={advancing}
                 />
-                {isHost ? (
-                    <VoteControls
-                        round={round}
-                        status={vote.status}
-                        send={send}
-                        onNext={onNext}
-                        advancing={advancing}
-                    />
-                ) : (
-                    vote.status === "pending" && (
-                        <p className="text-center text-sm text-muted-foreground">
-                            L'hôte ouvre le vote quand il est prêt.
-                        </p>
-                    )
-                )}
-            </CardContent>
-        </Card>
+            ) : (
+                vote.status === "pending" && (
+                    <p className="text-center text-sm text-muted-foreground">
+                        L'hôte ouvre le vote quand il est prêt.
+                    </p>
+                )
+            )}
+        </RoundStage>
     </RoundLayout>
 );
 

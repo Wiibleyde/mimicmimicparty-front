@@ -4,8 +4,9 @@ import { chainSteps } from "@/lib/telephone/chain-steps";
 import { chainLink } from "@/test/chain-links";
 import ChainWaitingScreen from "./chain-waiting-screen";
 
-vi.mock("@/components/custom/page-layout", () => ({
-    default: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
+vi.mock("@/components/custom/page-layout", () => import("@/test/fake-page-layout"));
+vi.mock("@/components/custom/leave-button", async () => ({
+    default: (await import("@/test/fake-page-layout")).FakeLeaveButton,
 }));
 
 const NAMES: Record<string, string> = { a: "Alice", b: "Bob", c: "Chloé" };
@@ -27,7 +28,6 @@ describe("ChainWaitingScreen", () => {
     it("shows what the active player does, the countdown and the chain in order", () => {
         render(
             <ChainWaitingScreen
-                roomCode="12345"
                 roundNumber={1}
                 roundTotal={3}
                 players={[]}

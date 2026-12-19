@@ -18,16 +18,17 @@ export const DEFAULT_GAME_MODE: GameModeId = "classic";
 const GAME_MODE_DETAILS: Record<GameModeId, Omit<GameModeInfo, "id">> = {
     classic: {
         label: "Classique",
-        description: "Une roue avant chaque manche : des points, un multiplicateur ou un sabotage.",
+        description:
+            "Tout le monde imite le même son. La meilleure imitation marque le plus de points.",
         meta: "2 à 8 joueurs",
         playable: true,
         minPlayers: null,
         fixedRounds: false,
     },
     telephone: {
-        label: "Téléphone arabe",
+        label: "Téléphone sans fil",
         description:
-            "Chacun imite l'imitation du joueur précédent, puis on compare la chaîne au son original.",
+            "Chacun imite ce que le joueur précédent a fait. À la fin, on réécoute la dérive.",
         meta: "3 à 8 joueurs",
         playable: true,
         minPlayers: 3,
@@ -35,16 +36,16 @@ const GAME_MODE_DETAILS: Record<GameModeId, Omit<GameModeInfo, "id">> = {
     },
     mystery: {
         label: "Son mystère",
-        description: "Un joueur imite un son secret, les autres devinent lequel c'était.",
-        meta: "3 à 8 joueurs, une manche par joueur",
+        description: "Un joueur imite un son secret, les autres devinent lequel.",
+        meta: "3 à 8 joueurs",
         playable: true,
         minPlayers: 3,
         fixedRounds: true,
     },
     public_vote: {
         label: "Vote du public",
-        description: "Le public d'un stream vote pour la meilleure imitation.",
-        meta: "2 à 8 joueurs, pour les streams",
+        description: "Pour les streams : les spectateurs votent pour la meilleure imitation.",
+        meta: "2 à 8 joueurs",
         playable: true,
         minPlayers: 2,
         fixedRounds: false,
@@ -66,6 +67,6 @@ export const GAME_MODES: GameModeInfo[] = (Object.keys(GAME_MODE_DETAILS) as Gam
 export function modeStartBlocker(mode: GameModeId, playerCount: number): string | null {
     const { label, minPlayers } = GAME_MODE_DETAILS[mode];
     return minPlayers !== null && playerCount < minPlayers
-        ? `Impossible de lancer : il faut au moins ${minPlayers} joueurs pour le mode ${label}.`
+        ? `Il faut au moins ${minPlayers} joueurs pour le mode ${label}.`
         : null;
 }

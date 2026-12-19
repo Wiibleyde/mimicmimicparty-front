@@ -13,7 +13,7 @@ export type SoundFeatures = {
 
 export type GameModeId = "classic" | "telephone" | "public_vote" | "mystery";
 
-export type RoomSettings = { packIds: string[]; mode: GameModeId };
+export type RoomSettings = { packIds: string[]; mode: GameModeId; wheel: boolean };
 
 export type ClientMessage =
     | { type: "ping"; payload: { ts: number } }
@@ -24,6 +24,7 @@ export type ClientMessage =
       }
     | { type: "update_settings"; payload: Partial<RoomSettings> }
     | { type: "next" }
+    | { type: "leave" }
     | { type: "reveal_player"; payload: { playerId: string } }
     /** `duration` en ms. */
     | { type: "open_vote"; payload: { roundId: string; duration: number } }
@@ -143,7 +144,8 @@ export type PhaseRound = {
     id: string;
     index: number;
     total: number;
-    rule: WheelRuleId;
+    /** `null` quand la partie se joue sans la roue. */
+    rule: WheelRuleId | null;
     soundId: string | null;
     /** Chemin relatif (`/sounds/{id}/playback.mp3`), à préfixer par l'URL de l'API. */
     soundUrl: string | null;
@@ -162,7 +164,7 @@ export type PhaseRound = {
     revealedTotal: number | null;
     scores: Record<string, number>;
     mode: GameModeId;
-    /** `null` hors Téléphone arabe. */
+    /** `null` hors Téléphone sans fil. */
     chain: PhaseChain | null;
     /** `null` hors mode Public vote. */
     vote: PhaseVote | null;

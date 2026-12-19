@@ -6,9 +6,9 @@ import TitleBadge from "./title-badge";
 export const PODIUM_ORDERS = ["order-2", "order-1", "order-3"] as const;
 
 const RANK_STEPS = [
-    "h-40 bg-chart-1 lg:h-62",
-    "h-27 bg-chart-3 lg:h-42",
-    "h-20 bg-chart-2 lg:h-30",
+    "h-32 bg-chart-2 lg:h-40",
+    "h-24 bg-chart-3 lg:h-28",
+    "h-18 bg-chart-6 lg:h-20",
 ] as const;
 
 type FinalRankingPodiumProps = {
@@ -21,7 +21,7 @@ export default function FinalRankingPodium({
     revealOrder,
 }: Readonly<FinalRankingPodiumProps>) {
     return (
-        <ol aria-label="Podium" className="mt-auto flex items-end justify-center gap-2.5 lg:gap-4">
+        <ol aria-label="Podium" className="flex items-end justify-center gap-2.5 lg:gap-4">
             {players.map((player, index) => (
                 <li
                     key={player.id}
@@ -30,7 +30,7 @@ export default function FinalRankingPodium({
                         PODIUM_ORDERS[index],
                     )}
                 >
-                    {index === 0 && (
+                    {player.rank === 1 && (
                         <img
                             src="/blob/win.svg"
                             alt=""

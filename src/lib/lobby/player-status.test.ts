@@ -14,7 +14,7 @@ const player = (overrides: Partial<RoomPlayer>): RoomPlayer => ({
 });
 
 describe("getPlayerBadge", () => {
-    const base = { connected: true, isHost: false, isSelf: false, isReady: false };
+    const base = { connected: true, isHost: false, isReady: false };
 
     it("shows Déconnecté·e before the host and ready badges", () => {
         expect(getPlayerBadge({ ...base, connected: false, isHost: true }).label).toBe(
@@ -26,16 +26,11 @@ describe("getPlayerBadge", () => {
     });
 
     it("shows the host badge", () => {
-        expect(getPlayerBadge({ ...base, isHost: true, isSelf: true }).label).toBe("Hôte");
-    });
-
-    it("shows Toi until the local player is ready", () => {
-        expect(getPlayerBadge({ ...base, isSelf: true }).label).toBe("Toi");
-        expect(getPlayerBadge({ ...base, isSelf: true, isReady: true }).label).toBe("Prêt·e");
+        expect(getPlayerBadge({ ...base, isHost: true }).label).toBe("Hôte");
     });
 
     it("shows the ready state of the other players", () => {
-        expect(getPlayerBadge(base).label).toBe("Pas encore prêt·e");
+        expect(getPlayerBadge(base).label).toBe("Pas prêt·e");
         expect(getPlayerBadge({ ...base, isReady: true }).label).toBe("Prêt·e");
     });
 });

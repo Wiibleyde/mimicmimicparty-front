@@ -121,8 +121,8 @@ describe("imitatingRoundId", () => {
 });
 
 describe("imitatingMaxSeconds", () => {
-    it("caps the take at the sound duration when it is known", () => {
-        expect(imitatingMaxSeconds(4, 15)).toBe(4);
+    it("caps the take at the sound duration plus one second of reaction time", () => {
+        expect(imitatingMaxSeconds(4, 15)).toBe(5);
         expect(imitatingMaxSeconds(20, 15)).toBe(15);
     });
 
@@ -141,8 +141,11 @@ describe("deriveRoundView in telephone mode", () => {
         ],
         ...overrides,
     });
-    const telephone = (name: PhaseChange["phase"], chainOverrides?: Partial<PhaseChain>) =>
-        phase(name, { mode: "telephone", chain: chain(chainOverrides) });
+    const telephone = (
+        name: PhaseChange["phase"],
+        chainOverrides?: Partial<PhaseChain>,
+        rule: PhaseRound["rule"] = "echo",
+    ) => phase(name, { mode: "telephone", chain: chain(chainOverrides), rule });
 
     it("loads the previous take under its own cache key, without sabotage", () => {
         const sourceUrl = "/rooms/12345/rounds/r1/takes/a.mp3";
@@ -166,6 +169,13 @@ describe("deriveRoundView in telephone mode", () => {
 
         expect(view.listeningRound).toMatchObject({ soundId: "s1", rule: "echo" });
         expect(view.showReferencePitch).toBe(true);
+    });
+
+    it("plays the original sound without sabotage when the wheel is off", () => {
+        const links = chain().links.map((link) => ({ ...link, sourcePlayerId: null }));
+        const view = deriveRoundView(telephone("listening", { links }, null), "me");
+
+        expect(view.listeningRound).toMatchObject({ soundId: "s1", rule: null });
     });
 
     it("makes the other players wait without loading or playing anything", () => {

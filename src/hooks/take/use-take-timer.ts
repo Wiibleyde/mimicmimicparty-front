@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { TAKE_COUNTDOWN_SECONDS } from "@/lib/take/take-countdown";
-
-export type TakeStatus = "idle" | "countdown" | "recording" | "done";
+import type { TakeStatus } from "@/lib/take/take-status";
 
 const TICK_MS = 100;
 

@@ -18,12 +18,12 @@ describe("LobbySoundPackSummary", () => {
 
         expect(screen.getByText("Voix")).toBeInTheDocument();
         expect(screen.getByText("1 pack de l'hôte")).toBeInTheDocument();
-        expect(screen.queryByText("Tout le catalogue")).not.toBeInTheDocument();
+        expect(screen.queryByText("Tous les sons")).not.toBeInTheDocument();
     });
 
     it("shows the whole catalogue without a selection", () => {
         render(<LobbySoundPackSummary packs={PACKS} selectedIds={[]} />);
 
-        expect(screen.getByText("Tout le catalogue")).toBeInTheDocument();
+        expect(screen.getByText("Tous les sons")).toBeInTheDocument();
     });
 });

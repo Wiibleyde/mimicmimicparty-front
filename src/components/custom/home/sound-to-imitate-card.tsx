@@ -1,69 +1,52 @@
-import Wheel from "@/components/custom/wheel/wheel";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { SABOTAGE_RULES } from "@/lib/wheel/wheel-rules";
 
-const WAVEFORM_HEIGHTS = [
-    6, 51, 14, 16, 12, 31, 38, 37, 45, 18, 16, 8, 38, 11, 55, 22, 33, 12, 15, 31, 30, 52, 19, 36, 6,
-    19, 13, 49, 29, 43,
-];
-const DESKTOP_ONLY_BARS_FROM_INDEX = 26;
+const ORIGINAL = [12, 30, 52, 44, 60, 38, 22, 48, 64, 56, 34, 18, 40, 58, 46, 28, 14, 8];
+const IMITATION = [16, 24, 46, 50, 54, 30, 28, 42, 60, 44, 38, 24, 32, 52, 50, 20, 18, 10];
 
-const WHEEL_LABELS = Array.from({ length: 8 }, () => "");
+const Bars = ({ heights, className }: { heights: number[]; className: string }) => (
+    <div className="flex h-16 items-center justify-between" aria-hidden>
+        {heights.map((height, index) => (
+            <span
+                // biome-ignore lint/suspicious/noArrayIndexKey: barres décoratives statiques
+                key={index}
+                className={cn("w-2 rounded-full", className)}
+                style={{ height }}
+            />
+        ))}
+    </div>
+);
 
-const DESKTOP_ONLY_EFFECT = "chopped";
-
-type SoundToImitateCardProps = {
-    soundName: string;
-    className?: string;
-};
-
-export default function SoundToImitateCard({
-    soundName,
-    className,
-}: Readonly<SoundToImitateCardProps>) {
+/** Aperçu d'une prise notée, pour montrer le principe du jeu dès l'accueil. */
+export default function SoundToImitateCard({ className }: Readonly<{ className?: string }>) {
     return (
-        <Card
+        <aside
+            aria-label="Exemple : une chèvre en colère imitée à 87 sur 100"
             className={cn(
-                "items-center gap-3 bg-secondary-background px-5 pt-4 pb-4.5 overflow-clip lg:gap-5 lg:px-8 lg:pt-7 lg:pb-8",
+                "flex flex-col gap-4 rounded-base border-2 border-border bg-secondary-background p-5 shadow-shadow lg:p-7",
                 className,
             )}
         >
-            <p className="text-center font-mono text-xs font-bold uppercase leading-[1.3] tracking-[0.12em] text-muted-foreground">
-                Son à imiter : {soundName}
-            </p>
-            <div
-                className="flex items-center gap-1 [--bar-scale:0.73] lg:[--bar-scale:1]"
-                aria-hidden="true"
-            >
-                {WAVEFORM_HEIGHTS.map((height, i) => (
-                    <div
-                        // biome-ignore lint/suspicious/noArrayIndexKey: barres décoratives statiques
-                        key={i}
-                        className={cn(
-                            "w-1.25 shrink-0 rounded-[3px] bg-main lg:w-1.5",
-                            i >= DESKTOP_ONLY_BARS_FROM_INDEX && "max-lg:hidden",
-                        )}
-                        style={{ height: `calc(${height}px * var(--bar-scale))` }}
-                    />
-                ))}
+            <div className="flex flex-col gap-1">
+                <p className="font-bold text-foreground">Chèvre en colère</p>
+                <Bars heights={ORIGINAL} className="bg-chart-3" />
             </div>
-            <Wheel labels={WHEEL_LABELS} className="h-auto w-38 shrink-0 lg:w-53" />
-            <div className="flex w-full flex-wrap justify-center gap-1.5 lg:gap-2">
-                {SABOTAGE_RULES.map(({ id, label, badgeClass }) => (
-                    <Badge
-                        key={id}
-                        className={cn(
-                            badgeClass,
-                            "text-sm leading-[1.45] text-main-foreground",
-                            id === DESKTOP_ONLY_EFFECT && "max-lg:hidden",
-                        )}
-                    >
-                        {label}
+            <div className="flex flex-col gap-1">
+                <p className="font-bold text-foreground">Léa qui fait la chèvre</p>
+                <Bars heights={IMITATION} className="bg-main" />
+            </div>
+            <div className="-mx-5 -mb-5 flex items-center justify-between gap-3 border-t-2 border-border bg-chart-2 px-5 py-4 lg:-mx-7 lg:-mb-7 lg:px-7">
+                <div className="flex flex-col items-start gap-2">
+                    <p className="font-grotesque text-foreground">
+                        <span className="text-6xl leading-none font-extrabold">87</span>
+                        <span className="text-xl font-medium"> /100</span>
+                    </p>
+                    <Badge variant="neutral" className="text-sm font-bold">
+                        Imitation bluffante !
                     </Badge>
-                ))}
+                </div>
+                <img src="/blob/win.svg" alt="" className="size-28 select-none" draggable={false} />
             </div>
-        </Card>
+        </aside>
     );
 }

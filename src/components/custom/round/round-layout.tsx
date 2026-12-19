@@ -2,51 +2,55 @@ import LeaveButton from "@/components/custom/leave-button";
 import PageLayout from "@/components/custom/page-layout";
 import Score, { type ScorePlayer } from "@/components/custom/scoreboard/score";
 import { Badge } from "@/components/ui/badge";
-import VoiceChat from "./voice-chat";
-import WaitingForHostBadge from "./waiting-for-host-badge";
+import { cn } from "@/lib/utils";
 
 type RoundLayoutProps = {
-    roomCode: string;
-    roundLabel?: string;
+    roundNumber: number;
+    roundTotal: number;
     nextStep?: { label: string; secondsLeft: number } | null;
     waitingForHost?: boolean;
     players: ScorePlayer[];
-    chatDescription: string;
+    onSelectPlayer?: (playerId: string) => void;
+    /** L'étape affiche déjà le classement : la colonne des scores ferait doublon. */
+    hideScores?: boolean;
     children: React.ReactNode;
 };
 
 const RoundLayout = ({
-    roomCode,
-    roundLabel,
+    roundNumber,
+    roundTotal,
     nextStep,
     waitingForHost = false,
     players,
-    chatDescription,
+    onSelectPlayer,
+    hideScores = false,
     children,
 }: RoundLayoutProps) => (
     <PageLayout
         headerButtons={[
-            <Badge key="room-code" variant="neutral">
-                Salle {roomCode}
-            </Badge>,
-            roundLabel && (
-                <Badge key="round" variant="neutral">
-                    {roundLabel}
-                </Badge>
-            ),
             nextStep && (
-                <Badge key="next" className="bg-chart-3">
+                <Badge key="next" className="bg-chart-3 text-sm">
                     {nextStep.label} dans {nextStep.secondsLeft} s
                 </Badge>
             ),
-            waitingForHost && <WaitingForHostBadge key="waiting" />,
+            waitingForHost && (
+                <Badge key="waiting" variant="neutral" className="text-sm">
+                    L'hôte passe à la suite
+                </Badge>
+            ),
+            <Badge
+                key="round"
+                variant="neutral"
+                className={cn("text-sm", (nextStep || waitingForHost) && "max-sm:hidden")}
+            >
+                Manche {roundNumber} / {roundTotal}
+            </Badge>,
             <LeaveButton key="leave" />,
         ]}
-        className="w-full flex flex-1 flex-col gap-4 lg:flex-row lg:gap-7"
+        className="flex w-full flex-1 flex-col gap-4 lg:flex-row lg:items-stretch lg:gap-6"
     >
-        <Score chatEnabled={false} players={players} />
+        {!hideScores && <Score players={players} onSelectPlayer={onSelectPlayer} />}
         {children}
-        <VoiceChat enabled={false} compact description={chatDescription} className="lg:hidden" />
     </PageLayout>
 );
 

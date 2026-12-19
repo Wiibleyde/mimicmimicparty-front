@@ -4,7 +4,6 @@ import AccountHeaderButton from "@/components/custom/auth/account-header-button"
 import HowToPlayDialogContent from "@/components/custom/home/how-to-play-dialog";
 import SoundToImitateCard from "@/components/custom/home/sound-to-imitate-card";
 import PageLayout from "@/components/custom/page-layout";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { useMicrophone } from "@/hooks/mic/use-microphone";
@@ -20,56 +19,54 @@ function HomePage() {
 
     return (
         <PageLayout
-            className="flex w-[92%] flex-1 flex-col items-stretch gap-5 py-5 lg:flex-row lg:items-center lg:gap-16 lg:py-8"
-            headerButtons={[
-                <Dialog key="how-to-play">
-                    <DialogTrigger
-                        render={<Button variant="neutral" size="sm" aria-label="Comment jouer ?" />}
-                    >
-                        <span className="lg:hidden">?</span>
-                        <span className="hidden lg:inline">Comment jouer ?</span>
-                    </DialogTrigger>
-                    <HowToPlayDialogContent />
-                </Dialog>,
-                <AccountHeaderButton key="account" />,
-            ]}
+            className="flex w-full flex-1 flex-col items-center gap-10 lg:flex-row lg:gap-14"
+            headerButtons={[<AccountHeaderButton key="account" />]}
         >
-            <SoundToImitateCard
-                soundName="chèvre en colère"
-                className="order-first w-full lg:order-last lg:m-2 lg:w-115 lg:shrink-0 lg:rotate-2"
-            />
-            <section className="flex min-w-0 flex-1 flex-col items-start gap-5 lg:gap-6">
-                <Badge className="bg-chart-2 text-sm leading-[1.45] text-main-foreground">
-                    Jeu vocal · 2 à 8 joueurs · 10 min
-                </Badge>
-                <h1 className="font-heading text-5xl leading-[1.1] font-bold tracking-[-0.01em] sm:text-7xl lg:text-[80px] lg:leading-none lg:font-extrabold lg:tracking-[-0.02em]">
-                    Tu entends un son. Tu as une seule prise.
+            <section className="flex w-full min-w-0 flex-1 flex-col items-start gap-5 lg:gap-6">
+                <h1 className="font-grotesque text-5xl leading-none font-extrabold tracking-[-0.02em] text-balance sm:text-6xl xl:text-7xl">
+                    Tu entends un son. Tu as un seul essai.
                 </h1>
-                <p className="text-base leading-normal text-muted-foreground lg:hidden">
-                    Imite-le avec ta voix. L'IA note, la roue distribue bonus et sabotages.
+                <p className="max-w-lg text-lg text-muted-foreground">
+                    Imite-le avec ta voix, on compare ta mélodie et ton rythme à l'original. Le plus
+                    ressemblant gagne, le plus raté fait rire tout le monde.
                 </p>
-                <p className="hidden text-base leading-normal text-muted-foreground lg:block">
-                    Imite-le avec ta voix. Une IA note ta mélodie, ton rythme et tes attaques, puis
-                    la roue distribue bonus et sabotages. Personne ne s'en sort bien. C'est tout
-                    l'intérêt.
-                </p>
-                <div className="mt-auto flex w-full flex-col gap-4 lg:mt-0 lg:w-auto lg:flex-row">
-                    <Button size="lg" nativeButton={false} render={<Link to={paths.createRoom} />}>
+                <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:gap-4">
+                    <Button
+                        size="lg"
+                        className="h-13 text-base font-bold"
+                        nativeButton={false}
+                        render={<Link to={paths.createRoom} />}
+                    >
                         Créer une salle
                     </Button>
                     <Button
                         variant="neutral"
                         size="lg"
+                        className="h-13 text-base font-bold"
                         nativeButton={false}
                         render={<Link to={paths.joinRoom} />}
                     >
                         Rejoindre avec un code
                     </Button>
                 </div>
-                <p className="hidden text-sm leading-[1.45] text-muted-foreground lg:block">
-                    Tu as reçu un lien ? Ouvre-le, tu arriveras directement dans la salle.
-                </p>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+                    <p>2 à 8 joueurs, 10 minutes, sans compte.</p>
+                    <Dialog>
+                        <DialogTrigger
+                            render={
+                                <button
+                                    type="button"
+                                    className="rounded-base font-bold text-foreground underline underline-offset-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+                                />
+                            }
+                        >
+                            Comment jouer ?
+                        </DialogTrigger>
+                        <HowToPlayDialogContent />
+                    </Dialog>
+                </div>
             </section>
+            <SoundToImitateCard className="w-full max-w-md lg:mr-3 lg:w-105 lg:shrink-0 lg:rotate-2" />
         </PageLayout>
     );
 }

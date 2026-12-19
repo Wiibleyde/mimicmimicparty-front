@@ -10,9 +10,7 @@ test("the host replays the best take, alone then for the whole room", async ({ p
     );
     const { received, sockets } = await openLobbyAsHost(page, () => {});
 
-    const keep = page.getByRole("checkbox", {
-        name: "Garder mes meilleures imitations pour le replay",
-    });
+    const keep = page.getByRole("switch", { name: "Garder mes meilleures imitations" });
     await expect(keep).not.toBeChecked();
     await expect
         .poll(() => received.filter(({ type }) => type === "keep_takes").at(-1)?.payload)
@@ -62,9 +60,11 @@ test("the host replays the best take, alone then for the whole room", async ({ p
     await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
 });
 
-test("the end screen says nothing was kept when nobody agreed", async ({ page }) => {
+test("the end screen shows no replay panel when nobody agreed", async ({ page }) => {
     const { sockets } = await openLobbyAsHost(page, () => {});
-    await expect(page.getByRole("checkbox", { name: /Garder mes meilleures/ })).toBeVisible();
+    await expect(
+        page.getByRole("switch", { name: "Garder mes meilleures imitations" }),
+    ).toBeVisible();
     const [ws] = sockets;
     if (!ws) throw new Error("WebSocket not opened");
     send(ws, {
@@ -72,5 +72,8 @@ test("the end screen says nothing was kept when nobody agreed", async ({ page })
         payload: { phase: "finished", round: ROUND, deadline: null },
     });
     send(ws, { type: "replay_takes", payload: { takes: [] } });
-    await expect(page.getByText("Aucune imitation gardée pour le replay")).toBeVisible();
+    await expect(
+        page.getByRole("status").filter({ hasText: /gagne la partie|Partie terminée/ }),
+    ).toBeVisible();
+    await expect(page.getByText("Meilleures imitations")).toHaveCount(0);
 });

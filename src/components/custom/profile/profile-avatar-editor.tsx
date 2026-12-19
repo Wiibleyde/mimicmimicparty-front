@@ -104,7 +104,7 @@ const ProfileAvatarEditor = ({ account, upload, remove }: ProfileAvatarEditorPro
                     onChange={(event) => choose(event.target.files?.[0])}
                 />
             </div>
-            <p className="text-sm text-muted-foreground">PNG, JPEG ou WebP, 2 Mio au plus.</p>
+            <p className="text-sm text-muted-foreground">PNG, JPEG ou WebP, 2 Mo au plus.</p>
             <p role={error ? "alert" : "status"} className="text-sm text-main">
                 {error}
             </p>

@@ -85,7 +85,7 @@ La prise s'arrête au plus tard à la `deadline` de `imitating`, puis il faut en
 
 ### Renvoi après une coupure
 
-Les features restent en mémoire jusqu'à la phase `wheel`, `loading` ou `lobby` suivante, même après un envoi qui semble réussi : une connexion morte n'est détectée qu'au heartbeat. À chaque `phase_changed` en `imitating` (dont celui de la reconnexion), le lobby les renvoie si c'est la même manche et, en Téléphone arabe ou Son mystère, toujours le tour du joueur. Le back ignore une seconde soumission du même joueur pour la même manche et garde la première. Un rechargement de la page perd les features.
+Les features restent en mémoire jusqu'à la phase `wheel`, `loading` ou `lobby` suivante, même après un envoi qui semble réussi : une connexion morte n'est détectée qu'au heartbeat. À chaque `phase_changed` en `imitating` (dont celui de la reconnexion), le lobby les renvoie si c'est la même manche et, en Téléphone sans fil ou Son mystère, toujours le tour du joueur. Le back ignore une seconde soumission du même joueur pour la même manche et garde la première. Un rechargement de la page perd les features.
 
 ### Échecs d'envoi
 

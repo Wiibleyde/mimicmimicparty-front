@@ -1,13 +1,13 @@
 import type { ScorePlayer } from "@/components/custom/scoreboard/score";
 import type { RoundPlaybackStatus } from "@/hooks/audio/use-round-playback";
-import Game from "./listening-card";
 import RoundLayout from "./round-layout";
-import { MAX_BAR_HEIGHT } from "./waveform";
+import RoundStage from "./round-stage";
+import StageTitle from "./stage-title";
+import Waveform, { MAX_BAR_HEIGHT } from "./waveform";
 
 const MIN_BAR_HEIGHT = 6;
 
 type RoundListeningScreenProps = {
-    roomCode: string;
     roundNumber: number;
     roundTotal: number;
     players: ScorePlayer[];
@@ -17,13 +17,7 @@ type RoundListeningScreenProps = {
     duration: number;
 };
 
-function title(status: RoundPlaybackStatus): string {
-    if (status === "error") return "Son impossible à jouer.";
-    return "Écoute bien.";
-}
-
 const RoundListeningScreen = ({
-    roomCode,
     roundNumber,
     roundTotal,
     players,
@@ -31,26 +25,31 @@ const RoundListeningScreen = ({
     waveform,
     currentTime,
     duration,
-}: RoundListeningScreenProps) => {
-    return (
-        <RoundLayout
-            roomCode={roomCode}
-            players={players}
-            chatDescription="Chat coupé : tout le monde écoute."
-        >
-            <Game
-                label={`Manche ${roundNumber} / ${roundTotal}`}
-                title={title(status)}
-                audio={{
-                    waveform: waveform.map((peak) =>
-                        Math.max(MIN_BAR_HEIGHT, peak * MAX_BAR_HEIGHT),
-                    ),
-                    currentTime,
-                    duration,
-                }}
+}: RoundListeningScreenProps) => (
+    <RoundLayout roundNumber={roundNumber} roundTotal={roundTotal} players={players}>
+        <RoundStage>
+            <img
+                src="/blob/ready.svg"
+                alt=""
+                className="size-28 select-none lg:size-36"
+                draggable={false}
             />
-        </RoundLayout>
-    );
-};
+            {status === "error" ? (
+                <StageTitle title="Le son n'a pas pu être joué">
+                    Vérifie le volume et les réglages audio de ton navigateur.
+                </StageTitle>
+            ) : (
+                <StageTitle title="Écoute bien !">
+                    Retiens la mélodie et le rythme : c'est à toi juste après.
+                </StageTitle>
+            )}
+            <Waveform
+                bars={waveform.map((peak) => Math.max(MIN_BAR_HEIGHT, peak * MAX_BAR_HEIGHT))}
+                progress={duration > 0 ? currentTime / duration : 0}
+                className="max-w-2xl"
+            />
+        </RoundStage>
+    </RoundLayout>
+);
 
 export default RoundListeningScreen;

@@ -31,4 +31,4 @@ Connecté, le pseudo est rempli et verrouillé sur `/create` et sur l'étape pro
 
 Dans le lobby, un invité voit « Créer un compte » (`guest-signup-button.tsx`), qui ouvre `/register?pseudo=<pseudo>` dans un nouvel onglet. Le flux complet, y compris le côté back, est décrit dans [`invite-vers-compte.md`](https://github.com/Wiibleyde/mimicmimicparty/blob/main/docs/features/invite-vers-compte.md) du dépôt parent.
 
-L'accueil affiche « Se connecter » ou le pseudo du compte avec « Déconnexion » (`account-header-button.tsx`).
+L'en-tête affiche « Se connecter » ou, connecté, un menu déroulant (`account-menu.tsx`, Menu de Base UI) ouvert par l'avatar et le pseudo : « Mon profil », « Mes amis », « Mes packs », « Proposer un son », « Boutique », « Administration » (administrateurs et modérateurs seulement, `canAccessAdmin`) puis « Se déconnecter ». Un échec de déconnexion affiche le toast « Déconnexion impossible ». La console admin a aussi son propre bouton « Se déconnecter » dans la barre latérale.
