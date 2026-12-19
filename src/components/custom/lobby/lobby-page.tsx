@@ -85,6 +85,8 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                     serverNow={connection.serverNow}
                     playerCount={players.length}
                     isHost={isHost}
+                    send={connection.send}
+                    spectatorCount={lobby.spectatorCount}
                     replay={{
                         replaying: actions.replaying,
                         error: actions.replayError,

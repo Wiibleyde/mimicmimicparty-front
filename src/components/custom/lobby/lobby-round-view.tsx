@@ -3,6 +3,7 @@ import FinalRankingScreen from "@/components/custom/scoreboard/final-ranking-scr
 import type { ScorePlayer } from "@/components/custom/scoreboard/score";
 import ChainLinkList from "@/components/custom/telephone/chain-link-list";
 import DriftCurveChart from "@/components/custom/telephone/drift-curve-chart";
+import type { LobbyConnection } from "@/hooks/lobby/lobby-connection";
 import type { useLobbyFavorite } from "@/hooks/lobby/use-lobby-favorite";
 import type { useLobbyRound } from "@/hooks/lobby/use-lobby-round";
 import { gameFavoriteSummary, roundFavoriteSummary } from "@/lib/lobby/favorites";
@@ -14,6 +15,7 @@ import { chainSteps } from "@/lib/telephone/chain-steps";
 import type { PhaseChange, SoundFeatures } from "@/lib/ws/protocol";
 import LobbyActiveRoundView, { ACTIVE_ROUND_PHASES } from "./lobby-active-round-view";
 import LobbyRevealView from "./lobby-reveal-view";
+import LobbyVoteView, { VOTE_PHASES } from "./lobby-vote-view";
 
 type LobbyRoundViewProps = {
     roomCode: string;
@@ -27,6 +29,8 @@ type LobbyRoundViewProps = {
     serverNow: () => number;
     playerCount: number;
     isHost: boolean;
+    send: LobbyConnection["send"];
+    spectatorCount: number;
     replay: { replaying: boolean; error: string | null; onPlayAgain: () => void };
     imitation: {
         onAudio: (audio: TakeAudio) => void;
@@ -46,6 +50,8 @@ const LobbyRoundView = ({
     serverNow,
     playerCount,
     isHost,
+    send,
+    spectatorCount,
     replay,
     imitation,
 }: LobbyRoundViewProps) => {
@@ -87,6 +93,23 @@ const LobbyRoundView = ({
                 serverNow={serverNow}
                 playerCount={playerCount}
                 imitation={imitation}
+            />
+        );
+    }
+    if (game.round?.vote?.candidates.length && VOTE_PHASES.includes(game.phase)) {
+        return (
+            <LobbyVoteView
+                roomCode={roomCode}
+                round={game.round}
+                vote={game.round.vote}
+                roomState={roomState}
+                players={scorePlayers}
+                secondsLeft={intermissionSecondsLeft}
+                spectatorCount={spectatorCount}
+                isHost={isHost}
+                send={send}
+                onNext={round.onNext}
+                advancing={round.advancing}
             />
         );
     }

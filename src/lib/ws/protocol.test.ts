@@ -37,6 +37,7 @@ describe("parseServerMessage", () => {
                 scores: {},
                 mode: "classic",
                 chain: null,
+                vote: null,
             },
             deadline: 1_000,
         } satisfies PhaseChange;
@@ -74,6 +75,7 @@ describe("parseServerMessage", () => {
                 scores: { p2: 72 },
                 mode: "classic",
                 chain: null,
+                vote: null,
             },
             deadline: 9_000,
         } satisfies PhaseChange;

@@ -25,6 +25,9 @@ export type ClientMessage =
     | { type: "update_settings"; payload: Partial<RoomSettings> }
     | { type: "next" }
     | { type: "reveal_player"; payload: { playerId: string } }
+    /** `duration` en ms. */
+    | { type: "open_vote"; payload: { roundId: string; duration: number } }
+    | { type: "close_vote" }
     | { type: "favorite"; payload: { roundId: string; playerId: string } }
     | { type: "lobby_ready"; payload: { ready: boolean } }
     | { type: "play_again" }
@@ -60,6 +63,7 @@ export type Phase =
     | "listening"
     | "imitating"
     | "reveal"
+    | "voting"
     | "results"
     | "funny_vote"
     | "finished";
@@ -100,6 +104,15 @@ export type PhaseChain = {
     links: ChainLink[];
 };
 
+export type PhaseVote = {
+    status: "pending" | "open" | "closed";
+    /** Prise écoutable pendant la phase `voting`, `null` sans audio. Chemin à préfixer par l'URL de l'API. */
+    candidates: { playerId: string; takeUrl: string | null }[];
+    counts: Record<string, number>;
+    /** Vide avant la clôture et sans aucun vote, plusieurs en cas d'égalité. */
+    winnerIds: string[];
+};
+
 export type PhaseRound = {
     id: string;
     index: number;
@@ -125,6 +138,8 @@ export type PhaseRound = {
     mode: GameModeId;
     /** `null` en mode classique. */
     chain: PhaseChain | null;
+    /** `null` hors mode Public vote. */
+    vote: PhaseVote | null;
 };
 
 export type PhaseChange = {
