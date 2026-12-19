@@ -22,6 +22,10 @@ L'écran G-4 (`round-reveal-screen.tsx`, voir [resultat-prise.md](resultat-prise
 
 Les URLs de l'API doivent autoriser le CORS, car `useAudioPeaks` les télécharge avec `fetch` pour les décoder.
 
+## Cache des sons décodés
+
+`src/lib/audio/sound-loader.ts` ne garde que les 10 derniers sons utilisés par chargeur : un son de 15 s décodé en stéréo à 48 kHz pèse environ 5,5 Mo, ce qui s'accumulait d'une partie à l'autre. Un son sorti du cache est retéléchargé (ou relu dans le cache HTTP) à la demande suivante.
+
 ## Fichiers de test
 
 `public/audio/original.mp3` (4 s) et `public/audio/take.mp3` (3,5 s) sont des sons synthétiques générés avec ffmpeg, sans droits à gérer. À supprimer une fois l'API branchée.

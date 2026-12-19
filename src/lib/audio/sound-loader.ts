@@ -7,12 +7,16 @@ export class SoundLoadError extends Error {
     }
 }
 
+// Un son de 15 s décodé en stéréo à 48 kHz pèse environ 5,5 Mo.
+const DEFAULT_MAX_SOUNDS = 10;
+
 type SoundLoaderOptions = {
     decode: (data: ArrayBuffer) => Promise<AudioBuffer>;
     fetchFn?: (url: string) => Promise<Response>;
     retries?: number;
     retryDelayMs?: number;
     timeoutMs?: number;
+    maxSounds?: number;
 };
 
 export type SoundLoader = {
@@ -26,6 +30,7 @@ export function createSoundLoader({
     retries = 2,
     retryDelayMs = 500,
     timeoutMs = 15_000,
+    maxSounds = DEFAULT_MAX_SOUNDS,
     fetchFn = (url) => fetch(url, { signal: AbortSignal.timeout(timeoutMs) }),
 }: SoundLoaderOptions): SoundLoader {
     const cache = new Map<string, Promise<AudioBuffer>>();
@@ -48,11 +53,18 @@ export function createSoundLoader({
     return {
         load(soundId, url) {
             const cached = cache.get(soundId);
+            const sound = cached ?? download(url).then(decode);
+            cache.delete(soundId);
+            cache.set(soundId, sound);
             if (cached) return cached;
-            const pending = download(url).then(decode);
-            cache.set(soundId, pending);
-            pending.catch(() => cache.delete(soundId));
-            return pending;
+            for (const oldestId of cache.keys()) {
+                if (cache.size <= maxSounds) break;
+                cache.delete(oldestId);
+            }
+            sound.catch(() => {
+                if (cache.get(soundId) === sound) cache.delete(soundId);
+            });
+            return sound;
         },
     };
 }
