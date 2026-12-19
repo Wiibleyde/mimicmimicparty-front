@@ -1,0 +1,10 @@
+{
+  "metrics": {
+    "lineCoveragePercent": 87.44247205785666,
+    "functionCoveragePercent": 84.72314876584389,
+    "duplicationPercent": 0.07137079507065709,
+    "securityFindings": 0,
+    "unusedCode": 6
+  },
+  "passed": true
+}
