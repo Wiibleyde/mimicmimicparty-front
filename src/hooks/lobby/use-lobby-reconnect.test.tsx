@@ -5,6 +5,7 @@ import { expect, it, vi } from "vitest";
 import { useLobby } from "./use-lobby";
 
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn() }));
+vi.mock("@/hooks/auth/use-auth", () => ({ useAuth: () => ({ account: null, loading: false }) }));
 vi.mock("./use-lobby-round", () => ({ useLobbyRound: () => ({}) }));
 vi.mock("@/components/ui/toast", () => ({ useToastManager: () => ({ add: vi.fn() }) }));
 

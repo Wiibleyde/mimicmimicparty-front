@@ -30,7 +30,8 @@ function revealGame(overrides: Partial<PhaseRound> & { roundId?: string } = {}):
         revealedTotal: null,
         scores: {},
         mode: "classic",
-        chain: null,         mystery: null,
+        chain: null,
+        mystery: null,
         ...roundOverrides,
     };
     return { phase: "reveal", round, deadline: null };
