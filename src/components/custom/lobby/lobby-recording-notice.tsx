@@ -14,9 +14,10 @@ const LobbyRecordingNotice = ({ keepTakes, onChange }: LobbyRecordingNoticeProps
         <div className="flex w-full flex-col gap-2.5 rounded-base border-2 border-border bg-secondary-background p-4">
             <p id={noticeId} className="text-sm text-muted-foreground">
                 Tes imitations sont enregistrées pour être réécoutées par la salle, puis supprimées
-                à la fin de la manche. Les meilleures sont gardées jusqu'à la fin de la partie, au
-                plus tard à la fermeture de la salle. Une imitation signalée est gardée pour la
-                modération.
+                à la fin de la manche. Si tu es d'accord, tes meilleures imitations sont gardées en
+                mémoire pour le replay de fin de partie, et visibles par les joueurs de la salle.
+                Elles sont supprimées au retour au lobby, à ton départ ou à la fermeture de la
+                salle. Seule exception : une imitation signalée est gardée pour la modération.
             </p>
             <div className="flex items-center gap-2.5">
                 <Checkbox

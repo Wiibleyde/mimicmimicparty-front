@@ -1,5 +1,5 @@
 import type { PlayerColorId } from "@/lib/player-colors";
-import { getPlayerBadge } from "./player-status";
+import { getPlayerBadge, PLAYER_BADGES } from "./player-status";
 import type { RoomState } from "./room-state";
 
 export type LobbyPlayer = {
@@ -19,10 +19,6 @@ type WaitingRoomInput = {
     isHost: boolean;
     hostId: string | undefined;
 };
-
-const HOST_BADGE = { label: "Hôte", className: "bg-chart-2 text-main-foreground" };
-const SELF_BADGE = { label: "Toi", className: "bg-background text-foreground" };
-const READY_BADGE = { label: "Prêt·e", className: "bg-chart-4 text-main-foreground" };
 
 const sublineOf = (isHost: boolean, isSelf: boolean) => {
     if (isHost) return isSelf ? "Toi · hôte" : "Hôte";
@@ -57,7 +53,7 @@ export function waitingRoomPlayers({
         });
     }
     if (isHost) {
-        return [{ id: selfId, nickname, color, subline: "Toi · hôte", badge: HOST_BADGE }];
+        return [{ id: selfId, nickname, color, subline: "Toi · hôte", badge: PLAYER_BADGES.host }];
     }
     return [
         {
@@ -65,14 +61,14 @@ export function waitingRoomPlayers({
             nickname: "L'hôte",
             color: "chart-1",
             subline: "Hôte",
-            badge: HOST_BADGE,
+            badge: PLAYER_BADGES.host,
         },
         {
             id: selfId,
             nickname,
             color,
             subline: "Toi",
-            badge: ready ? READY_BADGE : SELF_BADGE,
+            badge: ready ? PLAYER_BADGES.ready : PLAYER_BADGES.self,
         },
     ];
 }

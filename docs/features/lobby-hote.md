@@ -45,7 +45,8 @@ par défaut.
   `settings_updated` diffusé à toute la salle (aussi à la connexion et à la reconnexion). Les
   invités voient les packs choisis dans `lobby-sound-pack-summary.tsx`. Sans pack coché, le back
   tire dans tout le catalogue : le panneau l'indique et "Lancer la partie" reste actif. Un compte connecté y trouve aussi ses packs
-  et ceux partagés avec lui, voir [packs-personnels.md](packs-personnels.md).
+  et ceux partagés avec lui, voir [packs-personnels.md](packs-personnels.md). Les listes ne sont
+  chargées qu'en salle d'attente : rien n'est redemandé pendant une partie, elles sont relues au retour au lobby.
 - **Inviter des amis** : code de la salle (réel, depuis l'URL, centré dans le panneau) et lien d'invitation construit en
   `${origin}/join?code={roomCode}` — compatible avec le pré-remplissage déjà géré par `/join`.
   Copie via `copy-button.tsx`.

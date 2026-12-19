@@ -11,8 +11,14 @@ const NON_INTERMISSION_PHASES: PhaseChange["phase"][] = [
 
 const TURN_PHASES: PhaseChange["phase"][] = ["loading", "listening", "imitating"];
 
-export const imitatingRoundId = (game: PhaseChange | null) =>
-    game?.phase === "imitating" ? game.round?.id : undefined;
+/** En Téléphone arabe, la manche garde son id d'un tour à l'autre : le tour doit être celui du joueur. */
+export function imitatingRoundId(game: PhaseChange | null, selfId: string): string | undefined {
+    if (game?.phase !== "imitating" || !game.round) return undefined;
+    const { id, chain, mystery } = game.round;
+    if (chain && chain.activePlayerId !== selfId) return undefined;
+    if (mystery && mystery.imitatorId !== selfId) return undefined;
+    return id;
+}
 
 export function nextRevealedIdOf(round: PhaseRound | null): string | undefined {
     const revealedIndex = round?.revealOrder.indexOf(round.revealedPlayerId ?? "");

@@ -1,4 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ADMIN_SOUNDS_KEY } from "@/hooks/admin/use-admin-sounds";
+import { ADMIN_SUBMISSIONS_KEY } from "@/hooks/admin/use-admin-submissions";
 import {
     acceptAdminSubmission,
     declineAdminSubmission,
@@ -7,15 +9,12 @@ import {
 } from "@/lib/api/admin-submissions";
 import { SUBMISSION_MUTATION, useSubmissionRuns } from "./use-submission-runs";
 
-const SUBMISSIONS_KEY = "admin-submissions";
-const SOUNDS_KEY = "admin-sounds";
-
 export function useSubmissionPanelActions(submissionId: string) {
     const queryClient = useQueryClient();
     const settled = () =>
         Promise.all([
-            queryClient.invalidateQueries({ queryKey: [SUBMISSIONS_KEY] }),
-            queryClient.invalidateQueries({ queryKey: [SOUNDS_KEY] }),
+            queryClient.invalidateQueries({ queryKey: [ADMIN_SUBMISSIONS_KEY] }),
+            queryClient.invalidateQueries({ queryKey: [ADMIN_SOUNDS_KEY] }),
         ]);
 
     const accept = useMutation({

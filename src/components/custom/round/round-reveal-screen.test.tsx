@@ -47,6 +47,7 @@ const defaults = {
     score: { total: 82, pitch: 88, rhythm: 67 },
     rule: "echo" as const,
     boostedTotal: null,
+    soundId: "s1",
     soundUrl: SOUND_URL,
     takeUrl: null,
     nextStep: null,

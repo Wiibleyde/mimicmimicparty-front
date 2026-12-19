@@ -1,4 +1,5 @@
 import { requestApi } from "./api-request";
+import { fetchAllPages } from "./fetch-all-pages";
 import { apiUrl } from "./url";
 
 export type ReportReason = "OFFENSIVE_AUDIO" | "OFFENSIVE_NAME" | "CHEATING" | "OTHER";
@@ -36,16 +37,7 @@ const listOpenReportsPage = (page: number) =>
         })}`,
     );
 
-export async function listAllOpenReports(): Promise<AdminReport[]> {
-    const first = await listOpenReportsPage(1);
-    const pageCount = Math.ceil(first.total / first.pageSize);
-    const others = await Promise.all(
-        Array.from({ length: Math.max(0, pageCount - 1) }, (_, index) =>
-            listOpenReportsPage(index + 2),
-        ),
-    );
-    return [first, ...others].flatMap((page) => page.items);
-}
+export const listAllOpenReports = () => fetchAllPages(listOpenReportsPage);
 
 export const REPORT_AUDIO_UNAVAILABLE_MESSAGE = "Imitation indisponible.";
 

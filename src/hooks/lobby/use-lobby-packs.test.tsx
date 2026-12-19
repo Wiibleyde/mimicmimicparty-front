@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -30,7 +30,7 @@ describe("useLobbyPacks", () => {
             if (url.endsWith("/me/shared-packs")) return Response.json({ packs: [sharedPack()] });
             return Response.json({ packs: [] });
         });
-        const { result } = renderHook(() => useLobbyPacks(() => true, FAKE_ACCOUNT.id), {
+        const { result } = renderHook(() => useLobbyPacks(() => true, FAKE_ACCOUNT.id, true), {
             wrapper: signedInWrapper,
         });
 
@@ -62,7 +62,7 @@ describe("useLobbyPacks", () => {
                 <FakeAuth account={FAKE_ACCOUNT}>{children}</FakeAuth>
             </QueryClientProvider>
         );
-        const { result } = renderHook(() => useLobbyPacks(() => true, FAKE_ACCOUNT.id), {
+        const { result } = renderHook(() => useLobbyPacks(() => true, FAKE_ACCOUNT.id, true), {
             wrapper: freshWrapper,
         });
 
@@ -79,7 +79,7 @@ describe("useLobbyPacks", () => {
         const fetchSpy = vi
             .spyOn(globalThis, "fetch")
             .mockImplementation(async () => Response.json({ packs: [] }));
-        const { result } = renderHook(() => useLobbyPacks(() => true, null), {
+        const { result } = renderHook(() => useLobbyPacks(() => true, null, true), {
             wrapper: signedInWrapper,
         });
 
@@ -93,7 +93,7 @@ describe("useLobbyPacks", () => {
         const fetchSpy = vi
             .spyOn(globalThis, "fetch")
             .mockImplementation(async () => Response.json({ packs: [] }));
-        const { result } = renderHook(() => useLobbyPacks(() => true, FAKE_ACCOUNT.id), {
+        const { result } = renderHook(() => useLobbyPacks(() => true, FAKE_ACCOUNT.id, true), {
             wrapper: signedInWrapper,
         });
         await waitFor(() => expect(result.current.loading).toBe(false));
@@ -105,11 +105,36 @@ describe("useLobbyPacks", () => {
         await waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(4));
     });
 
+    it("does not reload the packs during a game, only back in the waiting room", async () => {
+        const fetchSpy = vi
+            .spyOn(globalThis, "fetch")
+            .mockImplementation(async () => Response.json({ packs: [] }));
+        const { result, rerender } = renderHook(
+            ({ inWaitingRoom }) => useLobbyPacks(() => true, FAKE_ACCOUNT.id, inWaitingRoom),
+            { wrapper: signedInWrapper, initialProps: { inWaitingRoom: true } },
+        );
+        await waitFor(() => expect(result.current.loading).toBe(false));
+        await waitFor(() => expect(signedInClient.isFetching()).toBe(0));
+        fetchSpy.mockClear();
+
+        rerender({ inWaitingRoom: false });
+        await act(async () => {
+            focusManager.setFocused(false);
+            focusManager.setFocused(true);
+            await new Promise((resolve) => setTimeout(resolve));
+        });
+        expect(fetchSpy).not.toHaveBeenCalled();
+
+        rerender({ inWaitingRoom: true });
+        await waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(4));
+        focusManager.setFocused(undefined);
+    });
+
     it("does not ask for personal packs without an account", async () => {
         const fetchSpy = vi
             .spyOn(globalThis, "fetch")
             .mockImplementation(async () => Response.json({ packs: [] }));
-        const { result } = renderHook(() => useLobbyPacks(() => true, null), { wrapper });
+        const { result } = renderHook(() => useLobbyPacks(() => true, null, true), { wrapper });
 
         await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -118,7 +143,7 @@ describe("useLobbyPacks", () => {
 
     it("sends the new selection and keeps it once sent", () => {
         const send = vi.fn().mockReturnValue(true);
-        const { result } = renderHook(() => useLobbyPacks(send, null), { wrapper });
+        const { result } = renderHook(() => useLobbyPacks(send, null, true), { wrapper });
 
         act(() => result.current.toggle("a"));
 
@@ -127,7 +152,7 @@ describe("useLobbyPacks", () => {
     });
 
     it("keeps the previous selection when the connection is closed", () => {
-        const { result } = renderHook(() => useLobbyPacks(() => false, null), { wrapper });
+        const { result } = renderHook(() => useLobbyPacks(() => false, null, true), { wrapper });
 
         act(() => result.current.toggle("a"));
 
@@ -135,7 +160,7 @@ describe("useLobbyPacks", () => {
     });
 
     it("follows the selection broadcast by the server", () => {
-        const { result } = renderHook(() => useLobbyPacks(() => true, null), { wrapper });
+        const { result } = renderHook(() => useLobbyPacks(() => true, null, true), { wrapper });
 
         act(() =>
             result.current.applySettings({

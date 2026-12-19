@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import AdminErrorText from "@/components/custom/admin/admin-error-text";
 import PageTitle from "@/components/custom/page-title";
 import { useOpenReports } from "@/hooks/admin/use-admin-reports";
 import { groupReports } from "@/lib/admin/report-groups";
@@ -15,11 +16,7 @@ const AdminReportsPage = () => {
     return (
         <>
             <PageTitle>Signalements</PageTitle>
-            {error && (
-                <p role="alert" className="text-sm text-red-600">
-                    {error.message}
-                </p>
-            )}
+            {error && <AdminErrorText message={error.message} />}
             {isPending && <p className="text-muted-foreground">Chargement...</p>}
             {reports && (
                 <div className="flex flex-col items-start gap-6 xl:flex-row">

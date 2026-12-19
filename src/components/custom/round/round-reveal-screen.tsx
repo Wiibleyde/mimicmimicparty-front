@@ -1,5 +1,5 @@
 import { ChevronLeft } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import LeaveButton from "@/components/custom/leave-button";
 import PageLayout from "@/components/custom/page-layout";
 import ResultCard from "@/components/custom/scoreboard/result-card";
@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAudioPeaks } from "@/hooks/audio/use-audio-peaks";
 import { useAudioPlayer } from "@/hooks/audio/use-audio-player";
+import { createAudioLoader } from "@/lib/audio/sound-loader";
 import { wheelRule } from "@/lib/wheel/wheel-rules";
 import type { TakeScore, WheelRuleId } from "@/lib/ws/protocol";
 import FavoriteButton, { type RevealFavorite } from "./favorite-button";
@@ -34,6 +35,7 @@ type RoundRevealScreenProps = {
     score: TakeScore;
     rule: WheelRuleId;
     boostedTotal: number | null;
+    soundId: string | null;
     soundUrl: string | null;
     takeUrl: string | null;
     nextStep: { label: string; secondsLeft: number } | null;
@@ -56,6 +58,7 @@ const RoundRevealScreen = ({
     score,
     rule,
     boostedTotal,
+    soundId,
     soundUrl,
     takeUrl,
     nextStep,
@@ -70,8 +73,9 @@ const RoundRevealScreen = ({
         if (takeUrl && isFirstReveal) takePlayer.play();
     }, [takeUrl, isFirstReveal, takePlayer.play]);
 
-    const originalPeaks = useAudioPeaks(soundUrl, PEAK_COUNT);
-    const takePeaks = useAudioPeaks(takeUrl, PEAK_COUNT);
+    const [takeLoader] = useState(createAudioLoader);
+    const originalPeaks = useAudioPeaks(soundUrl, PEAK_COUNT, { soundId });
+    const takePeaks = useAudioPeaks(takeUrl, PEAK_COUNT, { loader: takeLoader });
     const total = Math.round(score.total);
     const boost =
         boostedTotal !== null && boostedTotal !== score.total

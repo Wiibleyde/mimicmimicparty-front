@@ -10,7 +10,7 @@ Un joueur connecté reçoit en direct les invitations de ses amis, quel que soit
 
 ## Écrans de partie
 
-Sur `/lobby`, `/game`, `/take`, `/result` et `/spectate` (`isGameScreen`), les invitations ne s'affichent pas et celles déjà affichées sont fermées : « Rejoindre » ferait quitter la partie en cours sans prévenir. L'invitation reste valable côté back et le joueur peut rejoindre par le code.
+Sur `/lobby`, `/take`, `/watch` et `/overlay` (`isGameScreen`), les invitations ne s'affichent pas et celles déjà affichées sont fermées : « Rejoindre » ferait quitter la partie en cours sans prévenir. L'invitation reste valable côté back et le joueur peut rejoindre par le code.
 
 ## Écarts avec la maquette
 

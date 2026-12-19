@@ -5,6 +5,7 @@ import { VoiceOpenContext } from "@/hooks/voice/voice-open-context";
 import { blockingPlayerNames } from "@/lib/lobby/player-status";
 import { waitingRoomPlayers } from "@/lib/lobby/waiting-room";
 import { playerColorClassName } from "@/lib/player-colors";
+import ConnectionBanner from "./connection-banner";
 import ConnectionLostToast from "./connection-lost-toast";
 import HostChangedDialog from "./host-changed-dialog";
 import LobbyRealtimeSync from "./lobby-realtime-sync";
@@ -74,6 +75,14 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                 <ConnectionLostToast
                     retryInMs={connection.retryInMs}
                     onRetry={connection.retryNow}
+                />
+            )}
+            {connection.status === "replaced" && (
+                <ConnectionBanner
+                    title="Cette partie est ouverte dans un autre onglet"
+                    detail="Tes actions ici ne sont plus envoyées."
+                    actionLabel="Reprendre ici"
+                    onAction={connection.retryNow}
                 />
             )}
             {lobby.hostChange.notice && (

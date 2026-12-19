@@ -35,7 +35,7 @@ L'action `.github/actions/setup` (Bun, cache des paquets, `bun install --frozen-
 
 ## Image de production
 
-Le job `docker` construit `Dockerfile` sans le publier (cache GitHub Actions `type=gha`, sauf l'étape `runtime`, toujours reconstruite pour que `apk upgrade` prenne les correctifs Alpine), puis lance `scripts/check-image.sh` : nginx répond sur `/`, une route du routeur (`/join`) renvoie `index.html`, un asset inexistant renvoie 404, `/version.json` renvoie la version passée en `APP_VERSION` et l'URL de l'API passée en `VITE_API_URL` est présente dans le bundle.
+Le job `docker` construit `Dockerfile` sans le publier (cache GitHub Actions `type=gha`, sauf l'étape `runtime`, toujours reconstruite pour que `apk upgrade` prenne les correctifs Alpine), puis lance `scripts/check-image.sh` : nginx répond sur `/`, une route du routeur (`/join`) renvoie `index.html`, un asset inexistant renvoie 404, chaque réponse porte `Content-Security-Policy: frame-ancestors 'none'`, `/version.json` renvoie la version passée en `APP_VERSION` et l'URL de l'API passée en `VITE_API_URL` est présente dans le bundle.
 
 En local :
 
