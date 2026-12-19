@@ -43,5 +43,5 @@ export const META = [
     "2 à 8 joueurs",
     "~10 min par partie",
     "Micro requis",
-    "Tes prises sont supprimées après la partie, sauf signalement",
+    "Tes prises sont supprimées après la manche, sauf accord ou signalement",
 ];

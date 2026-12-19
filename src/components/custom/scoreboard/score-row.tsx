@@ -47,7 +47,7 @@ const Player = ({
                 </p>
             </div>
             <div className={cn("shrink-0 lg:ml-auto", !badge && "max-lg:hidden")}>
-                {badge ?? <Badge className="bg-chart-3">Ecoute</Badge>}
+                {badge ?? <Badge className="bg-chart-3">Écoute</Badge>}
             </div>
         </Card>
     );
