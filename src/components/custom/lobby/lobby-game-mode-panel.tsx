@@ -2,6 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { GAME_MODES, type GameModeInfo, gameModeInfo } from "@/lib/lobby/game-modes";
 import { cn } from "@/lib/utils";
 import type { GameModeId } from "@/lib/ws/protocol";
+import AdvanceSelector from "./advance-selector";
 import RoundsSelector from "./rounds-selector";
 
 type LobbyGameModePanelProps = {
@@ -9,6 +10,8 @@ type LobbyGameModePanelProps = {
     onModeChange: (mode: GameModeId) => void;
     rounds: number;
     onRoundsChange: (rounds: number) => void;
+    advance: "auto" | "manual";
+    onAdvanceChange: (advance: "auto" | "manual") => void;
     disabled?: boolean;
 };
 
@@ -54,6 +57,8 @@ const LobbyGameModePanel = ({
     onModeChange,
     rounds,
     onRoundsChange,
+    advance,
+    onAdvanceChange,
     disabled,
 }: LobbyGameModePanelProps) => (
     <div className="flex w-full flex-col gap-3.5">
@@ -67,6 +72,7 @@ const LobbyGameModePanel = ({
                 onSelect={() => onModeChange(info.id)}
             />
         ))}
+        <AdvanceSelector value={advance} onChange={onAdvanceChange} disabled={disabled} />
         {gameModeInfo(mode).fixedRounds ? (
             <p className="text-sm text-muted-foreground">
                 Une manche par joueur : chacun imite un son à son tour.

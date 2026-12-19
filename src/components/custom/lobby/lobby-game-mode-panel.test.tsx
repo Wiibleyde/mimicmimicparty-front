@@ -13,6 +13,8 @@ const HostPanel = ({ send }: { send: (message: ClientMessage) => boolean }) => {
             onModeChange={mode.select}
             rounds={3}
             onRoundsChange={() => {}}
+            advance="auto"
+            onAdvanceChange={() => {}}
         />
     );
 };

@@ -40,7 +40,11 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
         round: game.game?.round ?? null,
         selfId: session?.playerId,
         showRoundResults: game.game?.phase === "reveal" || game.game?.phase === "results",
-        fallbackSelf: { name: `${nickname} (toi)`, color: playerColorClassName(color) },
+        revealNavigable: game.game?.phase === "reveal",
+        fallbackSelf: {
+            name: `${nickname} (toi)`,
+            color: playerColorClassName(color),
+        },
     });
 
     return (
@@ -99,6 +103,8 @@ const LobbyPage = ({ roomCode }: LobbyPageProps) => {
                     isHost={isHost}
                     rounds={actions.rounds}
                     onRoundsChange={actions.setRounds}
+                    advance={actions.advance}
+                    onAdvanceChange={actions.setAdvance}
                     starting={actions.starting}
                     startError={actions.startError}
                     packs={packs}

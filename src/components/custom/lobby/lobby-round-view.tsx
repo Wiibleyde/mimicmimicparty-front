@@ -57,6 +57,14 @@ const LobbyRoundView = ({
     const roundNumber = (game.round?.index ?? 0) + 1;
     const roundTotal = game.round?.total ?? 1;
     const { revealRound } = view;
+    const hostControls = isHost
+        ? {
+              onNext: round.onNext,
+              advancing: round.advancing,
+              onRevealPlayer: round.onRevealPlayer,
+              previousPlayerId: view.previousRevealedId,
+          }
+        : null;
     const nameOf = (id: string) => nicknameOf(roomState, id);
 
     if (view.skippedFromRound) {
@@ -114,6 +122,8 @@ const LobbyRoundView = ({
                 roomState={roomState}
                 scorePlayers={scorePlayers}
                 favorite={favorite}
+                isFirstReveal={round.isFirstReveal}
+                hostControls={hostControls}
             />
         );
     }
@@ -124,6 +134,7 @@ const LobbyRoundView = ({
             roundTotal={roundTotal}
             players={scorePlayers}
             secondsLeft={intermissionSecondsLeft}
+            hostControls={hostControls}
             highlight={roundFavoriteSummary(game, favorite.results, nameOf)}
         >
             {game.round?.chain && (

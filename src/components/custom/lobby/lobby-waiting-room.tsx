@@ -22,6 +22,8 @@ type LobbyWaitingRoomProps = {
     isHost: boolean;
     rounds: number;
     onRoundsChange: (rounds: number) => void;
+    advance: "auto" | "manual";
+    onAdvanceChange: (advance: "auto" | "manual") => void;
     mode: ReturnType<typeof useLobbyMode>;
     packs: ReturnType<typeof useLobbyPacks>;
     starting: boolean;
@@ -39,6 +41,8 @@ const LobbyWaitingRoom = ({
     isHost,
     rounds,
     onRoundsChange,
+    advance,
+    onAdvanceChange,
     mode,
     packs,
     starting,
@@ -72,6 +76,8 @@ const LobbyWaitingRoom = ({
                             onModeChange={mode.select}
                             rounds={rounds}
                             onRoundsChange={onRoundsChange}
+                            advance={advance}
+                            onAdvanceChange={onAdvanceChange}
                             disabled={starting}
                         />
                         <LobbySoundPackPanel
